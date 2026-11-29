@@ -42,7 +42,7 @@ dependencies:
     path: third_party/chessground
   dartchess: ^0.13.1
   intl: 0.20.3
-  multistockfish: ^0.6.1
+  multistockfish: ^0.7.1
   package_info_plus: ^10.2.1
   shared_preferences: ^2.5.3
   crypto: ^3.0.7

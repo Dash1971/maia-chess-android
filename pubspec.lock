@@ -255,34 +255,34 @@ packages:
     dependency: "direct main"
     description:
       name: multistockfish
-      sha256: dbb484cf11c98e88fcbe4ee60373c885dc9cf5e66f81b50b601af31d98d0b7a5
+      sha256: eed43c758358f21ef01a141ae3ffd7fa1dabdbb6e4170116278b0c610df6ad80
       url: "https://pub.dev"
     source: hosted
-    version: "0.6.1"
+    version: "0.7.1"
   multistockfish_chess:
     dependency: transitive
     description:
       name: multistockfish_chess
-      sha256: "72bfdc7011d42abd718b05a782d037d4a0ec1b79ff84c25dd11df59857a347eb"
+      sha256: "25b1aeaca88abeb9318e2e774b1c76015f5dc45f6e036298f13d04081108f5b1"
       url: "https://pub.dev"
     source: hosted
-    version: "0.6.0"
+    version: "0.7.1"
   multistockfish_light:
     dependency: transitive
     description:
       name: multistockfish_light
-      sha256: "5014bb65425eeb16025be556e850078d93bd89185690a7cee4be5e6c6cf2b84e"
+      sha256: "40c23c2b38f6ab3f6acdc7c585df1c19766857bb4ed9d349065196e75f0b68de"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0"
+    version: "0.2.1"
   multistockfish_variant:
     dependency: transitive
     description:
       name: multistockfish_variant
-      sha256: c3107c927355f295f9785318a9541e0307fd230e35836c2ba9931a629407ce42
+      sha256: cfb8dc4c2a88a44c854612951aa3bb526cf869c9454a4d4ab4ccd19ca54a24f5
       url: "https://pub.dev"
     source: hosted
-    version: "0.4.0"
+    version: "0.5.1"
   package_info_plus:
     dependency: "direct main"
     description:

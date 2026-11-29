@@ -96,8 +96,8 @@ conversion hashes, and reproduction instructions are recorded in
 - multistockfish: <https://github.com/lichess-org/dart-multistockfish>
 - Licence: GNU General Public License v3.0
 
-The Android application uses Stockfish 19 Light through multistockfish 0.6.1
-and its multistockfish_light 0.1.0 native package. Corresponding source and
+The Android application uses Stockfish 19 Light through multistockfish 0.7.1
+and its multistockfish_light 0.2.1 native package. Corresponding source and
 build instructions are available in the linked repositories.
 
 ## Flutter Chessground

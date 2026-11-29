@@ -10,7 +10,7 @@ from urllib.parse import unquote, urljoin, urlparse
 
 
 PACKAGE_NAME = "multistockfish_light"
-PACKAGE_VERSION = "0.1.0"
+PACKAGE_VERSION = "0.2.1"
 NNUE_SHA256 = "61e7af4bb97d51eeeb25d322916f86513b5cd3a827ce189c98c6e31946f99e5b"
 CMAKE_PATH = Path("android/CMakeLists.txt")
 UNPATCHED = (
