@@ -104,6 +104,7 @@ class GamePage extends StatefulWidget {
     this.drawEvaluator,
     this.electronicBoardTransport,
     this.clockFactory,
+    this.boardResetElapsed,
     this.humanTimingRandom,
     this.gameFeedbackPlayer,
     this.gameFeedbackService,
@@ -112,6 +113,9 @@ class GamePage extends StatefulWidget {
 
   final GameFeedbackService? gameFeedbackService;
   final Stopwatch Function()? clockFactory;
+  // Test seam: use the same clock as simulated widget timers. Production uses
+  // BoardResetConfirmation's monotonic stopwatch.
+  final Duration Function()? boardResetElapsed;
   // Independent of move sampling; injectable for deterministic timing tests.
   final Random? humanTimingRandom;
   final String? startingFen;
@@ -3737,7 +3741,9 @@ class _GamePageState extends State<GamePage>
     }
   }
 
-  final _boardReset = BoardResetConfirmation();
+  late final _boardReset = BoardResetConfirmation(
+    elapsed: widget.boardResetElapsed,
+  );
   final _resetDialogRevision = ValueNotifier<int>(0);
   BuildContext? _resetDialogContext;
   bool _resetDialogOpen = false;
