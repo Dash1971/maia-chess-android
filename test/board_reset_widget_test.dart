@@ -85,8 +85,14 @@ void main() {
   late Directory directory;
   late ResetBoard board;
   late WidgetTester currentTester;
+  late DateTime resetEpoch;
   setUp(() {
     setImmediateMaiaPreferences({});
+    final oldHitTestPolicy = WidgetController.hitTestWarningShouldBeFatal;
+    WidgetController.hitTestWarningShouldBeFatal = true;
+    addTearDown(
+      () => WidgetController.hitTestWarningShouldBeFatal = oldHitTestPolicy,
+    );
     board = ResetBoard();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(maiaEngineChannel, (_) async => null);
@@ -175,6 +181,9 @@ void main() {
     SessionRepository Function(Directory)? repositoryFactory,
   }) async {
     currentTester = tester;
+    // Match confirmation elapsed time to the fake Timer/animation clock.
+    // Real filesystem/host delays must not expire a synthetic button window.
+    resetEpoch = tester.binding.clock.now();
     directory = (await tester.runAsync(
       () => Directory.systemTemp.createTemp('maia-reset-widget-'),
     ))!;
@@ -217,6 +226,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: GamePage(
+          boardResetElapsed: () =>
+              tester.binding.clock.now().difference(resetEpoch),
           electronicBoardTransport: board,
           maiaEvaluator: evaluator,
         ),
@@ -268,6 +279,46 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await flush(tester);
       await tester.pumpAndSettle();
+    },
+  );
+
+  testWidgets(
+    'duplicate and expired board presses preserve the game until fresh confirmation',
+    (tester) async {
+      await launch(tester);
+      final before = await tester.runAsync<Map<String, dynamic>?>(
+        () => SessionRepository(directory).load(),
+      );
+      final strings = lookupAppLocalizations(const Locale('en'));
+      board.newGame();
+      await tester.pump(const Duration(milliseconds: 100));
+      board.newGame(); // 100 ms is a duplicate, even during dialog animation.
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 2600));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(strings.boardNewGameConfirmationExpired),
+        findsOneWidget,
+      );
+      board.newGame(); // Expired: rearm instead of resetting.
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      final unchanged = await tester.runAsync<Map<String, dynamic>?>(
+        () => SessionRepository(directory).load(),
+      );
+      expect(unchanged!['pgn'], before!['pgn']);
+      await tester.pump(const Duration(milliseconds: 600));
+      board.newGame(); // A fresh, separated confirmation.
+      await tester.pumpAndSettle();
+      await waitForSaved(
+        tester,
+        (data) => data['chessnutResetPending'] == true,
+        'fresh confirmation reset',
+      );
+      expect(find.byType(AlertDialog), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await flush(tester);
     },
   );
 
@@ -350,7 +401,13 @@ void main() {
       }),
     );
     await tester.pumpWidget(
-      MaterialApp(home: GamePage(electronicBoardTransport: board)),
+      MaterialApp(
+        home: GamePage(
+          boardResetElapsed: () =>
+              tester.binding.clock.now().difference(resetEpoch),
+          electronicBoardTransport: board,
+        ),
+      ),
     );
     await flush(tester);
     await tester.pumpAndSettle();
@@ -419,6 +476,8 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(
               home: GamePage(
+                boardResetElapsed: () =>
+                    tester.binding.clock.now().difference(resetEpoch),
                 electronicBoardTransport: board,
                 maiaEvaluator: (_, _) {
                   requests++;
@@ -563,7 +622,13 @@ void main() {
         }),
       );
       await tester.pumpWidget(
-        MaterialApp(home: GamePage(electronicBoardTransport: board)),
+        MaterialApp(
+          home: GamePage(
+            boardResetElapsed: () =>
+                tester.binding.clock.now().difference(resetEpoch),
+            electronicBoardTransport: board,
+          ),
+        ),
       );
       await flush(tester);
       await tester.pumpAndSettle();
@@ -685,6 +750,11 @@ void main() {
         board.newGame();
         await flush(tester);
         await tester.pumpAndSettle();
+        if (const bool.fromEnvironment('RESET_TEST_WALL_STALL')) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 2700)),
+          );
+        }
         board.newGame();
         await flush(tester);
         await tester.pumpAndSettle();
@@ -889,6 +959,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: GamePage(
+          boardResetElapsed: () =>
+              tester.binding.clock.now().difference(resetEpoch),
           electronicBoardTransport: board,
           maiaEvaluator: (_, _) async {
             requests++;
