@@ -82,6 +82,10 @@ cannot accidentally read an older file with the same name.
 
 ## Schedule checks and retain failures accurately
 
+- Serialize Flutter build and test commands within each checkout. Different
+  flavors still share generated assets; an overlapping command can remove
+  shaders or board assets while another test is using them. Parallel work
+  requires independent hosts or checkouts and their own generated output.
 - Freeze source once after review. Run independent Linux reproduction and CI in
   parallel; download the prior APK and sign the verified matching Linux artifact
   while native checks run. Signing alone is not publication approval. Serialize
@@ -180,3 +184,20 @@ the supplied flavor (including an empty value) and always adds the required
 observe VM workers. Driver fixes require the affected checks again on unchanged
 app bytes, with failed diagnostics retained. They do not waive release gates or
 justify rebuilding/repeating already-qualified app/native checks.
+
+
+## State and snapshot checks
+
+Respect the ADB adapter’s shell contract. If it quotes individual tokens, put
+operators inside `sh -c` and pass paths as positional arguments, for example
+`shell('sh', '-c', 'test -f "$1" && echo present || echo absent', 'sh', path)`.
+Passing `&&` or `||` as separate quoted tokens makes them literal arguments.
+Keep explicit file-absence checks and preserve transport/XML failures.
+
+Inspect actual catalog labels and the current Android tree before adapting a feature driver. File-picker headings vary with the requested MIME type. A menu tooltip can be shared by different routes; wait for the current route's menu contents. PGN player headers need not be the names shown by an ordinary-game fixture in Recent games: verify the restored checkpoint identity after selecting a row.
+
+Use fast snapshots for continuously updating screens. A valid root on a static Flutter screen can precede its labelled semantic children. If it has no labelled nodes, use a bounded standard `uiautomator dump`, then apply the same required-state predicate. Keep one driver per emulator and preserve failed snapshots. Wait for foreground probe readiness after `am start -W`; transient copy snackbars can cover bottom controls. Retain the exact root returned by a successful transient-message predicate, since a later screenshot may miss it.
+
+Choose the persistence phase explicitly: archive before opening Recent games, current after the requested identity is restored. Complete evaluation scores can precede the background classifier's final quality symbols. Wait for both when testing completed analysis, and scroll using observed viewport bounds for offscreen controls. Checkpoint each completed verification phase so a driver repair can resume the affected phase without repeating successful engine/build/native work.
+
+Before budgeting a container build, inspect the filesystems holding bind-mounted caches and the writable layer as well as the workspace. Docker's configured root directory does not establish the placement of every write. A shared-cache relocation requires no active consumers, verified contents/metadata and preserved access/compatibility paths; never treat it as disposable task output or clean another chat's cache.
