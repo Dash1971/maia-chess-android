@@ -355,7 +355,9 @@ void main() {
         await tester.pumpAndSettle();
         armed = true;
         await tester.tap(find.text('Copy PGN'));
-        await tester.pump();
+        // Advance zero-duration fake timers before waiting for a real isolate.
+        // pump() alone only flushes microtasks and may leave Timer.run pending.
+        await tester.pump(Duration.zero);
         await waitFor(tester, () => copied != null);
         expect(
           yieldedBeforeCopy,
