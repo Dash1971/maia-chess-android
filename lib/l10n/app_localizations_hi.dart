@@ -1720,4 +1720,296 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get analysisSaveFailed =>
       'विश्लेषण सहेजा नहीं जा सका। बाज़ी में कोई बदलाव नहीं हुआ।';
+
+  @override
+  String get drills => 'ड्रिल';
+
+  @override
+  String get drillSettings => 'ड्रिल सेटिंग्स';
+
+  @override
+  String get drillSettingsHelp =>
+      'आगे जोड़ी जाने वाली ड्रिल पर लागू होता है। बदलने के लिए चुनी गई ड्रिल पर टैप करें।';
+
+  @override
+  String drillMovesValue(String moves) {
+    return 'प्रति ड्रिल चालें: $moves';
+  }
+
+  @override
+  String get drillMovesUnlimited => 'प्रति ड्रिल चालें: खेल समाप्त होने तक';
+
+  @override
+  String drillMovesCompact(String moves) {
+    return 'चालें: $moves';
+  }
+
+  @override
+  String get drillMovesCompactUnlimited => 'चालें: अंत तक';
+
+  @override
+  String drillPositionsValue(String count) {
+    return 'स्थितियाँ: $count';
+  }
+
+  @override
+  String drillPositionsCompact(String count) {
+    return '$count स्थितियाँ';
+  }
+
+  @override
+  String drillSelectedCount(String count) {
+    return 'चुनी गई ड्रिल: $count';
+  }
+
+  @override
+  String get drillQueueEmpty => 'नीचे ओपनिंग, एंडगेम या कस्टम स्थिति जोड़ें।';
+
+  @override
+  String drillQueueFull(String count) {
+    return 'आप अधिकतम $count ड्रिल चुन सकते हैं।';
+  }
+
+  @override
+  String get drillClearAll => 'सभी हटाएँ';
+
+  @override
+  String drillStart(String count) {
+    return 'ड्रिल शुरू करें ($count)';
+  }
+
+  @override
+  String get drillOpenings => 'ओपनिंग';
+
+  @override
+  String get drillEndgames => 'एंडगेम';
+
+  @override
+  String get drillCustom => 'कस्टम';
+
+  @override
+  String get drillSearchOpenings => 'ओपनिंग खोजें';
+
+  @override
+  String drillLineCount(String count) {
+    return 'लाइनें: $count';
+  }
+
+  @override
+  String get drillMainLine => 'मुख्य लाइन';
+
+  @override
+  String get drillAllPositions => 'सभी स्थितियाँ';
+
+  @override
+  String get drillPositionTypes => 'स्थिति के प्रकार';
+
+  @override
+  String get drillAdd => 'जोड़ें';
+
+  @override
+  String get drillCustomHelp =>
+      'PGN या FEN पेस्ट करें, या बोर्ड पर स्थिति बनाएँ। ड्रिल अंतिम चाल के बाद शुरू होती है।';
+
+  @override
+  String get drillCustomInput => 'PGN या FEN';
+
+  @override
+  String get drillCustomInvalid =>
+      'इस PGN या FEN से खेलने योग्य स्थिति नहीं पढ़ी जा सकी।';
+
+  @override
+  String get drillCustomPosition => 'कस्टम स्थिति';
+
+  @override
+  String get drillSideToMove => 'चाल वाला पक्ष';
+
+  @override
+  String get drillPresets => 'प्रीसेट';
+
+  @override
+  String get drillSavePreset => 'प्रीसेट के रूप में सहेजें';
+
+  @override
+  String get drillPresetName => 'प्रीसेट का नाम';
+
+  @override
+  String get drillNoPresets => 'कोई सहेजा गया प्रीसेट नहीं';
+
+  @override
+  String get drillSave => 'सहेजें';
+
+  @override
+  String get drillHistory => 'ड्रिल इतिहास';
+
+  @override
+  String get drillHistoryEmpty => 'पूरी की गई ड्रिल यहाँ दिखेंगी।';
+
+  @override
+  String get drillClearHistory => 'इतिहास हटाएँ';
+
+  @override
+  String get drillLoadFailed => 'ड्रिल लोड नहीं हो सकीं।';
+
+  @override
+  String get drillNoPlayable => 'इनमें से कोई ड्रिल शुरू नहीं हो सकी।';
+
+  @override
+  String drillProgress(String current, String total) {
+    return 'ड्रिल $current / $total';
+  }
+
+  @override
+  String drillPlayingAs(String side, String rating) {
+    return 'Maia $rating के विरुद्ध $side से खेल रहे हैं';
+  }
+
+  @override
+  String drillPlayerMovesValue(String played, String target) {
+    return 'आपकी चालें: $played/$target';
+  }
+
+  @override
+  String drillPlayerMovesUnlimited(String played) {
+    return 'आपकी चालें: $played';
+  }
+
+  @override
+  String get drillRestart => 'ड्रिल फिर से शुरू करें';
+
+  @override
+  String get drillEnd => 'ड्रिल समाप्त करें';
+
+  @override
+  String get drillEndTarget => 'लक्ष्य चालें पूरी हुईं।';
+
+  @override
+  String get drillEndStalemate => 'स्टेलमेट से ड्रॉ।';
+
+  @override
+  String get drillEndRepetition => 'तीन बार दोहराव से ड्रॉ।';
+
+  @override
+  String get drillEndInsufficientMaterial => 'अपर्याप्त सामग्री से ड्रॉ।';
+
+  @override
+  String get drillEndFiftyMoves => '50-चाल नियम से ड्रॉ।';
+
+  @override
+  String get drillEndManual => 'ड्रिल समाप्त हुई।';
+
+  @override
+  String get drillComplete => 'ड्रिल पूरी हुई';
+
+  @override
+  String get drillKeepPlaying => 'खेलना जारी रखें';
+
+  @override
+  String get drillViewReport => 'रिपोर्ट देखें';
+
+  @override
+  String get drillNext => 'अगली ड्रिल';
+
+  @override
+  String get drillFinish => 'समाप्त करें';
+
+  @override
+  String get drillSessionComplete => 'ड्रिल पूरी हुईं';
+
+  @override
+  String drillCompletedCount(String count) {
+    return 'पूरी की गई ड्रिल: $count';
+  }
+
+  @override
+  String get drillReport => 'ड्रिल रिपोर्ट';
+
+  @override
+  String get drillYourAccuracy => 'आपकी सटीकता';
+
+  @override
+  String get drillEstimatedRating => 'अनुमानित रेटिंग';
+
+  @override
+  String drillEstimatedRatingValue(String rating) {
+    return 'आपकी चालें Maia $rating से सबसे अधिक मेल खाती हैं';
+  }
+
+  @override
+  String drillEstimatedRatingShort(String rating) {
+    return 'अनुमानित रेटिंग: $rating';
+  }
+
+  @override
+  String drillEstimatingRating(String completed, String total) {
+    return 'रेटिंग का अनुमान लगाया जा रहा है… $completed/$total';
+  }
+
+  @override
+  String get drillRatingUnavailable =>
+      'इस ड्रिल के लिए रेटिंग अनुमान उपलब्ध नहीं है।';
+
+  @override
+  String get drillRatingHelp =>
+      'हर बार दिखाता है कि उस रेटिंग पर Maia के आपकी चालें खेलने की कितनी संभावना थी। छोटी ड्रिल से मोटा अनुमान मिलता है।';
+
+  @override
+  String get drillKeyMoments => 'मुख्य क्षण';
+
+  @override
+  String get drillNoMistakes =>
+      'आपकी चालों में कोई अशुद्धि, ग़लती या भारी भूल नहीं।';
+
+  @override
+  String drillBestMove(String move) {
+    return 'सर्वश्रेष्ठ: $move';
+  }
+
+  @override
+  String get drillQueenEndgames => 'वज़ीर एंडगेम';
+
+  @override
+  String get drillRookEndgames => 'हाथी एंडगेम';
+
+  @override
+  String get drillBishopEndgames => 'ऊँट एंडगेम';
+
+  @override
+  String get drillKnightEndgames => 'घोड़ा एंडगेम';
+
+  @override
+  String get drillPawnEndgames => 'राजा और प्यादा एंडगेम';
+
+  @override
+  String get drillTraitMultiPawns => 'दोनों के कई प्यादे';
+
+  @override
+  String get drillTraitNoPawns => 'कोई प्यादा नहीं';
+
+  @override
+  String get drillTraitOnePawnEach => 'दोनों का एक-एक प्यादा';
+
+  @override
+  String get drillTraitOnePawnTotal => 'कुल एक प्यादा';
+
+  @override
+  String get drillTraitPhilidor => 'फ़िलिडोर स्थिति';
+
+  @override
+  String get drillTraitLucena => 'लुसेना स्थिति';
+
+  @override
+  String get drillPawnsFlank => 'पार्श्व प्यादे';
+
+  @override
+  String get drillPawnsNoFlank => 'पार्श्व प्यादे नहीं';
+
+  @override
+  String get drillPawnsBalanced => 'बराबर प्यादे';
+
+  @override
+  String get drillPawnsMajority => 'प्यादा बहुमत';
+
+  @override
+  String get drillPawnsMinority => 'प्यादा अल्पसंख्या';
 }

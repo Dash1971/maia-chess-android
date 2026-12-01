@@ -2203,5 +2203,438 @@
   },
   "@analysisSaveFailed": {
     "description": "Completed computer analysis could not be saved into the PGN; the existing saved game is preserved."
+  },
+  "drills": "Drills",
+  "@drills": {
+    "description": "Home button and screen title for opening and endgame drills against Maia."
+  },
+  "drillSettings": "Drill settings",
+  "@drillSettings": {
+    "description": "Drills setup: card title for settings applied to newly added drills."
+  },
+  "drillSettingsHelp": "Applied to drills you add next. Tap a selected drill to change it.",
+  "@drillSettingsHelp": {
+    "description": "Drills setup: explains that settings apply to drills added next and that a queued drill can be tapped to edit it."
+  },
+  "drillMovesValue": "Moves per drill: {moves}",
+  "@drillMovesValue": {
+    "description": "Drill setting label: number of the player's own moves before a drill ends.",
+    "placeholders": {
+      "moves": {
+        "type": "String"
+      }
+    }
+  },
+  "drillMovesUnlimited": "Moves per drill: until the game ends",
+  "@drillMovesUnlimited": {
+    "description": "Drill setting label when the drill continues until the game ends."
+  },
+  "drillMovesCompact": "Moves: {moves}",
+  "@drillMovesCompact": {
+    "description": "Compact drill summary: number of the player's moves.",
+    "placeholders": {
+      "moves": {
+        "type": "String"
+      }
+    }
+  },
+  "drillMovesCompactUnlimited": "Moves: until the end",
+  "@drillMovesCompactUnlimited": {
+    "description": "Compact drill summary when the drill continues until the game ends."
+  },
+  "drillPositionsValue": "Positions: {count}",
+  "@drillPositionsValue": {
+    "description": "Endgame drill setting: how many random positions to play.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "drillPositionsCompact": "{count} positions",
+  "@drillPositionsCompact": {
+    "description": "Compact endgame drill summary: number of positions.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "drillSelectedCount": "Selected drills: {count}",
+  "@drillSelectedCount": {
+    "description": "Drills setup: title of the list of selected drills, with the count.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "drillQueueEmpty": "Add openings, endgames or a custom position below.",
+  "@drillQueueEmpty": {
+    "description": "Drills setup: shown when no drill is selected yet."
+  },
+  "drillQueueFull": "You can select up to {count} drills.",
+  "@drillQueueFull": {
+    "description": "Snackbar when the drill list reached its maximum size.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "drillClearAll": "Clear all",
+  "@drillClearAll": {
+    "description": "Drills setup: button removing every selected drill."
+  },
+  "drillStart": "Start drills ({count})",
+  "@drillStart": {
+    "description": "Drills setup: main button starting the selected drills.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "drillOpenings": "Openings",
+  "@drillOpenings": {
+    "description": "Drills setup: tab listing opening drills."
+  },
+  "drillEndgames": "Endgames",
+  "@drillEndgames": {
+    "description": "Drills setup: tab listing endgame drills."
+  },
+  "drillCustom": "Custom",
+  "@drillCustom": {
+    "description": "Drills setup: tab for a user-supplied PGN or FEN position."
+  },
+  "drillSearchOpenings": "Search openings",
+  "@drillSearchOpenings": {
+    "description": "Drills setup: search field hint for openings."
+  },
+  "drillLineCount": "Lines: {count}",
+  "@drillLineCount": {
+    "description": "Drills setup: number of playable lines (main line and variations) in an opening.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "drillMainLine": "Main line",
+  "@drillMainLine": {
+    "description": "Drills setup: an opening's main line, as opposed to a named variation."
+  },
+  "drillAllPositions": "All positions",
+  "@drillAllPositions": {
+    "description": "Endgame drills: practise every motif in a category."
+  },
+  "drillPositionTypes": "Position types",
+  "@drillPositionTypes": {
+    "description": "Endgame drill dialog: label above the pawn-structure filters."
+  },
+  "drillAdd": "Add",
+  "@drillAdd": {
+    "description": "Button adding a drill to the selection."
+  },
+  "drillCustomHelp": "Paste a PGN or FEN, or set up a position on the board. The drill starts after the last move.",
+  "@drillCustomHelp": {
+    "description": "Custom drill entry help text."
+  },
+  "drillCustomInput": "PGN or FEN",
+  "@drillCustomInput": {
+    "description": "Custom drill text field label."
+  },
+  "drillCustomInvalid": "Could not read a playable position from this PGN or FEN.",
+  "@drillCustomInvalid": {
+    "description": "Custom drill error when the text is not a playable PGN or FEN."
+  },
+  "drillCustomPosition": "Custom position",
+  "@drillCustomPosition": {
+    "description": "Title of a drill from a user-supplied PGN or FEN."
+  },
+  "drillSideToMove": "Side to move",
+  "@drillSideToMove": {
+    "description": "Endgame drill summary: the player takes the side to move."
+  },
+  "drillPresets": "Presets",
+  "@drillPresets": {
+    "description": "Drills setup: saved drill selections."
+  },
+  "drillSavePreset": "Save as preset",
+  "@drillSavePreset": {
+    "description": "Drills setup: save the current selection as a named preset."
+  },
+  "drillPresetName": "Preset name",
+  "@drillPresetName": {
+    "description": "Preset name text field label."
+  },
+  "drillNoPresets": "No saved presets",
+  "@drillNoPresets": {
+    "description": "Presets sheet when no preset is saved."
+  },
+  "drillSave": "Save",
+  "@drillSave": {
+    "description": "Button saving a preset."
+  },
+  "drillHistory": "Drill history",
+  "@drillHistory": {
+    "description": "Screen and button title for completed drills."
+  },
+  "drillHistoryEmpty": "Completed drills appear here.",
+  "@drillHistoryEmpty": {
+    "description": "Drill history when nothing has been completed."
+  },
+  "drillClearHistory": "Clear history",
+  "@drillClearHistory": {
+    "description": "Button deleting the drill history."
+  },
+  "drillLoadFailed": "Could not load drills.",
+  "@drillLoadFailed": {
+    "description": "Shown when the bundled drill data cannot be loaded."
+  },
+  "drillNoPlayable": "None of these drills could be started.",
+  "@drillNoPlayable": {
+    "description": "Shown when none of the selected drills can start."
+  },
+  "drillProgress": "Drill {current} of {total}",
+  "@drillProgress": {
+    "description": "Drill screen title: position in the drill session.",
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "drillPlayingAs": "Playing {side} against Maia {rating}",
+  "@drillPlayingAs": {
+    "description": "Drill screen: the player's colour and Maia's rating.",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      },
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "drillPlayerMovesValue": "Your moves: {played}/{target}",
+  "@drillPlayerMovesValue": {
+    "description": "Drill screen: the player's moves so far and the target.",
+    "placeholders": {
+      "played": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "drillPlayerMovesUnlimited": "Your moves: {played}",
+  "@drillPlayerMovesUnlimited": {
+    "description": "Drill screen: the player's moves so far when there is no target.",
+    "placeholders": {
+      "played": {
+        "type": "String"
+      }
+    }
+  },
+  "drillRestart": "Restart drill",
+  "@drillRestart": {
+    "description": "Drill screen: restart the current drill from its starting position."
+  },
+  "drillEnd": "End drill",
+  "@drillEnd": {
+    "description": "Drill screen: end the current drill now."
+  },
+  "drillEndTarget": "Move target reached.",
+  "@drillEndTarget": {
+    "description": "Drill end reason: the player reached the move target."
+  },
+  "drillEndStalemate": "Draw by stalemate.",
+  "@drillEndStalemate": {
+    "description": "Drill end reason: stalemate."
+  },
+  "drillEndRepetition": "Draw by threefold repetition.",
+  "@drillEndRepetition": {
+    "description": "Drill end reason: threefold repetition."
+  },
+  "drillEndInsufficientMaterial": "Draw by insufficient material.",
+  "@drillEndInsufficientMaterial": {
+    "description": "Drill end reason: insufficient material."
+  },
+  "drillEndFiftyMoves": "Draw by the 50-move rule.",
+  "@drillEndFiftyMoves": {
+    "description": "Drill end reason: fifty-move rule."
+  },
+  "drillEndManual": "Drill ended.",
+  "@drillEndManual": {
+    "description": "Drill end reason: the player ended the drill."
+  },
+  "drillComplete": "Drill complete",
+  "@drillComplete": {
+    "description": "Drill screen: card title after a drill ends."
+  },
+  "drillKeepPlaying": "Keep playing",
+  "@drillKeepPlaying": {
+    "description": "Drill screen: continue a drill after reaching the move target."
+  },
+  "drillViewReport": "View report",
+  "@drillViewReport": {
+    "description": "Drill screen: open the analysis report of the finished drill."
+  },
+  "drillNext": "Next drill",
+  "@drillNext": {
+    "description": "Drill screen: go to the next drill."
+  },
+  "drillFinish": "Finish",
+  "@drillFinish": {
+    "description": "Drill screen: finish the session after the last drill."
+  },
+  "drillSessionComplete": "Drills complete",
+  "@drillSessionComplete": {
+    "description": "Summary screen title after all drills."
+  },
+  "drillCompletedCount": "Completed drills: {count}",
+  "@drillCompletedCount": {
+    "description": "Summary screen: number of drills completed.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "drillReport": "Drill report",
+  "@drillReport": {
+    "description": "Drill report screen title."
+  },
+  "drillYourAccuracy": "Your accuracy",
+  "@drillYourAccuracy": {
+    "description": "Drill report: label above the player's accuracy."
+  },
+  "drillEstimatedRating": "Estimated rating",
+  "@drillEstimatedRating": {
+    "description": "Drill report: card title for the Maia rating that best matches the player's moves."
+  },
+  "drillEstimatedRatingValue": "Your moves best matched Maia {rating}",
+  "@drillEstimatedRatingValue": {
+    "description": "Drill report: the Maia rating whose predictions best match the player's moves.",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "drillEstimatedRatingShort": "Estimated rating: {rating}",
+  "@drillEstimatedRatingShort": {
+    "description": "History and summary: compact estimated rating.",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "drillEstimatingRating": "Estimating rating… {completed}/{total}",
+  "@drillEstimatingRating": {
+    "description": "Drill report: progress while scoring moves under each Maia rating.",
+    "placeholders": {
+      "completed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "drillRatingUnavailable": "A rating estimate is not available for this drill.",
+  "@drillRatingUnavailable": {
+    "description": "Drill report: rating estimate could not be computed."
+  },
+  "drillRatingHelp": "Each bar shows how likely Maia at that rating was to play your moves. Short drills give rough estimates.",
+  "@drillRatingHelp": {
+    "description": "Drill report: explains the estimate is a rough guide from few moves."
+  },
+  "drillKeyMoments": "Key moments",
+  "@drillKeyMoments": {
+    "description": "Drill report: list of the player's inaccurate moves."
+  },
+  "drillNoMistakes": "No inaccuracies, mistakes or blunders in your moves.",
+  "@drillNoMistakes": {
+    "description": "Drill report: no dubious moves, mistakes or blunders by the player."
+  },
+  "drillBestMove": "Best: {move}",
+  "@drillBestMove": {
+    "description": "Drill report: the engine's best move in that position, in SAN.",
+    "placeholders": {
+      "move": {
+        "type": "String"
+      }
+    }
+  },
+  "drillQueenEndgames": "Queen endgames",
+  "@drillQueenEndgames": {
+    "description": "Endgame category."
+  },
+  "drillRookEndgames": "Rook endgames",
+  "@drillRookEndgames": {
+    "description": "Endgame category."
+  },
+  "drillBishopEndgames": "Bishop endgames",
+  "@drillBishopEndgames": {
+    "description": "Endgame category."
+  },
+  "drillKnightEndgames": "Knight endgames",
+  "@drillKnightEndgames": {
+    "description": "Endgame category."
+  },
+  "drillPawnEndgames": "King and pawn endgames",
+  "@drillPawnEndgames": {
+    "description": "Endgame category: only kings and pawns."
+  },
+  "drillTraitMultiPawns": "Several pawns each",
+  "@drillTraitMultiPawns": {
+    "description": "Endgame position type: both sides have several pawns."
+  },
+  "drillTraitNoPawns": "No pawns",
+  "@drillTraitNoPawns": {
+    "description": "Endgame position type: no pawns on the board."
+  },
+  "drillTraitOnePawnEach": "One pawn each",
+  "@drillTraitOnePawnEach": {
+    "description": "Endgame position type: each side has one pawn."
+  },
+  "drillTraitOnePawnTotal": "One pawn in total",
+  "@drillTraitOnePawnTotal": {
+    "description": "Endgame position type: one pawn on the whole board."
+  },
+  "drillTraitPhilidor": "Philidor position",
+  "@drillTraitPhilidor": {
+    "description": "Rook endgame type: the Philidor position (defensive technique)."
+  },
+  "drillTraitLucena": "Lucena position",
+  "@drillTraitLucena": {
+    "description": "Rook endgame type: the Lucena position (winning technique)."
+  },
+  "drillPawnsFlank": "Flank pawns",
+  "@drillPawnsFlank": {
+    "description": "King and pawn endgame motif from the dataset key 'flank'."
+  },
+  "drillPawnsNoFlank": "No flank pawns",
+  "@drillPawnsNoFlank": {
+    "description": "King and pawn endgame motif from the dataset key 'noflank'."
+  },
+  "drillPawnsBalanced": "Equal pawns",
+  "@drillPawnsBalanced": {
+    "description": "King and pawn endgame motif: equal numbers of pawns."
+  },
+  "drillPawnsMajority": "Pawn majority",
+  "@drillPawnsMajority": {
+    "description": "King and pawn endgame motif: the side to move has more pawns."
+  },
+  "drillPawnsMinority": "Pawn minority",
+  "@drillPawnsMinority": {
+    "description": "King and pawn endgame motif: the side to move has fewer pawns."
   }
 }

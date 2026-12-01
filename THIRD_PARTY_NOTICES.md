@@ -157,6 +157,26 @@ game-tree operations.
 `assets/openings/lichess_openings.tsv` is generated from the project's ECO
 A–E source files. The bundled CC0 legal text is retained beside the dataset.
 
+## Maia Platform drill data and drill design
+
+- Project: <https://github.com/CSSLab/maia-platform-frontend>
+- Pinned source commit: `bf09f63a8b61ca9f0a28c9f7fe5b0718cb96b660`
+- Relevant source: `src/constants/maia_openings_expanded.json`,
+  `src/constants/endgames.json`, `src/lib/endgames.ts` and
+  `src/hooks/useOpeningDrillController/useOpeningDrillController.ts`
+- Copyright: CSSLab and Maia Platform contributors
+- Licence: GNU General Public License v3.0
+
+`assets/drills/maia_openings.json` and `assets/drills/maia_endgames.json` are
+copied from the linked source. One change was made: the Archangel Defense line
+read `6. Bb3 Bfb7`, which is not a legal move, and now reads `6. Bb3 Bb7`.
+Mobile Maia derives every drill position by replaying each line's PGN and does
+not use the dataset's stored FENs. Endgame positions are played with clocks,
+castling and en-passant fields reset, and positions the app cannot play are
+skipped. The drill flow (move target, completion and the rating estimate from
+the mean log-probability of the player's moves under each Maia rating) follows
+the linked drill controller, reimplemented in Dart for offline play.
+
 ## ONNX Runtime
 
 - Project: <https://github.com/microsoft/onnxruntime>

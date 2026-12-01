@@ -1592,4 +1592,292 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get analysisSaveFailed => '解析を保存できませんでした。対局は変更されていません。';
+
+  @override
+  String get drills => 'ドリル';
+
+  @override
+  String get drillSettings => 'ドリルの設定';
+
+  @override
+  String get drillSettingsHelp => '次に追加するドリルに適用されます。選択済みのドリルをタップすると変更できます。';
+
+  @override
+  String drillMovesValue(String moves) {
+    return '1回のドリルの手数：$moves';
+  }
+
+  @override
+  String get drillMovesUnlimited => '1回のドリルの手数：対局終了まで';
+
+  @override
+  String drillMovesCompact(String moves) {
+    return '手数：$moves';
+  }
+
+  @override
+  String get drillMovesCompactUnlimited => '手数：終局まで';
+
+  @override
+  String drillPositionsValue(String count) {
+    return '局面数：$count';
+  }
+
+  @override
+  String drillPositionsCompact(String count) {
+    return '$count局面';
+  }
+
+  @override
+  String drillSelectedCount(String count) {
+    return '選択したドリル：$count';
+  }
+
+  @override
+  String get drillQueueEmpty => '下からオープニング、終盤、または任意の局面を追加してください。';
+
+  @override
+  String drillQueueFull(String count) {
+    return '選択できるドリルは最大$count件です。';
+  }
+
+  @override
+  String get drillClearAll => 'すべて消去';
+
+  @override
+  String drillStart(String count) {
+    return 'ドリルを開始（$count）';
+  }
+
+  @override
+  String get drillOpenings => 'オープニング';
+
+  @override
+  String get drillEndgames => '終盤';
+
+  @override
+  String get drillCustom => 'カスタム';
+
+  @override
+  String get drillSearchOpenings => 'オープニングを検索';
+
+  @override
+  String drillLineCount(String count) {
+    return 'ライン数：$count';
+  }
+
+  @override
+  String get drillMainLine => '本線';
+
+  @override
+  String get drillAllPositions => 'すべての局面';
+
+  @override
+  String get drillPositionTypes => '局面の種類';
+
+  @override
+  String get drillAdd => '追加';
+
+  @override
+  String get drillCustomHelp =>
+      'PGNまたはFENを貼り付けるか、盤面で局面を作成してください。ドリルは最後の指し手の後から始まります。';
+
+  @override
+  String get drillCustomInput => 'PGNまたはFEN';
+
+  @override
+  String get drillCustomInvalid => 'このPGNまたはFENから対局可能な局面を読み込めませんでした。';
+
+  @override
+  String get drillCustomPosition => 'カスタム局面';
+
+  @override
+  String get drillSideToMove => '手番側';
+
+  @override
+  String get drillPresets => 'プリセット';
+
+  @override
+  String get drillSavePreset => 'プリセットとして保存';
+
+  @override
+  String get drillPresetName => 'プリセット名';
+
+  @override
+  String get drillNoPresets => '保存済みのプリセットはありません';
+
+  @override
+  String get drillSave => '保存';
+
+  @override
+  String get drillHistory => 'ドリル履歴';
+
+  @override
+  String get drillHistoryEmpty => '完了したドリルがここに表示されます。';
+
+  @override
+  String get drillClearHistory => '履歴を消去';
+
+  @override
+  String get drillLoadFailed => 'ドリルを読み込めませんでした。';
+
+  @override
+  String get drillNoPlayable => '開始できるドリルがありませんでした。';
+
+  @override
+  String drillProgress(String current, String total) {
+    return 'ドリル $current/$total';
+  }
+
+  @override
+  String drillPlayingAs(String side, String rating) {
+    return '$sideでMaia $ratingと対局中';
+  }
+
+  @override
+  String drillPlayerMovesValue(String played, String target) {
+    return 'あなたの手数：$played/$target';
+  }
+
+  @override
+  String drillPlayerMovesUnlimited(String played) {
+    return 'あなたの手数：$played';
+  }
+
+  @override
+  String get drillRestart => 'ドリルをやり直す';
+
+  @override
+  String get drillEnd => 'ドリルを終了';
+
+  @override
+  String get drillEndTarget => '目標の手数に達しました。';
+
+  @override
+  String get drillEndStalemate => 'ステイルメイトによるドローです。';
+
+  @override
+  String get drillEndRepetition => '三回同一局面によるドローです。';
+
+  @override
+  String get drillEndInsufficientMaterial => '駒不足によるドローです。';
+
+  @override
+  String get drillEndFiftyMoves => '50手ルールによるドローです。';
+
+  @override
+  String get drillEndManual => 'ドリルを終了しました。';
+
+  @override
+  String get drillComplete => 'ドリル完了';
+
+  @override
+  String get drillKeepPlaying => '続けて指す';
+
+  @override
+  String get drillViewReport => 'レポートを見る';
+
+  @override
+  String get drillNext => '次のドリル';
+
+  @override
+  String get drillFinish => '終了';
+
+  @override
+  String get drillSessionComplete => 'ドリル完了';
+
+  @override
+  String drillCompletedCount(String count) {
+    return '完了したドリル：$count';
+  }
+
+  @override
+  String get drillReport => 'ドリルレポート';
+
+  @override
+  String get drillYourAccuracy => 'あなたの正確度';
+
+  @override
+  String get drillEstimatedRating => '推定レーティング';
+
+  @override
+  String drillEstimatedRatingValue(String rating) {
+    return 'あなたの指し手に最も近いのはMaia $ratingです';
+  }
+
+  @override
+  String drillEstimatedRatingShort(String rating) {
+    return '推定レーティング：$rating';
+  }
+
+  @override
+  String drillEstimatingRating(String completed, String total) {
+    return 'レーティングを推定中… $completed/$total';
+  }
+
+  @override
+  String get drillRatingUnavailable => 'このドリルではレーティングを推定できません。';
+
+  @override
+  String get drillRatingHelp =>
+      '各バーは、そのレーティングのMaiaがあなたの指し手を選ぶ可能性を示します。短いドリルでは大まかな推定になります。';
+
+  @override
+  String get drillKeyMoments => '重要な場面';
+
+  @override
+  String get drillNoMistakes => 'あなたの指し手に疑問手・悪手・大悪手はありません。';
+
+  @override
+  String drillBestMove(String move) {
+    return '最善手：$move';
+  }
+
+  @override
+  String get drillQueenEndgames => 'クイーン終盤';
+
+  @override
+  String get drillRookEndgames => 'ルーク終盤';
+
+  @override
+  String get drillBishopEndgames => 'ビショップ終盤';
+
+  @override
+  String get drillKnightEndgames => 'ナイト終盤';
+
+  @override
+  String get drillPawnEndgames => 'キングとポーンの終盤';
+
+  @override
+  String get drillTraitMultiPawns => '双方に複数のポーン';
+
+  @override
+  String get drillTraitNoPawns => 'ポーンなし';
+
+  @override
+  String get drillTraitOnePawnEach => '双方に1ポーン';
+
+  @override
+  String get drillTraitOnePawnTotal => 'ポーンは盤上に1つ';
+
+  @override
+  String get drillTraitPhilidor => 'フィリドールの局面';
+
+  @override
+  String get drillTraitLucena => 'ルセナの局面';
+
+  @override
+  String get drillPawnsFlank => '翼のポーン';
+
+  @override
+  String get drillPawnsNoFlank => '翼のポーンなし';
+
+  @override
+  String get drillPawnsBalanced => 'ポーン同数';
+
+  @override
+  String get drillPawnsMajority => 'ポーンの数的優位';
+
+  @override
+  String get drillPawnsMinority => 'ポーンの数的劣位';
 }

@@ -1756,4 +1756,297 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get analysisSaveFailed =>
       'Не удалось сохранить анализ. Партия не изменена.';
+
+  @override
+  String get drills => 'Тренировки';
+
+  @override
+  String get drillSettings => 'Настройки тренировки';
+
+  @override
+  String get drillSettingsHelp =>
+      'Применяется к тренировкам, которые вы добавите дальше. Нажмите на выбранную тренировку, чтобы изменить её.';
+
+  @override
+  String drillMovesValue(String moves) {
+    return 'Ходов в тренировке: $moves';
+  }
+
+  @override
+  String get drillMovesUnlimited => 'Ходов в тренировке: до конца партии';
+
+  @override
+  String drillMovesCompact(String moves) {
+    return 'Ходов: $moves';
+  }
+
+  @override
+  String get drillMovesCompactUnlimited => 'Ходов: до конца';
+
+  @override
+  String drillPositionsValue(String count) {
+    return 'Позиций: $count';
+  }
+
+  @override
+  String drillPositionsCompact(String count) {
+    return 'позиций: $count';
+  }
+
+  @override
+  String drillSelectedCount(String count) {
+    return 'Выбрано тренировок: $count';
+  }
+
+  @override
+  String get drillQueueEmpty =>
+      'Добавьте ниже дебюты, эндшпили или свою позицию.';
+
+  @override
+  String drillQueueFull(String count) {
+    return 'Можно выбрать не больше $count тренировок.';
+  }
+
+  @override
+  String get drillClearAll => 'Очистить всё';
+
+  @override
+  String drillStart(String count) {
+    return 'Начать тренировку ($count)';
+  }
+
+  @override
+  String get drillOpenings => 'Дебюты';
+
+  @override
+  String get drillEndgames => 'Эндшпили';
+
+  @override
+  String get drillCustom => 'Своя';
+
+  @override
+  String get drillSearchOpenings => 'Поиск дебютов';
+
+  @override
+  String drillLineCount(String count) {
+    return 'Вариантов: $count';
+  }
+
+  @override
+  String get drillMainLine => 'Главный вариант';
+
+  @override
+  String get drillAllPositions => 'Все позиции';
+
+  @override
+  String get drillPositionTypes => 'Типы позиций';
+
+  @override
+  String get drillAdd => 'Добавить';
+
+  @override
+  String get drillCustomHelp =>
+      'Вставьте PGN или FEN либо расставьте позицию на доске. Тренировка начнётся после последнего хода.';
+
+  @override
+  String get drillCustomInput => 'PGN или FEN';
+
+  @override
+  String get drillCustomInvalid =>
+      'Не удалось получить из этого PGN или FEN позицию для игры.';
+
+  @override
+  String get drillCustomPosition => 'Своя позиция';
+
+  @override
+  String get drillSideToMove => 'Сторона, чей ход';
+
+  @override
+  String get drillPresets => 'Наборы';
+
+  @override
+  String get drillSavePreset => 'Сохранить как набор';
+
+  @override
+  String get drillPresetName => 'Название набора';
+
+  @override
+  String get drillNoPresets => 'Нет сохранённых наборов';
+
+  @override
+  String get drillSave => 'Сохранить';
+
+  @override
+  String get drillHistory => 'История тренировок';
+
+  @override
+  String get drillHistoryEmpty => 'Здесь появятся завершённые тренировки.';
+
+  @override
+  String get drillClearHistory => 'Очистить историю';
+
+  @override
+  String get drillLoadFailed => 'Не удалось загрузить тренировки.';
+
+  @override
+  String get drillNoPlayable => 'Ни одну из этих тренировок не удалось начать.';
+
+  @override
+  String drillProgress(String current, String total) {
+    return 'Тренировка $current из $total';
+  }
+
+  @override
+  String drillPlayingAs(String side, String rating) {
+    return 'Вы играете за $side против Maia $rating';
+  }
+
+  @override
+  String drillPlayerMovesValue(String played, String target) {
+    return 'Ваши ходы: $played/$target';
+  }
+
+  @override
+  String drillPlayerMovesUnlimited(String played) {
+    return 'Ваши ходы: $played';
+  }
+
+  @override
+  String get drillRestart => 'Начать тренировку заново';
+
+  @override
+  String get drillEnd => 'Завершить тренировку';
+
+  @override
+  String get drillEndTarget => 'Цель по ходам достигнута.';
+
+  @override
+  String get drillEndStalemate => 'Ничья: пат.';
+
+  @override
+  String get drillEndRepetition => 'Ничья: троекратное повторение.';
+
+  @override
+  String get drillEndInsufficientMaterial => 'Ничья: недостаточно материала.';
+
+  @override
+  String get drillEndFiftyMoves => 'Ничья по правилу 50 ходов.';
+
+  @override
+  String get drillEndManual => 'Тренировка завершена.';
+
+  @override
+  String get drillComplete => 'Тренировка окончена';
+
+  @override
+  String get drillKeepPlaying => 'Играть дальше';
+
+  @override
+  String get drillViewReport => 'Открыть отчёт';
+
+  @override
+  String get drillNext => 'Следующая тренировка';
+
+  @override
+  String get drillFinish => 'Завершить';
+
+  @override
+  String get drillSessionComplete => 'Тренировки окончены';
+
+  @override
+  String drillCompletedCount(String count) {
+    return 'Завершено тренировок: $count';
+  }
+
+  @override
+  String get drillReport => 'Отчёт о тренировке';
+
+  @override
+  String get drillYourAccuracy => 'Ваша точность';
+
+  @override
+  String get drillEstimatedRating => 'Оценка рейтинга';
+
+  @override
+  String drillEstimatedRatingValue(String rating) {
+    return 'Ваши ходы ближе всего к Maia $rating';
+  }
+
+  @override
+  String drillEstimatedRatingShort(String rating) {
+    return 'Оценка рейтинга: $rating';
+  }
+
+  @override
+  String drillEstimatingRating(String completed, String total) {
+    return 'Оцениваем рейтинг… $completed/$total';
+  }
+
+  @override
+  String get drillRatingUnavailable =>
+      'Для этой тренировки оценка рейтинга недоступна.';
+
+  @override
+  String get drillRatingHelp =>
+      'Каждый столбец показывает, насколько вероятно Maia с этим рейтингом сыграла бы ваши ходы. Короткие тренировки дают лишь грубую оценку.';
+
+  @override
+  String get drillKeyMoments => 'Ключевые моменты';
+
+  @override
+  String get drillNoMistakes =>
+      'В ваших ходах нет неточностей, ошибок и зевков.';
+
+  @override
+  String drillBestMove(String move) {
+    return 'Лучший ход: $move';
+  }
+
+  @override
+  String get drillQueenEndgames => 'Ферзевые эндшпили';
+
+  @override
+  String get drillRookEndgames => 'Ладейные эндшпили';
+
+  @override
+  String get drillBishopEndgames => 'Слоновые эндшпили';
+
+  @override
+  String get drillKnightEndgames => 'Коневые эндшпили';
+
+  @override
+  String get drillPawnEndgames => 'Пешечные эндшпили';
+
+  @override
+  String get drillTraitMultiPawns => 'По несколько пешек';
+
+  @override
+  String get drillTraitNoPawns => 'Без пешек';
+
+  @override
+  String get drillTraitOnePawnEach => 'По одной пешке';
+
+  @override
+  String get drillTraitOnePawnTotal => 'Одна пешка на доске';
+
+  @override
+  String get drillTraitPhilidor => 'Позиция Филидора';
+
+  @override
+  String get drillTraitLucena => 'Позиция Лусены';
+
+  @override
+  String get drillPawnsFlank => 'Фланговые пешки';
+
+  @override
+  String get drillPawnsNoFlank => 'Без фланговых пешек';
+
+  @override
+  String get drillPawnsBalanced => 'Равное число пешек';
+
+  @override
+  String get drillPawnsMajority => 'Пешечное большинство';
+
+  @override
+  String get drillPawnsMinority => 'Пешечное меньшинство';
 }

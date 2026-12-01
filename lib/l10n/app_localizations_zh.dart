@@ -1572,4 +1572,290 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get analysisSaveFailed => '无法保存分析。对局未更改。';
+
+  @override
+  String get drills => '训练';
+
+  @override
+  String get drillSettings => '训练设置';
+
+  @override
+  String get drillSettingsHelp => '应用于接下来添加的训练。点按已选训练可修改。';
+
+  @override
+  String drillMovesValue(String moves) {
+    return '每次训练的着数：$moves';
+  }
+
+  @override
+  String get drillMovesUnlimited => '每次训练的着数：直到对局结束';
+
+  @override
+  String drillMovesCompact(String moves) {
+    return '着数：$moves';
+  }
+
+  @override
+  String get drillMovesCompactUnlimited => '着数：直到结束';
+
+  @override
+  String drillPositionsValue(String count) {
+    return '局面数：$count';
+  }
+
+  @override
+  String drillPositionsCompact(String count) {
+    return '$count 个局面';
+  }
+
+  @override
+  String drillSelectedCount(String count) {
+    return '已选训练：$count';
+  }
+
+  @override
+  String get drillQueueEmpty => '请在下方添加开局、残局或自定义局面。';
+
+  @override
+  String drillQueueFull(String count) {
+    return '最多可选择 $count 个训练。';
+  }
+
+  @override
+  String get drillClearAll => '全部清除';
+
+  @override
+  String drillStart(String count) {
+    return '开始训练（$count）';
+  }
+
+  @override
+  String get drillOpenings => '开局';
+
+  @override
+  String get drillEndgames => '残局';
+
+  @override
+  String get drillCustom => '自定义';
+
+  @override
+  String get drillSearchOpenings => '搜索开局';
+
+  @override
+  String drillLineCount(String count) {
+    return '变例数：$count';
+  }
+
+  @override
+  String get drillMainLine => '主线';
+
+  @override
+  String get drillAllPositions => '全部局面';
+
+  @override
+  String get drillPositionTypes => '局面类型';
+
+  @override
+  String get drillAdd => '添加';
+
+  @override
+  String get drillCustomHelp => '粘贴 PGN 或 FEN，或在棋盘上摆出局面。训练从最后一步之后开始。';
+
+  @override
+  String get drillCustomInput => 'PGN 或 FEN';
+
+  @override
+  String get drillCustomInvalid => '无法从此 PGN 或 FEN 读取可对弈的局面。';
+
+  @override
+  String get drillCustomPosition => '自定义局面';
+
+  @override
+  String get drillSideToMove => '行棋方';
+
+  @override
+  String get drillPresets => '预设';
+
+  @override
+  String get drillSavePreset => '另存为预设';
+
+  @override
+  String get drillPresetName => '预设名称';
+
+  @override
+  String get drillNoPresets => '没有已保存的预设';
+
+  @override
+  String get drillSave => '保存';
+
+  @override
+  String get drillHistory => '训练记录';
+
+  @override
+  String get drillHistoryEmpty => '完成的训练会显示在这里。';
+
+  @override
+  String get drillClearHistory => '清除记录';
+
+  @override
+  String get drillLoadFailed => '无法加载训练。';
+
+  @override
+  String get drillNoPlayable => '这些训练都无法开始。';
+
+  @override
+  String drillProgress(String current, String total) {
+    return '训练 $current/$total';
+  }
+
+  @override
+  String drillPlayingAs(String side, String rating) {
+    return '执$side对阵 Maia $rating';
+  }
+
+  @override
+  String drillPlayerMovesValue(String played, String target) {
+    return '你的着数：$played/$target';
+  }
+
+  @override
+  String drillPlayerMovesUnlimited(String played) {
+    return '你的着数：$played';
+  }
+
+  @override
+  String get drillRestart => '重新开始训练';
+
+  @override
+  String get drillEnd => '结束训练';
+
+  @override
+  String get drillEndTarget => '已达到目标着数。';
+
+  @override
+  String get drillEndStalemate => '逼和。';
+
+  @override
+  String get drillEndRepetition => '三次重复局面，和棋。';
+
+  @override
+  String get drillEndInsufficientMaterial => '子力不足，和棋。';
+
+  @override
+  String get drillEndFiftyMoves => '五十回合规则，和棋。';
+
+  @override
+  String get drillEndManual => '训练已结束。';
+
+  @override
+  String get drillComplete => '训练完成';
+
+  @override
+  String get drillKeepPlaying => '继续下棋';
+
+  @override
+  String get drillViewReport => '查看报告';
+
+  @override
+  String get drillNext => '下一个训练';
+
+  @override
+  String get drillFinish => '完成';
+
+  @override
+  String get drillSessionComplete => '训练全部完成';
+
+  @override
+  String drillCompletedCount(String count) {
+    return '完成的训练：$count';
+  }
+
+  @override
+  String get drillReport => '训练报告';
+
+  @override
+  String get drillYourAccuracy => '你的准确度';
+
+  @override
+  String get drillEstimatedRating => '估计等级分';
+
+  @override
+  String drillEstimatedRatingValue(String rating) {
+    return '你的着法最接近 Maia $rating';
+  }
+
+  @override
+  String drillEstimatedRatingShort(String rating) {
+    return '估计等级分：$rating';
+  }
+
+  @override
+  String drillEstimatingRating(String completed, String total) {
+    return '正在估计等级分… $completed/$total';
+  }
+
+  @override
+  String get drillRatingUnavailable => '此训练无法估计等级分。';
+
+  @override
+  String get drillRatingHelp => '每个柱表示该等级分的 Maia 下出你着法的可能性。短训练只能给出粗略估计。';
+
+  @override
+  String get drillKeyMoments => '关键时刻';
+
+  @override
+  String get drillNoMistakes => '你的着法中没有疑问着、错着或漏着。';
+
+  @override
+  String drillBestMove(String move) {
+    return '最佳着法：$move';
+  }
+
+  @override
+  String get drillQueenEndgames => '后残局';
+
+  @override
+  String get drillRookEndgames => '车残局';
+
+  @override
+  String get drillBishopEndgames => '象残局';
+
+  @override
+  String get drillKnightEndgames => '马残局';
+
+  @override
+  String get drillPawnEndgames => '王兵残局';
+
+  @override
+  String get drillTraitMultiPawns => '双方各有多个兵';
+
+  @override
+  String get drillTraitNoPawns => '无兵';
+
+  @override
+  String get drillTraitOnePawnEach => '双方各一个兵';
+
+  @override
+  String get drillTraitOnePawnTotal => '全盘只有一个兵';
+
+  @override
+  String get drillTraitPhilidor => '菲利多尔局面';
+
+  @override
+  String get drillTraitLucena => '卢塞纳局面';
+
+  @override
+  String get drillPawnsFlank => '侧翼兵';
+
+  @override
+  String get drillPawnsNoFlank => '无侧翼兵';
+
+  @override
+  String get drillPawnsBalanced => '兵数相等';
+
+  @override
+  String get drillPawnsMajority => '多兵';
+
+  @override
+  String get drillPawnsMinority => '少兵';
 }

@@ -29,6 +29,7 @@ Start with the [app README](../README.md), [User guide](USER_GUIDE.md),
 - [Board preferences](BOARD_PREFERENCES.md)
 - [CI artifact retention](CI_ARTIFACTS.md)
 - [Continue from here on an electronic board](ELECTRONIC_BOARD_CONTINUATION.md)
+- [Opening and endgame drills](DRILLS.md)
 - [Electronic-board testing](ELECTRONIC_BOARD_DEV.md)
 - [Grand Kingdom support and testing](ELECTRONIC_BOARD_GRAND_KINGDOM_26.md)
 - [Native electronic-board protocol evidence](ELECTRONIC_BOARD_NATIVE_PROTOCOL.md)

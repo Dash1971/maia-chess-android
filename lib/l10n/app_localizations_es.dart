@@ -1728,4 +1728,300 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get analysisSaveFailed =>
       'No se pudo guardar el análisis. La partida no ha cambiado.';
+
+  @override
+  String get drills => 'Ejercicios';
+
+  @override
+  String get drillSettings => 'Ajustes del ejercicio';
+
+  @override
+  String get drillSettingsHelp =>
+      'Se aplican a los ejercicios que añadas a continuación. Toca un ejercicio seleccionado para cambiarlo.';
+
+  @override
+  String drillMovesValue(String moves) {
+    return 'Jugadas por ejercicio: $moves';
+  }
+
+  @override
+  String get drillMovesUnlimited =>
+      'Jugadas por ejercicio: hasta el final de la partida';
+
+  @override
+  String drillMovesCompact(String moves) {
+    return 'Jugadas: $moves';
+  }
+
+  @override
+  String get drillMovesCompactUnlimited => 'Jugadas: hasta el final';
+
+  @override
+  String drillPositionsValue(String count) {
+    return 'Posiciones: $count';
+  }
+
+  @override
+  String drillPositionsCompact(String count) {
+    return '$count posiciones';
+  }
+
+  @override
+  String drillSelectedCount(String count) {
+    return 'Ejercicios seleccionados: $count';
+  }
+
+  @override
+  String get drillQueueEmpty =>
+      'Añade aperturas, finales o una posición propia abajo.';
+
+  @override
+  String drillQueueFull(String count) {
+    return 'Puedes seleccionar hasta $count ejercicios.';
+  }
+
+  @override
+  String get drillClearAll => 'Borrar todo';
+
+  @override
+  String drillStart(String count) {
+    return 'Empezar ejercicios ($count)';
+  }
+
+  @override
+  String get drillOpenings => 'Aperturas';
+
+  @override
+  String get drillEndgames => 'Finales';
+
+  @override
+  String get drillCustom => 'Propia';
+
+  @override
+  String get drillSearchOpenings => 'Buscar aperturas';
+
+  @override
+  String drillLineCount(String count) {
+    return 'Líneas: $count';
+  }
+
+  @override
+  String get drillMainLine => 'Línea principal';
+
+  @override
+  String get drillAllPositions => 'Todas las posiciones';
+
+  @override
+  String get drillPositionTypes => 'Tipos de posición';
+
+  @override
+  String get drillAdd => 'Añadir';
+
+  @override
+  String get drillCustomHelp =>
+      'Pega un PGN o FEN, o prepara una posición en el tablero. El ejercicio empieza tras la última jugada.';
+
+  @override
+  String get drillCustomInput => 'PGN o FEN';
+
+  @override
+  String get drillCustomInvalid =>
+      'No se pudo leer una posición jugable de este PGN o FEN.';
+
+  @override
+  String get drillCustomPosition => 'Posición propia';
+
+  @override
+  String get drillSideToMove => 'Bando que mueve';
+
+  @override
+  String get drillPresets => 'Ajustes guardados';
+
+  @override
+  String get drillSavePreset => 'Guardar selección';
+
+  @override
+  String get drillPresetName => 'Nombre';
+
+  @override
+  String get drillNoPresets => 'No hay selecciones guardadas';
+
+  @override
+  String get drillSave => 'Guardar';
+
+  @override
+  String get drillHistory => 'Historial de ejercicios';
+
+  @override
+  String get drillHistoryEmpty => 'Aquí aparecerán los ejercicios terminados.';
+
+  @override
+  String get drillClearHistory => 'Borrar historial';
+
+  @override
+  String get drillLoadFailed => 'No se pudieron cargar los ejercicios.';
+
+  @override
+  String get drillNoPlayable =>
+      'No se pudo empezar ninguno de estos ejercicios.';
+
+  @override
+  String drillProgress(String current, String total) {
+    return 'Ejercicio $current de $total';
+  }
+
+  @override
+  String drillPlayingAs(String side, String rating) {
+    return 'Juegas con $side contra Maia $rating';
+  }
+
+  @override
+  String drillPlayerMovesValue(String played, String target) {
+    return 'Tus jugadas: $played/$target';
+  }
+
+  @override
+  String drillPlayerMovesUnlimited(String played) {
+    return 'Tus jugadas: $played';
+  }
+
+  @override
+  String get drillRestart => 'Reiniciar ejercicio';
+
+  @override
+  String get drillEnd => 'Terminar ejercicio';
+
+  @override
+  String get drillEndTarget => 'Has alcanzado las jugadas objetivo.';
+
+  @override
+  String get drillEndStalemate => 'Tablas por ahogado.';
+
+  @override
+  String get drillEndRepetition => 'Tablas por triple repetición.';
+
+  @override
+  String get drillEndInsufficientMaterial =>
+      'Tablas por material insuficiente.';
+
+  @override
+  String get drillEndFiftyMoves => 'Tablas por la regla de los 50 movimientos.';
+
+  @override
+  String get drillEndManual => 'Ejercicio terminado.';
+
+  @override
+  String get drillComplete => 'Ejercicio completado';
+
+  @override
+  String get drillKeepPlaying => 'Seguir jugando';
+
+  @override
+  String get drillViewReport => 'Ver informe';
+
+  @override
+  String get drillNext => 'Siguiente ejercicio';
+
+  @override
+  String get drillFinish => 'Terminar';
+
+  @override
+  String get drillSessionComplete => 'Ejercicios completados';
+
+  @override
+  String drillCompletedCount(String count) {
+    return 'Ejercicios completados: $count';
+  }
+
+  @override
+  String get drillReport => 'Informe del ejercicio';
+
+  @override
+  String get drillYourAccuracy => 'Tu precisión';
+
+  @override
+  String get drillEstimatedRating => 'Elo estimado';
+
+  @override
+  String drillEstimatedRatingValue(String rating) {
+    return 'Tus jugadas se parecen más a Maia $rating';
+  }
+
+  @override
+  String drillEstimatedRatingShort(String rating) {
+    return 'Elo estimado: $rating';
+  }
+
+  @override
+  String drillEstimatingRating(String completed, String total) {
+    return 'Estimando el Elo… $completed/$total';
+  }
+
+  @override
+  String get drillRatingUnavailable =>
+      'No hay estimación de Elo para este ejercicio.';
+
+  @override
+  String get drillRatingHelp =>
+      'Cada barra muestra la probabilidad de que Maia con ese Elo hiciera tus jugadas. Los ejercicios cortos dan estimaciones aproximadas.';
+
+  @override
+  String get drillKeyMoments => 'Momentos clave';
+
+  @override
+  String get drillNoMistakes =>
+      'Ninguna imprecisión, error ni error grave en tus jugadas.';
+
+  @override
+  String drillBestMove(String move) {
+    return 'Mejor: $move';
+  }
+
+  @override
+  String get drillQueenEndgames => 'Finales de dama';
+
+  @override
+  String get drillRookEndgames => 'Finales de torre';
+
+  @override
+  String get drillBishopEndgames => 'Finales de alfil';
+
+  @override
+  String get drillKnightEndgames => 'Finales de caballo';
+
+  @override
+  String get drillPawnEndgames => 'Finales de peones';
+
+  @override
+  String get drillTraitMultiPawns => 'Varios peones cada uno';
+
+  @override
+  String get drillTraitNoPawns => 'Sin peones';
+
+  @override
+  String get drillTraitOnePawnEach => 'Un peón cada uno';
+
+  @override
+  String get drillTraitOnePawnTotal => 'Un solo peón';
+
+  @override
+  String get drillTraitPhilidor => 'Posición de Philidor';
+
+  @override
+  String get drillTraitLucena => 'Posición de Lucena';
+
+  @override
+  String get drillPawnsFlank => 'Peones en el flanco';
+
+  @override
+  String get drillPawnsNoFlank => 'Sin peones en el flanco';
+
+  @override
+  String get drillPawnsBalanced => 'Peones iguales';
+
+  @override
+  String get drillPawnsMajority => 'Mayoría de peones';
+
+  @override
+  String get drillPawnsMinority => 'Minoría de peones';
 }

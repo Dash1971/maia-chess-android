@@ -1781,6 +1781,13 @@ class _GamePageState extends State<GamePage>
     }
   }
 
+  Future<void> _openDrills() async {
+    if (_startingGame) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const DrillsPage()),
+    );
+  }
+
   Future<void> _openAnalysisBoard({String? initialFen}) async {
     if (_storageBlocked || _startingGame) return;
     try {
@@ -4535,6 +4542,16 @@ class _GamePageState extends State<GamePage>
                                     icon: const Icon(Icons.history),
                                     label: Text(l10n(context).recentGames),
                                   ),
+                                  const SizedBox(height: 12),
+                                  OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      minimumSize: const Size.fromHeight(52),
+                                    ),
+                                    key: const ValueKey('home-drills'),
+                                    onPressed: _openDrills,
+                                    icon: const Icon(Icons.fitness_center),
+                                    label: Text(l10n(context).drills),
+                                  ),
                                   const SizedBox(height: 20),
                                   Align(
                                     alignment: AlignmentDirectional.centerStart,
@@ -5118,6 +5135,16 @@ class _GamePageState extends State<GamePage>
                 onPressed: _showRecentGames,
                 icon: const Icon(Icons.history),
                 label: Text(l10n(context).recentGames),
+              ),
+              SizedBox(height: compact ? 4 : 12),
+              OutlinedButton.icon(
+                key: const ValueKey('home-drills'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                onPressed: _openDrills,
+                icon: const Icon(Icons.fitness_center),
+                label: Text(l10n(context).drills),
               ),
             ],
           ],

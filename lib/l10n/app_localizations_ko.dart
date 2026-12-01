@@ -1598,4 +1598,292 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get analysisSaveFailed => '분석을 저장하지 못했습니다. 대국은 변경되지 않았습니다.';
+
+  @override
+  String get drills => '드릴';
+
+  @override
+  String get drillSettings => '드릴 설정';
+
+  @override
+  String get drillSettingsHelp => '다음에 추가하는 드릴에 적용됩니다. 선택한 드릴을 탭하면 변경할 수 있습니다.';
+
+  @override
+  String drillMovesValue(String moves) {
+    return '드릴당 수: $moves';
+  }
+
+  @override
+  String get drillMovesUnlimited => '드릴당 수: 대국이 끝날 때까지';
+
+  @override
+  String drillMovesCompact(String moves) {
+    return '수: $moves';
+  }
+
+  @override
+  String get drillMovesCompactUnlimited => '수: 끝까지';
+
+  @override
+  String drillPositionsValue(String count) {
+    return '포지션 수: $count';
+  }
+
+  @override
+  String drillPositionsCompact(String count) {
+    return '포지션 $count개';
+  }
+
+  @override
+  String drillSelectedCount(String count) {
+    return '선택한 드릴: $count';
+  }
+
+  @override
+  String get drillQueueEmpty => '아래에서 오프닝, 엔드게임 또는 사용자 지정 포지션을 추가하세요.';
+
+  @override
+  String drillQueueFull(String count) {
+    return '드릴은 최대 $count개까지 선택할 수 있습니다.';
+  }
+
+  @override
+  String get drillClearAll => '모두 지우기';
+
+  @override
+  String drillStart(String count) {
+    return '드릴 시작 ($count)';
+  }
+
+  @override
+  String get drillOpenings => '오프닝';
+
+  @override
+  String get drillEndgames => '엔드게임';
+
+  @override
+  String get drillCustom => '사용자 지정';
+
+  @override
+  String get drillSearchOpenings => '오프닝 검색';
+
+  @override
+  String drillLineCount(String count) {
+    return '라인 수: $count';
+  }
+
+  @override
+  String get drillMainLine => '메인 라인';
+
+  @override
+  String get drillAllPositions => '모든 포지션';
+
+  @override
+  String get drillPositionTypes => '포지션 유형';
+
+  @override
+  String get drillAdd => '추가';
+
+  @override
+  String get drillCustomHelp =>
+      'PGN 또는 FEN을 붙여 넣거나 보드에서 포지션을 설정하세요. 드릴은 마지막 수 다음부터 시작됩니다.';
+
+  @override
+  String get drillCustomInput => 'PGN 또는 FEN';
+
+  @override
+  String get drillCustomInvalid => '이 PGN 또는 FEN에서 둘 수 있는 포지션을 읽지 못했습니다.';
+
+  @override
+  String get drillCustomPosition => '사용자 지정 포지션';
+
+  @override
+  String get drillSideToMove => '둘 차례인 쪽';
+
+  @override
+  String get drillPresets => '프리셋';
+
+  @override
+  String get drillSavePreset => '프리셋으로 저장';
+
+  @override
+  String get drillPresetName => '프리셋 이름';
+
+  @override
+  String get drillNoPresets => '저장된 프리셋이 없습니다';
+
+  @override
+  String get drillSave => '저장';
+
+  @override
+  String get drillHistory => '드릴 기록';
+
+  @override
+  String get drillHistoryEmpty => '완료한 드릴이 여기에 표시됩니다.';
+
+  @override
+  String get drillClearHistory => '기록 지우기';
+
+  @override
+  String get drillLoadFailed => '드릴을 불러오지 못했습니다.';
+
+  @override
+  String get drillNoPlayable => '시작할 수 있는 드릴이 없습니다.';
+
+  @override
+  String drillProgress(String current, String total) {
+    return '드릴 $current/$total';
+  }
+
+  @override
+  String drillPlayingAs(String side, String rating) {
+    return '$side(으)로 Maia $rating와 대국 중';
+  }
+
+  @override
+  String drillPlayerMovesValue(String played, String target) {
+    return '내 수: $played/$target';
+  }
+
+  @override
+  String drillPlayerMovesUnlimited(String played) {
+    return '내 수: $played';
+  }
+
+  @override
+  String get drillRestart => '드릴 다시 시작';
+
+  @override
+  String get drillEnd => '드릴 종료';
+
+  @override
+  String get drillEndTarget => '목표 수에 도달했습니다.';
+
+  @override
+  String get drillEndStalemate => '스테일메이트로 무승부입니다.';
+
+  @override
+  String get drillEndRepetition => '3회 동형 반복으로 무승부입니다.';
+
+  @override
+  String get drillEndInsufficientMaterial => '기물 부족으로 무승부입니다.';
+
+  @override
+  String get drillEndFiftyMoves => '50수 규칙으로 무승부입니다.';
+
+  @override
+  String get drillEndManual => '드릴을 종료했습니다.';
+
+  @override
+  String get drillComplete => '드릴 완료';
+
+  @override
+  String get drillKeepPlaying => '계속 두기';
+
+  @override
+  String get drillViewReport => '리포트 보기';
+
+  @override
+  String get drillNext => '다음 드릴';
+
+  @override
+  String get drillFinish => '마치기';
+
+  @override
+  String get drillSessionComplete => '드릴 완료';
+
+  @override
+  String drillCompletedCount(String count) {
+    return '완료한 드릴: $count';
+  }
+
+  @override
+  String get drillReport => '드릴 리포트';
+
+  @override
+  String get drillYourAccuracy => '내 정확도';
+
+  @override
+  String get drillEstimatedRating => '추정 레이팅';
+
+  @override
+  String drillEstimatedRatingValue(String rating) {
+    return '내 수와 가장 잘 맞는 것은 Maia $rating입니다';
+  }
+
+  @override
+  String drillEstimatedRatingShort(String rating) {
+    return '추정 레이팅: $rating';
+  }
+
+  @override
+  String drillEstimatingRating(String completed, String total) {
+    return '레이팅 추정 중… $completed/$total';
+  }
+
+  @override
+  String get drillRatingUnavailable => '이 드릴에서는 레이팅을 추정할 수 없습니다.';
+
+  @override
+  String get drillRatingHelp =>
+      '각 막대는 해당 레이팅의 Maia가 내 수를 둘 가능성을 나타냅니다. 짧은 드릴은 대략적인 추정만 제공합니다.';
+
+  @override
+  String get drillKeyMoments => '주요 장면';
+
+  @override
+  String get drillNoMistakes => '내 수에 의문수, 실수, 블런더가 없습니다.';
+
+  @override
+  String drillBestMove(String move) {
+    return '최선수: $move';
+  }
+
+  @override
+  String get drillQueenEndgames => '퀸 엔드게임';
+
+  @override
+  String get drillRookEndgames => '룩 엔드게임';
+
+  @override
+  String get drillBishopEndgames => '비숍 엔드게임';
+
+  @override
+  String get drillKnightEndgames => '나이트 엔드게임';
+
+  @override
+  String get drillPawnEndgames => '킹과 폰 엔드게임';
+
+  @override
+  String get drillTraitMultiPawns => '양쪽 모두 폰 여러 개';
+
+  @override
+  String get drillTraitNoPawns => '폰 없음';
+
+  @override
+  String get drillTraitOnePawnEach => '양쪽 폰 1개씩';
+
+  @override
+  String get drillTraitOnePawnTotal => '전체 폰 1개';
+
+  @override
+  String get drillTraitPhilidor => '필리도르 포지션';
+
+  @override
+  String get drillTraitLucena => '루세나 포지션';
+
+  @override
+  String get drillPawnsFlank => '측면 폰';
+
+  @override
+  String get drillPawnsNoFlank => '측면 폰 없음';
+
+  @override
+  String get drillPawnsBalanced => '폰 수 동일';
+
+  @override
+  String get drillPawnsMajority => '폰 우위';
+
+  @override
+  String get drillPawnsMinority => '폰 열세';
 }

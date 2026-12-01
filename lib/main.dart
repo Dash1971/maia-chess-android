@@ -75,6 +75,11 @@ part 'src/app_language.dart';
 part 'src/app_appearance.dart';
 part 'src/board_preferences.dart';
 part 'src/board_styles.dart';
+part 'src/drill_catalog.dart';
+part 'src/drill_session.dart';
+part 'src/drill_analysis.dart';
+part 'src/drill_setup.dart';
+part 'src/drill_play.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

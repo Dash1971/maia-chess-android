@@ -17,6 +17,7 @@ unchanged controls, not captures from a Stable 2.6 APK. See their
 - [Settings and defaults](#advanced-play-and-review-settings)
 - [Chessnut boards](#chessnut-electronic-board-play) and [Grand Kingdom](#grand-kingdom-electronic-board-play)
 - [Landscape and tablets](#landscape-and-tablet-layouts)
+- [Opening and endgame drills](#opening-and-endgame-drills)
 - [Analysis Board](#analysis-board)
 - [Save, share and copy PGN](#save-and-share-analysis)
 - [Saved evaluations and markings](#saved-evaluations-and-move-markings)
@@ -312,6 +313,22 @@ Analysis keeps engine output separate from the independently scrolling moves or
 graph. Home uses two columns; Settings puts categories beside their controls.
 Narrow windows retain the portrait arrangement. Large text and resized windows
 adapt to the available space. See [layout details](ADAPTIVE_LAYOUTS_26.md).
+
+## Opening and endgame drills
+
+**Drills** on the home screen lets you practise chosen positions against Maia.
+Pick openings or named variations, endgame types, or paste your own PGN or FEN.
+Choose your side, Maia's rating and how many of your moves each drill lasts;
+these apply to drills you add next, and you can tap a selected drill to change
+it. Endgame drills play random positions from the chosen type with you as the
+side to move.
+
+Each drill replays its line, then you continue against Maia. When the drill
+ends, **Keep playing** extends it, **View report** grades your moves with
+Stockfish, shows your accuracy and key mistakes, and estimates the Maia rating
+that best matches your moves. **Analysis Board** opens the whole drill. Save a
+selection as a preset to reuse it; completed drills are listed in drill history.
+Drills work offline. See [drill details](DRILLS.md).
 
 ## Analysis Board
 

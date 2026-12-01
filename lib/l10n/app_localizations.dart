@@ -2961,6 +2961,510 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save analysis. The game is unchanged.'**
   String get analysisSaveFailed;
+
+  /// Home button and screen title for opening and endgame drills against Maia.
+  ///
+  /// In en, this message translates to:
+  /// **'Drills'**
+  String get drills;
+
+  /// Drills setup: card title for settings applied to newly added drills.
+  ///
+  /// In en, this message translates to:
+  /// **'Drill settings'**
+  String get drillSettings;
+
+  /// Drills setup: explains that settings apply to drills added next and that a queued drill can be tapped to edit it.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied to drills you add next. Tap a selected drill to change it.'**
+  String get drillSettingsHelp;
+
+  /// Drill setting label: number of the player's own moves before a drill ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Moves per drill: {moves}'**
+  String drillMovesValue(String moves);
+
+  /// Drill setting label when the drill continues until the game ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Moves per drill: until the game ends'**
+  String get drillMovesUnlimited;
+
+  /// Compact drill summary: number of the player's moves.
+  ///
+  /// In en, this message translates to:
+  /// **'Moves: {moves}'**
+  String drillMovesCompact(String moves);
+
+  /// Compact drill summary when the drill continues until the game ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Moves: until the end'**
+  String get drillMovesCompactUnlimited;
+
+  /// Endgame drill setting: how many random positions to play.
+  ///
+  /// In en, this message translates to:
+  /// **'Positions: {count}'**
+  String drillPositionsValue(String count);
+
+  /// Compact endgame drill summary: number of positions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} positions'**
+  String drillPositionsCompact(String count);
+
+  /// Drills setup: title of the list of selected drills, with the count.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected drills: {count}'**
+  String drillSelectedCount(String count);
+
+  /// Drills setup: shown when no drill is selected yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add openings, endgames or a custom position below.'**
+  String get drillQueueEmpty;
+
+  /// Snackbar when the drill list reached its maximum size.
+  ///
+  /// In en, this message translates to:
+  /// **'You can select up to {count} drills.'**
+  String drillQueueFull(String count);
+
+  /// Drills setup: button removing every selected drill.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get drillClearAll;
+
+  /// Drills setup: main button starting the selected drills.
+  ///
+  /// In en, this message translates to:
+  /// **'Start drills ({count})'**
+  String drillStart(String count);
+
+  /// Drills setup: tab listing opening drills.
+  ///
+  /// In en, this message translates to:
+  /// **'Openings'**
+  String get drillOpenings;
+
+  /// Drills setup: tab listing endgame drills.
+  ///
+  /// In en, this message translates to:
+  /// **'Endgames'**
+  String get drillEndgames;
+
+  /// Drills setup: tab for a user-supplied PGN or FEN position.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get drillCustom;
+
+  /// Drills setup: search field hint for openings.
+  ///
+  /// In en, this message translates to:
+  /// **'Search openings'**
+  String get drillSearchOpenings;
+
+  /// Drills setup: number of playable lines (main line and variations) in an opening.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines: {count}'**
+  String drillLineCount(String count);
+
+  /// Drills setup: an opening's main line, as opposed to a named variation.
+  ///
+  /// In en, this message translates to:
+  /// **'Main line'**
+  String get drillMainLine;
+
+  /// Endgame drills: practise every motif in a category.
+  ///
+  /// In en, this message translates to:
+  /// **'All positions'**
+  String get drillAllPositions;
+
+  /// Endgame drill dialog: label above the pawn-structure filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Position types'**
+  String get drillPositionTypes;
+
+  /// Button adding a drill to the selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get drillAdd;
+
+  /// Custom drill entry help text.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a PGN or FEN, or set up a position on the board. The drill starts after the last move.'**
+  String get drillCustomHelp;
+
+  /// Custom drill text field label.
+  ///
+  /// In en, this message translates to:
+  /// **'PGN or FEN'**
+  String get drillCustomInput;
+
+  /// Custom drill error when the text is not a playable PGN or FEN.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read a playable position from this PGN or FEN.'**
+  String get drillCustomInvalid;
+
+  /// Title of a drill from a user-supplied PGN or FEN.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom position'**
+  String get drillCustomPosition;
+
+  /// Endgame drill summary: the player takes the side to move.
+  ///
+  /// In en, this message translates to:
+  /// **'Side to move'**
+  String get drillSideToMove;
+
+  /// Drills setup: saved drill selections.
+  ///
+  /// In en, this message translates to:
+  /// **'Presets'**
+  String get drillPresets;
+
+  /// Drills setup: save the current selection as a named preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as preset'**
+  String get drillSavePreset;
+
+  /// Preset name text field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset name'**
+  String get drillPresetName;
+
+  /// Presets sheet when no preset is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved presets'**
+  String get drillNoPresets;
+
+  /// Button saving a preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get drillSave;
+
+  /// Screen and button title for completed drills.
+  ///
+  /// In en, this message translates to:
+  /// **'Drill history'**
+  String get drillHistory;
+
+  /// Drill history when nothing has been completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed drills appear here.'**
+  String get drillHistoryEmpty;
+
+  /// Button deleting the drill history.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get drillClearHistory;
+
+  /// Shown when the bundled drill data cannot be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load drills.'**
+  String get drillLoadFailed;
+
+  /// Shown when none of the selected drills can start.
+  ///
+  /// In en, this message translates to:
+  /// **'None of these drills could be started.'**
+  String get drillNoPlayable;
+
+  /// Drill screen title: position in the drill session.
+  ///
+  /// In en, this message translates to:
+  /// **'Drill {current} of {total}'**
+  String drillProgress(String current, String total);
+
+  /// Drill screen: the player's colour and Maia's rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing {side} against Maia {rating}'**
+  String drillPlayingAs(String side, String rating);
+
+  /// Drill screen: the player's moves so far and the target.
+  ///
+  /// In en, this message translates to:
+  /// **'Your moves: {played}/{target}'**
+  String drillPlayerMovesValue(String played, String target);
+
+  /// Drill screen: the player's moves so far when there is no target.
+  ///
+  /// In en, this message translates to:
+  /// **'Your moves: {played}'**
+  String drillPlayerMovesUnlimited(String played);
+
+  /// Drill screen: restart the current drill from its starting position.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart drill'**
+  String get drillRestart;
+
+  /// Drill screen: end the current drill now.
+  ///
+  /// In en, this message translates to:
+  /// **'End drill'**
+  String get drillEnd;
+
+  /// Drill end reason: the player reached the move target.
+  ///
+  /// In en, this message translates to:
+  /// **'Move target reached.'**
+  String get drillEndTarget;
+
+  /// Drill end reason: stalemate.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw by stalemate.'**
+  String get drillEndStalemate;
+
+  /// Drill end reason: threefold repetition.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw by threefold repetition.'**
+  String get drillEndRepetition;
+
+  /// Drill end reason: insufficient material.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw by insufficient material.'**
+  String get drillEndInsufficientMaterial;
+
+  /// Drill end reason: fifty-move rule.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw by the 50-move rule.'**
+  String get drillEndFiftyMoves;
+
+  /// Drill end reason: the player ended the drill.
+  ///
+  /// In en, this message translates to:
+  /// **'Drill ended.'**
+  String get drillEndManual;
+
+  /// Drill screen: card title after a drill ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Drill complete'**
+  String get drillComplete;
+
+  /// Drill screen: continue a drill after reaching the move target.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep playing'**
+  String get drillKeepPlaying;
+
+  /// Drill screen: open the analysis report of the finished drill.
+  ///
+  /// In en, this message translates to:
+  /// **'View report'**
+  String get drillViewReport;
+
+  /// Drill screen: go to the next drill.
+  ///
+  /// In en, this message translates to:
+  /// **'Next drill'**
+  String get drillNext;
+
+  /// Drill screen: finish the session after the last drill.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get drillFinish;
+
+  /// Summary screen title after all drills.
+  ///
+  /// In en, this message translates to:
+  /// **'Drills complete'**
+  String get drillSessionComplete;
+
+  /// Summary screen: number of drills completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed drills: {count}'**
+  String drillCompletedCount(String count);
+
+  /// Drill report screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Drill report'**
+  String get drillReport;
+
+  /// Drill report: label above the player's accuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your accuracy'**
+  String get drillYourAccuracy;
+
+  /// Drill report: card title for the Maia rating that best matches the player's moves.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated rating'**
+  String get drillEstimatedRating;
+
+  /// Drill report: the Maia rating whose predictions best match the player's moves.
+  ///
+  /// In en, this message translates to:
+  /// **'Your moves best matched Maia {rating}'**
+  String drillEstimatedRatingValue(String rating);
+
+  /// History and summary: compact estimated rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated rating: {rating}'**
+  String drillEstimatedRatingShort(String rating);
+
+  /// Drill report: progress while scoring moves under each Maia rating.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimating rating… {completed}/{total}'**
+  String drillEstimatingRating(String completed, String total);
+
+  /// Drill report: rating estimate could not be computed.
+  ///
+  /// In en, this message translates to:
+  /// **'A rating estimate is not available for this drill.'**
+  String get drillRatingUnavailable;
+
+  /// Drill report: explains the estimate is a rough guide from few moves.
+  ///
+  /// In en, this message translates to:
+  /// **'Each bar shows how likely Maia at that rating was to play your moves. Short drills give rough estimates.'**
+  String get drillRatingHelp;
+
+  /// Drill report: list of the player's inaccurate moves.
+  ///
+  /// In en, this message translates to:
+  /// **'Key moments'**
+  String get drillKeyMoments;
+
+  /// Drill report: no dubious moves, mistakes or blunders by the player.
+  ///
+  /// In en, this message translates to:
+  /// **'No inaccuracies, mistakes or blunders in your moves.'**
+  String get drillNoMistakes;
+
+  /// Drill report: the engine's best move in that position, in SAN.
+  ///
+  /// In en, this message translates to:
+  /// **'Best: {move}'**
+  String drillBestMove(String move);
+
+  /// Endgame category.
+  ///
+  /// In en, this message translates to:
+  /// **'Queen endgames'**
+  String get drillQueenEndgames;
+
+  /// Endgame category.
+  ///
+  /// In en, this message translates to:
+  /// **'Rook endgames'**
+  String get drillRookEndgames;
+
+  /// Endgame category.
+  ///
+  /// In en, this message translates to:
+  /// **'Bishop endgames'**
+  String get drillBishopEndgames;
+
+  /// Endgame category.
+  ///
+  /// In en, this message translates to:
+  /// **'Knight endgames'**
+  String get drillKnightEndgames;
+
+  /// Endgame category: only kings and pawns.
+  ///
+  /// In en, this message translates to:
+  /// **'King and pawn endgames'**
+  String get drillPawnEndgames;
+
+  /// Endgame position type: both sides have several pawns.
+  ///
+  /// In en, this message translates to:
+  /// **'Several pawns each'**
+  String get drillTraitMultiPawns;
+
+  /// Endgame position type: no pawns on the board.
+  ///
+  /// In en, this message translates to:
+  /// **'No pawns'**
+  String get drillTraitNoPawns;
+
+  /// Endgame position type: each side has one pawn.
+  ///
+  /// In en, this message translates to:
+  /// **'One pawn each'**
+  String get drillTraitOnePawnEach;
+
+  /// Endgame position type: one pawn on the whole board.
+  ///
+  /// In en, this message translates to:
+  /// **'One pawn in total'**
+  String get drillTraitOnePawnTotal;
+
+  /// Rook endgame type: the Philidor position (defensive technique).
+  ///
+  /// In en, this message translates to:
+  /// **'Philidor position'**
+  String get drillTraitPhilidor;
+
+  /// Rook endgame type: the Lucena position (winning technique).
+  ///
+  /// In en, this message translates to:
+  /// **'Lucena position'**
+  String get drillTraitLucena;
+
+  /// King and pawn endgame motif from the dataset key 'flank'.
+  ///
+  /// In en, this message translates to:
+  /// **'Flank pawns'**
+  String get drillPawnsFlank;
+
+  /// King and pawn endgame motif from the dataset key 'noflank'.
+  ///
+  /// In en, this message translates to:
+  /// **'No flank pawns'**
+  String get drillPawnsNoFlank;
+
+  /// King and pawn endgame motif: equal numbers of pawns.
+  ///
+  /// In en, this message translates to:
+  /// **'Equal pawns'**
+  String get drillPawnsBalanced;
+
+  /// King and pawn endgame motif: the side to move has more pawns.
+  ///
+  /// In en, this message translates to:
+  /// **'Pawn majority'**
+  String get drillPawnsMajority;
+
+  /// King and pawn endgame motif: the side to move has fewer pawns.
+  ///
+  /// In en, this message translates to:
+  /// **'Pawn minority'**
+  String get drillPawnsMinority;
 }
 
 class _AppLocalizationsDelegate

@@ -81,6 +81,8 @@ flutter:
     - assets/models/maia3-79m.onnx
     - assets/openings/lichess_openings.tsv
     - assets/openings/LICHESS_OPENINGS_CC0.txt
+    - assets/drills/maia_openings.json
+    - assets/drills/maia_endgames.json
     - assets/sounds/standard/
 
   fonts:
