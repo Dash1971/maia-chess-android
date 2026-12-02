@@ -274,13 +274,24 @@ void main() {
     await tester.pumpAndSettle();
     final scheme = BoardDesign.horsey.scheme;
     final cache = cg.ChessgroundImages.instance;
-    await tester.runAsync(() => cache.load(scheme.selected.image!));
+    // Prime both fixtures before changing preferences. The static preview
+    // needs no selection texture, and frame settling does not finish decoding.
+    await tester.runAsync(() async {
+      await Future.wait([
+        cache.load(scheme.selected.image!),
+        cache.load(scheme.lastMove.image!),
+      ]);
+    });
+    final selected = cache.get(scheme.selected.image!);
+    final lastMove = cache.get(scheme.lastMove.image!);
+    expect(selected, isNotNull);
+    expect(lastMove, isNotNull);
     await prefs.select(
       prefs.value.copyWith(coordinates: false, legalMoves: false),
     );
     await tester.pumpAndSettle();
-    expect(cache.get(scheme.selected.image!), isNotNull);
-    expect(cache.get(scheme.lastMove.image!), isNotNull);
+    expect(cache.get(scheme.selected.image!), same(selected));
+    expect(cache.get(scheme.lastMove.image!), same(lastMove));
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
