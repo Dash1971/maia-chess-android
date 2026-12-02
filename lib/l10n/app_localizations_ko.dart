@@ -73,7 +73,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get white => '백';
 
   @override
-  String get unlimited => '무제한';
+  String get unlimited => '제한 없음';
 
   @override
   String get custom => '사용자 지정';
@@ -1394,7 +1394,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get boardTargetCircle => '원';
 
   @override
-  String get boardTargetSquare => '칸';
+  String get boardTargetSquare => '사각형';
 
   @override
   String get boardTargetNone => '없음';
@@ -1534,7 +1534,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get devDiagnosticsExportFailed => 'Dev 진단 정보를 저장하지 못했습니다.';
 
   @override
-  String get boardPromotionTitle => 'Maia의 승격 확인';
+  String get boardPromotionTitle => 'Maia의 승진 확인';
 
   @override
   String boardPromotionMove(String square, String piece) {
@@ -1549,7 +1549,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get boardPromotionReplaced => '모터가 멈췄고 폰을 교체했으며 모든 기물이 화면과 일치합니다.';
 
   @override
-  String get recentExportGames => '대국 저장하기';
+  String get recentExportGames => '대국 내보내기';
 
   @override
   String get recentExportTooLarge =>

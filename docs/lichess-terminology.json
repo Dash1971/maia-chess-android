@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/lichess-org/mobile",
-  "revision": "99dd3e0e4859afc7de37290b3f1905045af92004",
+  "revision": "f480b38928103f3ba6d5679e34cf544093e42963",
   "catalog_path": "lib/l10n/app_{locale}.arb",
   "locale_mapping": {
     "en": "en",
@@ -109,12 +109,16 @@
         "fr": "Paramètres du moteur d'analyse",
         "ru": "Настройки движка",
         "hi": null,
-        "pt": "Configurações do motor"
+        "pt": "Configurações de engine"
       },
       "adaptations": {
         "hi": {
           "value": "इंजन सेटिंग्स",
           "reason": "No translation for this key in the pinned upstream catalog; retain the native Mobile Maia wording."
+        },
+        "pt": {
+          "value": "Configurações do motor",
+          "reason": "Keep the natural Portuguese chess term motor, also used throughout this app, rather than the upstream English loan engine."
         }
       }
     },
@@ -220,7 +224,7 @@
         "en": "Unlimited",
         "ja": "無制限",
         "zh": "无限制",
-        "ko": "무제한",
+        "ko": "제한 없음",
         "es": "Ilimitado",
         "de": "Unbegrenzt",
         "fr": "Illimité",
@@ -486,54 +490,29 @@
         "de": "Von hier aus weiterspielen",
         "fr": "Continuer depuis cette position",
         "ru": "Продолжить с этой позиции",
-        "hi": "यहा से जारी करें",
+        "hi": "यहाँ से जारी करें",
         "pt": "Continuar daqui"
       },
-      "adaptations": {
-        "hi": {
-          "value": "यहाँ से जारी करें",
-          "reason": "Correct the upstream Hindi spelling यहा to यहाँ; the action is unchanged."
-        }
-      }
+      "adaptations": {}
     },
     "done": {
       "upstream_key": "done",
       "upstream": {
         "en": "Done",
-        "ja": null,
-        "zh": null,
-        "ko": null,
+        "ja": "完了",
+        "zh": "完成",
+        "ko": "완료",
         "es": "Listo",
-        "de": null,
-        "fr": null,
-        "ru": null,
+        "de": "Erledigt",
+        "fr": "Terminé",
+        "ru": "Готово",
         "hi": null,
-        "pt": null
+        "pt": "Feito"
       },
       "adaptations": {
-        "ja": {
-          "value": "完了",
-          "reason": "No translation for this key in the pinned upstream catalog; retain the native Mobile Maia wording."
-        },
-        "zh": {
-          "value": "完成",
-          "reason": "No translation for this key in the pinned upstream catalog; retain the native Mobile Maia wording."
-        },
-        "ko": {
-          "value": "완료",
-          "reason": "No translation for this key in the pinned upstream catalog; retain the native Mobile Maia wording."
-        },
         "de": {
           "value": "Fertig",
-          "reason": "No translation for this key in the pinned upstream catalog; retain the native Mobile Maia wording."
-        },
-        "fr": {
-          "value": "Terminé",
-          "reason": "No translation for this key in the pinned upstream catalog; retain the native Mobile Maia wording."
-        },
-        "ru": {
-          "value": "Готово",
-          "reason": "No translation for this key in the pinned upstream catalog; retain the native Mobile Maia wording."
+          "reason": "Board-editor completion button: Fertig naturally finishes editing; upstream Erledigt describes an already completed task."
         },
         "hi": {
           "value": "हो गया",
@@ -541,7 +520,7 @@
         },
         "pt": {
           "value": "Concluir",
-          "reason": "No translation for this key in the pinned upstream catalog; retain the native Mobile Maia wording."
+          "reason": "Board-editor completion action uses the verb Concluir rather than the past participle Feito."
         }
       }
     },
@@ -621,15 +600,10 @@
         "de": "Brett räumen",
         "fr": "Vider l'échiquier",
         "ru": "Очистить доску",
-        "hi": "बोर्ड सॉफ करें",
+        "hi": "बोर्ड साफ़ करें",
         "pt": "Limpar tabuleiro"
       },
-      "adaptations": {
-        "hi": {
-          "value": "बोर्ड साफ़ करें",
-          "reason": "Correct spelling or remove annotation punctuation/zero-width formatting from the upstream label."
-        }
-      }
+      "adaptations": {}
     },
     "boardEditor": {
       "upstream_key": "boardEditor",
@@ -695,15 +669,10 @@
         "de": "Varianten ausklappen",
         "fr": "Afficher les variantes",
         "ru": "Развернуть варианты",
-        "hi": "विविधताओं का विस्तार करें",
+        "hi": "वैकल्पिक चालक्रम दिखाएँ",
         "pt": "Expandir variações"
       },
-      "adaptations": {
-        "hi": {
-          "value": "वैकल्पिक चालक्रम दिखाएँ",
-          "reason": "Describe showing folded alternative chess lines, not expanding diversity; use the same term as collapseVariations."
-        }
-      }
+      "adaptations": {}
     },
     "collapseVariations": {
       "upstream_key": "collapseVariations",
@@ -716,15 +685,10 @@
         "de": "Varianten einklappen",
         "fr": "Masquer les variantes",
         "ru": "Свернуть варианты",
-        "hi": "विविधताओं को मिटाये",
+        "hi": "वैकल्पिक चालक्रम समेटें",
         "pt": "Recolher variações"
       },
-      "adaptations": {
-        "hi": {
-          "value": "वैकल्पिक चालक्रम समेटें",
-          "reason": "Collapses without deleting; upstream wording says erase."
-        }
-      }
+      "adaptations": {}
     },
     "promoteVariation": {
       "upstream_key": "promoteVariation",
@@ -737,17 +701,13 @@
         "de": "Variante aufwerten",
         "fr": "Promouvoir la variante",
         "ru": "Повысить приоритет варианта",
-        "hi": "विविधता को बढ़ावा दें",
+        "hi": "वैकल्पिक चालक्रम का स्तर बढ़ाएँ",
         "pt": "Promover variante"
       },
       "adaptations": {
         "ja": {
           "value": "変化を上位の手順にする",
           "reason": "Promotes one level; making the main line is a separate action."
-        },
-        "hi": {
-          "value": "वैकल्पिक चालक्रम का स्तर बढ़ाएँ",
-          "reason": "Describe promoting an alternative chess line by one level, not encouraging diversity; making it the main line is a separate action."
         }
       }
     },
@@ -805,7 +765,7 @@
       }
     },
     "classificationMistake": {
-      "upstream_key": "studyMistake",
+      "upstream_key": "mistake",
       "upstream": {
         "en": "Mistake",
         "ja": "悪手",
@@ -821,7 +781,7 @@
       "adaptations": {}
     },
     "classificationBlunder": {
-      "upstream_key": "studyBlunder",
+      "upstream_key": "blunder",
       "upstream": {
         "en": "Blunder",
         "ja": "大悪手",
@@ -832,9 +792,14 @@
         "fr": "Gaffe",
         "ru": "Зевок",
         "hi": "भयंकर गलती",
-        "pt": "Erro grave"
+        "pt": "Capivarada"
       },
-      "adaptations": {}
+      "adaptations": {
+        "pt": {
+          "value": "Erro grave",
+          "reason": "Use the clear neutral grade Erro grave consistently with the sampling explanations; upstream Capivarada is colloquial Brazilian chess slang."
+        }
+      }
     },
     "phaseOpening": {
       "upstream_key": "opening",
@@ -1434,7 +1399,7 @@
         "es": "Las blancas se quedaron sin tiempo",
         "de": "Zeitüberschreitung von Weiß",
         "fr": "Les blancs sont tombés au temps",
-        "ru": "Белые просрочили время",
+        "ru": "У белых закончилось время",
         "hi": null,
         "pt": "Brancas ficaram sem tempo"
       },
@@ -1484,7 +1449,7 @@
         "es": "PGN copiado.",
         "de": "PGN kopiert.",
         "fr": "PGN copié.",
-        "ru": null,
+        "ru": "PGN скопирован.",
         "hi": null,
         "pt": "PGN copiado."
       },
@@ -1492,10 +1457,6 @@
         "en": {
           "value": "PGN copied",
           "reason": "Retain existing English status-message punctuation."
-        },
-        "ru": {
-          "value": "PGN скопирован",
-          "reason": "No translation for this key in the pinned upstream catalog; retain the native-language fallback."
         },
         "hi": {
           "value": "PGN कॉपी हो गया",
@@ -2272,7 +2233,12 @@
         "hi": "घसीटते वक्त पीस बड़ा दिखाएं",
         "pt": "Ampliar peça segurada"
       },
-      "adaptations": {}
+      "adaptations": {
+        "hi": {
+          "value": "खींचे जा रहे मोहरे को बड़ा दिखाएँ",
+          "reason": "Use the established chess-piece noun मोहरा and natural Hindi agreement, consistent with the related drag-target setting, rather than the upstream loan पीस."
+        }
+      }
     },
     "boardDragTarget": {
       "upstream_key": "mobileSettingsDraggedPieceTarget",
@@ -2325,7 +2291,16 @@
         "hi": "वर्ग",
         "pt": "Casa"
       },
-      "adaptations": {}
+      "adaptations": {
+        "ko": {
+          "value": "사각형",
+          "reason": "This control selects a geometric drag-target outline next to Circle. Use 사각형; upstream 칸 names a board cell."
+        },
+        "pt": {
+          "value": "Quadrado",
+          "reason": "This control selects a geometric drag-target outline next to Circle. Use Quadrado; upstream Casa names a board cell."
+        }
+      }
     },
     "boardTargetNone": {
       "upstream_key": "none",
@@ -2557,7 +2532,7 @@
         "en": "Export games",
         "ja": "対局をエクスポートする",
         "zh": "导出对局",
-        "ko": "대국 저장하기",
+        "ko": "대국 내보내기",
         "es": "Exportar partidas",
         "de": "Partien exportieren",
         "fr": "Exporter les parties",
@@ -2587,6 +2562,765 @@
           "reason": "Import an existing PGN file into saved games, not conversion into the PGN format."
         }
       }
+    },
+    "fast": {
+      "upstream_key": "fast",
+      "upstream": {
+        "en": "Fast",
+        "ja": "速い",
+        "zh": "快",
+        "ko": "빠르게",
+        "es": "Rápido",
+        "de": "Schnell",
+        "fr": "Rapide",
+        "ru": "Быстрая",
+        "hi": "तेज",
+        "pt": "Rápido"
+      },
+      "adaptations": {
+        "ja": {
+          "value": "高速",
+          "reason": "Concise analysis-quality option; use the established noun-like speed label rather than the standalone adjective."
+        },
+        "zh": {
+          "value": "快速",
+          "reason": "Use the natural two-character label for the analysis-quality option."
+        },
+        "ko": {
+          "value": "빠름",
+          "reason": "Analysis-quality option uses the noun form rather than the adverb."
+        },
+        "ru": {
+          "value": "Быстрый",
+          "reason": "Agree with the implied masculine анализ, rather than the upstream feminine context."
+        },
+        "hi": {
+          "value": "तेज़",
+          "reason": "Retain the natural nukta spelling of तेज़ for the speed label."
+        },
+        "pt": {
+          "value": "Rápida",
+          "reason": "Agree with the implied feminine análise for this analysis-quality option."
+        }
+      }
+    },
+    "shareAndExport": {
+      "upstream_key": "studyShareAndExport",
+      "upstream": {
+        "en": "Share & export",
+        "ja": "共有とエクスポート",
+        "zh": "分享并导出",
+        "ko": "공유 및 내보내기",
+        "es": "Compartir y exportar",
+        "de": "Teilen und exportieren",
+        "fr": "Partager & exporter",
+        "ru": "Поделиться и экспортировать",
+        "hi": "शेयर & एक्सपोर्ट करें",
+        "pt": "Compartilhar & exportar"
+      },
+      "adaptations": {
+        "en": {
+          "value": "Share and export",
+          "reason": "Spell out and in the app menu label."
+        },
+        "zh": {
+          "value": "分享与导出",
+          "reason": "Use the natural paired-action conjunction 与; both sharing and export remain available."
+        },
+        "fr": {
+          "value": "Partager et exporter",
+          "reason": "Spell out et in the app menu label."
+        },
+        "hi": {
+          "value": "साझा करें और निर्यात करें",
+          "reason": "Use the native verbs साझा करें and निर्यात करें consistently with the app actions instead of upstream English loans."
+        },
+        "pt": {
+          "value": "Compartilhar e exportar",
+          "reason": "Spell out e in the app menu label."
+        }
+      }
+    },
+    "clearMoves": {
+      "upstream_key": "mobileClearMoves",
+      "upstream": {
+        "en": "Clear moves",
+        "ja": null,
+        "zh": null,
+        "ko": null,
+        "es": null,
+        "de": null,
+        "fr": null,
+        "ru": null,
+        "hi": null,
+        "pt": null
+      },
+      "adaptations": {
+        "ja": {
+          "value": "指し手を消去",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "zh": {
+          "value": "清除着法",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "ko": {
+          "value": "수 삭제",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "es": {
+          "value": "Borrar jugadas",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "de": {
+          "value": "Züge löschen",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "fr": {
+          "value": "Effacer les coups",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "ru": {
+          "value": "Очистить ходы",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "hi": {
+          "value": "चालें हटाएँ",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "pt": {
+          "value": "Limpar lances",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        }
+      }
+    },
+    "recentDateColumn": {
+      "upstream_key": "date",
+      "upstream": {
+        "en": "Date",
+        "ja": "日付",
+        "zh": "日期",
+        "ko": "날짜",
+        "es": "Fecha",
+        "de": "Datum",
+        "fr": "Date",
+        "ru": "Дата",
+        "hi": "दिनांक",
+        "pt": "Data"
+      },
+      "adaptations": {
+        "fr": {
+          "value": "Date de jeu",
+          "reason": "Date de jeu specifies the played date of a saved game, rather than an unspecified search date."
+        },
+        "hi": {
+          "value": "तारीख",
+          "reason": "Retain तारीख, the natural date label used in the app; upstream दिनांक is an equivalent formal label."
+        }
+      },
+      "source": "website",
+      "module": "search"
+    },
+    "recentResultColumn": {
+      "upstream_key": "result",
+      "upstream": {
+        "en": "Result",
+        "ja": "結果",
+        "zh": "结果",
+        "ko": "결과",
+        "es": "Resultado",
+        "de": "Ergebnis",
+        "fr": "Résultat",
+        "ru": "Результат",
+        "hi": "परिणाम",
+        "pt": "Resultado"
+      },
+      "adaptations": {},
+      "source": "website",
+      "module": "search"
+    },
+    "editorWhitePawn": {
+      "upstream_key": "whitePawn",
+      "upstream": {
+        "en": "white pawn",
+        "ja": "白のポーン",
+        "zh": "白兵",
+        "ko": "백 폰",
+        "es": "peón blanco",
+        "de": "weißer Bauer",
+        "fr": "pion blanc",
+        "ru": "белая пешка",
+        "hi": null,
+        "pt": "peão branco"
+      },
+      "adaptations": {
+        "en": {
+          "value": "White pawn",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "es": {
+          "value": "Peón blanco",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "de": {
+          "value": "Weißer Bauer",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "fr": {
+          "value": "Pion blanc",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "ru": {
+          "value": "Белая пешка",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "hi": {
+          "value": "सफेद प्यादा",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "pt": {
+          "value": "Peão branco",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        }
+      },
+      "source": "website",
+      "module": "nvui"
+    },
+    "editorWhiteKnight": {
+      "upstream_key": "whiteKnight",
+      "upstream": {
+        "en": "white knight",
+        "ja": "白のナイト",
+        "zh": "白马",
+        "ko": "백 나이트",
+        "es": "caballo blanco",
+        "de": "weißer Springer",
+        "fr": "cavalier blanc",
+        "ru": "белый конь",
+        "hi": null,
+        "pt": "cavalo branco"
+      },
+      "adaptations": {
+        "en": {
+          "value": "White knight",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "es": {
+          "value": "Caballo blanco",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "de": {
+          "value": "Weißer Springer",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "fr": {
+          "value": "Cavalier blanc",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "ru": {
+          "value": "Белый конь",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "hi": {
+          "value": "सफेद घोड़ा",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "pt": {
+          "value": "Cavalo branco",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        }
+      },
+      "source": "website",
+      "module": "nvui"
+    },
+    "editorWhiteBishop": {
+      "upstream_key": "whiteBishop",
+      "upstream": {
+        "en": "white bishop",
+        "ja": "白のビショップ",
+        "zh": "白象",
+        "ko": "백 비숍",
+        "es": "alfil blanco",
+        "de": "weißer Läufer",
+        "fr": "fou blanc",
+        "ru": "белый слон",
+        "hi": null,
+        "pt": "bispo branco"
+      },
+      "adaptations": {
+        "en": {
+          "value": "White bishop",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "es": {
+          "value": "Alfil blanco",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "de": {
+          "value": "Weißer Läufer",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "fr": {
+          "value": "Fou blanc",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "ru": {
+          "value": "Белый слон",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "hi": {
+          "value": "सफेद ऊँट",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "pt": {
+          "value": "Bispo branco",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        }
+      },
+      "source": "website",
+      "module": "nvui"
+    },
+    "editorWhiteRook": {
+      "upstream_key": "whiteRook",
+      "upstream": {
+        "en": "white rook",
+        "ja": "白のルーク",
+        "zh": "白车",
+        "ko": "백 룩",
+        "es": "torre blanca",
+        "de": "weißer Turm",
+        "fr": "tour blanche",
+        "ru": "белая ладья",
+        "hi": null,
+        "pt": "torre branca"
+      },
+      "adaptations": {
+        "en": {
+          "value": "White rook",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "es": {
+          "value": "Torre blanca",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "de": {
+          "value": "Weißer Turm",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "fr": {
+          "value": "Tour blanche",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "ru": {
+          "value": "Белая ладья",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "hi": {
+          "value": "सफेद हाथी",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "pt": {
+          "value": "Torre branca",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        }
+      },
+      "source": "website",
+      "module": "nvui"
+    },
+    "editorWhiteQueen": {
+      "upstream_key": "whiteQueen",
+      "upstream": {
+        "en": "white queen",
+        "ja": "白のクイーン",
+        "zh": "白后",
+        "ko": "백 퀸",
+        "es": "dama blanca",
+        "de": "weiße Dame",
+        "fr": "dame blanche",
+        "ru": "белый ферзь",
+        "hi": null,
+        "pt": "dama branca"
+      },
+      "adaptations": {
+        "en": {
+          "value": "White queen",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "es": {
+          "value": "Dama blanca",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "de": {
+          "value": "Weiße Dame",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "fr": {
+          "value": "Dame blanche",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "ru": {
+          "value": "Белый ферзь",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "hi": {
+          "value": "सफेद वज़ीर",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "pt": {
+          "value": "Dama branca",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        }
+      },
+      "source": "website",
+      "module": "nvui"
+    },
+    "editorWhiteKing": {
+      "upstream_key": "whiteKing",
+      "upstream": {
+        "en": "white king",
+        "ja": "白のキング",
+        "zh": "白王",
+        "ko": "백 킹",
+        "es": "rey blanco",
+        "de": "weißer König",
+        "fr": "roi blanc",
+        "ru": "белый король",
+        "hi": null,
+        "pt": "rei branco"
+      },
+      "adaptations": {
+        "en": {
+          "value": "White king",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "es": {
+          "value": "Rey blanco",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "de": {
+          "value": "Weißer König",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "fr": {
+          "value": "Roi blanc",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "ru": {
+          "value": "Белый король",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "hi": {
+          "value": "सफेद राजा",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "pt": {
+          "value": "Rei branco",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        }
+      },
+      "source": "website",
+      "module": "nvui"
+    },
+    "editorBlackPawn": {
+      "upstream_key": "blackPawn",
+      "upstream": {
+        "en": "black pawn",
+        "ja": "黒のポーン",
+        "zh": "黑兵",
+        "ko": "흑 폰",
+        "es": "peón negro",
+        "de": "schwarzer Bauer",
+        "fr": "pion noir",
+        "ru": "чёрная пешка",
+        "hi": null,
+        "pt": "peão preto"
+      },
+      "adaptations": {
+        "en": {
+          "value": "Black pawn",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "es": {
+          "value": "Peón negro",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "de": {
+          "value": "Schwarzer Bauer",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "fr": {
+          "value": "Pion noir",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "ru": {
+          "value": "Чёрная пешка",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "hi": {
+          "value": "काला प्यादा",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "pt": {
+          "value": "Peão preto",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        }
+      },
+      "source": "website",
+      "module": "nvui"
+    },
+    "editorBlackKnight": {
+      "upstream_key": "blackKnight",
+      "upstream": {
+        "en": "black knight",
+        "ja": "黒のナイト",
+        "zh": "黑马",
+        "ko": "흑 나이트",
+        "es": "caballo negro",
+        "de": "schwarzer Springer",
+        "fr": "cavalier noir",
+        "ru": "чёрный конь",
+        "hi": null,
+        "pt": "cavalo preto"
+      },
+      "adaptations": {
+        "en": {
+          "value": "Black knight",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "es": {
+          "value": "Caballo negro",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "de": {
+          "value": "Schwarzer Springer",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "fr": {
+          "value": "Cavalier noir",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "ru": {
+          "value": "Чёрный конь",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "hi": {
+          "value": "काला घोड़ा",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "pt": {
+          "value": "Cavalo preto",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        }
+      },
+      "source": "website",
+      "module": "nvui"
+    },
+    "editorBlackBishop": {
+      "upstream_key": "blackBishop",
+      "upstream": {
+        "en": "black bishop",
+        "ja": "黒のビショップ",
+        "zh": "黑象",
+        "ko": "흑 비숍",
+        "es": "alfil negro",
+        "de": "schwarzer Läufer",
+        "fr": "fou noir",
+        "ru": "чёрный слон",
+        "hi": null,
+        "pt": "bispo preto"
+      },
+      "adaptations": {
+        "en": {
+          "value": "Black bishop",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "es": {
+          "value": "Alfil negro",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "de": {
+          "value": "Schwarzer Läufer",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "fr": {
+          "value": "Fou noir",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "ru": {
+          "value": "Чёрный слон",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "hi": {
+          "value": "काला ऊँट",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "pt": {
+          "value": "Bispo preto",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        }
+      },
+      "source": "website",
+      "module": "nvui"
+    },
+    "editorBlackRook": {
+      "upstream_key": "blackRook",
+      "upstream": {
+        "en": "black rook",
+        "ja": "黒のルーク",
+        "zh": "黑车",
+        "ko": "흑 룩",
+        "es": "torre negra",
+        "de": "schwarzer Turm",
+        "fr": "tour noire",
+        "ru": "чёрная ладья",
+        "hi": null,
+        "pt": "torre preta"
+      },
+      "adaptations": {
+        "en": {
+          "value": "Black rook",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "es": {
+          "value": "Torre negra",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "de": {
+          "value": "Schwarzer Turm",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "fr": {
+          "value": "Tour noire",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "ru": {
+          "value": "Чёрная ладья",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "hi": {
+          "value": "काला हाथी",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "pt": {
+          "value": "Torre preta",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        }
+      },
+      "source": "website",
+      "module": "nvui"
+    },
+    "editorBlackQueen": {
+      "upstream_key": "blackQueen",
+      "upstream": {
+        "en": "black queen",
+        "ja": "黒のクイーン",
+        "zh": "黑后",
+        "ko": "흑 퀸",
+        "es": "dama negra",
+        "de": "schwarze Dame",
+        "fr": "dame noire",
+        "ru": "чёрный ферзь",
+        "hi": null,
+        "pt": "dama preta"
+      },
+      "adaptations": {
+        "en": {
+          "value": "Black queen",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "es": {
+          "value": "Dama negra",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "de": {
+          "value": "Schwarze Dame",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "fr": {
+          "value": "Dame noire",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "ru": {
+          "value": "Чёрный ферзь",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "hi": {
+          "value": "काला वज़ीर",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "pt": {
+          "value": "Dama preta",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        }
+      },
+      "source": "website",
+      "module": "nvui"
+    },
+    "editorBlackKing": {
+      "upstream_key": "blackKing",
+      "upstream": {
+        "en": "black king",
+        "ja": "黒のキング",
+        "zh": "黑王",
+        "ko": "흑 킹",
+        "es": "rey negro",
+        "de": "schwarzer König",
+        "fr": "roi noir",
+        "ru": "чёрный король",
+        "hi": null,
+        "pt": "rei preto"
+      },
+      "adaptations": {
+        "en": {
+          "value": "Black king",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "es": {
+          "value": "Rey negro",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "de": {
+          "value": "Schwarzer König",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "fr": {
+          "value": "Roi noir",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "ru": {
+          "value": "Чёрный король",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        },
+        "hi": {
+          "value": "काला राजा",
+          "reason": "No translation for this key in the pinned upstream catalog; retain the reviewed native-language wording for this action or chess piece."
+        },
+        "pt": {
+          "value": "Rei preto",
+          "reason": "Capitalize the standalone editor piece label; the spoken chess meaning is unchanged."
+        }
+      },
+      "source": "website",
+      "module": "nvui"
+    }
+  },
+  "reviewed_on": "2026-12-02",
+  "website_reference": {
+    "source": "https://github.com/lichess-org/lila",
+    "revision": "bd2c85b1aafb785761f76639f9e97b5b50c1ec26",
+    "catalog_path": "translation/dest/{module}/{locale}.xml",
+    "english_source_path": "translation/source/{module}.xml",
+    "locale_mapping": {
+      "en": "source",
+      "ja": "ja-JP",
+      "zh": "zh-CN",
+      "ko": "ko-KR",
+      "es": "es-ES",
+      "de": "de-DE",
+      "fr": "fr-FR",
+      "ru": "ru-RU",
+      "hi": "hi-IN",
+      "pt": "pt-BR"
     }
   }
 }

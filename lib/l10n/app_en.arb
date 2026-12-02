@@ -785,7 +785,7 @@
       }
     }
   },
-  "materialDescription": "{side} material: {description}",
+  "materialDescription": "{side} material difference: {description}",
   "@materialDescription": {
     "description": "Spoken board label for this side's material difference relative to the opponent, not its entire remaining army. {side} is White/Black; {description} lists extra pieces and any material advantage score.",
     "placeholders": {

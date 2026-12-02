@@ -1,5 +1,9 @@
 # Lichess terminology baseline — 2026-10-06
 
+Current source precedence, pinned app/website revisions and the all-language
+[2 December 2026 scrub](TRANSLATION_SCRUB_2026_12_02.md) supersede the older
+baseline below. The earlier review is retained as dated history.
+
 Mobile Maia follows Lichess as its baseline for clear, uncluttered chess UI/UX
 and free/open-source design philosophy. Consistent terminology is part of that
 approach. Lichess is authoritative for direct equivalents in **all ten supported languages**.

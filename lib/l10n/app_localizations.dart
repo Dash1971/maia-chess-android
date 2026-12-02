@@ -1155,7 +1155,7 @@ abstract class AppLocalizations {
   /// Spoken board label for this side's material difference relative to the opponent, not its entire remaining army. {side} is White/Black; {description} lists extra pieces and any material advantage score.
   ///
   /// In en, this message translates to:
-  /// **'{side} material: {description}'**
+  /// **'{side} material difference: {description}'**
   String materialDescription(String side, String description);
 
   /// Analysis and review UI: Previous move

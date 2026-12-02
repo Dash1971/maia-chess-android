@@ -1161,7 +1161,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get samplingReportExplanation =>
-      '百分比表示应用当时的 温度 和 Top-P 设置后，每步棋被选中的概率，并非获胜概率或走法质量评分。';
+      '百分比表示应用当时的温度和 Top-P 设置后，每步棋被选中的概率，并非获胜概率或走法质量评分。';
 
   @override
   String get samplingReportPartial =>
@@ -1290,7 +1290,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get samplingHelpTopP =>
-      '我们建议保持“开局多样性最大化”开启，温度保持为1.0，Top-P保持为0.95。这就像一位富有创造力的棋手肩上有个天使，至少能劝它放弃那些特别离谱的走法——也就是概率最低、合计概率不超过5%的那些走法。它们可能是妙招，没错，但也可能是愚蠢的败着。因此，这应该能在开局的多样性、中局的创造力，以及通过排除部分极低概率的败着所获得的更强表现之间，取得良好的平衡。\n\n如果你勇于挑战，温度0在我们的测试中表现最强。祝你好运！';
+      '我们建议保持“开局多样性最大化”开启，温度保持为1.0，Top-P保持为0.95。这就像一位富有创造力的棋手肩上有个天使，至少能劝它放弃那些特别离谱的走法——也就是概率最低、合计概率不超过5%的那些走法。它们可能是妙着，没错，但也可能是愚蠢的败着。因此，这应该能在开局的多样性、中局的创造力，以及通过排除部分极低概率的败着所获得的更强表现之间，取得良好的平衡。\n\n如果你勇于挑战，温度0在我们的测试中表现最强。祝你好运！';
 
   @override
   String get samplingHelpResearchIntro => '查看图解指南，了解这些选择背后的研究，并访问完整结果。';

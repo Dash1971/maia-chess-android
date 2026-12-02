@@ -1,5 +1,9 @@
 # Translation quality review — 2026-10-20
 
+Current source precedence, pinned app/website revisions and the all-language
+[2 December 2026 scrub](TRANSLATION_SCRUB_2026_12_02.md) supersede the older
+baseline below. The earlier review is retained as dated history.
+
 Reviewed Preview `857cbe1`, all **409 existing messages in each of ten catalogs**
 (4,090 localized/source messages). Read labels, accessibility announcements,
 help, saved-game/recovery messages, electronic-board instructions and sampling

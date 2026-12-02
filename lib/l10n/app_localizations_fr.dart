@@ -1136,7 +1136,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get boardStartingPosition =>
-      'Placez la position de départ standard sur votre échiquier.';
+      'Disposez les pièces dans la position de départ standard sur votre échiquier.';
 
   @override
   String get boardReady => 'Échiquier prêt';
@@ -1146,7 +1146,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les parties sur échiquier électronique sont sans limite de temps.';
 
   @override
-  String get boardConfirmSetup => 'J’ai placé la position de départ';
+  String get boardConfirmSetup =>
+      'J’ai disposé les pièces dans la position de départ';
 
   @override
   String get boardConfirmSetupHelp =>
@@ -1314,12 +1315,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String samplingCertain(String move) {
-    return '$move serait sélectionné à coup sûr (100 %).';
+    return '$move avait 100 % de chances d’être sélectionné.';
   }
 
   @override
   String samplingAlmostCertain(String move) {
-    return '$move avait une probabilité presque certaine d’être sélectionné.';
+    return '$move avait une probabilité de sélection proche de 100 %.';
   }
 
   @override
@@ -1635,7 +1636,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get devDiagnosticsHelp =>
-      'Dev enregistre sur cet appareil les événements récents de l’application ainsi que les détails des coups et des messages du plateau Grand Kingdom. Les anciennes données sont supprimées automatiquement. Les photos et les adresses Bluetooth ne sont pas enregistrées. Aucun envoi automatique n’est effectué. N’exportez les données que si vous souhaitez les partager.';
+      'Dev enregistre sur cet appareil les événements récents de l’application ainsi que les détails des coups et des messages de l’échiquier Grand Kingdom. Les anciennes données sont supprimées automatiquement. Les photos et les adresses Bluetooth ne sont pas enregistrées. Aucun envoi automatique n’est effectué. N’exportez les données que si vous souhaitez les partager.';
 
   @override
   String get devDiagnosticsExportFailed =>

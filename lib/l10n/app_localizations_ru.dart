@@ -439,7 +439,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Выполните компьютерный анализ, чтобы построить график оценки и узнать точность игры белых и чёрных.';
 
   @override
-  String get pgnCopied => 'PGN скопирован';
+  String get pgnCopied => 'PGN скопирован.';
 
   @override
   String get fenCopied => 'FEN скопирован';
@@ -898,7 +898,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ничья — время истекло, но у соперника недостаточно материала для мата.';
 
   @override
-  String get whiteOutOfTime => 'Белые просрочили время';
+  String get whiteOutOfTime => 'У белых закончилось время';
 
   @override
   String get blackOutOfTime => 'У черных закончилось время';

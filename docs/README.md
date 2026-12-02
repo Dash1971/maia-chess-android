@@ -9,6 +9,7 @@ Start with the [app README](../README.md), [User guide](USER_GUIDE.md),
 - [Private security reporting](../SECURITY.md)
 - [Architecture map](ARCHITECTURE.md)
 - [Localization review](l10n/L10N_REVIEW.md) and [native chess-player review](l10n/NATIVE_REVIEW.md)
+- [All-language translation scrub — 2 December 2026](l10n/TRANSLATION_SCRUB_2026_12_02.md)
 - [Model provenance](../MODEL_PROVENANCE.md)
 
 ## Build and release

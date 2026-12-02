@@ -12,6 +12,11 @@ Flutter ARB files are the authoritative translation format, including for human 
 
 An ARB-aware translation editor can be used if it preserves these contracts. Plain ARB editing is sufficient; a spreadsheet or translation service is not required.
 
+For the current source review and Lichess app/website pins, see the
+[2 December 2026 scrub](TRANSLATION_SCRUB_2026_12_02.md). Japanese chess wording
+uses the Japan Shogi Association as the secondary reference where Lichess is
+missing or unnatural.
+
 ## Source of truth and contributor workflow
 
 The source of truth is `lib/l10n/app_{en,de,fr,ru,hi,pt,ja,zh,ko,es}.arb`. The CSV is a review aid, not another translation source. Generated Dart files are checked in so the app's typed localization API is available to all tools.

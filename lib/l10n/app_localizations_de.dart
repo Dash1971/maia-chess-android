@@ -1325,7 +1325,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String samplingAlmostCertain(String move) {
-    return '$move wurde mit nahezu vollständiger Sicherheit ausgewählt.';
+    return '$move hatte eine Wahrscheinlichkeit von nahezu 100 %, ausgewählt zu werden.';
   }
 
   @override
@@ -1673,8 +1673,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Partien zu Letzte Partien hinzugefügt.',
-      one: '$count Partie zu Letzte Partien hinzugefügt.',
+      other: '$count Partien zu „Neueste Partien“ hinzugefügt.',
+      one: '$count Partie zu „Neueste Partien“ hinzugefügt.',
     );
     return '$_temp0';
   }

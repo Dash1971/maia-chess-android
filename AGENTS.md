@@ -47,6 +47,12 @@ localization, terminology and relevant widget checks from Contributing. New
 equivalent terms need references; missing upstream terms need a reasoned native
 fallback rather than English. Do not change algorithms to match translated labels.
 
+For translation reviews, compare Lichess app and website wording in context.
+Favor natural Lichess equivalents. For Japanese chess terms that are absent or
+awkward, consult the Japan Shogi Association chess introduction
+(https://www.shogi.or.jp/history/world/chess.php). Document source and context
+reasons for adaptations; this fallback is Japanese-specific.
+
 ## Documentation and research
 
 Keep living docs aligned with actual channel/version status. After a feature

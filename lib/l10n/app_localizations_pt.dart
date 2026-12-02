@@ -1504,7 +1504,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get boardTargetCircle => 'Círculo';
 
   @override
-  String get boardTargetSquare => 'Casa';
+  String get boardTargetSquare => 'Quadrado';
 
   @override
   String get boardTargetNone => 'Nenhum';
@@ -1520,7 +1520,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get boardPieceSet => 'Estilo das peças';
 
   @override
-  String get showMaiaScore => 'Mostrar vitória (pontuação) da Maia em %';
+  String get showMaiaScore => 'Mostrar vitória (pontuação) do Maia em %';
 
   @override
   String get maiaScore => 'Pontuação Maia';
@@ -1530,15 +1530,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get maiaScoreHelp =>
-      'Mostra no topo da tela a avaliação da Maia sobre as chances de vencer (pontuar).\nO ponto branco ou preto indica a qual lado a porcentagem se refere.';
+      'Mostra no topo da tela a avaliação do Maia sobre as chances de vencer (pontuar).\nO ponto branco ou preto indica a qual lado a porcentagem se refere.';
 
   @override
   String get maiaScoreExpectedHelp =>
-      'Por exemplo, Brancas 60% significa que a Maia estima que as brancas fariam cerca de 60 pontos em 100 partidas a partir desta posição. Uma vitória vale 1 ponto; um empate, ½.';
+      'Por exemplo, Brancas 60% significa que o Maia estima que as brancas fariam cerca de 60 pontos em 100 partidas a partir desta posição. Uma vitória vale 1 ponto; um empate, ½.';
 
   @override
   String get maiaScoreInputsHelp =>
-      'A estimativa usa a classificação de análise selecionada para a Maia nos dois jogadores. Com duas Maias ativadas, cada uma mostra sua própria estimativa na sua própria classificação.';
+      'A estimativa considera ambos os jogadores com o rating de análise selecionado para o Maia. Com dois motores Maia ativados, cada um mostra sua própria estimativa com seu próprio rating.';
 
   @override
   String get maiaScorePreferenceError =>
@@ -1546,7 +1546,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get maiaScoreResearchLink =>
-      'Qual é a confiabilidade da pontuação da Maia? (em inglês)';
+      'Qual é a confiabilidade da pontuação do Maia? (em inglês)';
 
   @override
   String get maiaScoreStockfishHelp =>
@@ -1678,6 +1678,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count partidas adicionadas às partidas recentes.',
       one: '$count partida adicionada às partidas recentes.',
+      zero: '$count partidas adicionadas às partidas recentes.',
     );
     return '$_temp0';
   }
@@ -1712,12 +1713,14 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$imported partidas importadas',
       one: '$imported partida importada',
+      zero: '$imported partidas importadas',
     );
     String _temp1 = intl.Intl.pluralLogic(
       duplicates,
       locale: localeName,
       other: '$duplicates duplicatas ignoradas',
       one: '$duplicates duplicata ignorada',
+      zero: '$duplicates duplicatas ignoradas',
     );
     return '$_temp0 · $_temp1';
   }

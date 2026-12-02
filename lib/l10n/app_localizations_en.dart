@@ -611,7 +611,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String materialDescription(String side, String description) {
-    return '$side material: $description';
+    return '$side material difference: $description';
   }
 
   @override
