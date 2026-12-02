@@ -274,9 +274,14 @@ void main() {
     await tester.pumpAndSettle();
     final scheme = BoardDesign.horsey.scheme;
     final cache = cg.ChessgroundImages.instance;
-    // Image decoding runs outside the fake frame clock. Both textures must be
-    // ready before testing whether a preference change preserves them.
-    await tester.runAsync(cache.ready);
+    // Prime both fixtures before changing preferences. The static preview
+    // needs no selection texture, and frame settling does not finish decoding.
+    await tester.runAsync(() async {
+      await Future.wait([
+        cache.load(scheme.selected.image!),
+        cache.load(scheme.lastMove.image!),
+      ]);
+    });
     final selected = cache.get(scheme.selected.image!);
     final lastMove = cache.get(scheme.lastMove.image!);
     expect(selected, isNotNull);
