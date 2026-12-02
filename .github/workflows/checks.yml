@@ -13,6 +13,12 @@ on:
         description: Full source commit expected for the Android release build
         type: string
         required: true
+      chessground_rationale:
+        description: Dated deferral reason if Chessground is behind Pub or Lichess
+        type: string
+      dartchess_rationale:
+        description: Dated deferral reason if dartchess is behind Pub or Lichess
+        type: string
 permissions:
   contents: read
 jobs:
@@ -118,6 +124,12 @@ jobs:
         run: |
           set -euo pipefail
           test "$EXPECTED_SOURCE_SHA" = "$(git rev-parse HEAD)"
+      - name: Review current chess dependencies before build preparation
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MAIA_CHESSGROUND_RATIONALE: ${{ inputs.chessground_rationale }}
+          MAIA_DARTCHESS_RATIONALE: ${{ inputs.dartchess_rationale }}
+        run: python3 tool/review_chess_upstream.py --require-decisions
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
           distribution: temurin
@@ -130,6 +142,8 @@ jobs:
       - run: python3 tool/verify_model.py
       - name: Build release APK
         shell: bash
+        env:
+          MAIA_CHESS_REVIEW_RECEIPT: ${{ github.workspace }}/release-checks/chess-upstream-review.json
         run: |
           set -o pipefail
           mkdir -p release-checks

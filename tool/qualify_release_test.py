@@ -10,7 +10,7 @@ from unittest.mock import patch
 from types import SimpleNamespace
 
 from qualify_release import (PACKAGE, REPOSITORY, SIGNER, check_ci, check_fdroid_log,
-                             check_recipe, check_review, check_signer, check_version_history, qualify)
+                             check_recipe, check_review, check_chess_review, check_signer, check_version_history, qualify)
 from release_common import file_digest
 
 SHA = 'a' * 40
@@ -153,6 +153,15 @@ class QualificationChecksTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     check_review(bad, SHA, NOW)
 
+    def test_chess_review_uses_immutable_candidate_and_publication_gate(self):
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = Path(directory) / 'review.json'; receipt.write_text('{"status":"OUTDATED"}')
+            with patch('qualify_release.source_snapshot', return_value={'commit': SHA}) as source, \
+                    patch('qualify_release.validate_receipt', return_value={'status': 'OUTDATED'}) as validate:
+                self.assertEqual(check_chess_review(receipt, SHA)['status'], 'OUTDATED')
+                source.assert_called_once_with(Path(__file__).resolve().parents[1], commit=SHA)
+                validate.assert_called_once_with({'status': 'OUTDATED'}, {'commit': SHA}, publication=True)
+
     def test_certificate_requires_exactly_one_allowed_signer(self):
         valid = f'Signer #1 certificate SHA-256 digest: {SIGNER}\n'
         check_signer(valid)
@@ -208,7 +217,7 @@ class QualificationWiringTest(unittest.TestCase):
         for key in ['ci_unsigned_apk', 'fdroid_unsigned_apk', 'signed_apk']:
             self.evidence[key] = key; (self.root / key).write_bytes(b'unsigned' if key != 'signed_apk' else b'signed')
         for key, value in [('fdroid_recipe', yaml.safe_dump(candidate())), ('fdroid_log', log()),
-                           ('fdroid_exit_code', '0')]:
+                           ('fdroid_exit_code', '0'), ('chess_upstream_review', '{}')]:
             self.evidence[key] = key; (self.root / key).write_text(value)
         self.args = SimpleNamespace(evidence=self.root / 'evidence.json', sdk_root=None, build_tools_version='36.0.0')
         self.args.evidence.write_text(json.dumps(self.evidence))
@@ -244,6 +253,7 @@ class QualificationWiringTest(unittest.TestCase):
 
         for target, replacement in [('qualify_release.run', external_run),
                                     ('qualify_release.verify', sdk_verify),
+                                    ('qualify_release.check_chess_review', lambda path, sha: {'status': 'REVIEWED'}),
                                     ('apksigcopier.do_copy', reconstruct)]:
             patcher = patch(target, replacement); patcher.start(); self.addCleanup(patcher.stop)
         patcher = patch('qualify_release.check_release_source', return_value=[]); patcher.start(); self.addCleanup(patcher.stop)
@@ -276,6 +286,16 @@ class QualificationWiringTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Missing evidence'):
             qualify(self.args)
         self.assertFalse(self.packaging_called)
+
+    def test_missing_or_invalid_chess_review_fails_before_sdk(self):
+        with patch('qualify_release.check_chess_review', side_effect=ValueError('stale chess review')) as check:
+            with self.assertRaisesRegex(ValueError, 'stale chess review'):
+                qualify(self.args)
+            check.assert_called_once_with(self.root / 'chess_upstream_review', SHA)
+        self.assertFalse(self.packaging_called)
+        (self.root / 'chess_upstream_review').unlink()
+        with self.assertRaisesRegex(ValueError, 'Missing evidence file: chess_upstream_review'):
+            qualify(self.args)
 
     def test_actual_unsigned_mismatch_fails(self):
         (self.root / 'fdroid_unsigned_apk').write_bytes(b'wrong build')

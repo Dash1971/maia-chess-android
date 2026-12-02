@@ -2,6 +2,7 @@
   "schema": 1,
   "source_commit": "REPLACE_WITH_FULL_RELEASE_SOURCE_SHA",
   "ci_run_id": 0,
+  "chess_upstream_review": "ci/chess-upstream-review.json",
   "ci_unsigned_apk": "ci/app-release.apk",
   "fdroid_unsigned_apk": "independent/app-release.apk",
   "signed_apk": "signed/Mobile-Maia.apk",

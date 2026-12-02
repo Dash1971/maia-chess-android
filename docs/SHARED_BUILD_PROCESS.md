@@ -26,6 +26,9 @@ or publish another channel.
 
 The following operator files are shared verbatim:
 
+- `tool/review_chess_upstream.py`
+- `tool/review_chess_upstream_test.py`
+- `docs/CHESS_UPSTREAM_REVIEW.md`
 - `tool/requirements-release-test.txt`
 - `tool/setup_release_tests.py`
 - `tool/release_test_preflight.py`

@@ -42,6 +42,12 @@ checks. The detailed gates below remain authoritative.
 
 ## 0. Review upstream dependencies and security
 
+The canonical wrapper and manual Android CI automatically perform the
+[source-bound chess dependency review](CHESS_UPSTREAM_REVIEW.md). Manual release
+CI requires a concrete deferral rationale for each behind package through its
+`chessground_rationale` / `dartchess_rationale` inputs. Keep the dated receipt in
+release evidence; this supplements the complete dependency/security review.
+
 At each Stable promotion, inspect `flutter pub outdated`, Flutter/Dart and
 Android build-tool releases, ONNX Runtime Android, Maia model/inference sources,
 Stockfish, and the pinned chess/UI packages. Record checked versions, advisory
@@ -203,6 +209,8 @@ Then run the qualification gate with that environment:
 ```sh
 cp tool/release-evidence.example.json /path/to/evidence/evidence.json
 # Fill in the manifest using actual files and the inspected upstream state.
+# Include chess_upstream_review: the retained CI review JSON; qualification
+# requires exact source, age <=24 hours and reasons for behind packages.
 /absolute/task/bulk/release-test-venv/bin/python tool/qualify_release.py \
   --evidence /path/to/evidence/evidence.json \
   --sdk-root /path/to/android-sdk --output /path/to/evidence/qualification.json
