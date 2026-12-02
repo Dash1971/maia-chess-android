@@ -274,13 +274,19 @@ void main() {
     await tester.pumpAndSettle();
     final scheme = BoardDesign.horsey.scheme;
     final cache = cg.ChessgroundImages.instance;
-    await tester.runAsync(() => cache.load(scheme.selected.image!));
+    // Image decoding runs outside the fake frame clock. Both textures must be
+    // ready before testing whether a preference change preserves them.
+    await tester.runAsync(cache.ready);
+    final selected = cache.get(scheme.selected.image!);
+    final lastMove = cache.get(scheme.lastMove.image!);
+    expect(selected, isNotNull);
+    expect(lastMove, isNotNull);
     await prefs.select(
       prefs.value.copyWith(coordinates: false, legalMoves: false),
     );
     await tester.pumpAndSettle();
-    expect(cache.get(scheme.selected.image!), isNotNull);
-    expect(cache.get(scheme.lastMove.image!), isNotNull);
+    expect(cache.get(scheme.selected.image!), same(selected));
+    expect(cache.get(scheme.lastMove.image!), same(lastMove));
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
