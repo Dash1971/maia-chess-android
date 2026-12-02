@@ -42,7 +42,7 @@ void main() {
   });
 
   test(
-    'cancelled loading does not replay, and later valid sounds still work',
+    'canceled loading does not replay, and later valid sounds still work',
     () async {
       final sounds = DelayedSounds();
       final service = GameFeedbackService(soundEffect: sounds);

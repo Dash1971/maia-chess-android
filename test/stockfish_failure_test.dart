@@ -119,7 +119,7 @@ void main() {
         await analyzer.close();
         await engine.dispose();
         await engine.output.close();
-        expect(leaked, isFalse, reason: 'readiness listener must be cancelled');
+        expect(leaked, isFalse, reason: 'readiness listener must be canceled');
         expect(
           reset,
           isTrue,

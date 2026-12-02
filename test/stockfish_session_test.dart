@@ -170,7 +170,7 @@ void main() {
     );
   }
   test(
-    'cancelling while reset readiness is pending never starts a stale search',
+    'canceling while reset readiness is pending never starts a stale search',
     () async {
       final engine = SessionEngine()..holdReset = true;
       final analyzer = StockfishAnalyzer.withFactory(engine.create);

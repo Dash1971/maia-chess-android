@@ -36,7 +36,7 @@ void main() {
   );
 
   test(
-    'approved catalogue is explicit and unknown or restricted IDs fall back',
+    'approved catalog is explicit and unknown or restricted IDs fall back',
     () {
       expect(BoardDesign.values.length, 25);
       expect(PieceDesign.values.length, 16);

@@ -21,7 +21,7 @@ pinned library; already committed premove indicators remain independent.
 Writes are serialized; a late initialization reply cannot replace a user choice.
 A failed write keeps the visible choice and reports a localized retryable error.
 The existing confirmed Settings reset includes this preference and preserves saved
-games/captures. Cancelling either reset or the target chooser changes nothing.
+games/captures. Canceling either reset or the target chooser changes nothing.
 
 Verification covers malformed/legacy storage, restart-style controller recreation,
 serialized writes, failure recovery, independent mappings, target cancellation,
@@ -71,7 +71,7 @@ check does not establish packaging. Compare qualified release APK sizes before
 qualifying a release; a debug integration APK does not establish release size.
 
 The source allowlist check runs automatically in every GitHub Checks test job.
-The existing release APK verifier also checks packaged artwork and bundled licence
+The existing release APK verifier also checks packaged artwork and bundled license
 notices, before Android SDK checks. Both fail closed on added, removed or changed
 assets/notices; Python optimization cannot disable the checks. Unit tests use tiny
 synthetic ZIPs, not Android builds. Build wrappers do not duplicate these gates.

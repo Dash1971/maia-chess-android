@@ -148,7 +148,7 @@ MIT-licensed [EasyLinkSDK](https://github.com/chessnutech/EasyLinkSDK), and was
 cross-checked against Roberto Marabini's GPL-3.0
 [chessnutair](https://github.com/rmarabini/chessnutair) reference
 implementation. Mobile Maia's Bluetooth transport uses Android's native BLE
-APIs. Protocol sources, copyright notices, licence terms, and adaptation
+APIs. Protocol sources, copyright notices, license terms, and adaptation
 details are recorded in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 Grand Kingdom protocol support references
@@ -162,7 +162,7 @@ Game Review's move-classification and sacrifice-detection heuristics are
 adapted and translated to Dart from
 [En Croissant](https://github.com/franciscoBSalgueiro/en-croissant), the
 open-source chess GUI by Francisco Salgueiro and contributors. The pinned
-upstream revision and licence details are recorded in
+upstream revision and license details are recorded in
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 The double-press NEW GAME Chessnut e-board behavior was inspired by [MoveAPiece](https://github.com/egdels/moveapiece) by [egdels](https://github.com/egdels).
@@ -175,11 +175,11 @@ idea attribution; no Maia3-tauri source code is incorporated for this feature.
 
 Copyright (c) 2026 Dash. Original application code in this repository is
 licensed under the [GNU Affero General Public License v3.0 only](LICENSE)
-(`AGPL-3.0-only`). Contributions are accepted under the same licence.
+(`AGPL-3.0-only`). Contributions are accepted under the same license.
 
 Mobile Maia as a combined application is distributed under AGPL-3.0-only.
 Individual third-party components retain their respective copyright notices
-and licences, notably Maia-3 (AGPL-3.0), Stockfish/multistockfish (GPL-3.0),
+and licenses, notably Maia-3 (AGPL-3.0), Stockfish/multistockfish (GPL-3.0),
 dartchess (GPL-3.0), and adapted En Croissant code (GPL-3.0). See
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
@@ -251,7 +251,7 @@ University of Toronto CSSLab, Stockfish, Lichess, or En Croissant application.
 
 <a id="recent-games-and-pgn-files"></a><a href="docs/USER_GUIDE.md#recent-games-and-pgn-files">Recent games and PGN files</a><br>
 
-<a id="about-privacy-and-licences"></a><a href="docs/USER_GUIDE.md#about-privacy-and-licences">About, privacy, and licences</a><br>
+<a id="about-privacy-and-licences"></a><a href="docs/USER_GUIDE.md#about-privacy-and-licences">About, privacy, and licenses</a><br>
 
 <a id="availability-and-forks"></a><a href="docs/USER_GUIDE.md#availability-and-forks">Availability and forks</a><br>
 

@@ -685,7 +685,7 @@ class ChessnutBridge(
         val command = when (call.method) {
             "startBoardGame" -> when (call.argument<String>("player")) {
                 "white" -> "GAMEWHITE"; "black" -> "GAMEBLACK"; "live" -> "LIVE"
-                else -> { result.error("bad_arguments", "Expected player colour.", null); return }
+                else -> { result.error("bad_arguments", "Expected player color.", null); return }
             }
             "acknowledgeMove" -> if (call.argument<Boolean>("accepted") == true) {
                 // Dart has verified a subsequent legal physical move in the current position.
@@ -775,7 +775,7 @@ class ChessnutBridge(
             devDiagnostics?.board("write-start", boardKind, connectionSession, mapOf("started" to started))
             if (started) {
                 mainHandler.postDelayed({
-                    if (gatt === currentGatt && activeWrite === pendingWrite) failConnection("Board command acknowledgement timed out. Reconnect before continuing.")
+                    if (gatt === currentGatt && activeWrite === pendingWrite) failConnection("Board command acknowledgment timed out. Reconnect before continuing.")
                 }, 5_000L)
                 return
             }
@@ -819,7 +819,7 @@ class ChessnutBridge(
 
     private fun disconnect(message: String) {
         connectionSession = UUID.randomUUID().toString()
-        pendingPermissionResult?.error("cancelled", "Board connection was cancelled.", null)
+        pendingPermissionResult?.error("cancelled", "Board connection was canceled.", null)
         pendingPermissionResult = null
         stopScan()
         discovery.clear()
@@ -966,7 +966,7 @@ class ChessnutBridge(
     fun close() {
         connectionSession = UUID.randomUUID().toString()
         eventSink = null
-        pendingPermissionResult?.error("cancelled", "Chessnut connection was cancelled.", null)
+        pendingPermissionResult?.error("cancelled", "Chessnut connection was canceled.", null)
         pendingPermissionResult = null
         disconnectGatt()
         stopScan()

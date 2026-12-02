@@ -63,5 +63,5 @@ Before opening a PR:
 - Assess a companion in the other repository for shared build/test/cleanup work.
 - Keep keys, private photos, local paths, models and bulk output out of the PR.
 
-Contributions use the [project licence](LICENSE). See [the docs index](docs/README.md)
+Contributions use the [project license](LICENSE). See [the docs index](docs/README.md)
 for feature, architecture, release and historical references.

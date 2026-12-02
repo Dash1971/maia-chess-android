@@ -388,7 +388,7 @@ extension _ElectronicBoardFlow on _GamePageState {
       }
       if (epoch != _boardInteractionEpoch || !_gameCanRun) {
         _boardFailure(
-          StateError('Motor input acknowledgement interrupted'),
+          StateError('Motor input acknowledgment interrupted'),
           StackTrace.current,
           session: session,
         );

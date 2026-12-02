@@ -54,7 +54,7 @@ committed fixture with the default seed.
 The corpus also supplies the complete 4,352-entry Maia move vocabulary, its
 Black-perspective mapping, and board token occupancy derived with python-chess.
 Regenerate older external corpora to include these fields. Sampling tests check
-43,200 probability-space quantiles across temperatures, Top-P settings, colours,
+43,200 probability-space quantiles across temperatures, Top-P settings, colors,
 promotion positions, and large additive shifts to logits.
 
 Additional regressions cover Stockfish readiness failures and score perspective,
@@ -270,7 +270,7 @@ wait for the real file I/O used by these tests.
 
 Six cases complete the obsolete Maia result during the save, after the save,
 and after physical setup, each with immediate LED completion or a reconnect
-whose newer LED write completes before the old acknowledgement. Assertions keep
+whose newer LED write completes before the old acknowledgment. Assertions keep
 the displayed position and saved move list at the initial position, retain the
 correct setup LEDs, clear them after physical setup, and reject an extra engine
 request. The after-setup cases matter: while setup is pending, the paused-clock

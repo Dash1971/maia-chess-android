@@ -15,7 +15,7 @@ this path remains for existing links.
 <a id="readable-sampling-reports-128"></a><a href="l10n/LICHESS_TERMINOLOGY.md#readable-sampling-reports-128">Readable sampling reports (#128)</a><br>
 <a id="sampling-report-game-metadata"></a><a href="l10n/LICHESS_TERMINOLOGY.md#sampling-report-game-metadata">Sampling report game metadata</a><br>
 <a id="sampling-deletion-confirmation"></a><a href="l10n/LICHESS_TERMINOLOGY.md#sampling-deletion-confirmation">Sampling deletion confirmation</a><br>
-<a id="settings-organisation-137"></a><a href="l10n/LICHESS_TERMINOLOGY.md#settings-organisation-137">Settings organisation (#137)</a><br>
+<a id="settings-organisation-137"></a><a href="l10n/LICHESS_TERMINOLOGY.md#settings-organisation-137">Settings organization (#137)</a><br>
 <a id="research-link-language-and-settings-help"></a><a href="l10n/LICHESS_TERMINOLOGY.md#research-link-language-and-settings-help">Research-link language and settings help</a><br>
 <a id="expanded-sampling-explanation--preview-beta13"></a><a href="l10n/LICHESS_TERMINOLOGY.md#expanded-sampling-explanation--preview-beta13">Expanded sampling explanation — Preview beta.13</a><br>
 <a id="move-history-and-capture-help-refresh"></a><a href="l10n/LICHESS_TERMINOLOGY.md#move-history-and-capture-help-refresh">Move-history and capture help refresh</a><br>

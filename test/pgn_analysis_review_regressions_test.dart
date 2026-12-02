@@ -133,7 +133,7 @@ void main() {
   }
 
   testWidgets(
-    'cancelled selected-root work falls back without replacing imported move scores',
+    'canceled selected-root work falls back without replacing imported move scores',
     (tester) async {
       final session = AnalysisSession.fromPgn(imported);
       final selected = Completer<StockfishReview>();

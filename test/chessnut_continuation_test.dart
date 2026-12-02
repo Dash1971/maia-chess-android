@@ -507,7 +507,7 @@ void main() {
     },
   );
   testWidgets(
-    'switching after Maia checkmate releases the physical acknowledgement gate',
+    'switching after Maia checkmate releases the physical acknowledgment gate',
     (tester) async {
       final board = SimulatedElectronicBoard();
       await ActiveSessionStore.save(savedGame(pgn: '1. f3 e5 2. g4 *'));

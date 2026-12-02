@@ -229,7 +229,7 @@ void main() {
     expect(finalJob.materialCache, provisional.materialCache);
   });
   test(
-    'cancelled provisional worker returns no partial material cache',
+    'canceled provisional worker returns no partial material cache',
     () async {
       final inputCache = {before: 100};
       final job = MoveClassifier.startOffMainIsolate(

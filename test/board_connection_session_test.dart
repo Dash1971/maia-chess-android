@@ -250,7 +250,7 @@ void main() {
     });
 
     test(
-      'cancelled borrowing restores the previous owner and latest position',
+      'canceled borrowing restores the previous owner and latest position',
       () async {
         final home = lease();
         final homeEvents = observe(home);
@@ -278,7 +278,7 @@ void main() {
       },
     );
 
-    test('sound acknowledgement cannot block LEDs or disconnect', () async {
+    test('sound acknowledgment cannot block LEDs or disconnect', () async {
       final owner = lease();
       owner.activate();
       final gate = Completer<void>();
@@ -318,7 +318,7 @@ void main() {
     );
 
     test(
-      'cancelled borrowing invalidates the restored owners old queued commands',
+      'canceled borrowing invalidates the restored owners old queued commands',
       () async {
         final home = lease();
         home.activate();

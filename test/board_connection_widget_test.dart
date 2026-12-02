@@ -728,7 +728,7 @@ void main() {
     );
   }
   testWidgets(
-    'motor acknowledgement completing after background requires phone recovery',
+    'motor acknowledgment completing after background requires phone recovery',
     (tester) async {
       await launch(tester);
       await enable(tester);

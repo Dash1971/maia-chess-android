@@ -32,7 +32,7 @@ def corpus():
             board.push(move)
             positions.append(board.fen())
         games.append(dict(name=name, positions=positions, moves=moves))
-    # Seeded ordinary legal play, both colours, non-standard initial positions.
+    # Seeded ordinary legal play, both colors, non-standard initial positions.
     seeds = [(20261001, chess.STARTING_FEN, 80),
              (20261002, '4k3/P7/8/8/8/8/7p/4K3 w - - 0 1', 20),
              (20261003, '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1', 20)]
@@ -136,7 +136,7 @@ def main():
                         help='ordered qualities; repeated modes expose run-order variation')
     parser.add_argument('--fresh-process', action='store_true',
                         help='start a fresh engine for each run (stronger than a hash reset)')
-    parser.add_argument('--warm',action='store_true',help='omit run-boundary reset to reproduce old behaviour')
+    parser.add_argument('--warm',action='store_true',help='omit run-boundary reset to reproduce old behavior')
     parser.add_argument('--game',help='run only a named game'); parser.add_argument('--reverse',action='store_true')
     args=parser.parse_args(); games=corpus()
     sequence=args.sequence.split(',')

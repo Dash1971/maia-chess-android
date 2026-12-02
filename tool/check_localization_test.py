@@ -79,7 +79,7 @@ class LocalizationContractTest(unittest.TestCase):
         self.assertTrue(any('duplicate JSON key' in error for error in checker.check(self.root)))
 
     def test_license_version_is_not_a_localized_decimal(self):
-        self.change('en', lambda data: data.update(aboutLicence='Licence: AGPL-3.0-only',
+        self.change('en', lambda data: data.update(aboutLicence='License: AGPL-3.0-only',
             **{'@aboutLicence': {'description': 'License notice'}}))
         for lang in checker.LOCALES[1:]:
             self.change(lang, lambda data: data.update(aboutLicence='AGPL-3.0-only ' + lang))

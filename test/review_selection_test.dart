@@ -232,7 +232,7 @@ void main() {
       expect(
         board(tester).controller.highlightNotifier.selected,
         dc.Square.b6,
-        reason: 'First fresh tap must select the black queen after cancelling the old drag.',
+        reason: 'First fresh tap must select the black queen after canceling the old drag.',
       );
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();

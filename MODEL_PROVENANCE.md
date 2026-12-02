@@ -13,11 +13,11 @@ that all play and analysis can run offline.
 - Checkpoint size: `315651851` bytes
 - Checkpoint SHA-256:
   `3fc6181d5db789b45a15305732148757ae74efa3e0028e81ba335b462dac45c2`
-- Licence: GNU Affero General Public License v3.0
+- License: GNU Affero General Public License v3.0
 
 The model card identifies the file as the released Maia3-79M checkpoint and
-applies the AGPL-3.0 licence to the model repository. The Maia-3 source
-repository is licensed under the same licence.
+applies the AGPL-3.0 license to the model repository. The Maia-3 source
+repository is licensed under the same license.
 
 ## Bundled conversion
 
@@ -31,7 +31,7 @@ repository is licensed under the same licence.
 
 The ONNX file is a converted form of the upstream checkpoint. It does not add
 training data or change the learned weights. It remains covered by Maia-3's
-AGPL-3.0 licence.
+AGPL-3.0 license.
 
 ## Reproduction
 

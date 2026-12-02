@@ -1259,9 +1259,9 @@
   "@enCroissantProjectSource": {
     "description": "Play screen: En Croissant project and source code"
   },
-  "licence": "Licence",
+  "licence": "License",
   "@licence": {
-    "description": "Play screen: Licence"
+    "description": "Play screen: License"
   },
   "mobileMaiaSource": "Mobile Maia source code",
   "@mobileMaiaSource": {
@@ -1283,9 +1283,9 @@
   "@aboutReviewCredits": {
     "description": "Play help, about or error message: Game Review move classification and sacrifice-detection heuristics are adapted from the En Croissant open-source chess GUI."
   },
-  "aboutLicence": "Mobile Maia is free software distributed under AGPL-3.0-only, without any warranty. You may redistribute and modify it under the terms of that licence. The complete source code is available from the project repository.",
+  "aboutLicence": "Mobile Maia is free software distributed under AGPL-3.0-only, without any warranty. You may redistribute and modify it under the terms of that license. The complete source code is available from the project repository.",
   "@aboutLicence": {
-    "description": "Play help, about or error message: Mobile Maia is free software distributed under AGPL-3.0-only, without any warranty. You may redistribute and modify it under the terms of that licence. The complete source code is available from the project repository."
+    "description": "Play help, about or error message: Mobile Maia is free software distributed under AGPL-3.0-only, without any warranty. You may redistribute and modify it under the terms of that license. The complete source code is available from the project repository."
   },
   "aboutIndependent": "This independent community app is not an official Maia-3 or University of Toronto, Lichess, or En Croissant application.",
   "@aboutIndependent": {

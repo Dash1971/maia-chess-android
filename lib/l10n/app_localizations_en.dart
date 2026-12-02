@@ -970,7 +970,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enCroissantProjectSource => 'En Croissant project and source code';
 
   @override
-  String get licence => 'Licence';
+  String get licence => 'License';
 
   @override
   String get mobileMaiaSource => 'Mobile Maia source code';
@@ -993,7 +993,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutLicence =>
-      'Mobile Maia is free software distributed under AGPL-3.0-only, without any warranty. You may redistribute and modify it under the terms of that licence. The complete source code is available from the project repository.';
+      'Mobile Maia is free software distributed under AGPL-3.0-only, without any warranty. You may redistribute and modify it under the terms of that license. The complete source code is available from the project repository.';
 
   @override
   String get aboutIndependent =>

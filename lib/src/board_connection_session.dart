@@ -273,7 +273,7 @@ class BoardConnectionLease implements ElectronicBoardTransport {
       command(() => rawTransport.setLeds(squares));
   @override
   Future<void> beep({int frequencyHz = 1000, int durationMs = 200}) async {
-    // Sound acknowledgements must not delay position LEDs or disconnection.
+    // Sound acknowledgments must not delay position LEDs or disconnection.
     // Native transport still orders its writes; only LED/handoff commands need
     // the extra cross-owner ordering maintained by this session.
     if (!isOwner) return;

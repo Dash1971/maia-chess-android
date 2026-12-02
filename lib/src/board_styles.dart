@@ -1,6 +1,6 @@
 part of '../main.dart';
 
-/// Recorded fixed catalogue, rather than automatically exposing package enums.
+/// Recorded fixed catalog, rather than automatically exposing package enums.
 enum BoardDesign {
   brown('Brown', cg.ChessboardColorScheme.brown),
   wood('Wood', cg.ChessboardColorScheme.wood),
@@ -19,7 +19,7 @@ enum BoardDesign {
   green('Green', cg.ChessboardColorScheme.green),
   marble('Marble', cg.ChessboardColorScheme.marble),
   greenPlastic('Green Plastic', cg.ChessboardColorScheme.greenPlastic),
-  grey('Grey', cg.ChessboardColorScheme.grey),
+  grey('Gray', cg.ChessboardColorScheme.grey),
   metal('Metal', cg.ChessboardColorScheme.metal),
   olive('Olive', cg.ChessboardColorScheme.olive),
   newspaper('Newspaper', cg.ChessboardColorScheme.newspaper),

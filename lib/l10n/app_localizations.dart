@@ -1752,10 +1752,10 @@ abstract class AppLocalizations {
   /// **'En Croissant project and source code'**
   String get enCroissantProjectSource;
 
-  /// Play screen: Licence
+  /// Play screen: License
   ///
   /// In en, this message translates to:
-  /// **'Licence'**
+  /// **'License'**
   String get licence;
 
   /// Play screen: Mobile Maia source code
@@ -1788,10 +1788,10 @@ abstract class AppLocalizations {
   /// **'Game Review move classification and sacrifice-detection heuristics are adapted from the En Croissant open-source chess GUI.'**
   String get aboutReviewCredits;
 
-  /// Play help, about or error message: Mobile Maia is free software distributed under AGPL-3.0-only, without any warranty. You may redistribute and modify it under the terms of that licence. The complete source code is available from the project repository.
+  /// Play help, about or error message: Mobile Maia is free software distributed under AGPL-3.0-only, without any warranty. You may redistribute and modify it under the terms of that license. The complete source code is available from the project repository.
   ///
   /// In en, this message translates to:
-  /// **'Mobile Maia is free software distributed under AGPL-3.0-only, without any warranty. You may redistribute and modify it under the terms of that licence. The complete source code is available from the project repository.'**
+  /// **'Mobile Maia is free software distributed under AGPL-3.0-only, without any warranty. You may redistribute and modify it under the terms of that license. The complete source code is available from the project repository.'**
   String get aboutLicence;
 
   /// Play help, about or error message: This independent community app is not an official Maia-3 or University of Toronto, Lichess, or En Croissant application.

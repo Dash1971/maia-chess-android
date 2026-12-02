@@ -216,14 +216,16 @@ explaining that deleting sampling data cannot be undone. Separately saved/shared
 files remain unaffected. All ten translations receive layout and terminology checks; this is not native-speaker
 certification.
 
-## Settings organisation (#137)
+<a id="settings-organisation-137"></a>
+
+## Settings organization (#137)
 
 Analysis settings uses pinned Lichess `preferencesAnalysisSettings` in nine
 languages; Hindi has no upstream value and uses a documented native fallback.
 Sampling data and the reset-scope explanation are Maia-specific prose translated
 in all ten languages. The move-history setting and on-status drop only their
 experimental suffix; the substantive help, off recommendation and saved-session
-behaviour remain unchanged. Experimental electronic-board wording is untouched.
+behavior remain unchanged. Experimental electronic-board wording is untouched.
 The now-unused inline history subtitle and export-row title were removed.
 
 ## Research-link language and settings help
@@ -431,9 +433,9 @@ The Hindi dragged-piece target label corrects upstream grammatical agreement
 and uses मोहरा for a chess piece. The original reference is retained with a
 documented adaptation; the terminology regression rejects restoring the typo.
 
-Editor piece names use complete singular phrases for each colour and role, rather
+Editor piece names use complete singular phrases for each color and role, rather
 than concatenating the White/Black player labels. The pinned Lichess catalog has
-no complete coloured-piece labels; existing Lichess role names are retained with
+no complete colored-piece labels; existing Lichess role names are retained with
 native word order and grammatical agreement (for example Rey blanco / Dama blanca,
 Roi blanc / Dame blanche). Dedicated messages cover all twelve kinds in all
 ten languages, including palette tooltips and board-square accessibility labels.

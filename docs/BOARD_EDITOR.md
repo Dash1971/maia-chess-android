@@ -18,7 +18,7 @@ and swaps their order on flip. Each has hand/move, six pieces and erase. Selecte
 piece taps repeatedly place/remove that exact piece, matching upstream; palette
 pieces can also be dragged onto the board. A palette drag returns to hand mode.
 Existing pieces can be dragged, moved by two taps, or discarded off-board. Erase
-mode supports touch/pan deletion. Unpainted, labelled square semantics add an
+mode supports touch/pan deletion. Unpainted, labeled square semantics add an
 accessible editing path without intercepting pointer dragging.
 
 At 320 px, palettes wrap to two rows to preserve 44 px targets. Landscape uses a
@@ -33,7 +33,7 @@ atomically. Malformed/variant FEN is rejected without replacing the draft. Missi
 or duplicate kings remain editable, while Analysis and Continue validate through
 Dartchess and the existing AnalysisSession validator. Only a valid Analysis result
 replaces the parent analysis. Continue uses the existing side/rating/time-control
-dialog and GamePage callback, leaving the editor/parent unchanged if cancelled.
+dialog and GamePage callback, leaving the editor/parent unchanged if canceled.
 No e-board adapter, connection owner or synchronization policy is replaced. For Chessnut connection and setup from a chosen position, see
 [Continue from here on an electronic board](CONTINUATION_ELECTRONIC_BOARD.md).
 [Physical-board editing (#39)](https://github.com/Dash1971/maia-chess-android-preview/issues/39)

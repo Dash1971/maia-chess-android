@@ -14,7 +14,7 @@ Shipped in Stable 2.5.0 and later. The owner reported physical Chessnut continua
 The existing continuation dialog keeps side, Maia rating and phone time-control
 choices, and adds **Use electronic board** (off on each opening). Selecting it
 connects through the existing Android transport and permission flow. A single
-recognised board connects automatically; several candidates use a chooser.
+recognized board connects automatically; several candidates use a chooser.
 A connected board, or discovery already in progress, is borrowed without
 starting another scan. Failure offers Retry; switching the option off restores
 the selected phone clock. Cancel preserves the analysis position and settings.
@@ -42,7 +42,7 @@ the new game. Status, identity, battery and the latest valid piece snapshot are
 replayed in order; stale retired-session events are ignored.
 
 Commands are ordered for handoff. A new native connection starts a fresh command
-queue so a lost connection's LED acknowledgement cannot block new guidance.
+queue so a lost connection's LED acknowledgment cannot block new guidance.
 Queued stale commands check both their owner and connection generation.
 
 Canceling a borrowed connection restores the original owner; canceling a newly

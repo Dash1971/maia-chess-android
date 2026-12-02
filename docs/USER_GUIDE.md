@@ -287,7 +287,7 @@ variations, rating, and orientation. Board play supports untimed games from the 
 valid custom position through **Continue from here**. Set up the physical pieces
 to match the selected position before play begins; LEDs guide mismatched squares.
 The full FEN preserves whose turn it is, castling and en-passant rights. A
-connection can be reused, retried, cancelled or handed back to phone play.
+connection can be reused, retried, canceled or handed back to phone play.
 Chessnut Air and Go have passed physical-board testing, separate from automated
 emulator and controlled-transport checks. Chessnut Pro is supported but not fully
 tested. Reports from Pro owners and users of other models are welcome. Timed board games, USB and direct physical editing/input in Analysis Board are

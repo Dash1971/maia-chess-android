@@ -233,7 +233,7 @@ void main() {
   };
   for (final locale in AppLocalizations.supportedLocales) {
     testWidgets(
-      '${locale.languageCode} editor uses singular coloured-piece labels',
+      '${locale.languageCode} editor uses singular colored-piece labels',
       (tester) async {
         final semantics = tester.ensureSemantics();
         try {

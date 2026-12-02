@@ -538,7 +538,7 @@ void main() {
           );
 
           if (delayLed) {
-            // Reconnect while the previous connection's LED acknowledgement
+            // Reconnect while the previous connection's LED acknowledgment
             // is outstanding. New guidance must complete first; the retired
             // connection's completion must not restore its state/start Maia.
             board.status(ElectronicBoardConnectionState.disconnected);
@@ -556,7 +556,7 @@ void main() {
             await waitFor(
               tester,
               () => board.ledEvents.contains('complete:d5,d7,e2,e4'),
-              'newer LED request completes before the old acknowledgement',
+              'newer LED request completes before the old acknowledgment',
             );
             expect(board.ledEvents, isNot(contains('complete:e2,e4')));
             ledCompletion.complete();

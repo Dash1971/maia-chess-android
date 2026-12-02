@@ -7,8 +7,8 @@ Original feature: [Preview #186](https://github.com/Dash1971/maia-chess-android-
 **Status:** shipped in Stable 2.5.0 and later, and in Preview. This page describes the feature; dated qualification remains in the release records.
 
 The optional score appears in the existing Analysis Board / Game Review title area. Each Maia
-has a compact line beside the title: rating, white/black disc and the favoured
-side's rounded expected score. Engine colours match the move-probability rows;
+has a compact line beside the title: rating, white/black disc and the favored
+side's rounded expected score. Engine colors match the move-probability rows;
 accessible labels name the rating and side. Equal rounded scores show `= 50%`,
 loading an ellipsis, and missing/failed outcomes a dash. Terminal positions show
 the actual result instead of a model estimate.
@@ -38,9 +38,9 @@ dropdown, descriptions and engine behavior are unchanged.
 
 For the side to move, apply a stable softmax to the loss/draw/win logits and
 compute `P(win) + 0.5 × P(draw)`. Convert Black-to-move results with `1 − score`
-to get White's expected score, then label the favoured side. Draws count as half
+to get White's expected score, then label the favored side. Draws count as half
 a point, so this is not a literal probability of winning. Flipping only changes
-orientation and cannot change the labelled side.
+orientation and cannot change the labeled side.
 
 Each engine uses its own selected **analysis rating for both players**. M1500
 assumes 1500 versus 1500; M2600 assumes 2600 versus 2600. The engines are not

@@ -304,7 +304,7 @@ contains the signed objects. Never include private keys in this evidence.
    new signature, version bump or `--overwrite-release`. If the original signed
    objects are unavailable, stop this exact-event recovery path and review the
    publisher's supported recovery procedure; do not invent replacement events.
-4. Save both complete acknowledgements, including error or `pending:` text.
+4. Save both complete acknowledgments, including error or `pending:` text.
    After acceptance, subscribe/query read-only for up to five minutes; record
    the observation window. This is our bounded follow-up window, not a service
    guarantee. If still absent, record the exact replies, owner and next check
