@@ -46,6 +46,14 @@ Both CI suites discover the shared Python tests through `*_test.py`.
 The shared PGN manifest regression covers the 2.6 document-routing policy in
 both repositories. It runs through normal Python test discovery.
 
+## Lichess source tracking
+
+Follow the [offline-core provenance inventory](../lib/src/lichess/UPSTREAM.md)
+when copying, porting or syncing Lichess code. Review upstream changes alongside
+the channel's dependency audit and retain dated taken/declined decisions. Port
+applicable shared fixes with linked companion PRs; document inventory differences
+while feature promotions are pending. This does not change channel release gates.
+
 ## Documentation paths and promotion sync
 
 Before freezing a promotion, compare every affected feature page with its

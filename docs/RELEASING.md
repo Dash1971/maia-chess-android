@@ -18,6 +18,7 @@ upstream work from a completed store update.
 
 - Check disk space on all build/test hosts.
 - Review upstream security advisories and available updates; record decisions.
+- Review the [Lichess offline-core inventory](../lib/src/lichess/UPSTREAM.md#release-cycle-sync) and carried sync evidence.
 - Prepare release notes, README feature introductions, screenshots and store
   metadata, then freeze the exact source commit.
 - Run GitHub tests/security checks and build the unsigned APK on GitHub Ubuntu.
@@ -47,6 +48,13 @@ Stockfish, and the pinned chess/UI packages. Record checked versions, advisory
 sources and upgrade/deferral decisions in a dated dependency review. A promotion
 is not a reason to blindly update all locked versions: native engine or toolchain
 changes need their own compatibility, performance and reproducibility evidence.
+
+Alongside this audit, complete the [Lichess offline-core sync review](../lib/src/lichess/UPSTREAM.md#release-cycle-sync)
+for Stable's inventory, including evidence carried from Preview. Pin the inspected
+current upstream commit and record changes taken or declined/deferred with reasons.
+Port applicable shared fixes with a linked Preview companion; document inventory
+differences while features await promotion. An empty inventory or a bootstrap
+comparison is not a completed core sync. The qualification gates below still apply.
 
 The `dependencies` job runs on pull requests, pushes and manual release runs.
 It resolves the **release** Android Maven graph without building the APK, then
