@@ -1,72 +1,67 @@
 # Chess dependency review before builds
 
-Both canonical `tool/build_android_release.sh` wrappers automatically review
-Chessground and dartchess after disk preflight and before Flutter preparation.
-The standard-library helper reads the vendored Chessground version and locked
-dartchess version, queries official Pub stable releases (ignoring prereleases
-and retractions), and resolves Lichess Mobile main to an exact commit before
-reading its declared dependency constraints. Those constraints are compared as
-minimum versions; this does not claim to resolve Lichess's dependency lockfile.
-The receipt records dates, published/SDK metadata, source hashes and changelog
-links in ignored `release-checks/chess-upstream-review.json`, outside APK inputs.
+Both canonical wrappers review Chessground and dartchess after disk preflight,
+before Flutter preparation. The compatibility target is the exact Lichess commit
+in `lib/src/lichess/UPSTREAM.md`. Official Pub latest stable releases and resolved
+current Lichess main are also inspected; main is an observation, not a claim that
+its code has been adopted. Prereleases and retracted Pub releases are excluded.
+The dated receipt records actual vendored/locked pins, published/SDK metadata,
+source hashes and changelog links in ignored `release-checks/`, outside APK inputs.
 
-A live review reports `CURRENT`, `PRERELEASE` or `OUTDATED` per package. Behind
-pins do not block ordinary source builds or trigger automatic upgrades. An
-unavailable, malformed or unsupported official source fails explicitly; it is
-never reported as current. Review the linked release/changelog and compatibility
-changes before deciding to upgrade or defer. This covers these two chess
-packages, not the complete security/dependency audit or offline-core file sync.
+Use the existing pinned [operator environment](RELEASE_TEST_SETUP.md), including
+PyYAML 6.0.2. Activate it or set `MAIA_OPERATOR_PYTHON` to its Python executable.
+The wrapper never installs Python packages. Missing tools, unreachable official
+sources, malformed metadata or unsupported pinned constraints produce an explicit
+`UNAVAILABLE` warning receipt; ordinary builds continue. `OUTDATED` is explicit
+and also permits ordinary builds. Neither result triggers automatic upgrades or
+claims that the pins are current. Review both compatibility and latest changes.
 
 ## New release qualification
 
-Manual Android CI performs a fresh review with `--require-decisions` before
-installing build tools, then the wrapper reuses that exact receipt. Enter the
-workflow inputs `chessground_rationale` and `dartchess_rationale` only for packages
-that are behind. Each must explain the concrete upgrade/deferral decision for
-this candidate; no rationale is required for current pins. Local equivalent:
+Manual Android CI installs the existing pinned operator requirements, performs
+`--require-decisions`, then hands that exact receipt to the wrapper. Enter
+`chessground_rationale` / `dartchess_rationale` only for behind packages. Explain
+the concrete upgrade/deferral decision for that candidate; current pins need no
+fabricated rationale. Local equivalent, using the operator Python:
 
 ```sh
-MAIA_CHESSGROUND_RATIONALE='Inspected changelog; concrete reason for this candidate' \
-MAIA_DARTCHESS_RATIONALE='Inspected changelog; concrete reason for this candidate' \
-python3 tool/review_chess_upstream.py --require-decisions
+MAIA_CHESSGROUND_RATIONALE='Inspected changelog; concrete candidate decision' \
+MAIA_DARTCHESS_RATIONALE='Inspected changelog; concrete candidate decision' \
+  "$MAIA_OPERATOR_PYTHON" tool/review_chess_upstream.py --require-decisions
 ```
 
-Keep the receipt with the exact-source CI evidence. Immediately before a new
-Preview publication, validate its source binding, age (at most 24 hours) and
-required decisions:
+Both explicit release-decision and publication checks reject incomplete or
+unavailable reviews. Immediately before a new Preview publication, validate the
+exact clean source, baseline/pin input hashes, age (at most 24 hours) and required
+deferrals:
 
 ```sh
-python3 tool/review_chess_upstream.py --validate-publication /absolute/evidence/chess-upstream-review.json
+"$MAIA_OPERATOR_PYTHON" tool/review_chess_upstream.py \
+  --validate-publication /absolute/evidence/chess-upstream-review.json
 ```
 
-Stable's `qualify_release.py` requires this receipt as the manifest's
-`chess_upstream_review` file and applies the same publication check against
-immutable candidate Git inputs. A stale review requires a new live review and
-updated evidence, not a changed APK. Receipt files are operator evidence, not
-cryptographic attestations of a human decision or broader security approval.
+Stable's `qualify_release.py` requires this receipt as `chess_upstream_review`
+and validates immutable candidate Git inputs. A stale review requires new
+operator evidence, not a changed APK. Receipts are source-bound evidence, not
+cryptographic attestations of human approval or a complete security audit.
 
 ## Independent or historical reproduction
 
-A clean checkout of the exact reviewed commit can reuse a complete, retained
-live receipt without network access, regardless of its age:
+A clean checkout of the exact reviewed commit can reuse a complete retained
+live receipt without network access, regardless of age:
 
 ```sh
 MAIA_CHESS_REVIEW_RECEIPT=/absolute/evidence/chess-upstream-review.json \
   tool/build_android_release.sh
-# Or validate the evidence alone:
-python3 tool/review_chess_upstream.py --reproduce /absolute/evidence/chess-upstream-review.json
 ```
 
-The helper verifies the commit, clean source, actual pins and dependency-input
-hashes and prints `HISTORICAL REPRODUCTION`; it never relabels this as a fresh
-review. Missing, incomplete or mismatched evidence fails. This route cannot
-satisfy `--require-decisions` or fresh publication qualification. A newly reviewed
-candidate's independent rebuild can reuse CI's receipt without another network
-query or any APK differences. Older source commits retain their own tooling.
+The wrapper validates the receipt and prints `HISTORICAL REPRODUCTION`; it never
+claims a fresh review. Missing, incomplete or mismatched reproduction evidence
+fails. This cannot satisfy new-release qualification. An independent rebuild of
+an already-reviewed candidate can reuse CI evidence without network/APK changes.
 
-No latest-version resolution enters Gradle, Pub resolution, compilation or APK
-payloads. The pinned canonical Linux and independent Linux processes remain;
-Mac builds use the same supported wrapper without an additional permission gate.
-F-Droid's inherited recipe invokes Flutter directly and stays frozen: this
-operator review does not modify that recipe or its locked dependencies. Keep
-all channel-specific release, model, signing, F-Droid and Zapstore gates.
+No latest resolution enters Gradle, Pub resolution, compilation or APK payloads.
+Canonical Linux and independent Linux builds, supported Mac builds, channel
+identities and release/model/signing/F-Droid/Zapstore gates remain. F-Droid's
+frozen direct-Flutter recipe is unchanged. This check supplements the complete
+security/dependency audit and per-release offline-core sync.
