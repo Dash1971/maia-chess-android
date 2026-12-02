@@ -99,6 +99,9 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(result['version'], '0.15.0')
         self.assertIn('sdk', result['environment'])
         self.assertIn('/0.15.0/changelog', result['changelog'])
+        data['versions'][1]['published'] = None
+        report = review.review(self.source, lambda url: json.dumps(data).encode() if url.endswith('/dartchess') else self.get(url), now=NOW)
+        self.assertEqual(report['status'], 'UNAVAILABLE')
 
     def test_outdated_is_explicit_but_not_a_latest_only_source_build_gate(self):
         report = self.receipt()

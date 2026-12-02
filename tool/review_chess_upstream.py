@@ -77,6 +77,7 @@ def fetch(url):
 
 
 def timestamp(value):
+    require(isinstance(value, str), 'Missing review/source date.')
     result = datetime.fromisoformat(value.replace('Z', '+00:00'))
     require(result.tzinfo is not None, 'Review/source date needs a timezone.')
     return result
