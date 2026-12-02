@@ -13,7 +13,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get about => 'के बारे में';
 
   @override
-  String get analysisBoard => 'विश्लेषण पट';
+  String get analysisBoard => 'विश्लेषण बोर्ड';
 
   @override
   String get back => 'पीछे';
@@ -61,7 +61,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get resign => 'हार मान लें';
 
   @override
-  String get settings => 'व्यवस्था (सेटिंग्स)';
+  String get settings => 'सेटिंग्स';
 
   @override
   String get startGame => 'खेल शुरू करें';
@@ -194,7 +194,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get diagnosticsCopied => 'निदान जानकारी कॉपी हो गई';
 
   @override
-  String get newGame => 'नया खेल ';
+  String get newGame => 'नया खेल';
 
   @override
   String get resetGame => 'खेल रीसेट करें';
@@ -206,10 +206,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get savePgnFile => 'PGN फ़ाइल सहेजें';
 
   @override
-  String get sharePgn => 'पीजीएन शेयर करें';
+  String get sharePgn => 'PGN साझा करें';
 
   @override
-  String get copyPgn => 'पीजीएन की नकल लें';
+  String get copyPgn => 'PGN कॉपी करें';
 
   @override
   String get copyFen => 'FEN कॉपी करें';
@@ -266,13 +266,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get startNewGame => 'नया खेल शुरू करें';
 
   @override
-  String get reset => 'फिर से स्थापित (रीसेट) करें';
+  String get reset => 'रीसेट करें';
 
   @override
   String get flipBoard => 'बोर्ड पलटें';
 
   @override
-  String get offerDraw => 'खेल को बराबरी पर समाप्त करने का प्रस्ताव दें';
+  String get offerDraw => 'ड्रॉ का प्रस्ताव दें';
 
   @override
   String get takeBackMove => 'चाल को वापस लें';
@@ -284,7 +284,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get blackIsVictorious => 'काला विजयी हुआ';
 
   @override
-  String get theGameIsADraw => 'खेल ड्रॉ है ।';
+  String get theGameIsADraw => 'खेल ड्रॉ है।';
 
   @override
   String get theGameHasEnded => 'खेल समाप्त हो गया है';
@@ -344,7 +344,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get enPassantTarget => 'एन पासां का लक्ष्य खाना';
 
   @override
-  String get startingPosition => 'शुरू करने की स्थिति:';
+  String get startingPosition => 'शुरुआती स्थिति';
 
   @override
   String get clearBoard => 'बोर्ड साफ़ करें';
@@ -890,7 +890,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get checkmateYouWin => 'शहमात — आप जीत गए!';
 
   @override
-  String get drawResult => 'खेल बराबरी पे समाप्त';
+  String get drawResult => 'ड्रॉ';
 
   @override
   String get drawByAgreement => 'आपसी सहमति से ड्रॉ';
@@ -1350,7 +1350,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get samplingLoss => 'हार';
 
   @override
-  String get samplingDraw => 'खेल बराबरी पे समाप्त';
+  String get samplingDraw => 'ड्रॉ';
 
   @override
   String get samplingDeleteData => 'डेटा हटाएँ';
@@ -1695,16 +1695,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsDiagnostics => 'निदान';
 
   @override
-  String get pgnImportProgress => 'बाज़ियाँ आयात हो रही हैं…';
+  String get pgnImportProgress => 'खेल आयात हो रहे हैं…';
 
   @override
   String pgnCollectionImportSummary(int imported, int duplicates) {
     String _temp0 = intl.Intl.pluralLogic(
       imported,
       locale: localeName,
-      other: '$imported बाज़ियाँ आयात हुईं',
-      one: '$imported बाज़ी आयात हुई',
-      zero: '$imported बाज़ियाँ आयात हुईं',
+      other: '$imported खेल आयात हुए',
+      one: '$imported खेल आयात हुआ',
+      zero: '$imported खेल आयात हुए',
     );
     String _temp1 = intl.Intl.pluralLogic(
       duplicates,
@@ -1721,7 +1721,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pgnFirstGameOnly =>
-      'केवल पहली बाज़ी खोली गई है। सभी बाज़ियाँ आयात करने के लिए हाल के खेल → PGN आयात करें चुनें।';
+      'केवल पहला खेल खोला गया है। सभी खेल आयात करने के लिए हाल के खेल → PGN आयात करें चुनें।';
 
   @override
   String get includeAnalysisAnnotations => 'विश्लेषण शामिल करें';

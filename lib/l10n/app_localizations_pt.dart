@@ -1026,7 +1026,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get samplingRecommendationWarning =>
-      'O repertório de aberturas de Maia pode ficar mais limitado com a variedade máxima na abertura desativada.';
+      'O repertório de aberturas do Maia pode ficar mais limitado com a variedade máxima na abertura desativada.';
 
   @override
   String get couldNotOpenPgn => 'Não foi possível abrir o PGN.';
@@ -1649,7 +1649,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível salvar o diagnóstico do Dev.';
 
   @override
-  String get boardPromotionTitle => 'Confirmar promoção de Maia';
+  String get boardPromotionTitle => 'Confirmar promoção do Maia';
 
   @override
   String boardPromotionMove(String square, String piece) {

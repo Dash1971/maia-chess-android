@@ -153,7 +153,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get maxOpeningVarietyHelp =>
-      '默认开启。双方前五步使用温度和Top-P 1.0 / 1.0，从第六步开始使用您配置的设置。这样可保留广泛的开局选择，同时在之后去掉部分低概率走法。恢复对局或从某局面继续时，也按该局面的回合数执行。\n\n在1.0 / 1.0时无需此选项：这些设置已在全局保留完整多样性，因此开关显示为关闭且不可选。';
+      '默认开启。双方前五步使用温度和Top-P 1.0 / 1.0，从第六步开始使用你配置的设置。这样可保留广泛的开局选择，同时在之后去掉部分低概率走法。恢复对局或从某局面继续时，也按该局面的回合数执行。\n\n在1.0 / 1.0时无需此选项：这些设置已在全局保留完整多样性，因此开关显示为关闭且不可选。';
 
   @override
   String get maiaAnalysisRating => 'Maia 分析等级分';
@@ -1128,7 +1128,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get samplingDataHelp =>
-      '将 Maia 的走法概率、设置和所选走法保存在此设备上，以便研究它如何下棋。\n\n导出的文件包含棋盘局面、走法历史，以及模型的输入和决策。\n\n最近 10 局有记录的对局数据会被保存，并按从新到旧的顺序呈现。如果达到存储上限，较早的对局数据可能会提前删除。这些数据与“最近对局”分开保存。\n\n如果您想研究 Maia 工作原理的技术细节，可以使用此功能。数据无法在应用内查看。您可以导出包含部分数据、便于查看的 HTML 文件，或包含所有已记录数据的 JSONL 文件。\n\n此功能默认关闭。除非您想研究 Maia 的工作原理，否则我们建议保持关闭。';
+      '将 Maia 的走法概率、设置和所选走法保存在此设备上，以便研究它如何下棋。\n\n导出的文件包含棋盘局面、走法历史，以及模型的输入和决策。\n\n最近 10 局有记录的对局数据会被保存，并按从新到旧的顺序呈现。如果达到存储上限，较早的对局数据可能会提前删除。这些数据与“最近对局”分开保存。\n\n如果你想研究 Maia 工作原理的技术细节，可以使用此功能。数据无法在应用内查看。你可以导出包含部分数据、便于查看的 HTML 文件，或包含所有已记录数据的 JSONL 文件。\n\n此功能默认关闭。除非你想研究 Maia 的工作原理，否则我们建议保持关闭。';
 
   @override
   String get clearSamplingData => '清除选招数据';
@@ -1300,7 +1300,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '温度和Top-P为1.0 / 1.0时，Maia可能走出更多不寻常的败着。';
 
   @override
-  String get samplingArgmaxNotice => '温度或Top-P为0时，Maia可能更强。祝您好运！';
+  String get samplingArgmaxNotice => '温度或Top-P为0时，Maia可能更强。祝你好运！';
 
   @override
   String get topPNotUsed => 'Top-P：不使用';
@@ -1310,7 +1310,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get topPNotUsedHelp =>
-      '温度为0时，Maia总是选择一个概率最高的走法，因此Top-P不起作用。您的Top-P值会保留，提高温度后可再次使用。如果开启开局多样性，双方的前五步仍使用1.0 / 1.0。';
+      '温度为0时，Maia总是选择一个概率最高的走法，因此Top-P不起作用。你的Top-P值会保留，提高温度后可再次使用。如果开启开局多样性，双方的前五步仍使用1.0 / 1.0。';
 
   @override
   String get samplingLowerNotice => '降低温度或Top-P后，Maia可能会下得更强。';

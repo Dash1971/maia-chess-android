@@ -759,7 +759,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chessnutIsDisconnected => 'Chessnut이 연결되지 않았습니다.';
 
   @override
-  String get yourMove => '당신 차례입니다.';
+  String get yourMove => '내 차례입니다.';
 
   @override
   String get yourMoveChessnut => 'Chessnut에서 수를 두세요.';
@@ -812,7 +812,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get checkmateMaiaWins => '체크메이트 — Maia가 이겼습니다.';
 
   @override
-  String get checkmateYouWin => '체크메이트 — 당신이 이겼습니다!';
+  String get checkmateYouWin => '체크메이트 — 승리했습니다!';
 
   @override
   String get drawResult => '무승부';
@@ -821,7 +821,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get drawByAgreement => '상호 동의에 의한 무승부';
 
   @override
-  String get youWin => '당신이 이겼습니다.';
+  String get youWin => '승리했습니다.';
 
   @override
   String get maiaWins => 'Maia가 이겼습니다.';
@@ -842,7 +842,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get youResigned => '기권했습니다 — Maia가 이겼습니다.';
 
   @override
-  String get moveTakenBack => '수를 물렀습니다. 당신 차례입니다.';
+  String get moveTakenBack => '수를 물렀습니다. 내 차례입니다.';
 
   @override
   String get connectingChessnut => 'Chessnut 연결 중…';
@@ -1142,7 +1142,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get samplingDataHelp =>
-      'Maia가 어떻게 두는지 살펴볼 수 있도록 수별 확률, 설정, 선택한 수를 이 기기에 저장합니다.\n\n내보낸 파일에는 보드 포지션, 수 기록, 모델 입력 및 선택 결과가 포함됩니다.\n\n데이터가 기록된 최근 10경기를 저장하고 최신 경기부터 보여 줍니다. 저장 용량 한도에 도달하면 이전 경기 데이터가 더 일찍 삭제될 수 있습니다. 이 데이터는 최근 대국과 별개입니다.\n\nMaia의 작동 원리를 기술적으로 자세히 연구하고 싶다면 이 기능을 사용하세요. 데이터는 앱 안에서 볼 수 없습니다. 일부 데이터를 보기 쉽게 정리한 HTML 파일이나 기록된 모든 데이터가 담긴 JSONL 파일로 내보낼 수 있습니다.\n\n기본값은 꺼짐이며, Maia의 작동 원리를 연구하려는 경우가 아니라면 꺼 두는 것을 권장합니다.';
+      'Maia가 어떻게 두는지 살펴볼 수 있도록 수별 확률, 설정, 선택한 수를 이 기기에 저장합니다.\n\n내보낸 파일에는 보드 포지션, 수 기록, 모델 입력 및 선택 결과가 포함됩니다.\n\n데이터가 기록된 최근 대국 10개를 저장하고 최신 대국부터 보여 줍니다. 저장 용량 한도에 도달하면 이전 대국 데이터가 더 일찍 삭제될 수 있습니다. 이 데이터는 최근 대국과 별개입니다.\n\nMaia의 작동 원리를 기술적으로 자세히 연구하고 싶다면 이 기능을 사용하세요. 데이터는 앱 안에서 볼 수 없습니다. 일부 데이터를 보기 쉽게 정리한 HTML 파일이나 기록된 모든 데이터가 담긴 JSONL 파일로 내보낼 수 있습니다.\n\n기본값은 꺼짐이며, Maia의 작동 원리를 연구하려는 경우가 아니라면 꺼 두는 것을 권장합니다.';
 
   @override
   String get clearSamplingData => '수 선택 데이터 삭제';
@@ -1196,7 +1196,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String samplingGame(String number) {
-    return '게임 $number';
+    return '대국 $number';
   }
 
   @override

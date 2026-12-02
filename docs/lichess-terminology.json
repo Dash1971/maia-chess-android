@@ -62,6 +62,10 @@
         "en": {
           "value": "Analysis Board",
           "reason": "Use title capitalization consistently with the named Analysis Board screen."
+        },
+        "hi": {
+          "value": "विश्लेषण बोर्ड",
+          "reason": "पट is a possible literary board word, but the compound is stiff in this mobile UI. बोर्ड is already the app’s normal word for the board/editor, so the clear screen name विश्लेषण बोर्ड preserves the upstream concept naturally."
         }
       }
     },
@@ -184,7 +188,12 @@
         "hi": "व्यवस्था (सेटिंग्स)",
         "pt": "Configurações"
       },
-      "adaptations": {}
+      "adaptations": {
+        "hi": {
+          "value": "सेटिंग्स",
+          "reason": "The current upstream व्यवस्था is a broad arrangement/system word, padded by a parenthetical transliteration. The compact familiar UI noun is natural and already used throughout gameSettings, engineSettings, settings reset/help and drill instructions."
+        }
+      }
     },
     "timeControl": {
       "upstream_key": "timeControl",
@@ -296,7 +305,16 @@
         "hi": "नया खेल ",
         "pt": "Nova partida"
       },
-      "adaptations": {}
+      "adaptations": {
+        "hi": {
+          "value": "नया खेल",
+          "reason": "Trim the invisible trailing space copied from upstream; preserve the actual wording and meaning."
+        },
+        "es": {
+          "value": "Nueva partida",
+          "reason": "Spanish UI sentence case is natural; Partida is a common noun, and existing startNewGame/new-game confirmation labels already use lowercase partida. This is a casing adaptation to weak upstream capitalization, not a terminology change."
+        }
+      }
     },
     "sharePgn": {
       "upstream_key": "mobileShareGamePGN",
@@ -312,7 +330,12 @@
         "hi": "पीजीएन शेयर करें",
         "pt": "Compartilhar PGN"
       },
-      "adaptations": {}
+      "adaptations": {
+        "hi": {
+          "value": "PGN साझा करें",
+          "reason": "Use the existing share verb from editorShareFen, samplingShare and shareAndExport, and preserve the canonical Latin file-format acronym in the visible command."
+        }
+      }
     },
     "copyPgn": {
       "upstream_key": "studyCopyChapterPgn",
@@ -328,7 +351,12 @@
         "hi": "पीजीएन की नकल लें",
         "pt": "Copiar PGN"
       },
-      "adaptations": {}
+      "adaptations": {
+        "hi": {
+          "value": "PGN कॉपी करें",
+          "reason": "Use familiar clipboard wording and retain the recognizable PGN acronym as in every adjacent load/save/import/copied control. नकल लें is understandable but less natural for a clipboard action."
+        }
+      }
     },
     "retry": {
       "upstream_key": "retry",
@@ -376,7 +404,12 @@
         "hi": "फिर से स्थापित (रीसेट) करें",
         "pt": "Reiniciar"
       },
-      "adaptations": {}
+      "adaptations": {
+        "hi": {
+          "value": "रीसेट करें",
+          "reason": "The reset confirmation starts the current game over. फिर से स्थापित can suggest reinstalling/re-establishing something; the compact familiar reset action states the operation directly and matches resetGame/resetSettingsAction."
+        }
+      }
     },
     "flipBoard": {
       "upstream_key": "flipBoard",
@@ -408,7 +441,12 @@
         "hi": "खेल को बराबरी पर समाप्त करने का प्रस्ताव दें",
         "pt": "Propor empate"
       },
-      "adaptations": {}
+      "adaptations": {
+        "hi": {
+          "value": "ड्रॉ का प्रस्ताव दें",
+          "reason": "Natural concise chess action; this exact expression already appears in the confirmation question and related consideringDraw/maiaDeclinedDraw messages. The lengthy upstream phrase is understandable but unnecessarily cumbersome as an action label."
+        }
+      }
     },
     "whiteIsVictorious": {
       "upstream_key": "whiteIsVictorious",
@@ -460,6 +498,10 @@
         "en": {
           "value": "The game is a draw",
           "reason": "This is a result-dialog heading; omit the sentence-ending full stop."
+        },
+        "hi": {
+          "value": "खेल ड्रॉ है।",
+          "reason": "Remove the stray space before the Hindi danda; the existing sentence itself is natural and retains the Lichess meaning."
         }
       }
     },
@@ -587,7 +629,12 @@
         "hi": "शुरू करने की स्थिति:",
         "pt": "Posição inicial"
       },
-      "adaptations": {}
+      "adaptations": {
+        "hi": {
+          "value": "शुरुआती स्थिति",
+          "reason": "The value labels a board-editor menu action, not a field heading. Remove the misleading trailing colon and use the natural starting-position noun phrase already used in physical-board setup help."
+        }
+      }
     },
     "clearBoard": {
       "upstream_key": "clearBoard",
@@ -1111,6 +1158,10 @@
         "en": {
           "value": "Draw.",
           "reason": "This is an in-game status sentence; retain its ending full stop."
+        },
+        "hi": {
+          "value": "ड्रॉ",
+          "reason": "The upstream fragment खेल बराबरी पे समाप्त is colloquial and lacks an ending verb. A clear conventional result noun matches other result labels and the app’s existing draw confirmations. Apply to samplingDraw too because it reuses the same upstream draw concept."
         }
       }
     },
@@ -1436,6 +1487,10 @@
         "hi": {
           "value": "काले का समय समाप्त हो गया।",
           "reason": "No translation for this key in the pinned upstream catalog; retain the native-language fallback."
+        },
+        "ru": {
+          "value": "У чёрных закончилось время",
+          "reason": "Catalog uses чёрных/Чёрные elsewhere. Normalizing ё is useful for consistency, but source literally uses черных and the existing spelling does not alter the intended chess result. Preserve the exact upstream evidence and add a short orthography adaptation instead of rewriting upstream."
         }
       }
     },
@@ -1492,8 +1547,8 @@
           "reason": "Use 你 consistently with the app’s direct player instructions instead of switching to the formal 您; retain the same turn announcement and sentence punctuation."
         },
         "ko": {
-          "value": "당신 차례입니다.",
-          "reason": "Address the player in this status message; upstream 내 차례 means my turn and is a first-person label. Preserve the turn meaning in a sentence addressed to the user."
+          "value": "내 차례입니다.",
+          "reason": "Follow Lichess 내 차례 from the player’s perspective, consistent with you=나 and yourSide=내 기물 색. Complete the status sentence naturally without the unnecessarily explicit 당신."
         },
         "es": {
           "value": "Tu turno.",
@@ -1681,7 +1736,12 @@
         "hi": "खेल बराबरी पे समाप्त",
         "pt": "Empate"
       },
-      "adaptations": {}
+      "adaptations": {
+        "hi": {
+          "value": "ड्रॉ",
+          "reason": "The upstream fragment खेल बराबरी पे समाप्त is colloquial and lacks an ending verb. A clear conventional result noun matches other result labels and the app’s existing draw confirmations. Apply to samplingDraw too because it reuses the same upstream draw concept."
+        }
+      }
     },
     "samplingDeleteData": {
       "upstream_key": "delete",

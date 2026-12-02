@@ -901,7 +901,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get whiteOutOfTime => 'У белых закончилось время';
 
   @override
-  String get blackOutOfTime => 'У черных закончилось время';
+  String get blackOutOfTime => 'У чёрных закончилось время';
 
   @override
   String get makeMaiaLitMove =>
@@ -1691,10 +1691,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count партии добавлено в недавние игры.',
-      many: '$count партий добавлено в недавние игры.',
-      few: '$count партии добавлены в недавние игры.',
-      one: '$count партия добавлена в недавние игры.',
+      other: '$count партии добавлено в раздел «Недавние игры».',
+      many: '$count партий добавлено в раздел «Недавние игры».',
+      few: '$count партии добавлены в раздел «Недавние игры».',
+      one: '$count партия добавлена в раздел «Недавние игры».',
     );
     return '$_temp0';
   }

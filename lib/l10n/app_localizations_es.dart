@@ -194,7 +194,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diagnosticsCopied => 'Información de diagnóstico copiada';
 
   @override
-  String get newGame => 'Nueva Partida';
+  String get newGame => 'Nueva partida';
 
   @override
   String get resetGame => 'Reiniciar partida';
