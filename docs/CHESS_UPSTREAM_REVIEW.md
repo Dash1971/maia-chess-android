@@ -16,6 +16,12 @@ sources, malformed metadata or unsupported pinned constraints produce an explici
 and also permits ordinary builds. Neither result triggers automatic upgrades or
 claims that the pins are current. Review both compatibility and latest changes.
 
+An unavailable current-main observation is recorded separately and warns without
+invalidating a completed pinned-compatibility/Pub review. Pinned-source and Pub
+failures still make release evidence unavailable. The required offline-core sync
+review remains a separate release gate; an optional-observation warning does not
+waive that review or claim that current upstream code was adopted.
+
 ## New release qualification
 
 Manual Android CI installs the existing pinned operator requirements, performs

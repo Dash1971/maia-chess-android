@@ -144,6 +144,29 @@ class ReviewTest(unittest.TestCase):
         self.assertTrue(all(row['rationale'] is None for row in report['packages'].values()))
         review.validate_receipt(report, current, publication=True, now=NOW)
 
+    def test_optional_main_outage_does_not_block_pinned_pub_publication_review(self):
+        for unavailable in (review.REF_URL, f'https://raw.githubusercontent.com/lichess-org/mobile/{UPSTREAM}/pubspec.yaml'):
+            for malformed in (False, True):
+                with self.subTest(source=unavailable, malformed=malformed):
+                    def get(url):
+                        if url == unavailable:
+                            if malformed:
+                                return b'not: ['
+                            raise TimeoutError()
+                        return self.get(url)
+                    report = review.review(self.source, get, {
+                        'chessground': 'Pending qualified upgrade.',
+                        'dartchess': 'Pending qualified upgrade.',
+                    }, now=NOW)
+                    self.assertEqual(report['status'], 'OUTDATED')
+                    self.assertEqual(report['current_main']['status'], 'UNAVAILABLE')
+                    self.assertEqual(report['current_main']['source'], unavailable)
+                    self.assertEqual(len(report['sources']), 3)
+                    review.validate_receipt(report, self.source, publication=True, now=NOW)
+                    report['sources'].pop('https://pub.dev/api/packages/dartchess')
+                    with self.assertRaises(ValueError):
+                        review.validate_receipt(report, self.source, publication=True, now=NOW)
+
     def test_historical_receipt_reproduces_but_cannot_qualify_new_release(self):
         report = self.receipt({'chessground': 'Deferred for qualification.', 'dartchess': 'Deferred for qualification.'})
         later = NOW + timedelta(days=7)

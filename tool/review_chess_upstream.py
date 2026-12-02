@@ -119,9 +119,14 @@ def review(source, get=None, rationales=None, now=None):
         return {'commit': sha, 'pubspec_url': target, 'dependencies': {name: deps[name] for name in PACKAGES}}
     try:
         report['lichess'] = lichess(source['lichess_baseline'])
-        ref = json.loads(read(REF_URL))['object']
-        require(ref['type'] == 'commit', 'Invalid current-main reference.')
-        report['current_main'] = lichess(ref['sha'])  # Observation only; copied code is still pinned above.
+        before_observation = dict(report['sources'])
+        try:
+            ref = json.loads(read(REF_URL))['object']
+            require(ref['type'] == 'commit', 'Invalid current-main reference.')
+            report['current_main'] = lichess(ref['sha'])  # Observation only.
+        except (OSError, ValueError, KeyError, TypeError, ImportError) as error:
+            report['current_main'] = {'status': 'UNAVAILABLE', 'source': url, 'category': type(error).__name__}
+            report['sources'] = before_observation
         for name in PACKAGES:
             newest = latest_stable(json.loads(read('https://pub.dev/api/packages/' + name)), name)
             constraint = report['lichess']['dependencies'][name]
@@ -144,7 +149,15 @@ def validate_receipt(report, source, *, publication=False, now=None):
     require(not publication or age <= timedelta(hours=24), 'New release needs review within 24 hours, not historical-only evidence.')
     require(report['lichess']['commit'] == source['lichess_baseline'], 'Wrong pinned Lichess baseline.')
     urls = {REF_URL, *('https://pub.dev/api/packages/' + name for name in PACKAGES)}
-    for target in (report['lichess'], report['current_main']):
+    observed = report['current_main']
+    missing_observation = observed.get('status') == 'UNAVAILABLE'
+    if missing_observation:
+        require(observed.get('source') == REF_URL or re.fullmatch(
+                r'https://raw\.githubusercontent\.com/lichess-org/mobile/[0-9a-f]{40}/pubspec\.yaml',
+                str(observed.get('source'))), 'Unexpected observation source.')
+        require(isinstance(observed.get('category'), str), 'Missing observation failure category.')
+        urls.discard(REF_URL)
+    for target in (report['lichess'],) if missing_observation else (report['lichess'], observed):
         sha = target['commit']
         require(re.fullmatch(r'[0-9a-f]{40}', sha) and target['pubspec_url'] ==
                 f'https://raw.githubusercontent.com/lichess-org/mobile/{sha}/pubspec.yaml', 'Unexpected Lichess source.')
@@ -195,6 +208,8 @@ def main(argv=None):
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + '\n')
     print('Chess-library review: ' + report['status'] + '; ' + str(output))
+    if report.get('current_main', {}).get('status') == 'UNAVAILABLE':
+        print('WARN: current Lichess main observation unavailable; see receipt.', file=sys.stderr)
     for name, row in report.get('packages', {}).items():
         print(f'{name}: {row["status"]}; installed {row["installed"]}; Pub {row["latest_stable"]["version"]}; pinned Lichess {row["lichess_constraint"]}')
     if report['status'] == 'UNAVAILABLE':
