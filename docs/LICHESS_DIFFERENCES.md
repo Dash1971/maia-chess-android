@@ -146,6 +146,13 @@ they do not exempt the underlying implementation from convergence.
 | U06 — Earliest August behavior | Git predates issue records: [MVP](https://github.com/Dash1971/maia-chess-android-preview/commit/4e80de9), [Lichess board](https://github.com/Dash1971/maia-chess-android-preview/commit/7118808), [interactive variations](https://github.com/Dash1971/maia-chess-android-preview/commit/38c3c5d), [graph/mate handling](https://github.com/Dash1971/maia-chess-android-preview/commit/fb25e08), [six-grade code](https://github.com/Dash1971/maia-chess-android-preview/commit/4077da2). These establish implementation chronology, not recovered private-chat approval. A commit claiming Lichess alignment cannot justify an unchecked downstream difference. |
 | U07 — New ABI/support proposal | [#325](https://github.com/Dash1971/maia-chess-android-preview/issues/325) would end 32-bit ARM updates. It is a proposal affecting supported devices; do not infer approval merely from the new issue or the code-reduction target. |
 
+## Convergence presentation and build reviews
+
+| ID / evidence | Retained choice and purpose | Source trail and verification anchors |
+| --- | --- | --- |
+| D48 — Direct, 2 Dec | **Keep the established Mobile Maia UI during convergence.** Preserve the reviewed Home, fixed analysis panes, Maia rows, agreement arrows and hold navigation. Agreed parity repairs can add missing interactions, such as the PGN chooser, readable annotations and clock settings; replacing the underlying implementation does not authorize a broader redesign. Raise a material layout/design change before implementing it. | Owner asked during this audit whether UI/design would remain substantially unchanged; the [2.7 tracker][tracker] records that scope. Protect the explicit contracts above through the new upstream core. |
+| D49 — Direct, 2 Dec; implementation pending | **Automatically review latest chessground and dartchess when building both Preview and Stable.** Compare actual source pins with official stable package releases and the current Lichess app, retain dated source-bound evidence and record upgrade/deferral decisions. Review does not silently upgrade dependencies. Historical/offline reproduction must identify its original review and exact source, without claiming current upstream review. | Owner explicitly requested automatic review for both channels during this audit; tracked in [#324][tracker]. Previous release instructions required a manual audit but the build wrappers did not perform this latest-version check. Shared implementation and companion PRs must preserve Linux reproduction and channel publication gates. |
+
 ## Maintenance, coverage and limits
 
 For a new difference, locate its exact decision source, scope, date and later
