@@ -23,6 +23,7 @@ Start with the [app README](../README.md), [User guide](USER_GUIDE.md),
 
 ## Feature and design references
 
+- [Lichess baseline and retained owner decisions](LICHESS_DIFFERENCES.md)
 - [Adaptive layouts for 2.6](ADAPTIVE_LAYOUTS_26.md)
 - [Fixed engine analysis and independent moves for 2.6](ANALYSIS_SCROLL_26.md)
 - [Board editor](BOARD_EDITOR.md)

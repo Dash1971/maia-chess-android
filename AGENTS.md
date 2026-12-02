@@ -33,6 +33,17 @@ identities and release procedures; tooling work does not authorize promotion.
 
 ## Product and translation rules
 
+Match Lichess app behavior by default. Departures require an explicit design
+decision with a recorded rationale; existing code/tests do not establish approval.
+Before porting upstream behavior or replacing local implementations, read and
+maintain [the owner decision register](docs/LICHESS_DIFFERENCES.md). Preserve its
+explicit differences, including hold-arrow escape from variations and endpoint
+navigation. Prefer upstream implementations and document the complete compared
+flow in each PR. Alignment takes priority over legacy saves: raise concrete
+migration, dropped-compatibility or reset choices with the owner before choosing
+an approach; do not retain a divergent design or add behavior workarounds solely
+to keep old saves alive.
+
 Grand Kingdom is supported across Stable, Preview and Dev and has **passed user
 acceptance testing**. Do not reintroduce experimental labels, channel gates or
 superseded physical-test blockers. Preserve standard setup, assisted promotion,
