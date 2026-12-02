@@ -7,7 +7,7 @@ Implementation: `613ddc290f2ff9e9e77d8819f4591ca95ed6ab33`.
 ## Behavior
 
 - Completed saved games do not reactivate Chessnut mode, pending physical-move
-  acknowledgement, or the Home toggle. Final PGN results are recognized even
+  acknowledgment, or the Home toggle. Final PGN results are recognized even
   when older records lack a separate forced-result field. Opening another
   completed game resets the result-dialog state.
 - Unfinished board games retain Reconnect. A connection card also offers
@@ -33,7 +33,7 @@ regression game, not a physical Chessnut board:
   continuation/restoration tests failed against the unmodified beta.15 code.
 - Coverage includes finished and unfinished saves, saved phone choice,
   reconnect, connected handoff, missing/failed disconnect completion, late
-  events, inference replacement, pending Maia acknowledgement, takebacks,
+  events, inference replacement, pending Maia acknowledgment, takebacks,
   delayed physical human moves, Maia retry, draw adjudication, and checkmate.
 - Portrait and landscape layouts pass at normal and 200% text size; the new
   controls remain reachable and menus scroll without layout overflow.

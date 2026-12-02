@@ -10,7 +10,7 @@ for the automated checks below.
 | Issue | Behavior | Regression coverage |
 | --- | --- | --- |
 | #7 | Tap history arrows for one ply; hold to reach the beginning/latest position. | Live and completed games, disabled boundaries, unchanged saved game/clock state; existing Analysis Board navigation suite retained. |
-| #8 | Persistent premove enable switch, optional exact 100 ms charge, optional multiple premoves. Defaults retain single premoves without a fixed charge. | All four combinations in timed and unlimited games; both colours; 99/100/101 ms; increment and no increment; actual taps/drags on projected pieces; invalidation, cancellation, promotion, underpromotion, castling, recapture, en passant, mate, reset, history, takeback, restart, and Chessnut exclusion. |
+| #8 | Persistent premove enable switch, optional exact 100 ms charge, optional multiple premoves. Defaults retain single premoves without a fixed charge. | All four combinations in timed and unlimited games; both colors; 99/100/101 ms; increment and no increment; actual taps/drags on projected pieces; invalidation, cancellation, promotion, underpromotion, castling, recapture, en passant, mate, reset, history, takeback, restart, and Chessnut exclusion. |
 | #9 | Completed-game clocks follow the selected ply; final clocks retain the actual ending values. | Increment, no increment, timeout, initial/final jumps, unknown/malformed snapshots, completed restore, native Recent Games; no clock is started for completed history. |
 | #10 | Standard TimeControl and millisecond clk comments from recorded move snapshots across exports and persistence. | Header precision, custom control, Black-to-move FEN, correct mover/ply, restored annotations/NAGs/branches, takeback alignment, unavailable history, unlimited games, native clipboard and file persistence. |
 | #11 | Completed games use New game and remain in Recent Games; unfinished games retain destructive Reset. | Cancel and confirm paths; checkmate, stalemate, resignation, agreement, timeout; native archive ID, PGN, result, clock history, variations and unrelated records retained. |
@@ -20,7 +20,7 @@ for the automated checks below.
 - Queued moves are a visual plan; engine inputs and saved game positions always
   use the real game. At most one queued move executes after each Maia reply,
   only if legal in the actual resulting position.
-- Multiple-premoves mode uses the existing blue/purple premove colour. The last
+- Multiple-premoves mode uses the existing blue/purple premove color. The last
   queued use of a square chooses its source/destination tint; opacity does not
   accumulate. A horizontally scrollable ordered strip retains the full sequence
   and provides a 48 px cancel target. Space is reserved while this option is on

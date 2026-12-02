@@ -29,7 +29,7 @@ cap on scheduling, preemption, material-search or total analysis wall time.
 
 ## What “matching En Croissant” means
 
-The original annotation order, thresholds, colour/mate normalization and
+The original annotation order, thresholds, color/mate normalization and
 nonterminal material-search rules match the pinned independent En Croissant
 implementation on the same inputs. v0.15.1 and master
 `23f83142fcbd4d3af60a524855defe8c9a5703fe` have no changes to these algorithms
@@ -71,7 +71,7 @@ wait for the final classification summary, not merely the initial graph.
 
 The numeric oracle covers integer neighbours around the 5/10/20 loss thresholds,
 10-point best-move gap, 5-point Good gain, the -200 Interesting boundary, mate
-signs/zero, score clamps, both colours, first-ply handling and zero/one/two PVs.
+signs/zero, score clamps, both colors, first-ply handling and zero/one/two PVs.
 Expected symbols come from the upstream TypeScript, not the Dart implementation.
 
 ## Real engine qualification
@@ -83,7 +83,7 @@ also independently checked against its entire earlier-iteration or verification
 window. Each mode's repeated annotation vector was identical.
 
 Additional Light runs restarted the native CLI engine between modes in reverse
-order (Thorough→Balanced→Fast), and analysed the complete Opera game in all modes.
+order (Thorough→Balanced→Fast), and analyzed the complete Opera game in all modes.
 Across these 18 desktop runs, **1,329 moves and 69 standout confidence windows**
 passed independent replay, with no withheld labels in these examples. The
 optional verifier's negative self-tests reject corrupted scalar/PV scores,
@@ -136,7 +136,7 @@ all label vectors and proof counts without committing large native build logs.
 
 The automated checks support reviewing and merging this follow-up. They do not
 qualify a signed Preview/79M release APK, physical-phone responsiveness, thermal
-behaviour or Chessnut hardware. Those remain the previously agreed release
+behavior or Chessnut hardware. Those remain the previously agreed release
 checks. No changes to En Croissant thresholds were made to force a particular
 engine's results, and no merge/signing/publication was performed by this audit.
 

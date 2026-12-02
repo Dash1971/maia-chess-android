@@ -29,9 +29,10 @@ Retained exceptions are intentional source or compatibility records:
   error codes remain stable. These identifiers do not dictate displayed spelling.
 - Saved sampling values such as `cancelled-or-stale`, opaque fixture values and GitHub's
   `cancelled` status retain their established data contracts.
-- Exact source quotations, captured historical evidence, dated release notes
-  and historical verification records retain their original wording. Their
-  spelling does not override the current rule for maintained prose.
+- Exact source quotations, captured logs, hash records and data identifiers
+  retain their original bytes. Authored English prose uses US spelling even in
+  dated release notes and historical verification reports. Spelling edits preserve
+  recorded checks, outcomes, dates, numbers, metadata and links.
 
 The audit and automated localization/layout checks are editorial and technical
 verification, not a new claim of native-speaker review or physical-device testing.
