@@ -22,7 +22,7 @@ void main() {
       await tester.pumpWidget(const MaiaChessApp());
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(find.text('Start game'), findsOneWidget);
+      expect(find.text('Play'), findsOneWidget);
       expect(
         (await SharedPreferences.getInstance()).containsKey('appLanguageV1'),
         isFalse,
@@ -61,7 +61,7 @@ void main() {
       expect(tester.widget<SegmentedButton<PlayerSide>>(sideControl).selected, {
         PlayerSide.random,
       });
-      final button = find.widgetWithText(FilledButton, strings.startGame);
+      final button = find.widgetWithText(FilledButton, strings.play);
       await tester.ensureVisible(button);
       expect(button.hitTestable(), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('home-settings-button')));
@@ -94,16 +94,16 @@ void main() {
       tester.platformDispatcher.localesTestValue = const [Locale('ja', 'JP')];
       await tester.pumpWidget(const MaiaChessApp());
       await tester.pumpAndSettle();
-      expect(find.text('対局開始'), findsOneWidget);
+      expect(find.text('対局'), findsOneWidget);
       tester.platformDispatcher.localesTestValue = const [Locale('es', 'MX')];
       await tester.pumpAndSettle();
-      expect(find.text('Iniciar partida'), findsOneWidget);
+      expect(find.text('Jugar'), findsOneWidget);
       tester.platformDispatcher.localesTestValue = const [Locale('pt', 'BR')];
       await tester.pumpAndSettle();
       final portuguese = await AppLocalizations.delegate.load(
         const Locale('pt'),
       );
-      expect(find.text(portuguese.startGame), findsOneWidget);
+      expect(find.text(portuguese.play), findsOneWidget);
       final context = tester.element(find.byType(GamePage));
       expect(MaterialLocalizations.of(context).saveButtonLabel, 'Salvar');
       expect(
@@ -113,7 +113,7 @@ void main() {
       );
       tester.platformDispatcher.localesTestValue = const [Locale('it', 'IT')];
       await tester.pumpAndSettle();
-      expect(find.text('Start game'), findsOneWidget);
+      expect(find.text('Play'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('home-settings-button')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('app-language-system')));

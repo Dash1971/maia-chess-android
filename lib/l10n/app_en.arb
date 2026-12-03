@@ -68,10 +68,6 @@
   "@settings": {
     "description": "Home / game setup: Settings"
   },
-  "startGame": "Start game",
-  "@startGame": {
-    "description": "Home / game setup: Start game"
-  },
   "timeControl": "Time control",
   "@timeControl": {
     "description": "Home / game setup: Time control"
@@ -268,14 +264,6 @@
   "@continueAction": {
     "description": "Live game: Continue"
   },
-  "startANewGame": "Start a new game?",
-  "@startANewGame": {
-    "description": "Live game: Start a new game?"
-  },
-  "resetGameQuestion": "Reset game?",
-  "@resetGameQuestion": {
-    "description": "Live game: Reset game?"
-  },
   "yourCompletedGameWillRemainInRecentGames": "Your completed game will remain in Recent Games.",
   "@yourCompletedGameWillRemainInRecentGames": {
     "description": "Live game: Your completed game will remain in Recent Games."
@@ -408,9 +396,9 @@
   "@turnEngineOn": {
     "description": "Analysis Board / Review: Turn engine on"
   },
-  "moves": "Moves",
+  "moves": "Move list",
   "@moves": {
-    "description": "Analysis Board / Review: Moves"
+    "description": "Tooltip for the Review notation pane containing the move list. Hold-arrow and variation navigation semantics stay separate."
   },
   "computerAnalysis": "Computer analysis",
   "@computerAnalysis": {
@@ -476,10 +464,6 @@
   "@stopAnalysis": {
     "description": "Analysis and review UI: Stop analysis"
   },
-  "runAnalysisAgain": "Run computer analysis again",
-  "@runAnalysisAgain": {
-    "description": "Analysis and review UI: Run computer analysis again"
-  },
   "runAnalysis": "Run computer analysis",
   "@runAnalysis": {
     "description": "Analysis and review UI: Run computer analysis"
@@ -500,9 +484,9 @@
   "@showRawProbabilities": {
     "description": "Analysis and review UI: Show full raw model probabilities"
   },
-  "pasteFen": "Paste a complete six-field FEN",
+  "pasteFen": "Paste the FEN text here",
   "@pasteFen": {
-    "description": "Analysis and review UI: Paste a complete six-field FEN"
+    "description": "Generic FEN input hint shared by Analysis (six fields) and Board Editor (piece placement or six fields); each validator keeps its existing contract."
   },
   "pastePgn": "Paste the PGN text here",
   "@pastePgn": {
@@ -2102,5 +2086,9 @@
   "gameOver": "Game Over",
   "@gameOver": {
     "description": "Terminal game-ended status; winner-specific results keep their separate messages."
+  },
+  "play": "Play",
+  "@play": {
+    "description": "Play the configured game or continuation. Preserve existing board setup prerequisites and separate Resume action."
   }
 }

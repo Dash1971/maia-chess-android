@@ -61,9 +61,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settings => '설정';
 
   @override
-  String get startGame => '대국 시작';
-
-  @override
   String get timeControl => '시간 제한';
 
   @override
@@ -218,12 +215,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get continueAction => '계속';
 
   @override
-  String get startANewGame => '새 대국을 시작하시겠습니까?';
-
-  @override
-  String get resetGameQuestion => '대국을 초기화하시겠습니까?';
-
-  @override
   String get yourCompletedGameWillRemainInRecentGames => '완료된 대국은 최근 대국에 남습니다.';
 
   @override
@@ -323,7 +314,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get turnEngineOn => '엔진 켜기';
 
   @override
-  String get moves => '수';
+  String get moves => '수 목록';
 
   @override
   String get computerAnalysis => '컴퓨터 분석';
@@ -374,9 +365,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get stopAnalysis => '중지';
 
   @override
-  String get runAnalysisAgain => '컴퓨터 분석 다시 실행';
-
-  @override
   String get runAnalysis => '컴퓨터 분석 실행';
 
   @override
@@ -393,7 +381,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get showRawProbabilities => '전체 모델 원시 확률 표시';
 
   @override
-  String get pasteFen => '6개 필드가 모두 포함된 FEN 붙여넣기';
+  String get pasteFen => 'FEN값을 붙여 넣으세요';
 
   @override
   String get pastePgn => 'PGN값을 붙여 넣으세요';
@@ -1517,4 +1505,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get gameOver => '대국 종료';
+
+  @override
+  String get play => '플레이';
 }

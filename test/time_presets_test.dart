@@ -136,7 +136,7 @@ void main() {
           find.byKey(ValueKey('time-preset-${preset.name}')),
           findsOneWidget,
         );
-        await tester.tap(find.widgetWithText(FilledButton, 'Start game'));
+        await tester.tap(find.widgetWithText(FilledButton, 'Play'));
         await tester.pumpAndSettle();
         var saved = (await ActiveSessionStore.load())!;
         expect(saved['timePreset'], preset.name);

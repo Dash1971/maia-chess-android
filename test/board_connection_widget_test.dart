@@ -171,9 +171,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  FilledButton start(WidgetTester tester) => tester.widget<FilledButton>(
-    find.widgetWithText(FilledButton, 'Start game'),
-  );
+  FilledButton start(WidgetTester tester) =>
+      tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Play'));
 
   test(
     'board labels use recognized products and conservative fallbacks',
@@ -317,10 +316,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.ensureVisible(
-        find.widgetWithText(FilledButton, 'Start game'),
-      );
-      await tester.tap(find.widgetWithText(FilledButton, 'Start game'));
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Play'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Play'));
       await tester.pumpAndSettle();
       board.controller.add(
         const ElectronicBoardEvent(
@@ -553,7 +550,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(start(tester).onPressed, isNotNull);
       expect(board.starts, isEmpty);
-      await tester.tap(find.widgetWithText(FilledButton, 'Start game'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Play'));
       await tester.pumpAndSettle();
       expect(board.starts, ['black']);
       expect(board.motorMoves, hasLength(1));
@@ -736,7 +733,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('board-confirm-setup')));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Start game'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Play'));
       await tester.pumpAndSettle();
       board.acknowledgementGate = Completer<void>();
       board.bytes(BoardKind.squareOff, 'e2e4'.codeUnits);
@@ -784,7 +781,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('board-confirm-setup')));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Start game'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Play'));
       await tester.pumpAndSettle();
       expect(repository.pending.isCompleted, isTrue);
       expect(board.motorMoves, isEmpty);
@@ -820,7 +817,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('board-confirm-setup')));
       await tester.pumpAndSettle();
       board.startGate = Completer<void>();
-      await tester.tap(find.widgetWithText(FilledButton, 'Start game'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Play'));
       await tester.pumpAndSettle();
       expect(board.starts, ['black']);
       expect(board.motorMoves, isEmpty);

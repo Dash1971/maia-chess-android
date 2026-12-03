@@ -216,12 +216,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settings;
 
-  /// Home / game setup: Start game
-  ///
-  /// In en, this message translates to:
-  /// **'Start game'**
-  String get startGame;
-
   /// Home / game setup: Time control
   ///
   /// In en, this message translates to:
@@ -516,18 +510,6 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get continueAction;
 
-  /// Live game: Start a new game?
-  ///
-  /// In en, this message translates to:
-  /// **'Start a new game?'**
-  String get startANewGame;
-
-  /// Live game: Reset game?
-  ///
-  /// In en, this message translates to:
-  /// **'Reset game?'**
-  String get resetGameQuestion;
-
   /// Live game: Your completed game will remain in Recent Games.
   ///
   /// In en, this message translates to:
@@ -726,10 +708,10 @@ abstract class AppLocalizations {
   /// **'Turn engine on'**
   String get turnEngineOn;
 
-  /// Analysis Board / Review: Moves
+  /// Tooltip for the Review notation pane containing the move list. Hold-arrow and variation navigation semantics stay separate.
   ///
   /// In en, this message translates to:
-  /// **'Moves'**
+  /// **'Move list'**
   String get moves;
 
   /// Analysis Board / Review: Computer analysis
@@ -828,12 +810,6 @@ abstract class AppLocalizations {
   /// **'Stop'**
   String get stopAnalysis;
 
-  /// Analysis and review UI: Run computer analysis again
-  ///
-  /// In en, this message translates to:
-  /// **'Run computer analysis again'**
-  String get runAnalysisAgain;
-
   /// Analysis and review UI: Run computer analysis
   ///
   /// In en, this message translates to:
@@ -864,10 +840,10 @@ abstract class AppLocalizations {
   /// **'Show full raw model probabilities'**
   String get showRawProbabilities;
 
-  /// Analysis and review UI: Paste a complete six-field FEN
+  /// Generic FEN input hint shared by Analysis (six fields) and Board Editor (piece placement or six fields); each validator keeps its existing contract.
   ///
   /// In en, this message translates to:
-  /// **'Paste a complete six-field FEN'**
+  /// **'Paste the FEN text here'**
   String get pasteFen;
 
   /// Analysis and review UI: Paste a PGN game
@@ -2799,6 +2775,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Game Over'**
   String get gameOver;
+
+  /// Play the configured game or continuation. Preserve existing board setup prerequisites and separate Resume action.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get play;
 }
 
 class _AppLocalizationsDelegate

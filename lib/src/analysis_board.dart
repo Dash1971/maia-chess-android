@@ -556,9 +556,7 @@ class _ContinueFromHereDialogState extends State<_ContinueFromHereDialog>
             ? null
             : _finish,
         child: Text(
-          _useBoard
-              ? l10n(context).continuationSetUpBoard
-              : l10n(context).startGame,
+          _useBoard ? l10n(context).continuationSetUpBoard : l10n(context).play,
         ),
       ),
     ],

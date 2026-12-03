@@ -62,7 +62,7 @@ void main() {
   ) async {
     await tester.pumpWidget(const MaiaChessApp());
     await tester.pumpAndSettle();
-    expect(find.text('Start game'), findsOneWidget);
+    expect(find.text('Play'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('home-settings-button')));
     await tester.pumpAndSettle();
@@ -75,13 +75,13 @@ void main() {
     expect(find.text('人間らしい思考時間'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('settings-back-button')));
     await tester.pumpAndSettle();
-    expect(find.text('対局開始'), findsOneWidget);
+    expect(find.text('対局'), findsOneWidget);
     expect(find.text('棋譜解析'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(const MaiaChessApp());
     await tester.pumpAndSettle();
-    expect(find.text('対局開始'), findsOneWidget);
+    expect(find.text('対局'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('home-settings-button')));
     await tester.pumpAndSettle();
@@ -123,12 +123,12 @@ void main() {
       expect(find.text(strings.gameSettings), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('settings-back-button')));
       await tester.pumpAndSettle();
-      expect(find.text(strings.startGame), findsOneWidget);
+      expect(find.text(strings.play), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(const MaiaChessApp());
       await tester.pumpAndSettle();
-      expect(find.text(strings.startGame), findsOneWidget);
+      expect(find.text(strings.play), findsOneWidget);
       expect(
         (await SharedPreferences.getInstance()).getString('appLanguageV1'),
         code,

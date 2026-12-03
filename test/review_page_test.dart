@@ -932,7 +932,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final startGame = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Start game'),
+        find.widgetWithText(FilledButton, 'Play'),
       );
       final analysisBoard = tester.widget<OutlinedButton>(
         find.widgetWithText(OutlinedButton, 'Analysis Board'),
@@ -957,7 +957,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('game-home-button')), findsNothing);
 
-    await tester.tap(find.text('Start game'));
+    await tester.tap(find.text('Play'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('game-home-button')), findsOneWidget);
 
@@ -969,13 +969,16 @@ void main() {
     );
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(find.text('Start game'), findsNothing);
+    expect(find.text('Play'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('new-game-button')));
     await tester.pumpAndSettle();
-    expect(find.text('Reset game?'), findsOneWidget);
+    expect(
+      tester.widget<AlertDialog>(find.byType(AlertDialog)).title,
+      isA<Text>().having((title) => title.data, 'title', 'Reset'),
+    );
     expect(find.text('This game will be permanently erased.'), findsOneWidget);
-    await tester.tap(find.text('Reset'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Reset'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('game-home-button')), findsOneWidget);
 
@@ -983,7 +986,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('Start game'), findsOneWidget);
+    expect(find.text('Play'), findsOneWidget);
     expect(find.byKey(const ValueKey('game-home-button')), findsNothing);
   });
 
@@ -999,7 +1002,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byTooltip('About'), findsOneWidget);
 
-    await tester.tap(find.text('Start game'));
+    await tester.tap(find.text('Play'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('About'), findsNothing);
     expect(find.byTooltip('Share and export'), findsOneWidget);
@@ -1143,7 +1146,7 @@ void main() {
     setImmediateMaiaPreferences({});
     await tester.pumpWidget(const MaiaChessApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Start game'));
+    await tester.tap(find.text('Play'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('quick-resign-button')));
     await tester.pumpAndSettle();
@@ -1161,7 +1164,7 @@ void main() {
 
     expect(find.text('Leave current game?'), findsNothing);
     expect(find.text('Your game will be kept in Recent games.'), findsNothing);
-    expect(find.text('Start game'), findsOneWidget);
+    expect(find.text('Play'), findsOneWidget);
   });
 
   testWidgets('custom FEN starts Maia only when it is Maia turn', (
@@ -1816,7 +1819,7 @@ void main() {
     final painter = overlay.painter! as ReviewBoardOverlayPainter;
     expect(painter.annotationSquare, 'f3');
     expect(painter.classification, MoveClassification.blunder);
-    await tester.tap(find.byTooltip('Moves'));
+    await tester.tap(find.byTooltip('Move list'));
     await tester.pump();
     expect(find.text('f3??'), findsOneWidget);
   });

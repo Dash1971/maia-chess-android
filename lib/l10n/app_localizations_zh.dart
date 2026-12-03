@@ -61,9 +61,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings => '设置';
 
   @override
-  String get startGame => '开始对局';
-
-  @override
   String get timeControl => '时间限制';
 
   @override
@@ -215,12 +212,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get continueAction => '继续';
 
   @override
-  String get startANewGame => '开始新对局？';
-
-  @override
-  String get resetGameQuestion => '重置对局？';
-
-  @override
   String get yourCompletedGameWillRemainInRecentGames => '已结束的对局仍会保留在“最近对局”中。';
 
   @override
@@ -320,7 +311,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get turnEngineOn => '开启引擎';
 
   @override
-  String get moves => '着法';
+  String get moves => '着法列表';
 
   @override
   String get computerAnalysis => '电脑分析';
@@ -371,9 +362,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stopAnalysis => '停止';
 
   @override
-  String get runAnalysisAgain => '重新运行电脑分析';
-
-  @override
   String get runAnalysis => '运行电脑分析';
 
   @override
@@ -389,7 +377,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get showRawProbabilities => '显示所有模型原始概率';
 
   @override
-  String get pasteFen => '粘贴包含全部六个字段的 FEN';
+  String get pasteFen => '在此处粘贴 FEN 文本';
 
   @override
   String get pastePgn => '在此处粘贴 PGN 文本';
@@ -1491,4 +1479,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get gameOver => '对局结束';
+
+  @override
+  String get play => '对弈';
 }

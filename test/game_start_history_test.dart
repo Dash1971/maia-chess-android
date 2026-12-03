@@ -39,7 +39,7 @@ void main() {
     final beforeStart = DateTime.now();
     await tester.pumpWidget(const MaterialApp(home: GamePage()));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Start game'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Play'));
     await tester.pumpAndSettle();
     final saved = (await ActiveSessionStore.load())!;
     expect(
@@ -135,9 +135,7 @@ void main() {
       expect(find.text(strings.savedGameVersionUnsupported), findsOneWidget);
       expect(
         tester
-            .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'Start game'),
-            )
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Play'))
             .onPressed,
         isNull,
       );

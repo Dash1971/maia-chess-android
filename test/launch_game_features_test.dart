@@ -526,7 +526,10 @@ void main() {
         expect(find.byTooltip('Reset'), findsNothing);
         await tester.tap(find.byKey(const ValueKey('new-game-button')));
         await tester.pumpAndSettle();
-        expect(find.text('Start a new game?'), findsOneWidget);
+        expect(
+          tester.widget<AlertDialog>(find.byType(AlertDialog)).title,
+          isA<Text>().having((title) => title.data, 'title', 'New game'),
+        );
         expect(
           find.text('Your completed game will remain in Recent Games.'),
           findsOneWidget,
@@ -536,7 +539,7 @@ void main() {
         expect(await ActiveSessionStore.load(), before);
         await tester.tap(find.byKey(const ValueKey('new-game-button')));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('New game'));
+        await tester.tap(find.widgetWithText(FilledButton, 'New game'));
         await tester.pumpAndSettle();
         expect((await ActiveSessionStore.load())!['uciMoves'], isEmpty);
         expect(find.byTooltip('Reset'), findsOneWidget);

@@ -61,9 +61,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settings => 'व्यवस्था (सेटिंग्स)';
 
   @override
-  String get startGame => 'खेल शुरू करें';
-
-  @override
   String get timeControl => 'समय नियंत्रण';
 
   @override
@@ -222,12 +219,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get continueAction => 'जारी रखें';
 
   @override
-  String get startANewGame => 'नया खेल शुरू करें?';
-
-  @override
-  String get resetGameQuestion => 'खेल रीसेट करें?';
-
-  @override
   String get yourCompletedGameWillRemainInRecentGames =>
       'आपका पूरा हुआ खेल हाल के खेलों में रहेगा।';
 
@@ -381,9 +372,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get stopAnalysis => 'विश्लेषण रोकें';
 
   @override
-  String get runAnalysisAgain => 'कंप्यूटर विश्लेषण फिर करें';
-
-  @override
   String get runAnalysis => 'कंप्यूटर विश्लेषण करें';
 
   @override
@@ -402,7 +390,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'मॉडल की सभी मूल चाल-चयन प्रायिकताएँ दिखाएँ';
 
   @override
-  String get pasteFen => 'पूरे छह फ़ील्ड वाला FEN पेस्ट करें';
+  String get pasteFen => 'FEN को यहा रखें (paste)';
 
   @override
   String get pastePgn => 'PGN को यहा रखें (paste)';
@@ -1638,4 +1626,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get gameOver => 'खेल समाप्त';
+
+  @override
+  String get play => 'खेलें';
 }

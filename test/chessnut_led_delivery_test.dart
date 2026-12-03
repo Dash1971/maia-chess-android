@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
+
 import 'fixtures/immediate_maia_preferences.dart';
 
 Map<String, String> _after(chess.Chess game, String uci) {
@@ -194,7 +195,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     await _enableChessnut(tester);
-    final start = find.widgetWithText(FilledButton, 'Start game');
+    final start = find.widgetWithText(FilledButton, 'Play');
     await tester.ensureVisible(start);
     await tester.tap(start);
     await tester.pump();
@@ -261,7 +262,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     await _enableChessnut(tester);
-    final start = find.widgetWithText(FilledButton, 'Start game');
+    final start = find.widgetWithText(FilledButton, 'Play');
     await tester.ensureVisible(start);
     await tester.tap(start);
     await tester.pump();

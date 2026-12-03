@@ -3578,7 +3578,7 @@ class _ReviewPageState extends State<ReviewPage>
             TextButton.icon(
               onPressed: _fullAnalysisRunning ? null : _analyzeFullGame,
               icon: const Icon(Icons.refresh),
-              label: Text(l10n(context).runAnalysisAgain),
+              label: Text(l10n(context).runAnalysis),
             ),
           ],
         ),
