@@ -99,12 +99,14 @@ def propose_refresh(root: Path, mobile_repo: Path, *, revision: str | None = Non
     proposed = copy.deepcopy(reference)
     before = catalogs(root)
     after = copy.deepcopy(before)
-    sources = {'app': (mobile_repo, reference, revision or reference['revision'])}
+    app_pin = reference['revision'] if revision is None else revision
+    sources = {'app': (mobile_repo, reference, app_pin)}
     if any(e.get('source') == 'website' for e in reference['entries'].values()):
         if website_repo is None:
             raise ValueError('Website mappings require a local pinned website repository')
         config = reference['website_reference']
-        sources['website'] = (website_repo, config, website_revision or config['revision'])
+        website_pin = config['revision'] if website_revision is None else website_revision
+        sources['website'] = (website_repo, config, website_pin)
     elif website_revision is not None:
         raise ValueError('No website mappings exist in this channel')
     for name, (repo, config, pin) in sources.items():
@@ -217,7 +219,8 @@ def main():
         print(json.dumps(report, ensure_ascii=False, indent=2), file=sys.stderr)
         sys.stdout.write(patch)
         return 0
-    if any((args.mobile_repo, args.website_repo, args.revision, args.website_revision)):
+    if any(value is not None for value in
+           (args.mobile_repo, args.website_repo, args.revision, args.website_revision)):
         parser.error('Source arguments require --propose-refresh')
     problems = check(args.root)
     if problems:

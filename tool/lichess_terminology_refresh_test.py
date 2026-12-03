@@ -120,7 +120,7 @@ class TerminologyRefreshTest(unittest.TestCase):
 
     def test_missing_commit_abbreviated_pin_and_noncommit_are_rejected(self):
         blob = self.git(self.mobile, 'hash-object', '-w', 'lib/l10n/app_en.arb')
-        for pin in ['0' * 40, self.reference['revision'][:12], blob]:
+        for pin in ['', '0' * 40, self.reference['revision'][:12], blob]:
             with self.subTest(pin=pin), self.assertRaises(ValueError):
                 checker.propose_refresh(self.root, self.mobile, revision=pin)
 
@@ -222,6 +222,9 @@ class TerminologyRefreshTest(unittest.TestCase):
         patch, report = checker.propose_refresh(self.root, self.mobile, website_repo=self.website)
         self.assertEqual(patch, '')
         self.assertEqual(report['sources']['website']['revision'], config['revision'])
+        with self.assertRaisesRegex(ValueError, 'full commit SHAs'):
+            checker.propose_refresh(self.root, self.mobile, website_repo=self.website,
+                                    website_revision='')
         path = self.website / config['english_source_path'].format(module='nvui')
         path.write_text('<resources><plurals name="item"><item quantity="one">x</item></plurals></resources>')
         pin = self.commit(self.website)
