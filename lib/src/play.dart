@@ -4091,11 +4091,14 @@ class _GamePageState extends State<GamePage>
     unawaited(_saveGameState());
   }
 
-  Future<void> _copyPgn() async =>
-      PgnFiles.copy(this, _exportPgn(), includeAnalysis: _includePgnAnalysis);
+  Future<void> _copyPgn() async => PgnFiles.copyToClipboard(
+    this,
+    _exportPgn(),
+    includeAnalysis: _includePgnAnalysis,
+  );
 
   Future<void> _copyCurrentFen() async =>
-      PgnFiles.copy(this, _game.fen, fen: true);
+      PgnFiles.copyToClipboard(this, _game.fen, fen: true);
 
   Future<void> _showGameMenu() async {
     if (_drawOfferEvaluating) return;

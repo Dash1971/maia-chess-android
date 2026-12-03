@@ -223,7 +223,7 @@ class _BoardEditorPageState extends State<BoardEditorPage> {
         unawaited(AppDiagnostics.record('share-fen', error, stack));
       }
     }
-    await PgnFiles.copy(this, _draft.fen, fen: true);
+    await PgnFiles.copyToClipboard(this, _draft.fen, fen: true);
   }
 
   Future<void> _menu() async {

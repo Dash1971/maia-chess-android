@@ -51,7 +51,7 @@ class PgnFiles {
   static Future<String> _withoutAnalysis(String pgn) =>
       Isolate.run(() => PgnAnalysisAnnotations.withoutAnalysis(pgn));
 
-  static Future<void> copy(
+  static Future<void> copyToClipboard(
     State<StatefulWidget> owner,
     String text, {
     bool fen = false,

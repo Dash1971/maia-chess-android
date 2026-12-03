@@ -3199,13 +3199,14 @@ class _ReviewPageState extends State<ReviewPage>
     startingComments: _analysisRootComments,
   );
 
-  Future<void> _copyPgn() async => PgnFiles.copy(
+  Future<void> _copyPgn() async => PgnFiles.copyToClipboard(
     this,
     _exportReviewPgn(),
     includeAnalysis: _includePgnAnalysis,
   );
 
-  Future<void> _copyFen() async => PgnFiles.copy(this, _currentFen, fen: true);
+  Future<void> _copyFen() async =>
+      PgnFiles.copyToClipboard(this, _currentFen, fen: true);
 
   bool get _hasAnalysisMenu =>
       widget.onClearMoves != null ||
