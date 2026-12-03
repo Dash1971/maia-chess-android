@@ -167,7 +167,7 @@
   "recentPlayerMaia": "玩家 — Maia {rating}",
   "recentMaiaPlayer": "Maia {rating} — 玩家",
   "recentIncomplete": "未完成",
-  "recentCompleted": "已结束",
+  "recentCompleted": "已完成",
   "recentDeleteFailed": "无法删除已保存的对局。请重试。",
   "recentOpenFailed": "无法打开已保存的对局。请重试。",
   "recentDeleteTitle": "删除 {count} 局已保存的对局？",

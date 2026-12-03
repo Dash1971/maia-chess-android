@@ -167,7 +167,7 @@
   "recentPlayerMaia": "Jugador — Maia {rating}",
   "recentMaiaPlayer": "Maia {rating} — Jugador",
   "recentIncomplete": "Sin terminar",
-  "recentCompleted": "Terminado",
+  "recentCompleted": "Finalizada",
   "recentDeleteFailed": "No se pudieron borrar las partidas guardadas. Inténtalo de nuevo.",
   "recentOpenFailed": "No se pudo abrir la partida guardada. Inténtalo de nuevo.",
   "recentDeleteTitle": "{count, plural, one{¿Borrar la partida guardada?} other{¿Borrar {count} partidas?}}",

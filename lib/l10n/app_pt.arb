@@ -167,7 +167,7 @@
   "recentPlayerMaia": "Jogador — Maia {rating}",
   "recentMaiaPlayer": "Maia {rating} — Jogador",
   "recentIncomplete": "Incompleta",
-  "recentCompleted": "Terminado",
+  "recentCompleted": "Concluída",
   "recentDeleteFailed": "Não foi possível excluir as partidas salvas. Tente novamente.",
   "recentOpenFailed": "Não foi possível abrir a partida salva. Tente novamente.",
   "recentDeleteTitle": "{count, plural, =0{Excluir {count} partidas?} one{Excluir partida salva?} other{Excluir {count} partidas?}}",

@@ -12,15 +12,15 @@ counts below; it is editorial source comparison, not native-speaker acceptance.
 | --- | ---: |
 | Unused; retired after resolved production-caller audit | 13 |
 | Consolidated into a mapped shared getter | 17 |
-| Newly mapped without a getter consolidation | 25 |
-| Context, partial-alias or pin-limit candidate not adopted | 53 |
+| Newly mapped without a getter consolidation | 24 |
+| Context, partial-alias or pin-limit candidate not adopted | 54 |
 | Consolidated into an unmapped local getter | 1 |
 | No complete equivalent found in the inspected source scope | 265 |
 | Total | 374 |
 
 The catalog shrinks from 474 to 444 messages; mapped messages change from 100 to
-126. Sixteen unused getters are retired in total, including three previously
-mapped labels. The remaining 318 messages equal the 53 held candidates plus
+125. Sixteen unused getters are retired in total, including three previously
+mapped labels. The remaining 319 messages equal the 54 held candidates plus
 265 scoped findings. Held targets are unverified suggestions, not approved
 aliases; a scoped absence is not permanent permission to diverge. Preview-only
 retirements do not remove Stable's active Maia/Chessnut labels.
@@ -41,6 +41,11 @@ Mobile key is absent from Stable's pin; Clear annotations is a different action.
 Descriptive castling accessibility labels also remain held. US English View
 licenses, missing translations and language-specific context exceptions are
 recorded in the reference rather than silently overriding the source.
+
+The archive/result fallback `recentCompleted` retains its prior local wording.
+It can cover an unknown or inconsistent result, so upstream Finished is not a
+complete equivalent. This rejects the mapping without changing outcome logic,
+saved data or endorsing the existing fallback as an ideal final label.
 
 The context follow-up also shares Play between the configured start actions and
 reuses New game/Reset for confirmation titles while retaining their separate

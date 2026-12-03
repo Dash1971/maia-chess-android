@@ -2665,35 +2665,6 @@
         }
       }
     },
-    "recentCompleted": {
-      "upstream_key": "finished",
-      "upstream": {
-        "en": "Finished",
-        "ja": "終了したトーナメント",
-        "zh": "已结束",
-        "ko": "종료됨",
-        "es": "Terminado",
-        "de": "Beendet",
-        "fr": "Terminé",
-        "ru": "Завершён",
-        "hi": "समाप्त",
-        "pt": "Terminado"
-      },
-      "adaptations": {
-        "ja": {
-          "value": "完了",
-          "reason": "Recent lists individual completed games, not finished tournaments; omit the upstream tournament qualification."
-        },
-        "fr": {
-          "value": "Terminée",
-          "reason": "Completed describes an implied partie; retain feminine agreement."
-        },
-        "ru": {
-          "value": "Завершена",
-          "reason": "Completed describes an implied партия; retain feminine agreement."
-        }
-      }
-    },
     "editorEmptySquare": {
       "upstream_key": "studyEmpty",
       "upstream": {
