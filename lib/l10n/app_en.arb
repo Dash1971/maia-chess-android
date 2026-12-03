@@ -786,9 +786,9 @@
   "@recentIncomplete": {
     "description": "Recent Games display only; preserve canonical game/PGN data."
   },
-  "recentCompleted": "Finished",
+  "recentCompleted": "Completed",
   "@recentCompleted": {
-    "description": "Recent Games display only; preserve canonical game/PGN data."
+    "description": "Fallback result label for an archived record without an unambiguous canonical final result. Preserve the established local wording; this label does not assert that chess play ended. Underlying status and saved game data stay unchanged."
   },
   "recentDeleteFailed": "Could not delete saved games. Please try again.",
   "@recentDeleteFailed": {

@@ -167,7 +167,7 @@
   "recentPlayerMaia": "플레이어 — Maia {rating}",
   "recentMaiaPlayer": "Maia {rating} — 플레이어",
   "recentIncomplete": "미완료",
-  "recentCompleted": "종료됨",
+  "recentCompleted": "완료",
   "recentDeleteFailed": "저장된 대국을 삭제하지 못했습니다. 다시 시도해 주세요.",
   "recentOpenFailed": "저장된 대국을 열지 못했습니다. 다시 시도해 주세요.",
   "recentDeleteTitle": "저장된 대국 {count}개를 삭제할까요?",

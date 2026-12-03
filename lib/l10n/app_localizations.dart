@@ -1116,10 +1116,10 @@ abstract class AppLocalizations {
   /// **'Incomplete'**
   String get recentIncomplete;
 
-  /// Recent Games display only; preserve canonical game/PGN data.
+  /// Fallback result label for an archived record without an unambiguous canonical final result. Preserve the established local wording; this label does not assert that chess play ended. Underlying status and saved game data stay unchanged.
   ///
   /// In en, this message translates to:
-  /// **'Finished'**
+  /// **'Completed'**
   String get recentCompleted;
 
   /// Recent Games display only; preserve canonical game/PGN data.

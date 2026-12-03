@@ -167,7 +167,7 @@
   "recentPlayerMaia": "खिलाड़ी — Maia {rating}",
   "recentMaiaPlayer": "Maia {rating} — खिलाड़ी",
   "recentIncomplete": "अधूरा",
-  "recentCompleted": "समाप्त",
+  "recentCompleted": "पूरा हुआ",
   "recentDeleteFailed": "सहेजे गए खेल हटाए नहीं जा सके। कृपया फिर कोशिश करें।",
   "recentOpenFailed": "सहेजा गया खेल खुल नहीं सका। कृपया फिर कोशिश करें।",
   "recentDeleteTitle": "{count, plural, =0{कोई खेल नहीं चुना गया} one{सहेजा गया खेल हटाएँ?} other{{count} खेल हटाएँ?}}",

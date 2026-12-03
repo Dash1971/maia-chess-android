@@ -557,7 +557,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recentIncomplete => '미완료';
 
   @override
-  String get recentCompleted => '종료됨';
+  String get recentCompleted => '완료';
 
   @override
   String get recentDeleteFailed => '저장된 대국을 삭제하지 못했습니다. 다시 시도해 주세요.';

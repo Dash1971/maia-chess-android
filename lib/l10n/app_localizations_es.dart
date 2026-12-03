@@ -603,7 +603,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recentIncomplete => 'Sin terminar';
 
   @override
-  String get recentCompleted => 'Terminado';
+  String get recentCompleted => 'Finalizada';
 
   @override
   String get recentDeleteFailed =>

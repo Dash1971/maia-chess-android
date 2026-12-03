@@ -553,7 +553,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recentIncomplete => '未完成';
 
   @override
-  String get recentCompleted => '已结束';
+  String get recentCompleted => '已完成';
 
   @override
   String get recentDeleteFailed => '无法删除已保存的对局。请重试。';

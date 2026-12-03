@@ -606,7 +606,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recentIncomplete => 'अधूरा';
 
   @override
-  String get recentCompleted => 'समाप्त';
+  String get recentCompleted => 'पूरा हुआ';
 
   @override
   String get recentDeleteFailed =>
