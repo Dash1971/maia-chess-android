@@ -523,7 +523,7 @@ void main() {
         await tester.pumpAndSettle();
         final before = await ActiveSessionStore.load();
         expect(find.byTooltip('New game'), findsOneWidget);
-        expect(find.byTooltip('Reset game'), findsNothing);
+        expect(find.byTooltip('Reset'), findsNothing);
         await tester.tap(find.byKey(const ValueKey('new-game-button')));
         await tester.pumpAndSettle();
         expect(find.text('Start a new game?'), findsOneWidget);
@@ -536,10 +536,10 @@ void main() {
         expect(await ActiveSessionStore.load(), before);
         await tester.tap(find.byKey(const ValueKey('new-game-button')));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Start new game'));
+        await tester.tap(find.text('New game'));
         await tester.pumpAndSettle();
         expect((await ActiveSessionStore.load())!['uciMoves'], isEmpty);
-        expect(find.byTooltip('Reset game'), findsOneWidget);
+        expect(find.byTooltip('Reset'), findsOneWidget);
         await disposeGame(tester);
       },
     );

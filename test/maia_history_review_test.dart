@@ -163,7 +163,7 @@ void main() {
       expect(find.descendant(of: row, matching: find.text('d4')), findsNothing);
       // The completed first branch must never leak into the selected second one.
       expect(second, isNot(contains(first[1])));
-      await tester.tap(find.byTooltip('Analysis menu'));
+      await tester.tap(find.byTooltip('Menu'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Continue from here'));
       await tester.pumpAndSettle();

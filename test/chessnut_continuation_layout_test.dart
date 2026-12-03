@@ -127,7 +127,7 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
       await tester.pumpAndSettle();
-      final reset = find.widgetWithText(ListTile, 'Reset game');
+      final reset = find.widgetWithText(ListTile, 'Reset');
       await tester.ensureVisible(reset);
       expect(reset.hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);

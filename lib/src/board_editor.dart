@@ -226,7 +226,7 @@ class _BoardEditorPageState extends State<BoardEditorPage> {
     await Clipboard.setData(ClipboardData(text: _draft.fen));
     if (mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n(context).fenCopied)));
+          .showSnackBar(SnackBar(content: Text(l10n(context).copied)));
     }
   }
 
@@ -676,7 +676,7 @@ class _BoardEditorPageState extends State<BoardEditorPage> {
     children: [
       IconButton(
         key: const ValueKey('editor-menu'),
-        tooltip: l10n(context).analysisMenu,
+        tooltip: l10n(context).menu,
         onPressed: _menu,
         icon: const Icon(Icons.menu),
       ),

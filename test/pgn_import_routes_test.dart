@@ -109,7 +109,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('analysis-actions-menu')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Load PGN'));
+      await tester.tap(find.text('Import PGN'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), variationNavigationPgn);
       await tester.tap(find.widgetWithText(FilledButton, 'Load'));

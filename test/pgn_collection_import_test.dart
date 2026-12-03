@@ -213,7 +213,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('analysis-actions-menu')));
       await tester.pumpAndSettle();
       await tester.tap(
-        find.text(method == 'file' ? 'Open PGN file' : 'Load PGN'),
+        find.text(method == 'file' ? 'Open PGN file' : 'Import PGN'),
       );
       if (method == 'paste') {
         await tester.pumpAndSettle();

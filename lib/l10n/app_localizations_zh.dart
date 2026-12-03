@@ -37,9 +37,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get engineSettings => '引擎设置';
 
   @override
-  String get gameMenu => '对局菜单';
-
-  @override
   String get gameReady => '对局已准备就绪';
 
   @override
@@ -79,10 +76,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get custom => '自定义';
 
   @override
-  String get seconds => '秒';
-
-  @override
-  String get yourSide => '执棋颜色';
+  String get yourSide => '执棋方';
 
   @override
   String get you => '你';
@@ -92,15 +86,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get language => '语言';
-
-  @override
-  String get playMaiaRating => '对手 Maia 的等级分';
-
-  @override
-  String get minutes => '分钟';
-
-  @override
-  String get increment => '每步加秒';
 
   @override
   String get gameSounds => '对局音效';
@@ -156,17 +141,11 @@ class AppLocalizationsZh extends AppLocalizations {
       '默认开启。双方前五步使用温度和Top-P 1.0 / 1.0，从第六步开始使用您配置的设置。这样可保留广泛的开局选择，同时在之后去掉部分低概率走法。恢复对局或从某局面继续时，也按该局面的回合数执行。\n\n在1.0 / 1.0时无需此选项：这些设置已在全局保留完整多样性，因此开关显示为关闭且不可选。';
 
   @override
-  String get maiaAnalysisRating => 'Maia 分析等级分';
-
-  @override
   String get addSecondMaiaEngine => '添加第二个 Maia 引擎';
 
   @override
   String get compareAnotherMaiaRatingInAnalysisAndReview =>
       '在分析和复盘中比较另一等级分的 Maia';
-
-  @override
-  String get secondMaiaAnalysisRating => '第二个 Maia 的分析等级分';
 
   @override
   String get gameAnalysisQuality => '对局分析质量';
@@ -185,13 +164,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get copyDiagnostics => '复制诊断信息';
 
   @override
-  String get diagnosticsCopied => '已复制诊断信息';
-
-  @override
   String get newGame => '新的对局';
-
-  @override
-  String get resetGame => '重置对局';
 
   @override
   String get shareAndExport => '分享与导出';
@@ -254,9 +227,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get thisGameWillBePermanentlyErased => '该对局将被永久删除。';
 
   @override
-  String get startNewGame => '开始新对局';
-
-  @override
   String get reset => '重置';
 
   @override
@@ -278,9 +248,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get theGameIsADraw => '对局和棋。';
 
   @override
-  String get theGameHasEnded => '对局已结束';
-
-  @override
   String get rematch => '重赛';
 
   @override
@@ -299,16 +266,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get load => '加载';
 
   @override
-  String get editBoard => '编辑棋盘';
-
-  @override
   String get done => '完成';
-
-  @override
-  String get whitePieces => '白方棋子';
-
-  @override
-  String get blackPieces => '黑方棋子';
 
   @override
   String get whiteToMove => '白方走棋';
@@ -341,10 +299,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get clearBoard => '清空棋盘';
 
   @override
-  String get loadFen => '加载 FEN';
-
-  @override
-  String get loadPgn => '加载 PGN';
+  String get loadFen => '从 FEN 加载局面';
 
   @override
   String get openPgnFile => '打开 PGN 文件';
@@ -357,9 +312,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get endPosition => '最终局面';
-
-  @override
-  String get analysisMenu => '分析菜单';
 
   @override
   String get turnEngineOff => '关闭引擎';
@@ -416,7 +368,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get graphReadyClassifying => '图表已就绪 · 正在对着法分类…';
 
   @override
-  String get stopAnalysis => '停止分析';
+  String get stopAnalysis => '停止';
 
   @override
   String get runAnalysisAgain => '重新运行电脑分析';
@@ -431,9 +383,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pgnCopied => 'PGN 复制成功！';
 
   @override
-  String get fenCopied => '已复制 FEN';
-
-  @override
   String get rawProbabilitiesExplanation => '模型原始概率已在所有合法着法间归一化，未应用温度和 Top-P。';
 
   @override
@@ -443,7 +392,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pasteFen => '粘贴包含全部六个字段的 FEN';
 
   @override
-  String get pastePgn => '粘贴 PGN 棋谱';
+  String get pastePgn => '在此处粘贴 PGN 文本';
 
   @override
   String get invalidPosition => '局面无效，请检查棋盘和 FEN。';
@@ -461,9 +410,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get notEnoughMoves => '着法数量不足';
-
-  @override
-  String get gameAccuracy => '对局准确度';
 
   @override
   String get accuracy => '准确度';
@@ -594,9 +540,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get phaseEndgame => '残局';
 
   @override
-  String get pieceKing => '王';
-
-  @override
   String get pieceQueen => '后';
 
   @override
@@ -607,9 +550,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pieceKnight => '马';
-
-  @override
-  String get piecePawn => '兵';
 
   @override
   String recentPlayerMaia(String rating) {
@@ -625,7 +565,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recentIncomplete => '未完成';
 
   @override
-  String get recentCompleted => '已完成';
+  String get recentCompleted => '已结束';
 
   @override
   String get recentDeleteFailed => '无法删除已保存的对局。请重试。';
@@ -658,25 +598,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recentUpdating => '正在更新已保存的对局';
 
   @override
-  String get recentCancelSelection => '取消选择';
-
-  @override
   String get recentClearSelection => '清除选择';
 
   @override
   String get recentSelectAll => '选择所有对局';
 
   @override
-  String get recentDeleteSelected => '删除所选对局';
-
-  @override
   String get recentSelectGames => '选择对局';
 
   @override
   String get recentDeleteAll => '删除所有对局';
-
-  @override
-  String get recentDeleteOne => '删除已保存的对局';
 
   @override
   String recentSelectedCount(num count) {
@@ -819,9 +750,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get maiaWins => 'Maia 获胜。';
 
   @override
-  String get gameEnded => '对局已结束。';
-
-  @override
   String get consideringDraw => 'Maia 正在考虑和棋提议…';
 
   @override
@@ -843,9 +771,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chessnutUnavailable => 'Chessnut 不可用';
 
   @override
-  String get chessnutDisconnected => 'Chessnut 已断开连接';
-
-  @override
   String get reconnect => '重新连接';
 
   @override
@@ -858,12 +783,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checkCheckmateIllegalMoves => '将军、将杀和非法走法';
 
   @override
-  String get offerDrawQuestion => '提出和棋？';
-
-  @override
-  String get resignGameQuestion => '认输？';
-
-  @override
   String get resignEndsImmediately => '这将立即结束对局。';
 
   @override
@@ -874,9 +793,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get samplingTitle => '温度和 Top-P';
-
-  @override
-  String get samplingDefaultsQuestion => '选择你想要的变化程度';
 
   @override
   String get samplingResearch => '完整研究数据（JSONL）';
@@ -897,7 +813,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enCroissantProjectSource => 'En Croissant 项目与源代码';
 
   @override
-  String get licence => '许可证';
+  String get licence => '查看许可';
 
   @override
   String get mobileMaiaSource => 'Mobile Maia 源代码';
@@ -1034,16 +950,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardConnecting => '正在连接棋盘…';
 
   @override
-  String get boardDisconnected => '棋盘连接已断开';
-
-  @override
   String get boardConnectionError => '无法连接。请检查蓝牙和棋盘，然后重试。';
 
   @override
   String get boardStartingPosition => '请在棋盘上摆好标准起始局面。';
-
-  @override
-  String get boardReady => '棋盘已就绪';
 
   @override
   String get boardGameRestriction => '电子棋盘对局不限时。';
@@ -1424,7 +1334,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editorEraseTool => '移除棋子';
 
   @override
-  String get editorEmptySquare => '空格';
+  String get editorEmptySquare => '空';
 
   @override
   String get editorPositionSettings => '局面设置';
@@ -1562,9 +1472,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get recentImportGames => '导入 PGN';
-
-  @override
   String get pgnFirstGameOnly => '仅打开了第一盘对局。要导入所有对局，请前往最近对局 → 导入 PGN。';
 
   @override
@@ -1572,4 +1479,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get analysisSaveFailed => '无法保存分析。对局未更改。';
+
+  @override
+  String get importPgn => '导入 PGN';
+
+  @override
+  String get menu => '菜单';
+
+  @override
+  String get copied => '复制成功！';
+
+  @override
+  String get gameOver => '对局结束';
 }

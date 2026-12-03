@@ -273,7 +273,7 @@ void main() {
         final strings = await AppLocalizations.delegate.load(locale);
         picked = '$first\n\n$invalid';
         await recent(tester, locale: locale, large: true);
-        expect(find.text(strings.recentImportGames), findsOneWidget);
+        expect(find.text(strings.importPgn), findsOneWidget);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();

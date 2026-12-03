@@ -28,6 +28,7 @@ IDENTICAL_ALLOWED = {
     # The manufacturer name remains Chessnut in every language.
     'chessnutBoard': {'ja', 'zh', 'ko', 'es', 'de', 'fr', 'ru', 'hi', 'pt'},
     # Native words/initials that share their spelling with English.
+    'menu': {'fr', 'pt'},  # Native Menu matches the pinned Lichess catalogs.
     'start': {'de'},
     'whiteShort': {'de'},
     'licence': {'fr'},

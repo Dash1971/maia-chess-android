@@ -169,9 +169,11 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('home-settings-button')));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<DropdownButtonFormField<GameAnalysisQuality>>(
-        find.byType(DropdownButtonFormField<GameAnalysisQuality>),
-      ).initialValue,
+      tester
+          .widget<DropdownButtonFormField<GameAnalysisQuality>>(
+            find.byType(DropdownButtonFormField<GameAnalysisQuality>),
+          )
+          .initialValue,
       GameAnalysisQuality.thorough,
     );
     await tester.ensureVisible(find.text('Reset settings to default'));
@@ -296,8 +298,11 @@ void main() {
     expect(find.text('Offer draw'), findsOneWidget);
     await tester.tap(find.text('Offer draw'));
     await tester.pumpAndSettle();
-    expect(find.text('Offer draw?'), findsOneWidget);
-    await tester.tap(find.text('Offer draw'));
+    expect(
+      tester.widget<AlertDialog>(find.byType(AlertDialog)).title,
+      isA<Text>().having((title) => title.data, 'title', 'Offer draw'),
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Offer draw'));
     await tester.pumpAndSettle();
 
     expect(find.text('The game is a draw'), findsOneWidget);
@@ -330,7 +335,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Offer draw'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Offer draw'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Offer draw'));
     await tester.pumpAndSettle();
     expect(find.text('Maia declined the draw.'), findsWidgets);
 
