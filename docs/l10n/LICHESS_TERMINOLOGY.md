@@ -2,6 +2,12 @@
 
 ## Semantic coverage follow-up — December 3, 2026
 
+The coverage CSV is a one-time audit snapshot dated December 3, 2026 and
+requires no release-by-release upkeep. The ongoing sources remain the ARBs,
+`docs/lichess-terminology.json` and the existing translator
+`docs/l10n_review.csv`. Findings are limited to the inspected source scope
+and establish no permanent coverage ceiling.
+
 The [complete original inventory](../lichess-translation-coverage.csv) accounts
 for all 374 previously unmapped messages at Stable `48ed353`. It uses production
 callers, the pinned Mobile catalog and the paired Preview review of 3,885 English
