@@ -26,6 +26,15 @@ FIXTURE = Path(__file__).resolve().parent / 'hardening/fixtures/duplicate_takeba
 PRESERVED = ('uciMoves', 'positions', 'clockHistory', 'whiteMillis', 'blackMillis', 'forcedResult')
 
 
+def canonical_clock_comment(comment):
+    """Ignore only redundant fractional zeros in recognized PGN clock metadata."""
+    return re.sub(
+        r'(\[%clk[ \t]+\d+:\d{2}:\d{2})(\.\d+)(\])',
+        lambda match: match[1] + match[2].rstrip('0').rstrip('.') + match[3],
+        comment,
+    )
+
+
 class CommentBuilder(chess.pgn.GameBuilder):
     """Retain separate PGN comment blocks instead of joining them into one string."""
     def begin_game(self):
@@ -33,6 +42,7 @@ class CommentBuilder(chess.pgn.GameBuilder):
         self.pending_comments = []
 
     def visit_comment(self, comment):
+        comment = canonical_clock_comment(comment)
         node = self.variation_stack[-1]
         if self.in_variation or (node.parent is None and node.is_end()):
             node.comment_parts = [*getattr(node, 'comment_parts', []), comment.strip()]
