@@ -69,11 +69,11 @@ void main() {
     );
     final eventLoopTicked = Completer<void>();
     final stopwatch = Stopwatch()..start();
-    final classification = MoveClassifier.classifyOffMainIsolate(
+    final classification = MoveClassifier.startOffMainIsolate(
       scores: scores,
       positions: positions,
       uciMoves: uciMoves,
-    );
+    ).result;
     Timer.run(eventLoopTicked.complete);
     await eventLoopTicked.future.timeout(const Duration(seconds: 1));
     await classification.timeout(const Duration(seconds: 15));
