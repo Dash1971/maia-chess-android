@@ -11,6 +11,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import 'fixtures/electronic_board.dart';
 import 'fixtures/launch_game.dart' show TestClock;
+import 'fixtures/widget_actions.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -38,7 +39,7 @@ void main() {
     final board = SimulatedElectronicBoard()..connectFen = position.fen;
     final locale = ValueNotifier(const Locale('ja'));
     addTearDown(locale.dispose);
-    await tester.pumpWidget(
+    await tester.pumpWidgetAndSettle(
       ValueListenableBuilder<Locale>(
         valueListenable: locale,
         builder: (context, value, _) => MaterialApp(
@@ -49,27 +50,28 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
     expect(find.text('Chessnut未接続'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('chessnut-inline-reconnect')));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('chessnut-inline-reconnect')),
+    );
     expect(find.text('Chessnutで指してください。'), findsOneWidget);
     locale.value = const Locale('es');
     await tester.pumpAndSettle();
     expect(find.text('Haz tu jugada en Chessnut.'), findsOneWidget);
     expect(find.text('Chessnutで指してください。'), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('chessnut-status-button')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ListTile, 'Jugar en la aplicación'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('chessnut-status-button')),
+    );
+    await tester.tapAndSettle(
+      find.widgetWithText(ListTile, 'Jugar en la aplicación'),
+    );
     final saved = await ActiveSessionStore.load();
     expect(saved!['pgn'], contains('1. e4 e5 2. Nf3 Nc6'));
     expect(saved['status'], 'Your move.');
     expect(saved['statusCode'], 'yourMove');
     expect(saved['pgn'], isNot(contains('Juega')));
     expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     await board.close();
   });
 
@@ -85,7 +87,7 @@ void main() {
     );
     final locale = ValueNotifier(const Locale('en'));
     addTearDown(locale.dispose);
-    await tester.pumpWidget(
+    await tester.pumpWidgetAndSettle(
       ValueListenableBuilder<Locale>(
         valueListenable: locale,
         builder: (context, value, _) => MaterialApp(
@@ -99,7 +101,6 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
     final board = tester.widget<cg.Chessboard>(
       find.byKey(const ValueKey('game-board')),
     );
@@ -122,8 +123,7 @@ void main() {
     expect(after!['pgn'], before!['pgn']);
     expect(after['statusCode'], before['statusCode']);
     expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
   });
 
   testWidgets(
@@ -147,7 +147,7 @@ void main() {
       });
       final locale = ValueNotifier(const Locale('en'));
       addTearDown(locale.dispose);
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         ValueListenableBuilder<Locale>(
           valueListenable: locale,
           builder: (context, value, _) => MaterialApp(
@@ -158,7 +158,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       expect(
         tester.widget<Text>(find.byKey(const ValueKey('white-clock'))).data,
         '0:09.5',
@@ -171,8 +170,7 @@ void main() {
       );
       expect((await ActiveSessionStore.load())!['whiteMillis'], 9500);
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
 
@@ -195,7 +193,7 @@ void main() {
       );
       final locale = ValueNotifier(const Locale('en'));
       addTearDown(locale.dispose);
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         ValueListenableBuilder<Locale>(
           valueListenable: locale,
           builder: (context, value, _) => MaterialApp(
@@ -206,9 +204,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('About'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byTooltip('About'));
       final english = await AppLocalizations.delegate.load(const Locale('en'));
       expect(find.text(english.aboutPoweredBy), findsOneWidget);
       locale.value = const Locale('es');
@@ -222,8 +218,7 @@ void main() {
       expect(find.text(english.aboutPoweredBy), findsNothing);
       expect(find.text(english.mobileMaiaSource), findsNothing);
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
 
@@ -240,7 +235,7 @@ void main() {
       );
       final board = _PermissionDeniedBoard();
       final strings = await AppLocalizations.delegate.load(Locale(code));
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           locale: Locale(code),
           supportedLocales: AppLocalizations.supportedLocales,
@@ -248,7 +243,6 @@ void main() {
           home: GamePage(electronicBoardTransport: board),
         ),
       );
-      await tester.pumpAndSettle();
       expect(find.text(strings.playMaia), findsOneWidget);
       expect(
         find.text(
@@ -258,29 +252,26 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(const ValueKey('home-chessnut-toggle')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('home-chessnut-toggle')),
+      );
       expect(find.text(strings.chessnutPermissionPending), findsOneWidget);
       expect(find.textContaining('Sensitive raw native error'), findsNothing);
       final settings = find.byKey(const ValueKey('home-settings-button'));
       await tester.ensureVisible(settings);
-      await tester.tap(settings);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(settings);
       final help = find.byKey(const ValueKey('sampling-help'));
       await tester.ensureVisible(help);
-      await tester.tap(help);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(help);
       expect(find.text(strings.samplingHelpIntro), findsOneWidget);
       expect(find.text(strings.samplingHelpTopP), findsOneWidget);
       expect(find.text(strings.samplingHelpArgmax), findsOneWidget);
       expect(find.text(strings.samplingHelpStrength), findsOneWidget);
       expect(find.text(strings.samplingHelpDefaults), findsOneWidget);
       expect(find.text('Temperature and Top-P'), findsNothing);
-      await tester.tap(find.text(strings.close));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text(strings.close));
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
       await board.close();
     });
   }

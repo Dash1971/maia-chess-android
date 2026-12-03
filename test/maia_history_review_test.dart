@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
+import 'fixtures/widget_actions.dart';
+
 void main() {
   testWidgets(
     'both engines receive only selected history and reject old mode results',
@@ -41,8 +43,7 @@ void main() {
           maiaPolicyEvaluator: evaluate,
         ),
       );
-      await tester.pumpWidget(page(false));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(page(false));
       expect(requests.map((r) => r.elo), [600, 700]);
       expect(
         requests.every(
@@ -50,8 +51,7 @@ void main() {
         ),
         isTrue,
       );
-      await tester.pumpWidget(page(true));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(page(true));
       expect(requests, hasLength(4));
       List<double> policy(String move) {
         final result = List<double>.filled(4352, -10);
@@ -90,7 +90,7 @@ void main() {
       final histories = <List<String>>[];
       final transposedReplies = <Completer<String?>>[];
       List<String>? continued;
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: ReviewPage(
             positions: const [chess.Chess.DEFAULT_POSITION],
@@ -121,7 +121,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       Future<void> move(String uci) async {
         tester.widget<cg.Chessboard>(find.byType(cg.Chessboard)).onMove!(
           dc.NormalMove.fromUci(uci),
@@ -135,8 +134,7 @@ void main() {
       final first = List<String>.of(histories.last);
       for (var i = 0; i < 4; i++) {
         await tester.ensureVisible(find.byTooltip('Previous move'));
-        await tester.tap(find.byTooltip('Previous move'));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.byTooltip('Previous move'));
       }
       for (final uci in ['b1c3', 'b8c6', 'c3b1', 'c6b8']) {
         await move(uci);
@@ -163,10 +161,8 @@ void main() {
       expect(find.descendant(of: row, matching: find.text('d4')), findsNothing);
       // The completed first branch must never leak into the selected second one.
       expect(second, isNot(contains(first[1])));
-      await tester.tap(find.byTooltip('Menu'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Continue from here'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byTooltip('Menu'));
+      await tester.tapAndSettle(find.text('Continue from here'));
       expect(continued, second);
       await tester.pumpWidget(const SizedBox.shrink());
     },

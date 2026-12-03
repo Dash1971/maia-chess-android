@@ -10,6 +10,8 @@ import 'package:maia_chess/main.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/widget_actions.dart';
+
 MaiaInferenceResult result(double loss, double draw, double win) =>
     MaiaInferenceResult(
       Float32List(4352),
@@ -199,16 +201,18 @@ void main() {
           null,
         ),
       );
-      await tester.pumpWidget(app(controller));
-      await tester.pumpAndSettle();
-      final fen = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard)).controller.pieces;
-      await tester.tap(find.byKey(const ValueKey('maia-score-details')));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(app(controller));
+      final fen = tester
+          .widget<cg.Chessboard>(find.byType(cg.Chessboard))
+          .controller
+          .pieces;
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('maia-score-details')),
+      );
       expect(links.where((call) => call.method == 'openUrl'), isEmpty);
       final link = find.byKey(const ValueKey('maia-score-research-link'));
       await tester.ensureVisible(link);
-      await tester.tap(link);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(link);
       final opened = links.where((call) => call.method == 'openUrl').single;
       expect(opened.arguments, {'url': maiaScoreResearchUrl});
       expect(
@@ -217,7 +221,13 @@ void main() {
       );
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(tester.widget<cg.Chessboard>(find.byType(cg.Chessboard)).controller.pieces, fen);
+      expect(
+        tester
+            .widget<cg.Chessboard>(find.byType(cg.Chessboard))
+            .controller
+            .pieces,
+        fen,
+      );
       expect(controller.enabled, isTrue);
       expect(tester.takeException(), isNull);
     },
@@ -231,8 +241,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       final controller = MaiaScoreController();
       addTearDown(controller.dispose);
-      await tester.pumpWidget(app(controller));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(app(controller));
       final moveRect = tester.getRect(
         find.byKey(const ValueKey('analysis-tab-panel')),
       );
@@ -257,8 +266,9 @@ void main() {
         lessThanOrEqualTo(tester.getRect(find.byType(AppBar)).bottom),
       );
       expect(find.byType(EvaluationBar), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('analysis-flip-button')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('analysis-flip-button')),
+      );
       expect(find.bySemanticsLabel('M1500 White 60%'), findsOneWidget);
       expect(find.bySemanticsLabel('M2600 Black 70%'), findsOneWidget);
     },
@@ -269,14 +279,12 @@ void main() {
       final controller = MaiaScoreController();
       addTearDown(controller.dispose);
       await controller.select(true);
-      await tester.pumpWidget(app(controller));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(app(controller));
       expect(find.bySemanticsLabel('M1500 White 60%'), findsOneWidget);
       expect(find.bySemanticsLabel('M2600 Black 70%'), findsOneWidget);
 
       final toggle = find.byKey(const ValueKey('analysis-engine-toggle'));
-      await tester.tap(toggle);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(toggle);
       expect(find.byKey(const ValueKey('maia-score-details')), findsNothing);
       expect(find.byKey(const ValueKey('maia-score-primary')), findsNothing);
       expect(find.byKey(const ValueKey('maia-score-secondary')), findsNothing);
@@ -286,17 +294,14 @@ void main() {
         isTrue,
       );
 
-      await tester.tap(toggle);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(toggle);
       expect(find.bySemanticsLabel('M1500 White 60%'), findsOneWidget);
       expect(find.bySemanticsLabel('M2600 Black 70%'), findsOneWidget);
 
       // Re-enabling engines must still respect the independent Settings choice.
-      await tester.tap(toggle);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(toggle);
       await controller.select(false);
-      await tester.tap(toggle);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(toggle);
       expect(find.byKey(const ValueKey('maia-score-details')), findsNothing);
       expect(controller.enabled, isFalse);
       expect(tester.takeException(), isNull);
@@ -310,33 +315,34 @@ void main() {
       await controller.select(true);
       final pending = <int, Completer<MaiaInferenceResult?>>{};
       final requests = <int>[];
-      await tester.pumpWidget(app(controller, infer: (history, elo) {
-        requests.add(history.length);
-        if (history.length == 1) {
-          return pending.putIfAbsent(elo, () => Completer()).future;
-        }
-        return Future.value(
-          elo == 1500 ? result(.1, .2, .7) : result(.2, .2, .6),
-        );
-      }));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(
+        app(
+          controller,
+          infer: (history, elo) {
+            requests.add(history.length);
+            if (history.length == 1) {
+              return pending.putIfAbsent(elo, () => Completer()).future;
+            }
+            return Future.value(
+              elo == 1500 ? result(.1, .2, .7) : result(.2, .2, .6),
+            );
+          },
+        ),
+      );
       expect(pending.keys, unorderedEquals([1500, 2600]));
       final toggle = find.byKey(const ValueKey('analysis-engine-toggle'));
-      await tester.tap(toggle);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(toggle);
       for (final request in pending.values) {
         request.complete(result(.2, .4, .4));
       }
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('maia-score-details')), findsNothing);
 
-      await tester.tap(find.byKey(const ValueKey('next-move-button')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('next-move-button')));
       expect(requests, everyElement(1));
       expect(find.byKey(const ValueKey('maia-score-details')), findsNothing);
 
-      await tester.tap(toggle);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(toggle);
       // Black is now to move: these must be the new position's results.
       expect(find.bySemanticsLabel('M1500 Black 80%'), findsOneWidget);
       expect(find.bySemanticsLabel('M2600 Black 70%'), findsOneWidget);
@@ -364,7 +370,7 @@ void main() {
                 pending
                     .putIfAbsent('${history.length}:$elo', () => Completer())
                     .future;
-            await tester.pumpWidget(
+            await tester.pumpWidgetAndSettle(
               app(
                 controller,
                 locale: locale,
@@ -373,7 +379,6 @@ void main() {
                 infer: infer,
               ),
             );
-            await tester.pumpAndSettle();
             final keys = [
               'maia-score-primary',
               if (second != null) 'maia-score-secondary',
@@ -442,8 +447,9 @@ void main() {
               await tester.pumpAndSettle();
               unchanged();
             }
-            await tester.tap(find.byKey(const ValueKey('next-move-button')));
-            await tester.pumpAndSettle();
+            await tester.tapAndSettle(
+              find.byKey(const ValueKey('next-move-button')),
+            );
             unchanged();
             pending['2:1500']!.complete(result(.25, .5, .25));
             if (second != null) pending['2:$second']!.complete(null);
@@ -451,7 +457,7 @@ void main() {
             unchanged();
             // Terminal states have different text but the same reserved columns.
             await tester.pumpWidget(const SizedBox());
-            await tester.pumpWidget(
+            await tester.pumpWidgetAndSettle(
               app(
                 controller,
                 locale: locale,
@@ -464,7 +470,6 @@ void main() {
                     throw StateError('terminal position must not infer'),
               ),
             );
-            await tester.pumpAndSettle();
             unchanged();
           }
         },
@@ -482,12 +487,12 @@ void main() {
         current = Completer<MaiaInferenceResult?>();
     Future<MaiaInferenceResult?> infer(List<String> _, int elo) =>
         elo == 1500 ? old.future : current.future;
-    await tester.pumpWidget(app(controller, second: null, infer: infer));
-    await tester.pumpAndSettle();
-    await tester.pumpWidget(
+    await tester.pumpWidgetAndSettle(
+      app(controller, second: null, infer: infer),
+    );
+    await tester.pumpWidgetAndSettle(
       app(controller, elo: 1800, second: null, infer: infer),
     );
-    await tester.pumpAndSettle();
     old.complete(result(.05, .1, .85));
     await tester.pumpAndSettle();
     expect(find.textContaining('90%'), findsNothing);
@@ -503,7 +508,7 @@ void main() {
       addTearDown(controller.dispose);
       await controller.select(true);
       final after = Completer<MaiaInferenceResult?>();
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         app(
           controller,
           second: null,
@@ -511,10 +516,8 @@ void main() {
               history.length == 1 ? result(.2, .4, .4) : after.future,
         ),
       );
-      await tester.pumpAndSettle();
       expect(find.bySemanticsLabel('M1500 White 60%'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('next-move-button')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('next-move-button')));
       expect(find.bySemanticsLabel('M1500 White 60%'), findsNothing);
       after.complete(result(.2, .4, .4));
       await tester.pumpAndSettle();
@@ -527,14 +530,13 @@ void main() {
       final controller = MaiaScoreController();
       addTearDown(controller.dispose);
       await controller.select(true);
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         app(
           controller,
           second: null,
           infer: (_, _) async => MaiaInferenceResult(Float32List(4352)),
         ),
       );
-      await tester.pumpAndSettle();
       expect(find.bySemanticsLabel('M1500 Unavailable'), findsOneWidget);
       expect(
         find.descendant(
@@ -543,7 +545,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         app(
           controller,
           second: null,
@@ -554,7 +556,6 @@ void main() {
               throw StateError('terminal position must not infer'),
         ),
       );
-      await tester.pumpAndSettle();
       expect(
         find.bySemanticsLabel('M1500 White is victorious'),
         findsOneWidget,
@@ -576,8 +577,9 @@ void main() {
         for (final size in [const Size(320, 640), const Size(640, 320)]) {
           tester.view.physicalSize = size;
           await controller.select(false);
-          await tester.pumpWidget(app(controller, locale: locale, scale: 2));
-          await tester.pumpAndSettle();
+          await tester.pumpWidgetAndSettle(
+            app(controller, locale: locale, scale: 2),
+          );
           final boardRect = tester.getRect(find.byType(cg.Chessboard));
           final engineRect = tester.getRect(
             find.byKey(const ValueKey('analysis-engine-lines')),
@@ -596,12 +598,9 @@ void main() {
             tester.getRect(find.byKey(const ValueKey('analysis-engine-lines'))),
             engineRect,
           );
-          expect(
-            tester.getRect(panel),
-            moveRect,
-          );
+          expect(tester.getRect(panel), moveRect);
           expect(tester.takeException(), isNull);
-          await tester.pumpWidget(
+          await tester.pumpWidgetAndSettle(
             MaiaScoreScope(
               controller: controller,
               child: MaterialApp(
@@ -619,7 +618,6 @@ void main() {
               ),
             ),
           );
-          await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           expect(
             find.text(
@@ -629,8 +627,9 @@ void main() {
             ),
             findsNothing,
           );
-          await tester.tap(find.byKey(const ValueKey('maia-score-help')));
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(
+            find.byKey(const ValueKey('maia-score-help')),
+          );
           expect(find.byType(AlertDialog), findsOneWidget);
           final links = <MethodCall>[];
           tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -653,8 +652,7 @@ void main() {
           );
           expect(links, isEmpty);
           await tester.ensureVisible(link);
-          await tester.tap(link);
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(link);
           expect(links.single.method, 'openUrl');
           expect(links.single.arguments, {'url': maiaScoreResearchUrl});
 

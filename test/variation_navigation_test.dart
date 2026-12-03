@@ -9,6 +9,7 @@ import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/variation_navigation_game.dart';
+import 'fixtures/widget_actions.dart';
 
 final _moves = find.byKey(const ValueKey('analysis-move-list'));
 final _back = find.byKey(const ValueKey('previous-move-button'));
@@ -51,8 +52,7 @@ void _expectSelection(WidgetTester tester, Finder move, String fen) {
 
 Future<void> _tap(WidgetTester tester, Finder target) async {
   await tester.ensureVisible(target);
-  await tester.tap(target);
-  await tester.pumpAndSettle();
+  await tester.tapAndSettle(target);
 }
 
 Future<void> _open(
@@ -61,7 +61,7 @@ Future<void> _open(
   String fen, {
   bool persistent = true,
 }) async {
-  await tester.pumpWidget(
+  await tester.pumpWidgetAndSettle(
     MaterialApp(
       home: persistent
           ? AnalysisBoardPage(
@@ -87,7 +87,6 @@ Future<void> _open(
             ),
     ),
   );
-  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -246,9 +245,8 @@ void main() {
               RecordedVariation.fromJson(Map<String, dynamic>.from(v as Map)),
         )
         .toList();
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
-    await tester.pumpWidget(
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
+    await tester.pumpWidgetAndSettle(
       MaterialApp(
         home: AnalysisBoardPage(
           initialSession: AnalysisSession.fromJson(
@@ -264,7 +262,6 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
     _expectSelection(
       tester,
       find.byKey(const ValueKey('mainline-move-29')),

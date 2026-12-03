@@ -9,6 +9,7 @@ import 'package:maia_chess/main.dart';
 
 import 'fixtures/launch_game.dart';
 import 'fixtures/immediate_maia_preferences.dart';
+import 'fixtures/widget_actions.dart';
 
 void main() {
   setUp(() {
@@ -48,8 +49,7 @@ void main() {
           ).toJson(),
         ],
       });
-      await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
       final saved = (await ActiveSessionStore.load())!;
       final pgn = saved['pgn'] as String;
       expect(pgn, contains('Keep Sicilian note'));
@@ -80,12 +80,11 @@ void main() {
           ).toJson(),
         ],
       });
-      await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Takeback'));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('game-actions-menu')),
+      );
+      await tester.tapAndSettle(find.text('Takeback'));
       final saved = (await ActiveSessionStore.load())!;
       final lines = (saved['variations'] as List)
           .map(
@@ -182,7 +181,7 @@ void main() {
         );
 
         Future<void> open() async {
-          await tester.pumpWidget(
+          await tester.pumpWidgetAndSettle(
             MaterialApp(
               home: GamePage(
                 maiaEvaluator: maia.call,
@@ -190,7 +189,6 @@ void main() {
               ),
             ),
           );
-          await tester.pumpAndSettle();
         }
 
         String chooseMove() {
@@ -254,10 +252,10 @@ void main() {
         }
 
         Future<void> takeBack(int count) async {
-          await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
-          await tester.pumpAndSettle();
-          await tester.tap(find.text('Takeback'));
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(
+            find.byKey(const ValueKey('game-actions-menu')),
+          );
+          await tester.tapAndSettle(find.text('Takeback'));
           for (var i = 0; i < count; i++) {
             expected.undo();
             uci.removeLast();
@@ -288,10 +286,10 @@ void main() {
           await verify();
           if (turn % 4 == 0) {
             final before = (await ActiveSessionStore.load())!['pgn'];
-            await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
-            await tester.pumpAndSettle();
-            await tester.tap(find.text('Analysis Board'));
-            await tester.pumpAndSettle();
+            await tester.tapAndSettle(
+              find.byKey(const ValueKey('game-actions-menu')),
+            );
+            await tester.tapAndSettle(find.text('Analysis Board'));
             Navigator.of(tester.element(find.byType(ReviewPage))).pop();
             await tester.pumpAndSettle();
             expect(

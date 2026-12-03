@@ -10,6 +10,7 @@ import 'package:maia_chess/main.dart';
 import 'fixtures/launch_game.dart';
 import 'fixtures/electronic_board.dart';
 import 'fixtures/immediate_maia_preferences.dart';
+import 'fixtures/widget_actions.dart';
 
 void main() {
   String? copiedPgn;
@@ -48,7 +49,7 @@ void main() {
                 preset: unlimited ? 'unlimited' : 'blitz',
               ),
             );
-            await tester.pumpWidget(
+            await tester.pumpWidgetAndSettle(
               MaterialApp(
                 home: GamePage(
                   maiaEvaluator: maia.call,
@@ -56,7 +57,6 @@ void main() {
                 ),
               ),
             );
-            await tester.pumpAndSettle();
             expect(maia.requests.length, 1);
             await queueMove(tester, 'g8f6');
             if (multiple) await queueMove(tester, 'f6g4');
@@ -102,10 +102,9 @@ void main() {
             preset: 'unlimited',
           ),
         );
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           MaterialApp(home: GamePage(maiaEvaluator: maia.call)),
         );
-        await tester.pumpAndSettle();
         final origin = playerWhite ? 'g1' : 'g8';
         final intermediate = playerWhite ? 'f3' : 'f6';
         final destination = playerWhite ? 'g5' : 'g4';
@@ -197,10 +196,9 @@ void main() {
     await ActiveSessionStore.save(
       gameRecord(pgn: '1. f3 e5 2. g4 *', preset: 'unlimited'),
     );
-    await tester.pumpWidget(
+    await tester.pumpWidgetAndSettle(
       MaterialApp(home: GamePage(maiaEvaluator: maia.call)),
     );
-    await tester.pumpAndSettle();
     await queueMove(tester, 'e2e4');
     await queueMove(tester, 'e4e5');
     maia.reply('d8h4');
@@ -232,7 +230,7 @@ void main() {
               black: playerWhite ? 5000 : remaining,
             ),
           );
-          await tester.pumpWidget(
+          await tester.pumpWidgetAndSettle(
             MaterialApp(
               home: GamePage(
                 maiaEvaluator: maia.call,
@@ -240,7 +238,6 @@ void main() {
               ),
             ),
           );
-          await tester.pumpAndSettle();
           await queueMove(tester, playerWhite ? 'g1f3' : 'g8f6');
           maia.reply(playerWhite ? 'e7e5' : 'e2e4');
           await tester.pumpAndSettle();
@@ -276,7 +273,7 @@ void main() {
       await ActiveSessionStore.save(
         gameRecord(pgn: AnalysisSession.fromFen(fen).pgn),
       );
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: GamePage(
             maiaEvaluator: maia.call,
@@ -284,7 +281,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       await queueMove(tester, 'b1c3');
       await queueMove(tester, 'c3d5');
       maia.reply('d3b1');
@@ -312,15 +308,15 @@ void main() {
         await ActiveSessionStore.save(
           gameRecord(playerWhite: false, preset: 'unlimited'),
         );
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           MaterialApp(home: GamePage(maiaEvaluator: maia.call)),
         );
-        await tester.pumpAndSettle();
         await queueMove(tester, 'g8f6');
         if (multiple) {
           await queueMove(tester, 'f6g4');
-          await tester.tap(find.byKey(const ValueKey('cancel-premoves')));
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(
+            find.byKey(const ValueKey('cancel-premoves')),
+          );
           expect(boardOf(tester).controller.fen, chess.Chess.DEFAULT_POSITION);
         } else {
           await queueMove(tester, 'b8c6');
@@ -356,7 +352,7 @@ void main() {
         result: completed ? '1-0' : null,
       );
       await ActiveSessionStore.save(record);
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: GamePage(
             maiaEvaluator: maia.call,
@@ -364,7 +360,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       if (completed) {
         Navigator.of(tester.element(find.byType(AlertDialog))).pop();
         await tester.pumpAndSettle();
@@ -375,8 +370,7 @@ void main() {
       String clock(String side) =>
           tester.widget<Text>(find.byKey(ValueKey('$side-clock'))).data!;
       if (completed) expect(clock('black'), '0:00.0');
-      await tester.tap(previous);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(previous);
       expect(
         boardOf(tester).controller.fen,
         AnalysisSession.fromPgn('1. e4 e5 2. Nf3 *').positions.last,
@@ -394,8 +388,7 @@ void main() {
         expect(clock('white'), '1:00');
         expect(clock('black'), '1:00');
       }
-      await tester.tap(next);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(next);
       if (completed) {
         expect(clock('white'), '1:01');
         expect(clock('black'), '1:00');
@@ -433,8 +426,7 @@ void main() {
           ],
         ),
       );
-      await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
       Navigator.of(tester.element(find.byType(AlertDialog))).pop();
       await tester.pumpAndSettle();
       await tester.longPress(
@@ -442,10 +434,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('—'), findsNWidgets(2));
-      await tester.tap(find.byKey(const ValueKey('game-share-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Copy PGN'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('game-share-menu')));
+      await tester.tapAndSettle(find.text('Copy PGN'));
       expect(copiedPgn, isNotNull);
       final parsed = dc.PgnGame.parsePgn(copiedPgn!);
       expect(parsed.headers['TimeControl'], '600+7');
@@ -460,10 +450,10 @@ void main() {
   testWidgets(
     'settings premove preferences persist and disabled premoves stay disabled',
     (tester) async {
-      await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('home-settings-button')),
+      );
       SwitchListTile setting(String name) =>
           tester.widget<SwitchListTile>(find.byKey(ValueKey(name)));
       expect(setting('premoves-setting').value, true);
@@ -473,10 +463,10 @@ void main() {
       setting('multiple-premoves-setting').onChanged!(true);
       await tester.pumpAndSettle();
       await disposeGame(tester);
-      await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('home-settings-button')),
+      );
       expect(setting('premove-penalty-setting').value, true);
       expect(setting('multiple-premoves-setting').value, true);
       setting('premoves-setting').onChanged!(false);
@@ -487,10 +477,9 @@ void main() {
       await ActiveSessionStore.save(
         gameRecord(playerWhite: false, preset: 'unlimited'),
       );
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(home: GamePage(maiaEvaluator: maia.call)),
       );
-      await tester.pumpAndSettle();
       expect(boardOf(tester).settings.enablePremoves, false);
       await queueMove(tester, 'g8f6');
       maia.reply('e2e4');
@@ -517,15 +506,15 @@ void main() {
         await ActiveSessionStore.save(
           gameRecord(pgn: ending.$2, result: ending.$3),
         );
-        await tester.pumpWidget(const MaterialApp(home: GamePage()));
-        await tester.pumpAndSettle();
+        await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
         Navigator.of(tester.element(find.byType(AlertDialog))).pop();
         await tester.pumpAndSettle();
         final before = await ActiveSessionStore.load();
         expect(find.byTooltip('New game'), findsOneWidget);
         expect(find.byTooltip('Reset'), findsNothing);
-        await tester.tap(find.byKey(const ValueKey('new-game-button')));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(
+          find.byKey(const ValueKey('new-game-button')),
+        );
         expect(
           tester.widget<AlertDialog>(find.byType(AlertDialog)).title,
           isA<Text>().having((title) => title.data, 'title', 'New game'),
@@ -534,13 +523,14 @@ void main() {
           find.text('Your completed game will remain in Recent Games.'),
           findsOneWidget,
         );
-        await tester.tap(find.text('Cancel'));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text('Cancel'));
         expect(await ActiveSessionStore.load(), before);
-        await tester.tap(find.byKey(const ValueKey('new-game-button')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilledButton, 'New game'));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(
+          find.byKey(const ValueKey('new-game-button')),
+        );
+        await tester.tapAndSettle(
+          find.widgetWithText(FilledButton, 'New game'),
+        );
         expect((await ActiveSessionStore.load())!['uciMoves'], isEmpty);
         expect(find.byTooltip('Reset'), findsOneWidget);
         await disposeGame(tester);
@@ -566,7 +556,7 @@ void main() {
           ],
         ),
       );
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: GamePage(
             maiaEvaluator: maia.call,
@@ -574,7 +564,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       await queueMove(tester, 'g1f3');
       await queueMove(tester, 'f3g5');
       if (action == 'cancel') {
@@ -594,21 +583,23 @@ void main() {
           ),
         );
       } else if (action == 'takeback') {
-        await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(
+          find.byKey(const ValueKey('game-actions-menu')),
+        );
         await tester.tap(find.text('Takeback'));
       } else {
-        await tester.tap(find.byKey(const ValueKey('new-game-button')));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(
+          find.byKey(const ValueKey('new-game-button')),
+        );
         expect(
           find.text('This game will be permanently erased.'),
           findsOneWidget,
         );
-        await tester.tap(find.text('Cancel'));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text('Cancel'));
         expect(find.byKey(const ValueKey('premove-queue')), findsOneWidget);
-        await tester.tap(find.byKey(const ValueKey('new-game-button')));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(
+          find.byKey(const ValueKey('new-game-button')),
+        );
         await tester.tap(find.widgetWithText(FilledButton, 'Reset'));
       }
       await tester.pumpAndSettle();
@@ -637,10 +628,9 @@ void main() {
         expect(saved['variations'], isNotEmpty);
         // This checkpoint must restore the actual starting position, not the unplayed line.
         await disposeGame(tester);
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           MaterialApp(home: GamePage(maiaEvaluator: maia.call)),
         );
-        await tester.pumpAndSettle();
         expect(boardOf(tester).controller.fen, chess.Chess.DEFAULT_POSITION);
       }
       await disposeGame(tester);
@@ -665,7 +655,7 @@ void main() {
         await ActiveSessionStore.save(
           gameRecord(pgn: AnalysisSession.fromFen(scenario.$2).pgn),
         );
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           MaterialApp(
             home: GamePage(
               maiaEvaluator: maia.call,
@@ -673,7 +663,6 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
         if (scenario.$1 == 'underpromotion') {
           boardOf(tester).controller.premove = dc.NormalMove.fromUci(
             scenario.$4,
@@ -705,7 +694,7 @@ void main() {
             ],
           ),
         );
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           MaterialApp(
             home: GamePage(
               clockFactory: () => clock,
@@ -713,17 +702,17 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
         clock.milliseconds = 1234;
         if (draw) {
-          await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
-          await tester.pumpAndSettle();
-          await tester.tap(find.text('Offer draw'));
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(
+            find.byKey(const ValueKey('game-actions-menu')),
+          );
+          await tester.tapAndSettle(find.text('Offer draw'));
           await tester.tap(find.widgetWithText(FilledButton, 'Offer draw'));
         } else {
-          await tester.tap(find.byKey(const ValueKey('quick-resign-button')));
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(
+            find.byKey(const ValueKey('quick-resign-button')),
+          );
           await tester.tap(find.widgetWithText(FilledButton, 'Resign'));
         }
         await tester.pumpAndSettle();
@@ -761,7 +750,7 @@ void main() {
           ],
         ),
       );
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: GamePage(
             maiaEvaluator: maia.call,
@@ -769,11 +758,10 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Takeback'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('game-actions-menu')),
+      );
+      await tester.tapAndSettle(find.text('Takeback'));
       boardOf(tester).onMove!(dc.NormalMove.fromUci('f1c4'));
       await tester.pumpAndSettle();
       final saved = (await ActiveSessionStore.load())!;
@@ -817,12 +805,11 @@ void main() {
           ],
         ),
       );
-      await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Takeback'));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('game-actions-menu')),
+      );
+      await tester.tapAndSettle(find.text('Takeback'));
 
       final saved = (await ActiveSessionStore.load())!;
       final exported = saved['pgn'] as String;
@@ -843,18 +830,16 @@ void main() {
       expect(branch.annotations.first['comments'], ['Keep knight note']);
       expect(branch.annotations.toString(), isNot(contains('[%clk')));
       await disposeGame(tester);
-      await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
       expect(
         boardOf(tester).controller.fen,
         AnalysisSession.fromPgn('1. e4 e5 *').positions.last,
       );
       final maia = ControlledMaia();
       await disposeGame(tester);
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(home: GamePage(maiaEvaluator: maia.call)),
       );
-      await tester.pumpAndSettle();
       boardOf(tester).onMove!(dc.NormalMove.fromUci('f1c4'));
       await tester.pumpAndSettle();
       final continued = (await ActiveSessionStore.load())!['pgn'] as String;
@@ -883,7 +868,7 @@ void main() {
       await ActiveSessionStore.save(
         gameRecord(pgn: AnalysisSession.fromFen(fen).pgn, playerWhite: false),
       );
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: GamePage(
             maiaEvaluator: maia.call,
@@ -891,7 +876,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       await queueMove(tester, 'e2e1');
       await queueMove(tester, 'e1e2');
       maia.reply('a2a3');
@@ -913,7 +897,7 @@ void main() {
       await ActiveSessionStore.save(
         gameRecord(playerWhite: false, preset: 'bullet', black: remaining),
       );
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: GamePage(
             maiaEvaluator: maia.call,
@@ -921,7 +905,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       await queueMove(tester, 'g8f6');
       maia.reply('e2e4');
       await tester.pumpAndSettle();
@@ -940,10 +923,9 @@ void main() {
     await ActiveSessionStore.save(
       gameRecord(pgn: AnalysisSession.fromFen(fen).pgn, preset: 'unlimited'),
     );
-    await tester.pumpWidget(
+    await tester.pumpWidgetAndSettle(
       MaterialApp(home: GamePage(maiaEvaluator: maia.call)),
     );
-    await tester.pumpAndSettle();
     await queueMove(tester, 'e1h1');
     maia.reply('a7a6');
     await tester.pumpAndSettle();
@@ -957,7 +939,7 @@ void main() {
       await ActiveSessionStore.save(
         gameRecord(pgn: '1. e4 e5 1-0', result: '1-0'),
       );
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: GamePage(
             clockFactory: () {
@@ -967,7 +949,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       Navigator.of(tester.element(find.byType(AlertDialog))).pop();
       await tester.pumpAndSettle();
       await tester.longPress(
@@ -989,10 +970,9 @@ void main() {
         ...gameRecord(pgn: '1. e4 *', preset: 'unlimited'),
         'electronicBoard': 'chessnut-go',
       });
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(home: GamePage(electronicBoardTransport: transport)),
       );
-      await tester.pumpAndSettle();
       expect(boardOf(tester).controller.interactive, false);
       boardOf(tester).controller.premove = dc.NormalMove.fromUci('g1f3');
       await flush(tester);
@@ -1010,10 +990,9 @@ void main() {
       await ActiveSessionStore.save(
         gameRecord(playerWhite: false, preset: 'unlimited'),
       );
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(home: GamePage(maiaEvaluator: maia.call)),
       );
-      await tester.pumpAndSettle();
       final boardSize = tester.getSize(
         find.byKey(const ValueKey('game-board')),
       );
@@ -1041,7 +1020,7 @@ void main() {
       await ActiveSessionStore.save(
         gameRecord(pgn: '1. e4 *', white: 7000, black: 9000),
       );
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: GamePage(
             maiaEvaluator: maia.call,
@@ -1049,11 +1028,10 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Takeback'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('game-actions-menu')),
+      );
+      await tester.tapAndSettle(find.text('Takeback'));
       final saved = (await ActiveSessionStore.load())!;
       // White has started a new turn; Black retains the time used before undo.
       expect(saved['whiteMillis'], 6983);

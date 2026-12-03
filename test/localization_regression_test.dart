@@ -5,6 +5,7 @@ import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/launch_game.dart';
+import 'fixtures/widget_actions.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -19,8 +20,7 @@ void main() {
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({'appLanguageV1': invalid});
-      await tester.pumpWidget(const MaiaChessApp());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaiaChessApp());
       expect(tester.takeException(), isNull);
       expect(find.text('Play'), findsOneWidget);
       expect(
@@ -43,8 +43,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await tester.pumpWidget(const MaiaChessApp());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaiaChessApp());
       expect(tester.takeException(), isNull);
       final sideControl = find.byType(SegmentedButton<PlayerSide>);
       expect(
@@ -56,19 +55,18 @@ void main() {
         matching: find.text(strings.random),
       );
       await tester.ensureVisible(randomSide);
-      await tester.tap(randomSide);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(randomSide);
       expect(tester.widget<SegmentedButton<PlayerSide>>(sideControl).selected, {
         PlayerSide.random,
       });
       final button = find.widgetWithText(FilledButton, strings.play);
       await tester.ensureVisible(button);
       expect(button.hitTestable(), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('home-settings-button')),
+      );
       expect(tester.takeException(), isNull);
-      await tester.tap(find.byKey(ValueKey('app-language-$code')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(ValueKey('app-language-$code')));
       expect(tester.takeException(), isNull);
       await tester.scrollUntilVisible(
         find.text(strings.systemDefault),
@@ -76,8 +74,7 @@ void main() {
         scrollable: find.byType(Scrollable).last,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text(strings.systemDefault).last);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text(strings.systemDefault).last);
       expect(tester.takeException(), isNull);
       expect(
         (await SharedPreferences.getInstance()).containsKey('appLanguageV1'),
@@ -92,8 +89,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
       tester.platformDispatcher.localesTestValue = const [Locale('ja', 'JP')];
-      await tester.pumpWidget(const MaiaChessApp());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaiaChessApp());
       expect(find.text('対局'), findsOneWidget);
       tester.platformDispatcher.localesTestValue = const [Locale('es', 'MX')];
       await tester.pumpAndSettle();
@@ -114,12 +110,13 @@ void main() {
       tester.platformDispatcher.localesTestValue = const [Locale('it', 'IT')];
       await tester.pumpAndSettle();
       expect(find.text('Play'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('app-language-system')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('日本語').last);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('home-settings-button')),
+      );
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('app-language-system')),
+      );
+      await tester.tapAndSettle(find.text('日本語').last);
       tester.platformDispatcher.localesTestValue = const [Locale('ko', 'KR')];
       await tester.pumpAndSettle();
       expect(find.text('対局設定'), findsOneWidget);
@@ -135,8 +132,7 @@ void main() {
     await ActiveSessionStore.save(
       gameRecord(pgn: '1. e4 e5 *', white: 123000, black: 117000),
     );
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const MaiaChessApp());
     final fen = boardOf(tester).controller.fen;
     final saved = await ActiveSessionStore.load();
     tester.platformDispatcher.localesTestValue = const [Locale('ja')];

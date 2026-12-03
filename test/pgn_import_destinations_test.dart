@@ -6,6 +6,8 @@ import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/widget_actions.dart';
+
 const first = '[Event "First"]\n\n1. e4 {keep} e5 (1... c5) *';
 const second = '[Event "Second"]\n\n1. d4 d5 *';
 const invalid = '[Event "Invalid"]\n\n1. e9 *';
@@ -113,8 +115,7 @@ void main() {
       tester,
       () => find.byType(CircularProgressIndicator).evaluate().isEmpty,
     );
-    await tester.tap(find.byKey(const ValueKey('recent-games-menu')));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.byKey(const ValueKey('recent-games-menu')));
   }
 
   testWidgets(
@@ -183,8 +184,7 @@ void main() {
         () async => store.importCollection(await PgnCollection.parse(first)),
       );
       await recent(tester);
-      await tester.tap(find.text('Import PGN'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Import PGN'));
       await until(
         tester,
         () => tester
@@ -195,8 +195,9 @@ void main() {
       );
       expect(await tester.runAsync(store.recent), hasLength(1));
       picked = '$second\n\n$invalid';
-      await tester.tap(find.byKey(const ValueKey('recent-games-menu')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('recent-games-menu')),
+      );
       await tester.tap(find.text('Import PGN'));
       await until(
         tester,
@@ -220,7 +221,7 @@ void main() {
     'Analysis Board file menu opens the first game without importing the collection',
     (tester) async {
       picked = '$first\n\n$second';
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: AnalysisBoardPage(
             initialSession: AnalysisSession.start(),
@@ -230,9 +231,9 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('analysis-actions-menu')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('analysis-actions-menu')),
+      );
       await tester.tap(find.text('Open PGN file'));
       await until(
         tester,
@@ -257,8 +258,7 @@ void main() {
         isEmpty,
       );
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
 
@@ -275,8 +275,7 @@ void main() {
         await recent(tester, locale: locale, large: true);
         expect(find.text(strings.importPgn), findsOneWidget);
         expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pumpAndSettle();
+        await tester.pumpWidgetAndSettle(const SizedBox.shrink());
         await tester.pumpWidget(
           MaterialApp(
             locale: locale,
@@ -307,8 +306,7 @@ void main() {
         );
         expect(await tester.runAsync(store.recent), isEmpty);
         expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pumpAndSettle();
+        await tester.pumpWidgetAndSettle(const SizedBox.shrink());
       },
     );
   }

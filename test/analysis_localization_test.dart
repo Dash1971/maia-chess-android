@@ -4,10 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:maia_chess/main.dart';
 
+import 'fixtures/widget_actions.dart';
+
 void main() {
   for (final locale in ['ja', 'zh', 'ko', 'es', 'de', 'fr', 'ru', 'hi', 'pt']) {
     testWidgets('board editor is localized at 200% in $locale', (tester) async {
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           locale: Locale(locale),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -20,14 +22,10 @@ void main() {
           home: const BoardEditorPage(initialFen: chess.Chess.DEFAULT_POSITION),
         ),
       );
-      await tester.pumpAndSettle();
       final context = tester.element(find.byType(BoardEditorPage));
       final strings = AppLocalizations.of(context)!;
       expect(find.text(strings.boardEditor), findsOneWidget);
-      expect(
-        find.byTooltip(strings.editorWhiteKing),
-        findsOneWidget,
-      );
+      expect(find.byTooltip(strings.editorWhiteKing), findsOneWidget);
       expect(find.byKey(const ValueKey('editor-move-white')), findsOneWidget);
       expect(find.text('Edit Board'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -39,7 +37,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           locale: Locale(locale),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -65,7 +63,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       final context = tester.element(find.byType(MoveClassificationSummary));
       final strings = AppLocalizations.of(context)!;
       expect(find.text(strings.classificationBrilliant), findsOneWidget);

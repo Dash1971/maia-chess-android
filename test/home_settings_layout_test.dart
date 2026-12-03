@@ -4,6 +4,7 @@ import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'board_connection_widget_test.dart' show DiscoveryBoard;
+import 'fixtures/widget_actions.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -18,8 +19,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const MaterialApp(home: GamePage()));
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
 
     expect(find.text('Play Maia'), findsOneWidget);
     expect(find.byKey(const ValueKey('home-scan-board')), findsNothing);
@@ -54,10 +54,10 @@ void main() {
   testWidgets('Settings separates game, engine, and Chessnut controls', (
     tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: GamePage()));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('home-settings-button')),
+    );
 
     expect(find.text('Game settings'), findsOneWidget);
     expect(find.text('Engine settings'), findsOneWidget);
@@ -103,14 +103,12 @@ void main() {
   ) async {
     final board = DiscoveryBoard();
     addTearDown(board.controller.close);
-    await tester.pumpWidget(
+    await tester.pumpWidgetAndSettle(
       MaterialApp(home: GamePage(electronicBoardTransport: board)),
     );
-    await tester.pumpAndSettle();
 
     final toggle = find.byKey(const ValueKey('home-chessnut-toggle'));
-    await tester.tap(toggle);
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(toggle);
 
     expect(find.byKey(const ValueKey('chessnut-setup-status')), findsOneWidget);
     expect(
@@ -127,8 +125,7 @@ void main() {
     await tester.ensureVisible(start);
     expect(start, findsOneWidget);
     expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
   });
 
   testWidgets('compact large-text layouts keep all actions reachable', (
@@ -144,7 +141,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
+    await tester.pumpWidgetAndSettle(
       MaterialApp(
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
@@ -154,7 +151,6 @@ void main() {
         home: const GamePage(),
       ),
     );
-    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
     final recent = find.widgetWithText(OutlinedButton, 'Recent games');
@@ -162,8 +158,9 @@ void main() {
     expect(recent.hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('home-settings-button')),
+    );
     final diagnostics = find.text('Copy diagnostics');
     await tester.ensureVisible(diagnostics);
     expect(diagnostics.hitTestable(), findsOneWidget);
@@ -176,8 +173,7 @@ void main() {
     expect(warning, findsOneWidget);
     final help = find.byKey(const ValueKey('sampling-help'));
     await tester.ensureVisible(help);
-    await tester.tap(help);
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(help);
     expect(tester.takeException(), isNull);
     // Center this tall paragraph within the dialog's scroll viewport.
     await Scrollable.ensureVisible(
@@ -196,8 +192,7 @@ void main() {
     final researchLink = find.byKey(const ValueKey('sampling-research-link'));
     await tester.ensureVisible(researchLink);
     expect(researchLink.hitTestable(), findsOneWidget);
-    await tester.tap(find.text('Close'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.text('Close'));
     expect(find.byType(AlertDialog), findsNothing);
     expect(tester.takeException(), isNull);
   });

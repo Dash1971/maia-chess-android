@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/widget_actions.dart';
+
 // Exercise the real screens and save/clear/open calls without filesystem timing
 // or a native engine. SessionRepository's transactional storage has its own tests.
 class _Archive extends SessionRepository {
@@ -88,11 +90,9 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     }
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const MaiaChessApp());
     await tester.ensureVisible(find.text('Recent games'));
-    await tester.tap(find.text('Recent games'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.text('Recent games'));
   }
 
   Finder row(int id) => find.byKey(ValueKey('recent-game-game-$id'));
@@ -108,8 +108,7 @@ void main() {
   Future<void> open(WidgetTester tester, int id) async {
     await tester.scrollUntilVisible(row(id), 600);
     await tester.pumpAndSettle();
-    await tester.tap(row(id));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(row(id));
   }
 
   Future<void> back(WidgetTester tester, {bool predictive = false}) async {
@@ -149,8 +148,7 @@ void main() {
           final offset = position(tester).pixels;
           final rowY = tester.getTopLeft(row(40)).dy;
           expect(offset, greaterThan(0));
-          await tester.tap(row(40));
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(row(40));
           expect(
             find.byKey(const ValueKey('game-conclusion-dialog')),
             findsOneWidget,
@@ -174,8 +172,9 @@ void main() {
           expect(find.byType(RecentGamesPage), findsNothing);
           expect(archive.activeId, 'game-41');
           await back(tester, predictive: predictive);
-          await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(
+            find.widgetWithText(FilledButton, 'Continue'),
+          );
           expect(find.byType(RecentGamesPage), findsOneWidget);
           expect(archive.records['game-41']!['recentState'], 'incomplete');
           expect(archive.active, isNull);
@@ -195,12 +194,11 @@ void main() {
       await tester.pumpAndSettle();
       final offset = position(tester).pixels;
       final rowY = tester.getTopLeft(row(41)).dy;
-      await tester.tap(row(41));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('quick-resign-button')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Resign'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(row(41));
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('quick-resign-button')),
+      );
+      await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Resign'));
       expect(
         find.byKey(const ValueKey('game-conclusion-dialog')),
         findsOneWidget,
@@ -225,12 +223,10 @@ void main() {
     await mount(tester);
     await open(tester, 40);
     await back(tester); // Result dialog.
-    await tester.tap(find.byKey(const ValueKey('game-home-button')));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.byKey(const ValueKey('game-home-button')));
     expect(find.text('Play'), findsOneWidget);
     expect(find.byType(RecentGamesPage), findsNothing);
-    await tester.tap(find.text('Recent games'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.text('Recent games'));
     expect(position(tester).pixels, 0);
   });
 
@@ -240,16 +236,15 @@ void main() {
       (tester) async {
         await mount(tester);
         await open(tester, 40);
-        await tester.tap(find.widgetWithText(TextButton, 'Analysis Board'));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(
+          find.widgetWithText(TextButton, 'Analysis Board'),
+        );
         expect(find.byType(ReviewPage), findsOneWidget);
         if (home) {
-          await tester.tap(find.byTooltip('Home'));
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(find.byTooltip('Home'));
           expect(find.text('Play'), findsOneWidget);
           expect(find.byType(RecentGamesPage), findsNothing);
-          await tester.tap(find.text('Recent games'));
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(find.text('Recent games'));
           expect(position(tester).pixels, 0);
         } else {
           await back(tester);

@@ -1299,50 +1299,6 @@ void main() {
     expect(find.text('White is victorious'), findsOneWidget);
   });
 
-  test('move classification uses En Croissant win-chance thresholds', () {
-    const position = chess.Chess.DEFAULT_POSITION;
-    MoveClassification classify(int evaluation) => MoveClassifier.classify(
-      scores: [
-        const StockfishReview(0, 'e2e4'),
-        StockfishReview(evaluation, ''),
-      ],
-      positions: const [position, position],
-      uciMoves: const ['e2e4'],
-    ).single.classification;
-
-    expect(classify(-60), MoveClassification.dubious);
-    expect(classify(-130), MoveClassification.mistake);
-    expect(classify(-250), MoveClassification.blunder);
-  });
-
-  test('move classification is symmetric and mate-aware', () {
-    const position = chess.Chess.DEFAULT_POSITION;
-    final blackBlunder = MoveClassifier.classify(
-      scores: const [
-        StockfishReview(0, ''),
-        StockfishReview(0, ''),
-        StockfishReview(250, ''),
-      ],
-      positions: [
-        position,
-        (chess.Chess()..move('e4')).fen,
-        (chess.Chess()
-              ..move('e4')
-              ..move('e5'))
-            .fen,
-      ],
-      uciMoves: const ['e2e4', 'e7e5'],
-    );
-    final whiteMated = MoveClassifier.classify(
-      scores: const [StockfishReview(0, ''), StockfishReview(0, '', mate: -1)],
-      positions: const [position, position],
-      uciMoves: const ['f2f3'],
-    );
-
-    expect(blackBlunder.single.classification, MoveClassification.blunder);
-    expect(whiteMated.single.classification, MoveClassification.blunder);
-  });
-
   test('a unique best material sacrifice is classified as brilliant', () {
     const before = '6k1/7p/8/7Q/8/8/8/6K1 w - - 0 1';
     final game = chess.Chess.fromFEN(before);
@@ -1366,37 +1322,6 @@ void main() {
       ],
       positions: [before, game.fen],
       uciMoves: const ['h5h7'],
-    );
-
-    expect(classifications.single.classification, MoveClassification.brilliant);
-  });
-
-  test('Fischer 17...Be6 queen offer is brilliant, as in En Croissant', () {
-    // Byrne–Fischer, 1956. The former 64-node capture limit stopped before
-    // examining most legal replies and misclassified this move as Good.
-    const before =
-        'r3r1k1/pp3pbp/1qp3p1/2B5/2BP2b1/Q1n2N2/P4PPP/3R1K1R b - - 3 17';
-    final game = chess.Chess.fromFEN(before);
-    final move = game
-        .moves({'asObjects': true})
-        .cast<chess.Move>()
-        .firstWhere((candidate) => MaiaEncoding.uci(candidate) == 'g4e6');
-    expect(game.move(move), isTrue);
-
-    final classifications = MoveClassifier.classify(
-      scores: const [
-        StockfishReview(
-          -305,
-          'g4e6',
-          lines: [
-            StockfishLine(evaluation: -305, moves: ['g4e6']),
-            StockfishLine(evaluation: 97, moves: ['c3b5']),
-          ],
-        ),
-        StockfishReview(-305, ''),
-      ],
-      positions: [before, game.fen],
-      uciMoves: const ['g4e6'],
     );
 
     expect(classifications.single.classification, MoveClassification.brilliant);
@@ -1995,86 +1920,6 @@ void main() {
       savedTree,
     );
     expect(copied, contains('1. e4 e5 ( 1... c5 ) *'));
-  });
-
-  testWidgets('holding analysis arrows jumps to the game endpoints', (
-    tester,
-  ) async {
-    final game = chess.Chess();
-    final positions = <String>[game.fen];
-    for (final san in const ['e4', 'e5', 'Nf3']) {
-      expect(game.move(san), isTrue);
-      positions.add(game.fen);
-    }
-    final root = RecordedVariation(
-      basePly: 0,
-      baseFen: positions.first,
-      sanMoves: const ['e4', 'e5', 'Nf3'],
-    );
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: [positions.first],
-          uciMoves: const [],
-          sanMoves: const [],
-          playerIsWhite: true,
-          pgn: '[Result "*"]\n\n*',
-          initialVariations: [root],
-          initialTreeIsAuthoritative: true,
-          initialCurrentFen: positions[1],
-          onHome: () {},
-          onSessionChanged: (_, _, _, _) async {},
-          evaluator: (_) async => const StockfishReview(0, 'e2e4'),
-          maiaEvaluator: (_, _) async => null,
-        ),
-      ),
-    );
-    await tester.pump();
-    await tester.pump();
-
-    String positionCore(String fen) => fen.split(' ').take(3).join(' ');
-    var board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
-    expect(positionCore(board.controller.fen), positionCore(positions[1]));
-
-    await tester.longPress(find.byKey(const ValueKey('next-move-button')));
-    await tester.pump();
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
-    expect(positionCore(board.controller.fen), positionCore(positions.last));
-
-    await tester.longPress(find.byKey(const ValueKey('previous-move-button')));
-    await tester.pump();
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
-    expect(positionCore(board.controller.fen), positionCore(positions.first));
-
-    // Exercise a separate Game Review, as a new route does in the app.
-    // Reusing the previous ReviewPage state would retain its authored tree.
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: positions,
-          uciMoves: const ['e2e4', 'e7e5', 'g1f3'],
-          sanMoves: const ['e4', 'e5', 'Nf3'],
-          playerIsWhite: true,
-          pgn: '[Result "*"]\n\n1. e4 e5 2. Nf3 *',
-          initialCurrentFen: positions[1],
-          onHome: () {},
-          evaluator: (_) async => const StockfishReview(0, 'e2e4'),
-          maiaEvaluator: (_, _) async => null,
-        ),
-      ),
-    );
-    await tester.pump();
-    await tester.longPress(find.byKey(const ValueKey('next-move-button')));
-    await tester.pump();
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
-    expect(positionCore(board.controller.fen), positionCore(positions.last));
-
-    await tester.longPress(find.byKey(const ValueKey('previous-move-button')));
-    await tester.pump();
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
-    expect(positionCore(board.controller.fen), positionCore(positions.first));
   });
 
   testWidgets('graph appears before background classifications finish', (

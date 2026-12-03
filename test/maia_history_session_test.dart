@@ -7,6 +7,7 @@ import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/immediate_maia_preferences.dart';
+import 'fixtures/widget_actions.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -62,7 +63,7 @@ void main() {
         await ActiveSessionStore.clear();
         final prefs = await SharedPreferences.getInstance();
         await prefs.setBool('maiaUseMoveHistoryV1', !enabled);
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           MaterialApp(
             home: GamePage(
               startingFen: afterE4,
@@ -72,7 +73,6 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
         for (var i = 0; i < 50 && captures.isEmpty; i++) {
           await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 20)),
@@ -91,21 +91,18 @@ void main() {
         expect(saved!['maiaUseMoveHistory'], enabled);
         expect(saved['historyPrefix'], [start]);
         await prefs.setBool('maiaUseMoveHistoryV1', !enabled);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pumpAndSettle();
-        await tester.pumpWidget(const MaterialApp(home: GamePage()));
-        await tester.pumpAndSettle();
+        await tester.pumpWidgetAndSettle(const SizedBox.shrink());
+        await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
         expect(
           (await ActiveSessionStore.load())!['maiaUseMoveHistory'],
           enabled,
         );
         expect((await ActiveSessionStore.load())!['historyPrefix'], [start]);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pumpAndSettle();
+        await tester.pumpWidgetAndSettle(const SizedBox.shrink());
       }
       captures.clear();
       await ActiveSessionStore.clear();
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: GamePage(
             startingFen: afterE4,
@@ -115,7 +112,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       for (var i = 0; i < 50 && captures.isEmpty; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)),
@@ -136,16 +132,14 @@ void main() {
       legacy['uciMoves'] = <String>[];
       legacy['clockPaused'] = false;
       legacy['historyPrefix'] = [start];
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
       await ActiveSessionStore.save(legacy);
       await (await SharedPreferences.getInstance()).setBool(
         'maiaUseMoveHistoryV1',
         true,
       );
       captures.clear();
-      await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
       for (var i = 0; i < 50 && captures.isEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 20));
       }
@@ -154,11 +148,10 @@ void main() {
         MaiaEncoding.historicalTokens([start, afterE4], useMoveHistory: false),
       );
       expect((await ActiveSessionStore.load())!['maiaUseMoveHistory'], false);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
       await ActiveSessionStore.clear();
       captures.clear();
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: GamePage(
             startingFen: afterE4,
@@ -167,7 +160,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       for (var i = 0; i < 50 && captures.isEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 20));
       }
@@ -189,8 +181,7 @@ void main() {
         'historyPrefix': [start],
         'currentFen': afterE4,
       });
-      await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
       final analysis = tester.widget<AnalysisBoardPage>(
         find.byType(AnalysisBoardPage),
       );
@@ -199,17 +190,17 @@ void main() {
       final review = tester.widget<ReviewPage>(find.byType(ReviewPage));
       expect(review.useMoveHistory, true);
       expect(review.historyPrefix, [start]);
-      await tester.tap(find.byKey(const ValueKey('analysis-flip-button')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('analysis-flip-button')),
+      );
       expect((await ActiveSessionStore.load())!['maiaUseMoveHistory'], true);
       expect((await ActiveSessionStore.load())!['historyPrefix'], [start]);
-      await tester.tap(find.byKey(const ValueKey('analysis-actions-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Load a position from FEN'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('analysis-actions-menu')),
+      );
+      await tester.tapAndSettle(find.text('Load a position from FEN'));
       await tester.enterText(find.byType(TextField), start);
-      await tester.tap(find.text('Load').last);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Load').last);
       expect((await ActiveSessionStore.load())!['historyPrefix'], isEmpty);
       expect((await ActiveSessionStore.load())!['maiaUseMoveHistory'], true);
     },
@@ -229,13 +220,11 @@ void main() {
         'currentFen': afterE4,
         'playerIsWhite': true,
       });
-      await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
       final page = tester.widget<ReviewPage>(find.byType(ReviewPage));
       expect(page.useMoveHistory, true);
       expect(page.historyPrefix, [start]);
-      await tester.tap(find.byKey(const ValueKey('next-move-button')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('next-move-button')));
       final saved = (await ActiveSessionStore.load())!;
       expect(saved['maiaUseMoveHistory'], true);
       expect(saved['historyPrefix'], [start]);
@@ -246,10 +235,10 @@ void main() {
     tester,
   ) async {
     setImmediateMaiaPreferences({'maiaUseMoveHistoryV1': true});
-    await tester.pumpWidget(const MaterialApp(home: GamePage()));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('home-settings-button')),
+    );
     expect(
       tester
           .widget<SettingsInfoSwitch>(
@@ -259,10 +248,10 @@ void main() {
       true,
     );
     await tester.ensureVisible(find.text('Reset settings to default'));
-    await tester.tap(find.text('Reset settings to default'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('confirm-reset-settings')));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.text('Reset settings to default'));
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('confirm-reset-settings')),
+    );
     expect(
       tester
           .widget<SettingsInfoSwitch>(
@@ -281,10 +270,10 @@ void main() {
       tester,
     ) async {
       setImmediateMaiaPreferences({'maiaUseMoveHistoryV1': ?malformed});
-      await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('home-settings-button')),
+      );
       expect(
         tester
             .widget<SettingsInfoSwitch>(

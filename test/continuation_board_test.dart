@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/electronic_board.dart';
 import 'fixtures/immediate_maia_preferences.dart';
+import 'fixtures/widget_actions.dart';
 
 const before = 'r3k2r/pppp1ppp/2n5/4P3/8/8/PPP2PPP/R3K2R b KQkq - 0 11';
 const target = 'r3k2r/ppp2ppp/2n5/3pP3/8/8/PPP2PPP/R3K2R w KQkq d6 0 12';
@@ -122,7 +123,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(
+    await tester.pumpWidgetAndSettle(
       MaterialApp(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -146,7 +147,6 @@ void main() {
               ),
       ),
     );
-    await tester.pumpAndSettle();
   }
 
   Future<void> tapKey(WidgetTester tester, String key) async {
@@ -155,8 +155,7 @@ void main() {
     final f = toggle.evaluate().isNotEmpty ? toggle : tile;
     await tester.ensureVisible(f);
     await tester.pumpAndSettle();
-    await tester.tap(f);
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(f);
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
   }
@@ -168,13 +167,11 @@ void main() {
     await tapKey(tester, 'analysis-actions-menu');
     final strings = await AppLocalizations.delegate.load(locale);
     await tester.ensureVisible(find.text(strings.continueFromHere));
-    await tester.tap(find.text(strings.continueFromHere));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.text(strings.continueFromHere));
   }
 
   Future<void> dispose(WidgetTester tester) async {
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
   }
 
   testWidgets(
@@ -239,8 +236,7 @@ void main() {
         find.byKey(const ValueKey('continuation-custom-minutes')),
         findsOneWidget,
       );
-      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.widgetWithText(TextButton, 'Cancel'));
       expect(tester.widget<ReviewPage>(find.byType(ReviewPage)).positions, [
         target,
       ]);
@@ -257,14 +253,12 @@ void main() {
       expect(board.connects, 1);
       final analysis = find.widgetWithText(OutlinedButton, 'Analysis Board');
       await tester.ensureVisible(analysis);
-      await tester.tap(analysis);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(analysis);
       await open(tester);
       await tapKey(tester, 'continuation-use-board');
       expect(board.connects, 1);
       expect(find.text('Chessnut connected'), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.widgetWithText(TextButton, 'Cancel'));
       expect(board.disconnects, 0);
       await open(tester);
       await tapKey(tester, 'continuation-use-board');
@@ -370,8 +364,7 @@ void main() {
     await screen(tester);
     await open(tester);
     await tapKey(tester, 'continuation-use-board');
-    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.widgetWithText(TextButton, 'Cancel'));
     gate.complete();
     await tester.pumpAndSettle();
     expect(find.byType(GamePage), findsNothing);

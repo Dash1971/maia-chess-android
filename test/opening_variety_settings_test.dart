@@ -10,6 +10,7 @@ import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'settings_organization_test.dart' show settingsApp, openSettings, key;
+import 'fixtures/widget_actions.dart';
 
 class _OpeningScreenshotCapture extends SamplingCapture {
   @override
@@ -41,8 +42,7 @@ Future<void> setSamplingSlider(
 }
 
 Future<void> disposeApp(WidgetTester tester) async {
-  await tester.pumpWidget(const SizedBox.shrink());
-  await tester.pumpAndSettle();
+  await tester.pumpWidgetAndSettle(const SizedBox.shrink());
 }
 
 void main() {
@@ -67,12 +67,10 @@ void main() {
       'Max variety in opening',
     );
     expect(key('opening-variety-help').hitTestable(), findsOneWidget);
-    await tester.tap(key('opening-variety-help'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(key('opening-variety-help'));
     final strings = await AppLocalizations.delegate.load(const Locale('en'));
     expect(find.text(strings.maxOpeningVarietyHelp), findsOneWidget);
-    await tester.tap(find.text(strings.close));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.text(strings.close));
     expect(find.byType(AlertDialog), findsNothing);
     expect(varietyWidget(tester).value, isTrue);
     expect(tester.takeException(), isNull);
@@ -94,8 +92,7 @@ void main() {
         await setSamplingSlider(tester, sliderId, 0.5);
         expect(varietyWidget(tester).onChanged, isNotNull);
         await tester.ensureVisible(varietySwitch);
-        await tester.tap(varietySwitch);
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(varietySwitch);
         expect(varietyWidget(tester).value, isTrue);
         final prefs = await SharedPreferences.getInstance();
         expect(prefs.getBool('maxOpeningVarietyV1'), isTrue);
@@ -153,10 +150,8 @@ void main() {
     await openSettings(tester);
     expect(varietyWidget(tester).value, isFalse);
     await tester.ensureVisible(key('reset-settings-defaults'));
-    await tester.tap(key('reset-settings-defaults'));
-    await tester.pumpAndSettle();
-    await tester.tap(key('confirm-reset-settings'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(key('reset-settings-defaults'));
+    await tester.tapAndSettle(key('confirm-reset-settings'));
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool('maxOpeningVarietyV1'), isTrue);
     expect(prefs.getDouble('temperatureV2'), 1.0);
@@ -235,8 +230,7 @@ void main() {
           isNot(tester.getSemantics(varietySwitch).id),
         );
         expect(varietyWidget(tester).onChanged, isNull);
-        await tester.tap(help);
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(help);
         expect(find.text(strings.maxOpeningVarietyHelp), findsOneWidget);
         final scrollable = find.descendant(
           of: find.byType(AlertDialog),
@@ -249,8 +243,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(state.position.pixels, greaterThan(0));
         await tester.ensureVisible(find.text(strings.close));
-        await tester.tap(find.text(strings.close));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text(strings.close));
         expect(find.byType(AlertDialog), findsNothing);
         expect(varietyWidget(tester).value, isFalse);
         expect(tester.takeException(), isNull);
@@ -311,8 +304,7 @@ void main() {
       await shot('opening-variety-default');
       await setSamplingSlider(tester, 'temperature-setting', 0.5);
       await tester.ensureVisible(varietySwitch);
-      await tester.tap(varietySwitch);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(varietySwitch);
       await Scrollable.ensureVisible(
         tester.element(key('engine-settings-section')),
         alignment: 0,

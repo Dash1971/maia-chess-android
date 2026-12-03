@@ -9,6 +9,8 @@ import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/widget_actions.dart';
+
 class _SettingsCapture extends SamplingCapture {
   bool blockReset = false;
   bool failReset = false;
@@ -66,8 +68,7 @@ Widget settingsApp({
 Finder key(String value) => find.byKey(ValueKey(value));
 Future<void> openSettings(WidgetTester tester) async {
   await tester.pumpAndSettle();
-  await tester.tap(key('home-settings-button'));
-  await tester.pumpAndSettle();
+  await tester.tapAndSettle(key('home-settings-button'));
 }
 
 void main() {
@@ -163,8 +164,7 @@ void main() {
         expect(tester.widget<SwitchListTile>(key(id)).onChanged, isNull);
       }
       await tester.ensureVisible(key('premoves-setting'));
-      await tester.tap(key('premoves-setting'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(key('premoves-setting'));
       for (final id in [
         'premove-penalty-setting',
         'multiple-premoves-setting',
@@ -182,10 +182,8 @@ void main() {
         findsNothing,
       );
       await tester.ensureVisible(key('reset-settings-defaults'));
-      await tester.tap(key('reset-settings-defaults'));
-      await tester.pumpAndSettle();
-      await tester.tap(key('confirm-reset-settings'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(key('reset-settings-defaults'));
+      await tester.tapAndSettle(key('confirm-reset-settings'));
       final defaults = <String, Object>{
         'premovesEnabled': true,
         'premovePenalty': false,
@@ -223,8 +221,7 @@ void main() {
       );
       expect(key('second-maia-rating-setting'), findsNothing);
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox());
       await tester.pumpWidget(settingsApp(language: language));
       await openSettings(tester);
       expect(
@@ -243,8 +240,7 @@ void main() {
       for (final entry in defaults.entries) {
         expect(prefs.get(entry.key), entry.value);
       }
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox());
     },
   );
 
@@ -265,10 +261,8 @@ void main() {
       capture.failReset = true;
       capture.notifyListeners();
       await tester.pumpAndSettle();
-      await tester.tap(key('reset-settings-defaults'));
-      await tester.pumpAndSettle();
-      await tester.tap(key('confirm-reset-settings'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(key('reset-settings-defaults'));
+      await tester.tapAndSettle(key('confirm-reset-settings'));
       expect(
         find.text('Some settings could not be reset. Please try again.'),
         findsOneWidget,
@@ -276,15 +270,12 @@ void main() {
       expect(capture.records, 24);
       expect(capture.enabled, isTrue);
       capture.failReset = false;
-      await tester.tap(key('reset-settings-defaults'));
-      await tester.pumpAndSettle();
-      await tester.tap(key('confirm-reset-settings'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(key('reset-settings-defaults'));
+      await tester.tapAndSettle(key('confirm-reset-settings'));
       expect(capture.enabled, isFalse);
       expect(capture.records, 24);
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox());
     },
   );
 
@@ -314,8 +305,7 @@ void main() {
         final prefs = await SharedPreferences.getInstance();
         for (final dismiss in ['cancel', 'back', 'outside']) {
           await tester.ensureVisible(key('reset-settings-defaults'));
-          await tester.tap(key('reset-settings-defaults'));
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(key('reset-settings-defaults'));
           expect(find.text(strings.resetSettingsConfirmation), findsOneWidget);
           expect(find.text(strings.resetSettingsKeepData), findsOneWidget);
           expect(key('confirm-reset-settings').hitTestable(), findsOneWidget);
@@ -335,8 +325,7 @@ void main() {
           expect(capture.records, 24);
           expect(tester.takeException(), isNull);
         }
-        await tester.pumpWidget(const SizedBox());
-        await tester.pumpAndSettle();
+        await tester.pumpWidgetAndSettle(const SizedBox());
       },
     );
   }
@@ -347,8 +336,7 @@ void main() {
     await tester.pumpWidget(settingsApp());
     await openSettings(tester);
     await tester.ensureVisible(key('reset-settings-defaults'));
-    await tester.tap(key('reset-settings-defaults'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(key('reset-settings-defaults'));
     capture.blockReset = true;
     capture.notifyListeners();
     await tester.pump();
@@ -363,8 +351,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(capture.enabled, isTrue);
     expect(capture.records, 24);
-    await tester.pumpWidget(const SizedBox());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox());
   });
 
   testWidgets(
@@ -460,8 +447,7 @@ void main() {
                 .tooltip,
             contains(strings.shareAndExport),
           );
-          await tester.pumpWidget(const SizedBox());
-          await tester.pumpAndSettle();
+          await tester.pumpWidgetAndSettle(const SizedBox());
         }
       } finally {
         semantics.dispose();
@@ -551,18 +537,15 @@ void main() {
         await shot('reset-settings');
         await tester.tap(key('reset-settings-defaults'));
         await shot('reset-confirmation');
-        await tester.tap(find.text(strings.cancel));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text(strings.cancel));
         await tester.ensureVisible(key('sampling-help'));
         await tester.tap(key('sampling-help'));
         await shot('engine-help');
-        await tester.tap(find.text(strings.close));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text(strings.close));
         await tester.ensureVisible(key('maia-history-help'));
         await tester.tap(key('maia-history-help'));
         await shot('history-help');
-        await tester.tap(find.text(strings.close));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text(strings.close));
         final samplingHelp = find.descendant(
           of: key('sampling-data-toggle'),
           matching: find.byType(IconButton),
@@ -570,15 +553,13 @@ void main() {
         await tester.ensureVisible(samplingHelp);
         await tester.tap(samplingHelp);
         await shot('sampling-help');
-        await tester.tap(find.text(strings.close));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text(strings.close));
         await tester.ensureVisible(key('sampling-actions'));
         await tester.tap(key('sampling-actions'));
         await shot('sampling-menu');
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
-        await tester.pumpWidget(const SizedBox());
-        await tester.pumpAndSettle();
+        await tester.pumpWidgetAndSettle(const SizedBox());
       } finally {
         debugDisableShadows = previousShadows;
       }

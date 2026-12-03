@@ -6,6 +6,7 @@ import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/variation_navigation_game.dart';
+import 'fixtures/widget_actions.dart';
 
 Future<void> _waitForImport(WidgetTester tester) async {
   // Real isolates complete outside the widget test's fake clock.
@@ -48,8 +49,7 @@ void main() {
       expect(pending, isFalse);
       expect(find.textContaining('Could not open PGN'), findsNothing);
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
 
@@ -89,14 +89,13 @@ void main() {
     ))!.single;
     expect(saved.isIncomplete, isTrue);
     expect(saved.data['uciMoves'], ['d2d4', 'd7d5']);
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
   });
 
   testWidgets(
     'pasted PGN uses the background parser and retains its variations',
     (tester) async {
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: AnalysisBoardPage(
             initialSession: AnalysisSession.start(),
@@ -106,19 +105,17 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('analysis-actions-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Import PGN'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('analysis-actions-menu')),
+      );
+      await tester.tapAndSettle(find.text('Import PGN'));
       await tester.enterText(find.byType(TextField), variationNavigationPgn);
       await tester.tap(find.widgetWithText(FilledButton, 'Load'));
       await _waitForImport(tester);
       expect(find.text('Qc3'), findsOneWidget);
       expect(find.text('Bxf7+'), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
 
@@ -131,18 +128,16 @@ void main() {
           (call) async =>
               call.method == 'openPgnFile' ? variationNavigationPgn : null,
         );
-    await tester.pumpWidget(const MaterialApp(home: GamePage()));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Analysis Board'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('analysis-actions-menu')));
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+    await tester.tapAndSettle(find.text('Analysis Board'));
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('analysis-actions-menu')),
+    );
     final open = find.text('Open PGN file');
     await tester.tap(open);
     await _waitForImport(tester);
     expect(find.textContaining('Could not open PGN'), findsNothing);
     expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
   });
 }

@@ -11,6 +11,8 @@ import 'package:maia_chess/main.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/widget_actions.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -146,19 +148,15 @@ void main() {
     );
     final target = find.byKey(const ValueKey('board-drag-target'));
     await tester.ensureVisible(target);
-    await tester.tap(target);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('board-target-square')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(target);
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('board-target-square')),
+    );
+    await tester.tapAndSettle(find.text('Cancel'));
     expect(controller.value.dragTarget, cg.DragTargetKind.circle);
-    await tester.tap(target);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('board-target-none')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(target);
+    await tester.tapAndSettle(find.byKey(const ValueKey('board-target-none')));
+    await tester.tapAndSettle(find.text('Done'));
     expect(controller.value.dragTarget, cg.DragTargetKind.none);
     expect(controller.value.coordinates, isTrue);
   });
@@ -172,7 +170,7 @@ void main() {
         for (final size in [const Size(320, 640), const Size(640, 320)]) {
           tester.view.devicePixelRatio = 1;
           tester.view.physicalSize = size;
-          await tester.pumpWidget(
+          await tester.pumpWidgetAndSettle(
             BoardPreferencesScope(
               controller: controller,
               child: MaterialApp(
@@ -190,7 +188,6 @@ void main() {
               ),
             ),
           );
-          await tester.pumpAndSettle();
           final last = find.byKey(const ValueKey('board-drag-target'));
           await tester.ensureVisible(last);
           await tester.pumpAndSettle();
@@ -215,7 +212,7 @@ void main() {
       final session = AnalysisSession.fromPgn(
         File('test/fixtures/analysis-selection.pgn').readAsStringSync(),
       );
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         BoardPreferencesScope(
           controller: prefs,
           child: MaterialApp(
@@ -233,7 +230,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       final finder = find.byType(cg.Chessboard);
       final before = tester.widget<cg.Chessboard>(finder);
       final state = tester.state(finder);
@@ -260,8 +256,7 @@ void main() {
       expect(after.shapes, before.shapes);
       expect(after.annotations, before.annotations);
       expect(after.controller.animationDuration, Duration.zero);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
 }

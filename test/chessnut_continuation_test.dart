@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/electronic_board.dart';
 import 'fixtures/immediate_maia_preferences.dart';
+import 'fixtures/widget_actions.dart';
 
 Map<String, Object?> savedGame({
   String pgn = '1. e4 e5 *',
@@ -38,7 +39,7 @@ Future<void> mountGame(
   SimulatedElectronicBoard board, {
   Future<Float32List> Function(List<String>, int)? evaluator,
 }) async {
-  await tester.pumpWidget(
+  await tester.pumpWidgetAndSettle(
     MaterialApp(
       home: GamePage(
         electronicBoardTransport: board,
@@ -46,20 +47,17 @@ Future<void> mountGame(
       ),
     ),
   );
-  await tester.pumpAndSettle();
 }
 
 Future<void> playInApp(WidgetTester tester) async {
-  await tester.tap(find.text('Play in app'));
-  await tester.pumpAndSettle();
+  await tester.tapAndSettle(find.text('Play in app'));
 }
 
 Future<void> disposeGame(
   WidgetTester tester,
   SimulatedElectronicBoard board,
 ) async {
-  await tester.pumpWidget(const SizedBox.shrink());
-  await tester.pumpAndSettle();
+  await tester.pumpWidgetAndSettle(const SizedBox.shrink());
   await board.close();
 }
 
@@ -83,8 +81,7 @@ void main() {
           'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2';
       await ActiveSessionStore.save(savedGame(extra: {'clockPaused': false}));
       await mountGame(tester, board);
-      await tester.tap(find.text('Reconnect'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Reconnect'));
       final decoder = ChessnutEventDecoder(detailed: true);
       board.controller.add(
         decoder.decode({
@@ -181,8 +178,7 @@ void main() {
       expect(board.connects, 0);
       await tester.tapAt(const Offset(10, 100));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('game-home-button')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('game-home-button')));
       final toggle = tester.widget<SwitchListTile>(
         find.byKey(const ValueKey('home-chessnut-toggle')),
       );
@@ -224,8 +220,7 @@ void main() {
         'g1f3',
         'b8c6',
       ]);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
       await mountGame(tester, board);
       expect(
         find.byKey(const ValueKey('chessnut-status-banner')),
@@ -250,8 +245,9 @@ void main() {
         .last;
     await ActiveSessionStore.save(game);
     await mountGame(tester, board);
-    await tester.tap(find.byKey(const ValueKey('chessnut-inline-reconnect')));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('chessnut-inline-reconnect')),
+    );
     expect(board.connects, 1);
     expect(boardWidget(tester).controller.game.playerSide, cg.PlayerSide.none);
     expect(find.text('Your turn on Chessnut.'), findsOneWidget);
@@ -264,8 +260,9 @@ void main() {
     await disposeGame(tester, board);
   });
   Future<void> openBoardPanel(WidgetTester tester) async {
-    await tester.tap(find.byKey(const ValueKey('chessnut-status-button')));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('chessnut-status-button')),
+    );
   }
 
   testWidgets('connected board can be left before connection is lost', (
@@ -275,8 +272,7 @@ void main() {
     await ActiveSessionStore.save(savedGame());
     await mountGame(tester, board);
     board.connectFen = boardWidget(tester).controller.fen;
-    await tester.tap(find.text('Reconnect'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.text('Reconnect'));
     await openBoardPanel(tester);
     expect(find.text('Disconnect'), findsOneWidget);
     await playInApp(tester);
@@ -349,8 +345,7 @@ void main() {
         },
       );
       board.connectFen = boardWidget(tester).controller.fen;
-      await tester.tap(find.text('Reconnect'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Reconnect'));
       expect(replies, hasLength(1));
       board.status(ElectronicBoardConnectionState.disconnected);
       await tester.pump();
@@ -460,8 +455,7 @@ void main() {
     );
     await playInApp(tester);
     expect(calls, 0);
-    await tester.tap(find.text('Maia error. Retry'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.text('Maia error. Retry'));
     expect(calls, 1);
     expect((await ActiveSessionStore.load())!['uciMoves'], ['e2e4', 'e7e5']);
     await disposeGame(tester, board);
@@ -474,7 +468,7 @@ void main() {
       final draw = Completer<StockfishReview>();
       final session = AnalysisSession.fromFen('7k/8/8/8/8/8/P7/KR6 w - - 0 1');
       await ActiveSessionStore.save(savedGame(pgn: session.pgn));
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: GamePage(
             electronicBoardTransport: board,
@@ -482,16 +476,15 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       board.connectFen = session.positions.single;
-      await tester.tap(find.text('Reconnect'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Offer draw'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Offer draw'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Reconnect'));
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('game-actions-menu')),
+      );
+      await tester.tapAndSettle(find.text('Offer draw'));
+      await tester.tapAndSettle(
+        find.widgetWithText(FilledButton, 'Offer draw'),
+      );
       board.status(ElectronicBoardConnectionState.disconnected);
       await tester.pump();
       await playInApp(tester);
@@ -513,8 +506,7 @@ void main() {
       await ActiveSessionStore.save(savedGame(pgn: '1. f3 e5 2. g4 *'));
       await mountGame(tester, board, evaluator: (_, _) async => policy('d8h4'));
       board.connectFen = boardWidget(tester).controller.fen;
-      await tester.tap(find.text('Reconnect'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Reconnect'));
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
       expect(

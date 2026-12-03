@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
+import 'fixtures/widget_actions.dart';
+
 List<RecentSession> _records() => [
   for (final id in ['first', 'second'])
     RecentSession(id, DateTime.utc(2026), {
@@ -46,8 +48,7 @@ Future<void> _openRecent(
       ),
     ),
   );
-  await tester.tap(find.text('Open recent'));
-  await tester.pumpAndSettle();
+  await tester.tapAndSettle(find.text('Open recent'));
 }
 
 void main() {
@@ -92,8 +93,7 @@ void main() {
       }
       await tester.binding.handlePopRoute(); // Cancel selection first.
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Player — Maia 1500'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Player — Maia 1500'));
       expect(selected, games.last.data);
       expect(find.text('Open recent'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -105,7 +105,7 @@ void main() {
     (tester) async {
       final games = _records();
       final batches = <Set<String>>[];
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: RecentGamesPage(
             loadGames: () async => List.of(games),
@@ -122,19 +122,17 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('recent-games-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Select games'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('select-all-games')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('recent-games-menu')),
+      );
+      await tester.tapAndSettle(find.text('Select games'));
+      await tester.tapAndSettle(find.byKey(const ValueKey('select-all-games')));
       expect(find.text('2 selected'), findsOneWidget);
       for (var attempt = 0; attempt < 2; attempt++) {
-        await tester.tap(find.byKey(const ValueKey('delete-selected-games')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(
+          find.byKey(const ValueKey('delete-selected-games')),
+        );
+        await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Delete'));
         expect(tester.takeException(), isNull);
         if (attempt == 0) {
           expect(find.text('Player — Maia 500'), findsNothing);
@@ -173,16 +171,14 @@ void main() {
         },
         selected: (value) => selected = value,
       );
-      await tester.tap(find.text('Player — Maia 500'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Player — Maia 500'));
       expect(
         find.text('Could not open saved game. Please try again.'),
         findsOneWidget,
       );
       expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(selected, isNull);
-      await tester.tap(find.text('Player — Maia 1500'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Player — Maia 1500'));
       expect(requested, ['first', 'second']);
       expect(selected, games.last.data);
       expect(find.text('Open recent'), findsOneWidget);

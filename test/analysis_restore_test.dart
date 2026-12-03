@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/widget_actions.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -39,7 +41,7 @@ void main() {
   testWidgets(
     'a played pawn variation restores its selected position and orientation',
     (tester) async {
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: AnalysisBoardPage(
             initialSession: AnalysisSession.start(),
@@ -49,24 +51,23 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       await move(tester, 'e2e4');
       await move(tester, 'e7e5');
-      await tester.tap(find.byKey(const ValueKey('previous-move-button')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('previous-move-button')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('previous-move-button')),
+      );
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('previous-move-button')),
+      );
       await move(tester, 'd2d4');
-      await tester.tap(find.byTooltip('Flip board'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byTooltip('Flip board'));
       final saved = (await ActiveSessionStore.load())!;
       // Legacy saved positions can omit a non-capturable en-passant square.
       saved['currentFen'] = dc.Chess.fromSetup(
         dc.Setup.parseFen(saved['currentFen'] as String),
       ).fen;
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: AnalysisBoardPage(
             initialSession: AnalysisSession.fromJson(
@@ -88,7 +89,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       final board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
       expect(board.controller.lastMove?.uci, 'd2d4');
       expect(board.orientation, dc.Side.black);
@@ -111,7 +111,7 @@ void main() {
         child['baseFen'] = dc.Chess.fromSetup(
           dc.Setup.parseFen(child['baseFen'] as String),
         ).fen;
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           MaterialApp(
             home: AnalysisBoardPage(
               initialSession: session,
@@ -126,7 +126,6 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
         await move(tester, 'c7c5');
         final saved = (await ActiveSessionStore.load())!;
         final lines = (saved['variations'] as List)

@@ -12,6 +12,7 @@ import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/variation_navigation_game.dart';
+import 'fixtures/widget_actions.dart';
 
 void main() {
   final font = Platform.environment['MAIA_REPORT_FONT'];
@@ -309,13 +310,11 @@ void main() {
         await tester.pumpAndSettle();
         expectEndpoint(tester, end: true);
         await tester.ensureVisible(find.byKey(const ValueKey('graph-tab')));
-        await tester.tap(find.byKey(const ValueKey('graph-tab')));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.byKey(const ValueKey('graph-tab')));
         await tester.longPress(previous);
         await tester.pumpAndSettle();
         await tester.ensureVisible(find.byKey(const ValueKey('moves-tab')));
-        await tester.tap(find.byKey(const ValueKey('moves-tab')));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.byKey(const ValueKey('moves-tab')));
         expectEndpoint(tester, end: false);
         expect(tester.takeException(), isNull);
       },
@@ -425,8 +424,7 @@ void main() {
       await tester.longPress(find.byKey(const ValueKey('next-move-button')));
       await tester.pumpAndSettle();
       final before = moveController(tester).offset;
-      await tester.tap(find.byKey(const ValueKey('graph-tab')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('graph-tab')));
       await tester.drag(
         find.byKey(const ValueKey('analysis-graph-viewport')),
         const Offset(0, -200),
@@ -434,8 +432,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.getRect(headerViewport()).top, header.top);
       expect(headerOffset(tester), 0);
-      await tester.tap(find.byKey(const ValueKey('moves-tab')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('moves-tab')));
       expect(moveController(tester).offset, closeTo(before, .1));
       expectEndpoint(tester, end: true);
       expect(tester.takeException(), isNull);

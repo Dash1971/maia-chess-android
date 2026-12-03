@@ -8,6 +8,7 @@ import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'recent_games_pgn_export_test.dart' show annotated, incomplete, setup;
+import 'fixtures/widget_actions.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -199,7 +200,7 @@ void main() {
                 call.method == 'openPgnFile' ? '$annotated\n$incomplete' : null,
           );
       final initial = AnalysisSession.fromPgn('1. c4 *');
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: AnalysisBoardPage(
             initialSession: initial,
@@ -209,9 +210,9 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('analysis-actions-menu')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('analysis-actions-menu')),
+      );
       await tester.tap(
         find.text(method == 'file' ? 'Open PGN file' : 'Import PGN'),
       );
@@ -253,8 +254,7 @@ void main() {
         isEmpty,
       );
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     });
   }
 
@@ -295,8 +295,7 @@ void main() {
         await waitForMessage(tester, message);
         expect((await tester.runAsync(() => store.recent()))!, hasLength(2));
         expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pumpAndSettle();
+        await tester.pumpWidgetAndSettle(const SizedBox.shrink());
       },
     );
   }
@@ -331,8 +330,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 100));
     }
-    await tester.tap(find.byKey(const ValueKey('game-home-button')));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.byKey(const ValueKey('game-home-button')));
     await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
     for (var i = 0; i < 50; i++) {
       await tester.runAsync(
@@ -349,8 +347,7 @@ void main() {
       hasLength(1),
     );
     expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
   });
 
   testWidgets(
@@ -401,8 +398,7 @@ void main() {
         expect(after[entry.key], entry.value);
       }
       expect((await tester.runAsync(() => store.recent()))!, hasLength(2));
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
 }

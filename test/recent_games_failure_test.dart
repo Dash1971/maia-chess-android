@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
+import 'fixtures/widget_actions.dart';
+
 final _games = [
   for (final id in ['first', 'second'])
     RecentSession(id, DateTime.utc(2026), {
@@ -49,8 +51,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Recent'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.text('Recent'));
     await tester.tap(find.text('Player — Maia 500'));
     // A second tap can arrive before a new frame disables the controls.
     await tester.tap(find.text('Player — Maia 1500'));
@@ -72,7 +73,7 @@ void main() {
     tester,
   ) async {
     var attempts = 0;
-    await tester.pumpWidget(
+    await tester.pumpWidgetAndSettle(
       MaterialApp(
         home: RecentGamesPage(
           loadGames: () async => _games,
@@ -83,10 +84,8 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
     for (var attempt = 1; attempt <= 2; attempt++) {
-      await tester.tap(find.text('Player — Maia 500'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Player — Maia 500'));
       expect(tester.takeException(), isNull);
       expect(
         find.text('Could not open saved game. Please try again.'),
@@ -101,7 +100,7 @@ void main() {
   ) async {
     final games = List<RecentSession>.of(_games);
     var attempts = 0;
-    await tester.pumpWidget(
+    await tester.pumpWidgetAndSettle(
       MaterialApp(
         home: RecentGamesPage(
           loadGames: () async => List.of(games),
@@ -114,14 +113,13 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
     await tester.longPress(find.byKey(const ValueKey('recent-game-first')));
     await tester.pumpAndSettle();
     for (var attempt = 1; attempt <= 2; attempt++) {
-      await tester.tap(find.byKey(const ValueKey('delete-selected-games')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('delete-selected-games')),
+      );
+      await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Delete'));
       expect(tester.takeException(), isNull);
       expect(attempts, attempt);
       if (attempt == 1) {

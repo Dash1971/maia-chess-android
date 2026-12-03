@@ -8,6 +8,8 @@ import 'package:maia_chess/main.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/widget_actions.dart';
+
 AppDynamicColors palette(Color seed) => (
   light: ColorScheme.fromSeed(seedColor: seed),
   dark: ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark),
@@ -20,8 +22,7 @@ void main() {
   testWidgets('system buttons contrast with the app rather than the OS theme', (
     tester,
   ) async {
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const MaiaChessApp());
     final context = tester.element(find.byType(GamePage));
     final controller = AppAppearanceSettings.maybeOf(context)!;
     for (final appearance in [
@@ -46,8 +47,7 @@ void main() {
             : Brightness.dark,
       );
     }
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
   });
 
   test('fresh installs and malformed preferences keep the exact old theme', () {
@@ -259,14 +259,14 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(const MaiaChessApp());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaiaChessApp());
       final state = tester.state(find.byType(GamePage));
       final context = tester.element(find.byType(GamePage));
       final controller = AppAppearanceSettings.maybeOf(context)!;
       final navigator = Navigator.of(context);
-      await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('home-settings-button')),
+      );
       expect(
         tester.getTopLeft(find.byKey(const ValueKey('app-language-system'))).dy,
         lessThan(
@@ -322,22 +322,19 @@ void main() {
         findsOneWidget,
       );
       await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpWidget(const MaiaChessApp());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaiaChessApp());
       expect(
         Theme.of(tester.element(find.byType(GamePage))).brightness,
         Brightness.light,
       );
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
 
   testWidgets(
     'system brightness changes and fixed Dark override work without losing state',
     (tester) async {
-      await tester.pumpWidget(const MaiaChessApp());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaiaChessApp());
       final context = tester.element(find.byType(GamePage));
       final state = tester.state(find.byType(GamePage));
       final controller = AppAppearanceSettings.maybeOf(context)!;
@@ -354,8 +351,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(Theme.of(context).brightness, Brightness.dark);
       expect(tester.state(find.byType(GamePage)), same(state));
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
 
@@ -375,8 +371,7 @@ void main() {
         () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(channel, null),
       );
-      await tester.pumpWidget(const MaiaChessApp());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaiaChessApp());
       final context = tester.element(find.byType(GamePage));
       final state = tester.state(find.byType(GamePage));
       final controller = AppAppearanceSettings.maybeOf(context)!;
@@ -392,8 +387,7 @@ void main() {
       expect(Theme.of(context).colorScheme.primary, isNot(before));
       expect(Theme.of(context).brightness, Brightness.dark);
       expect(tester.state(find.byType(GamePage)), same(state));
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
 
@@ -447,7 +441,7 @@ void main() {
         );
         await controller.initialize();
         for (final brightness in Brightness.values) {
-          await tester.pumpWidget(
+          await tester.pumpWidgetAndSettle(
             AppAppearanceSettings(
               controller: controller,
               child: MaterialApp(
@@ -472,7 +466,6 @@ void main() {
               ),
             ),
           );
-          await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           // Exercise the open popup as well as its closed label. System theme
           // must use its own message: French/Hindi language defaults explicitly
@@ -484,12 +477,10 @@ void main() {
           ]) {
             final field = find.byType(DropdownButtonFormField<ThemeMode>);
             await tester.ensureVisible(field);
-            await tester.tap(field);
-            await tester.pumpAndSettle();
+            await tester.tapAndSettle(field);
             final option = find.text(label).last;
             await tester.ensureVisible(option);
-            await tester.tap(option);
-            await tester.pumpAndSettle();
+            await tester.tapAndSettle(option);
             expect(controller.value.mode, mode);
             expect(tester.takeException(), isNull);
           }

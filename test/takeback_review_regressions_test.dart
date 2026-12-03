@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/launch_game.dart';
 import 'fixtures/nested_takeback_game.dart';
+import 'fixtures/widget_actions.dart';
 
 void main() {
   setUp(() {
@@ -27,10 +28,8 @@ void main() {
   });
 
   Future<void> action(WidgetTester tester, String label) async {
-    await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(label));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.byKey(const ValueKey('game-actions-menu')));
+    await tester.tapAndSettle(find.text(label));
   }
 
   // Inspect PGN nodes directly, independently of the app's variation parser.
@@ -66,7 +65,7 @@ void main() {
       ),
     );
     Future<void> open() async {
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: GamePage(
             maiaEvaluator: maia.call,
@@ -74,7 +73,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
     }
 
     await open();
@@ -129,8 +127,7 @@ void main() {
           result: '1-0',
         ),
       );
-      await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
       final saved = (await ActiveSessionStore.load())!;
       expectSingleAbandonedLine(saved['pgn'] as String);
       expect(

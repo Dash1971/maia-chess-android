@@ -9,6 +9,7 @@ import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/launch_game.dart' show TestClock;
+import 'fixtures/widget_actions.dart';
 
 String _dateTag(DateTime date) =>
     '${date.year.toString().padLeft(4, '0')}.'
@@ -37,22 +38,17 @@ void main() {
     tester,
   ) async {
     final beforeStart = DateTime.now();
-    await tester.pumpWidget(const MaterialApp(home: GamePage()));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Play'));
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+    await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Play'));
     final saved = (await ActiveSessionStore.load())!;
     expect(
       dateOf(saved),
       isIn([_dateTag(beforeStart), _dateTag(DateTime.now())]),
     );
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
-    await tester.pumpWidget(const MaterialApp(home: GamePage()));
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
+    await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
     expect(dateOf((await ActiveSessionStore.load())!), dateOf(saved));
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
   });
 
   testWidgets(
@@ -64,14 +60,11 @@ void main() {
         'timePreset': 'unlimited',
         'playerIsWhite': true,
       });
-      await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
       expect(dateOf((await ActiveSessionStore.load())!), '2001.02.03');
-      await tester.tap(find.byKey(const ValueKey('new-game-button')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('new-game-button')));
       final beforeReset = DateTime.now();
-      await tester.tap(find.widgetWithText(FilledButton, 'Reset'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Reset'));
       final saved = (await ActiveSessionStore.load())!;
       expect(
         dateOf(saved),
@@ -79,8 +72,7 @@ void main() {
       );
       expect(saved['uciMoves'], isEmpty);
       expect(saved['pgn'], isNot(contains('2001.02.03')));
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
 
@@ -90,7 +82,7 @@ void main() {
       final source = AnalysisSession.fromPgn(
         '[Date "2001.02.03"]\n\n1. e4 e5 *',
       );
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: AnalysisBoardPage(
             initialSession: source,
@@ -100,15 +92,15 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('analysis-actions-menu')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('analysis-actions-menu')),
+      );
       await tester.ensureVisible(find.text('Continue from here'));
-      await tester.tap(find.text('Continue from here'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Continue from here'));
       final beforeStart = DateTime.now();
-      await tester.tap(find.byKey(const ValueKey('continuation-start-game')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('continuation-start-game')),
+      );
       final saved = (await ActiveSessionStore.load())!;
       expect(
         dateOf(saved),
@@ -116,8 +108,7 @@ void main() {
       );
       expect(saved['pgn'], isNot(contains('2001.02.03')));
       expect(source.pgn, contains('[Date "2001.02.03"]'));
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
   testWidgets(
@@ -129,8 +120,7 @@ void main() {
         'pgn': '1. e4 *',
       });
       SharedPreferences.setMockInitialValues({'activeSessionV1': future});
-      await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
       final strings = await AppLocalizations.delegate.load(const Locale('en'));
       expect(find.text(strings.savedGameVersionUnsupported), findsOneWidget);
       expect(
@@ -164,8 +154,7 @@ void main() {
         future,
       );
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
 
@@ -253,8 +242,7 @@ void main() {
             find.byKey(const ValueKey('new-game-button')).evaluate().isNotEmpty,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('new-game-button')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('new-game-button')));
       store.delayNext = true;
       await tester.tap(find.widgetWithText(FilledButton, 'Reset'));
       await flushIo(until: () => store.committed.isCompleted);
@@ -343,8 +331,7 @@ void main() {
     );
     expect(clocks.last.isRunning, isTrue);
     final initialClocks = clocks.length;
-    await tester.tap(find.byKey(const ValueKey('new-game-button')));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.byKey(const ValueKey('new-game-button')));
     await tester.tap(find.widgetWithText(FilledButton, 'Reset'));
     final strings = await AppLocalizations.delegate.load(const Locale('en'));
     await until(

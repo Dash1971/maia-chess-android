@@ -9,6 +9,8 @@ import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/widget_actions.dart';
+
 const game =
     '[Event "Round trip"]\n[White "A"]\n[Black "B"]\n[Result "*"]\n\n'
     '{Opening note} 1. e4 {my note [%clk 0:05:00]} e5 \$14 (1... c5 {Sicilian}) 2. Nf3 Nc6 3. Bc4 Bc5 *';
@@ -246,7 +248,7 @@ void main() {
       final session = AnalysisSession.fromPgn(game);
       String? saved;
       var fullCalls = 0;
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: ReviewPage(
             positions: session.positions,
@@ -270,9 +272,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Computer analysis'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byTooltip('Computer analysis'));
       await tester.tap(find.byKey(const ValueKey('run-computer-analysis')));
       await waitFor(
         tester,
@@ -282,11 +282,10 @@ void main() {
       );
       final originalSaved = saved!;
       expect(fullCalls, session.positions.length);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
       final reopened = AnalysisSession.fromPgn(originalSaved);
       var reopenCalls = 0;
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: ReviewPage(
             positions: reopened.positions,
@@ -303,10 +302,8 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       expect(find.textContaining('e4!!'), findsOneWidget);
-      await tester.tap(find.byTooltip('Computer analysis'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byTooltip('Computer analysis'));
       final graph = tester.widget<AnalysisGraph>(find.byType(AnalysisGraph));
       expect(graph.scores, hasLength(7));
       expect(graph.classifications, hasLength(6));
@@ -322,7 +319,7 @@ void main() {
       final session = AnalysisSession.fromPgn('1. e4 e5 *');
       String? saved;
       final labels = Completer<List<ClassifiedMove>>();
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: ReviewPage(
             positions: session.positions,
@@ -343,9 +340,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Computer analysis'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byTooltip('Computer analysis'));
       await tester.tap(find.byKey(const ValueKey('run-computer-analysis')));
       await waitFor(
         tester,
@@ -445,8 +440,7 @@ void main() {
                 .classifications,
             isNotEmpty,
           );
-          await tester.pumpWidget(const SizedBox.shrink());
-          await tester.pumpAndSettle();
+          await tester.pumpWidgetAndSettle(const SizedBox.shrink());
           await tester.runAsync(repo.startNew);
           final recent = (await tester.runAsync(
             () => SessionRepository(dir).recent(),
@@ -466,9 +460,8 @@ void main() {
           final restored = AnalysisSession.fromJson(
             Map<String, dynamic>.from(saved['session'] as Map),
           );
-          await tester.pumpWidget(const SizedBox.shrink());
-          await tester.pumpAndSettle();
-          await tester.pumpWidget(
+          await tester.pumpWidgetAndSettle(const SizedBox.shrink());
+          await tester.pumpWidgetAndSettle(
             MaterialApp(
               home: AnalysisBoardPage(
                 initialSession: restored,
@@ -478,17 +471,14 @@ void main() {
               ),
             ),
           );
-          await tester.pumpAndSettle();
-          await tester.tap(find.byTooltip('Computer analysis'));
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(find.byTooltip('Computer analysis'));
           expect(
             tester.widget<AnalysisGraph>(find.byType(AnalysisGraph)).scores,
             hasLength(session.positions.length),
           );
         }
         expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pumpAndSettle();
+        await tester.pumpWidgetAndSettle(const SizedBox.shrink());
       },
     );
   }
@@ -508,7 +498,7 @@ void main() {
               }
               return null;
             });
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           MaterialApp(
             home: ReviewPage(
               positions: session.positions,
@@ -522,13 +512,10 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
-        await tester.tap(find.byType(PopupMenuButton<String>));
-        await tester.pumpAndSettle();
-        await tester.tap(
+        await tester.tapAndSettle(find.byType(PopupMenuButton<String>));
+        await tester.tapAndSettle(
           find.byKey(const ValueKey('include-analysis-annotations')),
         );
-        await tester.pumpAndSettle();
         expect(find.text('Save PGN file'), findsOneWidget);
         expect(find.text('Share PGN'), findsOneWidget);
         await tester.tap(find.text(share ? 'Share PGN' : 'Save PGN file'));
@@ -556,7 +543,7 @@ void main() {
                 }
                 return null;
               });
-          await tester.pumpWidget(
+          await tester.pumpWidgetAndSettle(
             MaterialApp(
               home: RecentGamesPage(
                 loadGames: () async => [
@@ -570,13 +557,14 @@ void main() {
               ),
             ),
           );
-          await tester.pumpAndSettle();
           await tester.longPress(find.byKey(const ValueKey('recent-game-a')));
           await tester.pumpAndSettle();
-          await tester.tap(find.byKey(const ValueKey('recent-game-b')));
-          await tester.pumpAndSettle();
-          await tester.tap(find.byKey(const ValueKey('export-selected-games')));
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(
+            find.byKey(const ValueKey('recent-game-b')),
+          );
+          await tester.tapAndSettle(
+            find.byKey(const ValueKey('export-selected-games')),
+          );
           expect(
             tester
                 .widget<CheckboxListTile>(find.byType(CheckboxListTile))
@@ -584,10 +572,9 @@ void main() {
             isTrue,
           );
           if (!include) {
-            await tester.tap(
+            await tester.tapAndSettle(
               find.byKey(const ValueKey('include-analysis-annotations')),
             );
-            await tester.pumpAndSettle();
           }
           await tester.tap(find.text(share ? 'Share PGN' : 'Save PGN file'));
           await waitFor(tester, () => sent != null);
@@ -596,8 +583,7 @@ void main() {
           expect(sent!.contains('[%eval'), include);
           expect(sent, contains('my note'));
           expect(source, contains('[%eval'));
-          await tester.pumpWidget(const SizedBox.shrink());
-          await tester.pumpAndSettle();
+          await tester.pumpWidgetAndSettle(const SizedBox.shrink());
         },
       );
     }
@@ -607,7 +593,7 @@ void main() {
     'failed persistence reports an error without preventing graph display',
     (tester) async {
       final session = AnalysisSession.fromPgn(game);
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: ReviewPage(
             positions: session.positions,
@@ -628,9 +614,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Computer analysis'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byTooltip('Computer analysis'));
       await tester.tap(find.byKey(const ValueKey('run-computer-analysis')));
       await waitFor(
         tester,
@@ -641,8 +625,7 @@ void main() {
       );
       expect(find.byType(AnalysisGraph), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
 
@@ -686,20 +669,17 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byType(PopupMenuButton<bool>));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byType(PopupMenuButton<bool>));
       expect(find.text(strings.includeAnalysisAnnotations), findsOneWidget);
-      await tester.tap(
+      await tester.tapAndSettle(
         find.byKey(const ValueKey('include-analysis-annotations')),
       );
-      await tester.pumpAndSettle();
       expect(
         tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value,
         isFalse,
       );
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     });
   }
 }

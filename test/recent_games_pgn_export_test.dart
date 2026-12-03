@@ -10,6 +10,8 @@ import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/widget_actions.dart';
+
 const annotated = '''[Event "Annotated"]
 [Date "2026.11.13"]
 [White "Player"]
@@ -79,14 +81,14 @@ Future<void> select(WidgetTester tester, List<String> ids) async {
   await tester.longPress(find.byKey(ValueKey('recent-game-${ids.first}')));
   await tester.pumpAndSettle();
   for (final id in ids.skip(1)) {
-    await tester.tap(find.byKey(ValueKey('recent-game-$id')));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.byKey(ValueKey('recent-game-$id')));
   }
 }
 
 Future<void> export(WidgetTester tester, {bool share = false}) async {
-  await tester.tap(find.byKey(const ValueKey('export-selected-games')));
-  await tester.pumpAndSettle();
+  await tester.tapAndSettle(
+    find.byKey(const ValueKey('export-selected-games')),
+  );
   await tester.tap(find.text(share ? 'Share PGN' : 'Save PGN file'));
   await waitForExport(tester);
 }
@@ -313,7 +315,7 @@ void main() {
           }
           return null;
         });
-    await tester.pumpWidget(
+    await tester.pumpWidgetAndSettle(
       page(
         read: (id) async {
           reads.add(id);
@@ -321,7 +323,6 @@ void main() {
         },
       ),
     );
-    await tester.pumpAndSettle();
     await select(tester, ['three', 'one']);
     await export(tester);
     expect(reads, ['one', 'three']);
@@ -357,7 +358,7 @@ void main() {
             calls.add(call);
             return true;
           });
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         page(
           records: records,
           read: (id) async {
@@ -366,10 +367,8 @@ void main() {
           },
         ),
       );
-      await tester.pumpAndSettle();
       await select(tester, ['game-0']);
-      await tester.tap(find.byKey(const ValueKey('select-all-games')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('select-all-games')));
       final strings = AppLocalizations.of(
         tester.element(find.byType(RecentGamesPage)),
       )!;
@@ -387,10 +386,10 @@ void main() {
         expect(find.text(message), findsOneWidget);
         expect(find.text(strings.recentSelectedCount(10000)), findsOneWidget);
       }
-      await tester.tap(find.byKey(const ValueKey('select-all-games')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('recent-game-game-0')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('select-all-games')));
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('recent-game-game-0')),
+      );
       await export(tester);
       expect(calls.where((c) => c.method == 'savePgnFile').length, 1);
       expect(find.text('1 selected'), findsOneWidget);
@@ -408,11 +407,9 @@ void main() {
             if (call.method == 'sharePgn') calls.add(call);
             return null;
           });
-      await tester.pumpWidget(page());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(page());
       await select(tester, ['two']);
-      await tester.tap(find.byKey(const ValueKey('select-all-games')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('select-all-games')));
       await export(tester, share: true);
       expect(calls.single.method, 'sharePgn');
       expect(
@@ -436,8 +433,7 @@ void main() {
             if (attempt == 2) throw PlatformException(code: 'document_failed');
             return true;
           });
-      await tester.pumpWidget(page());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(page());
       await select(tester, ['one']);
       await export(tester);
       expect(find.text('PGN saved'), findsNothing);
@@ -465,10 +461,9 @@ void main() {
             calls.add(call);
             return null;
           });
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         page(read: (id) async => id == 'two' ? null : sources[id]),
       );
-      await tester.pumpAndSettle();
       await select(tester, ['one', 'two']);
       await export(tester);
       expect(
@@ -491,7 +486,7 @@ void main() {
     (tester) async {
       final read = Completer<String?>();
       var reads = 0;
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         page(
           read: (_) {
             reads++;
@@ -499,12 +494,9 @@ void main() {
           },
         ),
       );
-      await tester.pumpAndSettle();
       await select(tester, ['one']);
-      await tester.tap(find.byKey(const ValueKey('select-all-games')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('select-all-games')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('select-all-games')));
+      await tester.tapAndSettle(find.byKey(const ValueKey('select-all-games')));
       expect(
         tester
             .widget<PopupMenuButton<bool>>(
@@ -513,8 +505,7 @@ void main() {
             .enabled,
         isFalse,
       );
-      await tester.tap(find.byKey(const ValueKey('recent-game-one')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('recent-game-one')));
       final menu = tester.widget<PopupMenuButton<bool>>(
         find.byKey(const ValueKey('export-selected-games')),
       );
@@ -562,22 +553,20 @@ void main() {
             });
         var oversized = true;
         final pgn = '{${'x' * (AnalysisSession.maxPgnBytes - 3)}} *';
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           page(
             locale: locale,
             scale: 2,
             read: (_) async => oversized ? pgn : incomplete,
           ),
         );
-        await tester.pumpAndSettle();
         await select(tester, ['one']);
         final strings = AppLocalizations.of(
           tester.element(find.byType(RecentGamesPage)),
         )!;
         final menu = find.byKey(const ValueKey('export-selected-games'));
         for (final share in [false, true]) {
-          await tester.tap(menu);
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(menu);
           await tester.tap(
             find.text(share ? strings.sharePgn : strings.savePgnFile),
           );
@@ -598,8 +587,7 @@ void main() {
           await tester.pumpAndSettle();
         }
         oversized = false;
-        await tester.tap(menu);
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(menu);
         await tester.tap(find.text(strings.savePgnFile));
         await waitForExport(tester);
         expect(
@@ -624,19 +612,17 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           page(
             locale: locale,
             scale: 2,
             read: (_) async => throw const PgnExportTooLarge(),
           ),
         );
-        await tester.pumpAndSettle();
         await select(tester, ['one']);
         final target = find.byKey(const ValueKey('export-selected-games'));
         expect(target.hitTestable(), findsOneWidget);
-        await tester.tap(target);
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(target);
         final strings = AppLocalizations.of(
           tester.element(find.byType(RecentGamesPage)),
         )!;

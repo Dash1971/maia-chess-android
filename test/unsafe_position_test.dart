@@ -6,6 +6,7 @@ import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'stockfish_failure_test.dart' show FakeStockfish;
+import 'fixtures/widget_actions.dart';
 
 const reportedBoard = 'r1bqk1nr/ppppbppp/2n5/4R3/4R3/4RN2/PPPP1PPP/RNBQKB1R';
 
@@ -117,7 +118,7 @@ void main() {
     (tester) async {
       var continued = false;
       final fen = '$reportedBoard w KQkq - 0 1';
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -129,9 +130,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('editor-analyze')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('editor-analyze')));
       expect(find.byType(BoardEditorPage), findsOneWidget);
       expect(
         find.text('Invalid position. Check the board and FEN.'),
@@ -140,10 +139,10 @@ void main() {
       ScaffoldMessenger.of(tester.element(find.byType(BoardEditorPage)))
           .removeCurrentSnackBar();
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('editor-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('editor-menu-continue')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('editor-menu')));
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('editor-menu-continue')),
+      );
       expect(continued, isFalse);
       expect(find.byType(BoardEditorPage), findsOneWidget);
       expect(tester.takeException(), isNull);

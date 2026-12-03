@@ -5,6 +5,7 @@ import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'settings_organization_test.dart' show settingsApp, openSettings, key;
+import 'fixtures/widget_actions.dart';
 
 void main() {
   test(
@@ -56,8 +57,7 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(settingsApp());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(settingsApp());
     expect(find.text('Play Maia rating: 1500'), findsOneWidget);
     await openSettings(tester);
     expect(find.text('Temperature: 1.00'), findsOneWidget);
@@ -70,13 +70,11 @@ void main() {
     final second = key('second-maia-engine-setting');
     expect(tester.widget<SwitchListTile>(second).value, isFalse);
     await tester.ensureVisible(second);
-    await tester.tap(second);
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(second);
     expect(find.text('Second Maia analysis rating: 2600'), findsOneWidget);
     expect(key('sampling-recommendation-warning'), findsNothing);
     expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
   });
 
   for (final locale in AppLocalizations.supportedLocales) {
@@ -127,8 +125,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(notice.hitTestable(), findsOneWidget);
         expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pumpAndSettle();
+        await tester.pumpWidgetAndSettle(const SizedBox.shrink());
       },
     );
 
@@ -156,12 +153,10 @@ void main() {
         expect(slider('top-p-setting').value, 0.85);
         expect(find.text(s.topPNotUsed), findsOneWidget);
         await tester.ensureVisible(key('top-p-unused-help'));
-        await tester.tap(key('top-p-unused-help'));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(key('top-p-unused-help'));
         expect(find.text(s.topPNotUsedHelp), findsOneWidget);
         expect(tester.takeException(), isNull);
-        await tester.tap(find.text(s.close));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text(s.close));
         final temperature = slider('temperature-setting');
         temperature.onChanged!(0.5);
         temperature.onChangeEnd!(0.5);
@@ -173,15 +168,13 @@ void main() {
         expect(prefs.getInt('analysisElo'), 1700);
         expect(prefs.getInt(secondMaiaEloPreferenceKey), 2300);
         expect(prefs.getBool('maxOpeningVarietyV1'), isFalse);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pumpAndSettle();
+        await tester.pumpWidgetAndSettle(const SizedBox.shrink());
         await tester.pumpWidget(settingsApp(locale: locale, scale: 2));
         await openSettings(tester);
         expect(slider('top-p-setting').value, 0.85);
         expect(slider('temperature-setting').value, 0.5);
         expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pumpAndSettle();
+        await tester.pumpWidgetAndSettle(const SizedBox.shrink());
       },
     );
   }

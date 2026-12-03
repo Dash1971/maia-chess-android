@@ -10,6 +10,8 @@ import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/widget_actions.dart';
+
 class CountingCapture extends SamplingCapture {
   CountingCapture({required super.directory});
   int clearCalls = 0;
@@ -97,12 +99,10 @@ void main() {
   testWidgets(
     'open, cancel, back and barrier dismissal preserve capture bytes',
     (tester) async {
-      await tester.pumpWidget(captureApp());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(captureApp());
       final before = storedBytes();
       for (final dismissal in ['cancel', 'back', 'barrier']) {
-        await tester.tap(clear);
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(clear);
         expect(find.byType(AlertDialog), findsOneWidget);
         expect(capture.clearCalls, 0);
         expect(capture.records, 1);
@@ -136,8 +136,7 @@ void main() {
       });
       final savedBytes = saved.readAsBytesSync();
       capture.clearGate = Completer<void>();
-      await tester.pumpWidget(captureApp());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(captureApp());
       final open = tester.widget<IconButton>(clear).onPressed!;
       open();
       open();
@@ -179,13 +178,10 @@ void main() {
     tester,
   ) async {
     capture.failClear = true;
-    await tester.pumpWidget(captureApp());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(captureApp());
     final before = storedBytes();
-    await tester.tap(clear);
-    await tester.pumpAndSettle();
-    await tester.tap(confirm);
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(clear);
+    await tester.tapAndSettle(confirm);
     expect(capture.clearCalls, 1);
     expect(storedBytes(), before);
     expect(
@@ -199,8 +195,7 @@ void main() {
     );
     expect(tester.widget<IconButton>(clear).onPressed, isNotNull);
     capture.failClear = false;
-    await tester.tap(clear);
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(clear);
     await tester.tap(confirm);
     await tester.pump();
     await finishAsync(tester, capture.lastClear!);
@@ -213,20 +208,16 @@ void main() {
   testWidgets('format selection blocks clear and restores it on cancel', (
     tester,
   ) async {
-    await tester.pumpWidget(captureApp());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(captureApp());
     final open = tester.widget<IconButton>(clear).onPressed!;
-    await tester.tap(find.byKey(const ValueKey('sampling-actions')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Save…'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.byKey(const ValueKey('sampling-actions')));
+    await tester.tapAndSettle(find.text('Save…'));
     open();
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(confirm, findsNothing);
     expect(capture.clearCalls, 0);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.text('Cancel'));
     expect(tester.widget<IconButton>(clear).onPressed, isNotNull);
     await tester.pumpWidget(const SizedBox());
   });
@@ -234,10 +225,8 @@ void main() {
   testWidgets('native export lease blocks confirmation until export finishes', (
     tester,
   ) async {
-    await tester.pumpWidget(captureApp());
-    await tester.pumpAndSettle();
-    await tester.tap(clear);
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(captureApp());
+    await tester.tapAndSettle(clear);
     final opened = Completer<void>();
     final picker = Completer<bool?>();
     final messenger =
@@ -260,8 +249,7 @@ void main() {
       await finishAsync(tester, export);
       await tester.pumpAndSettle();
       expect(tester.widget<TextButton>(confirm).onPressed, isNotNull);
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Cancel'));
       expect(capture.records, 1);
     } finally {
       if (!picker.isCompleted) picker.complete(null);
@@ -279,7 +267,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       for (final locale in AppLocalizations.supportedLocales) {
         final strings = await AppLocalizations.delegate.load(locale);
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           MaterialApp(
             locale: locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -294,14 +282,12 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
         final toggle = find.byKey(const ValueKey('sampling-data-toggle'));
         expect(tester.widget<SettingsInfoSwitch>(toggle).value, false);
         expect(find.text(strings.samplingData), findsOneWidget);
         expect(find.byTooltip(strings.clearSamplingData), findsOneWidget);
         await tester.ensureVisible(clear);
-        await tester.tap(clear);
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(clear);
         expect(find.text(strings.samplingClearConfirmation), findsOneWidget);
         expect(find.text(strings.samplingDeleteData), findsOneWidget);
         final semantics = tester.ensureSemantics();
@@ -309,36 +295,31 @@ void main() {
         semantics.dispose();
         expect(tester.takeException(), isNull);
         await tester.ensureVisible(find.text(strings.cancel));
-        await tester.tap(find.text(strings.cancel));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text(strings.cancel));
         expect(capture.records, 1);
         expect(capture.clearCalls, 0);
         await tester.ensureVisible(
           find.byTooltip(strings.saveMaiaSamplingData),
         );
-        await tester.tap(find.byTooltip(strings.saveMaiaSamplingData));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.byTooltip(strings.saveMaiaSamplingData));
         expect(find.text(strings.samplingDataHelp), findsOneWidget);
         expect(tester.takeException(), isNull);
-        await tester.tap(find.text(strings.close));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text(strings.close));
         expect(tester.takeException(), isNull);
         await tester.ensureVisible(
           find.byKey(const ValueKey('sampling-actions')),
         );
-        await tester.tap(find.byKey(const ValueKey('sampling-actions')));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(
+          find.byKey(const ValueKey('sampling-actions')),
+        );
         expect(find.byType(PopupMenuItem<String>), findsNWidgets(2));
         expect(find.text(strings.samplingSave), findsOneWidget);
         expect(find.text(strings.samplingShare), findsOneWidget);
-        await tester.tap(find.text(strings.samplingSave));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text(strings.samplingSave));
         expect(find.text(strings.samplingReadable), findsOneWidget);
-        await tester.tap(find.text(strings.cancel));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text(strings.cancel));
       }
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox());
     },
   );
 }

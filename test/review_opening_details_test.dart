@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 
+import 'fixtures/widget_actions.dart';
+
 const longName =
     'D00 · Queen’s Pawn Game: Accelerated London System, Steinitz Countergambit, Morris Countergambit Accepted';
 final action = find.byKey(const ValueKey('review-opening-details'));
@@ -52,35 +54,32 @@ void main() {
           const short = 'C60 · Ruy Lopez';
           final row = find.byType(ReviewOpeningName);
           final below = find.byKey(const ValueKey('below-opening'));
-          await tester.pumpWidget(
+          await tester.pumpWidgetAndSettle(
             app(width: 700, scale: scale, bold: bold, name: short),
           );
-          await tester.pumpAndSettle();
           expect(action, findsNothing);
           final rowRect = tester.getRect(row);
           final belowRect = tester.getRect(below);
           if (scale == 1) expect(rowRect.height, 28);
 
-          await tester.pumpWidget(app(width: 700, scale: scale, bold: bold));
-          await tester.pumpAndSettle();
+          await tester.pumpWidgetAndSettle(
+            app(width: 700, scale: scale, bold: bold),
+          );
           expect(action, findsOneWidget);
           expect(tester.getRect(row), rowRect);
           expect(tester.getRect(below), belowRect);
           // The compact action remains tappable on both the text and the icon.
           for (final target in [label, find.byIcon(Icons.info_outline)]) {
-            await tester.tap(target);
-            await tester.pumpAndSettle();
+            await tester.tapAndSettle(target);
             expect(find.byType(AlertDialog), findsOneWidget);
-            await tester.tap(find.text('Close'));
-            await tester.pumpAndSettle();
+            await tester.tapAndSettle(find.text('Close'));
             expect(tester.getRect(row), rowRect);
             expect(tester.getRect(below), belowRect);
           }
 
-          await tester.pumpWidget(
+          await tester.pumpWidgetAndSettle(
             app(width: 700, scale: scale, bold: bold, name: short),
           );
-          await tester.pumpAndSettle();
           expect(action, findsNothing);
           expect(tester.getRect(row), rowRect);
           expect(tester.getRect(below), belowRect);
@@ -93,34 +92,27 @@ void main() {
     'info uses full available width and follows resize, text size and name',
     (tester) async {
       const short = 'C60 · Ruy Lopez';
-      await tester.pumpWidget(app(width: 700, name: short));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(app(width: 700, name: short));
       expect(action, findsNothing);
       final paragraph = tester.renderObject<RenderParagraph>(
         find.descendant(of: label, matching: find.byType(RichText)),
       );
       final exactWidth = paragraph.getMaxIntrinsicWidth(double.infinity) + 24;
       // An icon must not steal the space needed by a name that otherwise fits.
-      await tester.pumpWidget(app(width: exactWidth + 1, name: short));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(app(width: exactWidth + 1, name: short));
       expect(action, findsNothing);
       expect(find.byIcon(Icons.info_outline), findsNothing);
-      await tester.pumpWidget(app(width: exactWidth - 1, name: short));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(app(width: exactWidth - 1, name: short));
       expect(action, findsOneWidget);
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         app(width: exactWidth + 1, name: short, scale: 2),
       );
-      await tester.pumpAndSettle();
       expect(action, findsOneWidget);
-      await tester.pumpWidget(app(width: 700, name: short));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(app(width: 700, name: short));
       expect(action, findsNothing);
-      await tester.pumpWidget(app(width: 320));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(app(width: 320));
       expect(action, findsOneWidget);
-      await tester.pumpWidget(app(name: null));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(app(name: null));
       expect(action, findsNothing);
       expect(label, findsNothing);
       expect(tester.takeException(), isNull);
@@ -133,12 +125,10 @@ void main() {
     ) async {
       final semantics = tester.ensureSemantics();
       try {
-        await tester.pumpWidget(app());
-        await tester.pumpAndSettle();
+        await tester.pumpWidgetAndSettle(app());
         final rect = tester.getRect(label);
         expect(tester.getSemantics(action).label, longName);
-        await tester.tap(label);
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(label);
         expect(find.byType(AlertDialog), findsOneWidget);
         expect(find.text(longName), findsNWidgets(2));
         if (dismissal == 'Close') {
@@ -165,20 +155,17 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       final strings = await AppLocalizations.delegate.load(locale);
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         app(locale: locale, scale: 2, bold: true, rtl: true),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(action);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(action);
       expect(find.text(strings.phaseOpening), findsOneWidget);
       expect(find.text(strings.close).hitTestable(), findsOneWidget);
       final full = find.byKey(const ValueKey('review-opening-full-name'));
       await tester.ensureVisible(full);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.tap(find.text(strings.close));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text(strings.close));
     });
   }
 }

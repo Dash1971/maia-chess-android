@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
+import 'fixtures/widget_actions.dart';
+
 void main() {
   late Directory directory;
   late SessionRepository store;
@@ -47,19 +49,22 @@ void main() {
     },
   );
 
-  test('truncated UTF-8 in pending does not hide or block a saved game', () async {
-    const game = {'type': 'game', 'pgn': '1. e4 *'};
-    await store.save(game);
-    final pending = File('${directory.path}/active.json.pending');
-    await pending.writeAsBytes([...utf8.encode('{"name":"'), 0xe3, 0x81]);
-    final restarted = SessionRepository(directory);
-    expect(await restarted.load(), game);
-    expect((await restarted.recent()).single.data, game);
-    const updated = {'type': 'game', 'pgn': '1. e4 e5 *'};
-    await restarted.save(updated);
-    expect(await SessionRepository(directory).load(), updated);
-    expect(await pending.exists(), isFalse);
-  });
+  test(
+    'truncated UTF-8 in pending does not hide or block a saved game',
+    () async {
+      const game = {'type': 'game', 'pgn': '1. e4 *'};
+      await store.save(game);
+      final pending = File('${directory.path}/active.json.pending');
+      await pending.writeAsBytes([...utf8.encode('{"name":"'), 0xe3, 0x81]);
+      final restarted = SessionRepository(directory);
+      expect(await restarted.load(), game);
+      expect((await restarted.recent()).single.data, game);
+      const updated = {'type': 'game', 'pgn': '1. e4 e5 *'};
+      await restarted.save(updated);
+      expect(await SessionRepository(directory).load(), updated);
+      expect(await pending.exists(), isFalse);
+    },
+  );
 
   test(
     'analysis sessions are excluded while games remain reopenable',
@@ -306,7 +311,7 @@ void main() {
         }),
       ];
       final deletionBatches = <Set<String>>[];
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: RecentGamesPage(
             loadGames: () async => List.of(games),
@@ -318,7 +323,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
 
       expect(find.text('Player — Maia 500'), findsOneWidget);
       expect(find.text('Player — Maia 1500'), findsOneWidget);
@@ -326,38 +330,33 @@ void main() {
       expect(find.text('2026/09/05'), findsOneWidget);
       expect(find.text('1-0'), findsOneWidget);
       expect(find.text('2026/09/04'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('recent-games-menu')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('recent-games-menu')),
+      );
       expect(find.text('Delete all games'), findsOneWidget);
-      await tester.tap(find.text('Select games'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Player — Maia 500'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Select games'));
+      await tester.tapAndSettle(find.text('Player — Maia 500'));
       expect(find.text('1 selected'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('select-all-games')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('select-all-games')));
       expect(find.text('3 selected'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('select-all-games')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('select-all-games')));
       expect(find.text('0 selected'), findsOneWidget);
       await tester.tap(find.text('Player — Maia 500'));
-      await tester.tap(find.text('Player — Maia 1500'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('delete-selected-games')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Player — Maia 1500'));
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('delete-selected-games')),
+      );
       expect(find.text('Delete 2 games?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Delete'));
       expect(deletionBatches.single, {'first', 'second'});
       expect(find.text('Player — Maia 2000'), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey('recent-games-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete all games'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('recent-games-menu')),
+      );
+      await tester.tapAndSettle(find.text('Delete all games'));
       expect(find.text('Delete saved game?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Delete'));
       expect(deletionBatches.last, {'third'});
       expect(
         find.textContaining('Completed games and incomplete games'),

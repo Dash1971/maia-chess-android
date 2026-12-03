@@ -6,6 +6,7 @@ import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/launch_game.dart';
+import 'fixtures/widget_actions.dart';
 
 // Longest rare-pause branch: 9s by default, 4.5s in the middle tier, 3s in 1+0.
 class LongPauseRandom implements Random {
@@ -44,7 +45,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final maia = ControlledMaia();
       final random = LongPauseRandom();
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: GamePage(
             startingFen: AnalysisSession.start().positions.first,
@@ -56,7 +57,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       maia.reply('e2e4');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 2999));
@@ -102,7 +102,7 @@ void main() {
           'customIncrement': increment,
           'elo': 2600,
         });
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           MaterialApp(
             home: GamePage(
               maiaEvaluator: maia.call,
@@ -111,7 +111,6 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
         expect(maia.requests, hasLength(1));
         maia.reply('e2e4');
         await tester.pump();
@@ -145,7 +144,7 @@ void main() {
           black: 60000,
         ),
       );
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: GamePage(
             maiaEvaluator: maia.call,
@@ -154,7 +153,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       maia.reply('e2e4');
       await tester.pump();
       await tester.pump();
@@ -168,7 +166,7 @@ void main() {
   for (final preset in [TimePreset.bullet, TimePreset.custom]) {
     testWidgets('new $preset 1+0 game uses shortened timing', (tester) async {
       final maia = ControlledMaia();
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: GamePage(
             startingFen: AnalysisSession.start().positions.first,
@@ -182,7 +180,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       maia.reply('e2e4');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 2999));
@@ -208,7 +205,7 @@ void main() {
           black: 60000,
         ),
       );
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: GamePage(
             maiaEvaluator: maia.call,
@@ -221,7 +218,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       maia.reply('e2e4');
       await tester.pump();
       for (final clock in clocks) {
@@ -252,7 +248,7 @@ void main() {
           black: 60000,
         ),
       );
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: GamePage(
             maiaEvaluator: maia.call,
@@ -261,7 +257,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       maia.reply('e2e4');
       await tester.pump();
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);

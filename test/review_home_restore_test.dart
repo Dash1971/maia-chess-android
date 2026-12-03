@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/widget_actions.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() {
@@ -35,10 +37,10 @@ void main() {
         'timePreset': 'unlimited',
         'clockPaused': true,
       });
-      await tester.pumpWidget(const MaiaChessApp());
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(TextButton, 'Analysis Board'));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaiaChessApp());
+      await tester.tapAndSettle(
+        find.widgetWithText(TextButton, 'Analysis Board'),
+      );
       expect(find.byType(ReviewPage), findsOneWidget);
       final checkpoint = (await ActiveSessionStore.load())!;
       expect(checkpoint['type'], 'review');
@@ -74,8 +76,7 @@ void main() {
         if (mode == 'restored-session') {
           // Resume host-test frames before disposing; paused bindings do not
           // render pumpWidget, so disposing while paused would retain the tree.
-          await tester.pumpWidget(const SizedBox.shrink());
-          await tester.pumpAndSettle();
+          await tester.pumpWidgetAndSettle(const SizedBox.shrink());
           expect(find.byType(GamePage), findsNothing);
           await ActiveSessionStore.save(checkpoint);
           await tester.pumpWidget(const MaiaChessApp());
@@ -87,13 +88,11 @@ void main() {
         tester.widget<ReviewPage>(find.byType(ReviewPage)).returnToGame,
         false,
       );
-      await tester.tap(find.byTooltip('Home'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byTooltip('Home'));
       expect(find.text('Play'), findsOneWidget);
       expect(find.byKey(const ValueKey('game-home-button')), findsNothing);
       expect(await ActiveSessionStore.load(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     });
   }
   for (final hasActiveGame in [false, true]) {
@@ -121,14 +120,14 @@ void main() {
             'clockPaused': true,
           },
       });
-      await tester.pumpWidget(const MaiaChessApp());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaiaChessApp());
       expect(
         tester.widget<ReviewPage>(find.byType(ReviewPage)).returnToGame,
         hasActiveGame,
       );
-      await tester.tap(find.byTooltip(hasActiveGame ? 'Back to game' : 'Home'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byTooltip(hasActiveGame ? 'Back to game' : 'Home'),
+      );
       expect(find.byType(ReviewPage), findsNothing);
       if (hasActiveGame) {
         expect(find.byKey(const ValueKey('game-home-button')), findsOneWidget);
@@ -141,8 +140,7 @@ void main() {
         expect(find.text('Play'), findsOneWidget);
         expect(await ActiveSessionStore.load(), isNull);
       }
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     });
   }
 }
