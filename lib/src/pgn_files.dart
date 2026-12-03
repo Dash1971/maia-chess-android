@@ -51,6 +51,26 @@ class PgnFiles {
   static Future<String> _withoutAnalysis(String pgn) =>
       Isolate.run(() => PgnAnalysisAnnotations.withoutAnalysis(pgn));
 
+  static Future<void> copy(
+    State<StatefulWidget> owner,
+    String text, {
+    bool fen = false,
+    bool includeAnalysis = true,
+  }) async {
+    if (!fen && !includeAnalysis) text = await _withoutAnalysis(text);
+    await Clipboard.setData(ClipboardData(text: text));
+    if (owner.mounted) {
+      final context = owner.context;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            fen ? l10n(context).fenCopied : l10n(context).pgnCopied,
+          ),
+        ),
+      );
+    }
+  }
+
   static Future<AnalysisSession?> importText(
     BuildContext context,
     String text, {

@@ -3199,27 +3199,14 @@ class _ReviewPageState extends State<ReviewPage>
     startingComments: _analysisRootComments,
   );
 
-  Future<void> _copyPgn() async {
-    await Clipboard.setData(
-      ClipboardData(
-        text: _includePgnAnalysis
-            ? _exportReviewPgn()
-            : await PgnFiles._withoutAnalysis(_exportReviewPgn()),
-      ),
-    );
-    if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n(context).pgnCopied)));
-    }
-  }
+  Future<void> _copyPgn() async => PgnFiles.copy(
+    this,
+    _exportReviewPgn(),
+    includeAnalysis: _includePgnAnalysis,
+  );
 
-  Future<void> _copyFen() async {
-    await Clipboard.setData(ClipboardData(text: _currentFen));
-    if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n(context).fenCopied)));
-    }
-  }
+  Future<void> _copyFen() async =>
+      PgnFiles.copy(this, _currentFen, fen: true);
 
   bool get _hasAnalysisMenu =>
       widget.onClearMoves != null ||

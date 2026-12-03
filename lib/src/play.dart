@@ -4091,27 +4091,14 @@ class _GamePageState extends State<GamePage>
     unawaited(_saveGameState());
   }
 
-  Future<void> _copyPgn() async {
-    await Clipboard.setData(
-      ClipboardData(
-        text: _includePgnAnalysis
-            ? _exportPgn()
-            : await PgnFiles._withoutAnalysis(_exportPgn()),
-      ),
-    );
-    if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n(context).pgnCopied)));
-    }
-  }
+  Future<void> _copyPgn() async => PgnFiles.copy(
+    this,
+    _exportPgn(),
+    includeAnalysis: _includePgnAnalysis,
+  );
 
-  Future<void> _copyCurrentFen() async {
-    await Clipboard.setData(ClipboardData(text: _game.fen));
-    if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n(context).fenCopied)));
-    }
-  }
+  Future<void> _copyCurrentFen() async =>
+      PgnFiles.copy(this, _game.fen, fen: true);
 
   Future<void> _showGameMenu() async {
     if (_drawOfferEvaluating) return;

@@ -223,11 +223,7 @@ class _BoardEditorPageState extends State<BoardEditorPage> {
         unawaited(AppDiagnostics.record('share-fen', error, stack));
       }
     }
-    await Clipboard.setData(ClipboardData(text: _draft.fen));
-    if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n(context).fenCopied)));
-    }
+    await PgnFiles.copy(this, _draft.fen, fen: true);
   }
 
   Future<void> _menu() async {
