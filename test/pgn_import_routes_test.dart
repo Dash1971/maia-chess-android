@@ -32,27 +32,6 @@ void main() {
         .setMockMethodCallHandler(maiaEngineChannel, null);
   });
 
-  testWidgets(
-    'shared PGN is parsed without sending the mounted screen to an isolate',
-    (tester) async {
-      var pending = true;
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(maiaEngineChannel, (call) async {
-            if (call.method == 'getPendingPgn' && pending) {
-              pending = false;
-              return variationNavigationPgn;
-            }
-            return null;
-          });
-      await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      await _waitForImport(tester);
-      expect(pending, isFalse);
-      expect(find.textContaining('Could not open PGN'), findsNothing);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
-    },
-  );
-
   testWidgets('sharing a PGN keeps the interrupted game in Recent games', (
     tester,
   ) async {
@@ -82,6 +61,9 @@ void main() {
         });
     await tester.pumpWidget(const MaterialApp(home: GamePage()));
     await _waitForImport(tester);
+    expect(pending, isFalse);
+    expect(find.textContaining('Could not open PGN'), findsNothing);
+    expect(tester.takeException(), isNull);
     // Read as a fresh launch would. The imported board can already be
     // queueing its own autosave on the widget test clock.
     final saved = (await tester.runAsync(

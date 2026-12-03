@@ -31,13 +31,22 @@ void main() {
       if (file is File) file.path: base64Encode(await file.readAsBytes()),
   };
 
-  Future<void> waitForMessage(WidgetTester tester, String message) async {
-    for (var i = 0; i < 150 && find.text(message).evaluate().isEmpty; i++) {
+  Future<void> waitFor(
+    WidgetTester tester,
+    bool Function() ready, {
+    int steps = 150,
+    Duration interval = const Duration(milliseconds: 100),
+  }) async {
+    for (var i = 0; i < steps && !ready(); i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(interval);
     }
+  }
+
+  Future<void> waitForMessage(WidgetTester tester, String message) async {
+    await waitFor(tester, () => find.text(message).evaluate().isNotEmpty);
     expect(find.text(message), findsOneWidget);
   }
 
@@ -229,21 +238,16 @@ void main() {
         'Only the first game was opened. To import all games, use Recent games → Import PGN.',
       );
       final expected = AnalysisSession.fromPgn(annotated);
-      for (
-        var i = 0;
-        i < 150 &&
+      await waitFor(
+        tester,
+        () =>
             tester
-                    .widget<ReviewPage>(find.byType(ReviewPage))
-                    .sanMoves
-                    .length !=
-                expected.sanMoves.length;
-        i++
-      ) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
-        );
-        await tester.pump(const Duration(milliseconds: 20));
-      }
+                .widget<ReviewPage>(find.byType(ReviewPage))
+                .sanMoves
+                .length ==
+            expected.sanMoves.length,
+        interval: const Duration(milliseconds: 20),
+      );
       expect(
         tester.widget<ReviewPage>(find.byType(ReviewPage)).positions,
         expected.positions,
@@ -319,17 +323,11 @@ void main() {
       await store.open(game.id);
     });
     await tester.pumpWidget(const MaterialApp(home: GamePage()));
-    for (
-      var i = 0;
-      i < 150 &&
-          find.byKey(const ValueKey('game-home-button')).evaluate().isEmpty;
-      i++
-    ) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-    }
+    await waitFor(
+      tester,
+      () =>
+          find.byKey(const ValueKey('game-home-button')).evaluate().isNotEmpty,
+    );
     await tester.tapAndSettle(find.byKey(const ValueKey('game-home-button')));
     await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
     for (var i = 0; i < 50; i++) {
@@ -373,17 +371,11 @@ void main() {
             return null;
           });
       await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      for (
-        var i = 0;
-        i < 100 &&
-            find.text('2 games added to Recent games.').evaluate().isEmpty;
-        i++
-      ) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
-        );
-        await tester.pump(const Duration(milliseconds: 100));
-      }
+      await waitFor(
+        tester,
+        () => find.text('2 games added to Recent games.').evaluate().isNotEmpty,
+        steps: 100,
+      );
       expect(
         find.text('2 games added to Recent games.'),
         findsOneWidget,

@@ -66,6 +66,26 @@ Future<void> _enableChessnut(WidgetTester tester) async {
   await tester.tapAndSettle(toggle);
 }
 
+Future<void> _pumpBoard(
+  WidgetTester tester,
+  _FakeElectronicBoard board, {
+  Future<Float32List> Function(List<String>, int)? evaluate,
+}) => tester.pumpWidgetAndSettle(
+  MaterialApp(
+    home: GamePage(electronicBoardTransport: board, maiaEvaluator: evaluate),
+  ),
+);
+
+Future<void> _saveBoardGame(String pgn, {bool playerIsWhite = true}) =>
+    ActiveSessionStore.save({
+      'type': 'game',
+      'pgn': pgn,
+      'playerIsWhite': playerIsWhite,
+      'timePreset': 'unlimited',
+      'clockPaused': false,
+      'electronicBoard': 'chessnut-go',
+    });
+
 class _FakeElectronicBoard implements ElectronicBoardTransport {
   final StreamController<ElectronicBoardEvent> _events =
       StreamController<ElectronicBoardEvent>.broadcast(sync: true);
@@ -202,9 +222,7 @@ void main() {
   ) async {
     setImmediateMaiaPreferences({});
     final board = _FakeElectronicBoard();
-    await tester.pumpWidgetAndSettle(
-      MaterialApp(home: GamePage(electronicBoardTransport: board)),
-    );
+    await _pumpBoard(tester, board);
     await _enableChessnut(tester);
 
     const detail =
@@ -339,14 +357,7 @@ void main() {
     final board = _FakeElectronicBoard();
     final policy = Float32List(4352)..fillRange(0, 4352, -100);
     policy[MaiaEncoding.moveIndex('e7e5', true)] = 100;
-    await tester.pumpWidgetAndSettle(
-      MaterialApp(
-        home: GamePage(
-          electronicBoardTransport: board,
-          maiaEvaluator: (_, _) async => policy,
-        ),
-      ),
-    );
+    await _pumpBoard(tester, board, evaluate: (_, _) async => policy);
 
     await _enableChessnut(tester);
     expect(board.connected, isTrue);
@@ -425,9 +436,7 @@ void main() {
       maiaTimePresetPreferenceKey: TimePreset.blitzFive.name,
     });
     final board = _FakeElectronicBoard();
-    await tester.pumpWidgetAndSettle(
-      MaterialApp(home: GamePage(electronicBoardTransport: board)),
-    );
+    await _pumpBoard(tester, board);
     expect(find.byKey(const ValueKey('time-preset-blitzFive')), findsOneWidget);
 
     await _enableChessnut(tester);
@@ -461,14 +470,7 @@ void main() {
     final board = _FakeElectronicBoard();
     final policy = Float32List(4352)..fillRange(0, 4352, -100);
     policy[MaiaEncoding.moveIndex('e7e5', true)] = 100;
-    await tester.pumpWidgetAndSettle(
-      MaterialApp(
-        home: GamePage(
-          electronicBoardTransport: board,
-          maiaEvaluator: (_, _) async => policy,
-        ),
-      ),
-    );
+    await _pumpBoard(tester, board, evaluate: (_, _) async => policy);
     await _enableChessnut(tester);
     final start = find.widgetWithText(FilledButton, 'Play');
     await tester.ensureVisible(start);
@@ -507,14 +509,7 @@ void main() {
       setImmediateMaiaPreferences({});
       final board = _FakeElectronicBoard();
       final pendingMaia = Completer<Float32List>();
-      await tester.pumpWidgetAndSettle(
-        MaterialApp(
-          home: GamePage(
-            electronicBoardTransport: board,
-            maiaEvaluator: (_, _) => pendingMaia.future,
-          ),
-        ),
-      );
+      await _pumpBoard(tester, board, evaluate: (_, _) => pendingMaia.future);
       await _enableChessnut(tester);
       await tester.ensureVisible(find.widgetWithText(FilledButton, 'Play'));
       await tester.tap(find.widgetWithText(FilledButton, 'Play'));
@@ -557,13 +552,10 @@ void main() {
   ) async {
     setImmediateMaiaPreferences({'chessnutBoardSounds': false});
     final board = _FakeElectronicBoard();
-    await tester.pumpWidgetAndSettle(
-      MaterialApp(
-        home: GamePage(
-          electronicBoardTransport: board,
-          maiaEvaluator: (_, _) async => Float32List(4352),
-        ),
-      ),
+    await _pumpBoard(
+      tester,
+      board,
+      evaluate: (_, _) async => Float32List(4352),
     );
     await _openSettings(tester);
     await tester.ensureVisible(
@@ -603,14 +595,7 @@ void main() {
     final board = _FakeElectronicBoard();
     final policy = Float32List(4352)..fillRange(0, 4352, -100);
     policy[MaiaEncoding.moveIndex('e7e5', true)] = 100;
-    await tester.pumpWidgetAndSettle(
-      MaterialApp(
-        home: GamePage(
-          electronicBoardTransport: board,
-          maiaEvaluator: (_, _) async => policy,
-        ),
-      ),
-    );
+    await _pumpBoard(tester, board, evaluate: (_, _) async => policy);
     await _enableChessnut(tester);
     await tester.ensureVisible(find.widgetWithText(FilledButton, 'Play'));
     await tester.tap(find.widgetWithText(FilledButton, 'Play'));
@@ -663,9 +648,7 @@ void main() {
   ) async {
     setImmediateMaiaPreferences({});
     final board = _FakeElectronicBoard();
-    await tester.pumpWidgetAndSettle(
-      MaterialApp(home: GamePage(electronicBoardTransport: board)),
-    );
+    await _pumpBoard(tester, board);
     final toggle = find.byKey(const ValueKey('home-chessnut-toggle'));
     await tester.ensureVisible(toggle);
     await tester.tapAndSettle(toggle);
@@ -683,25 +666,11 @@ void main() {
       setImmediateMaiaPreferences({});
       const pgn = '[Result "*"]\n\n1. e4 e5 2. d4 Nc6 3. Nf3 *';
       final session = AnalysisSession.fromPgn(pgn);
-      await ActiveSessionStore.save({
-        'type': 'game',
-        'pgn': pgn,
-        'playerIsWhite': true,
-        'timePreset': 'unlimited',
-        'clockPaused': false,
-        'electronicBoard': 'chessnut-go',
-      });
+      await _saveBoardGame(pgn);
       final board = _FakeElectronicBoard()..beepGate = Completer<void>();
       final policy = Float32List(4352)..fillRange(0, 4352, -100);
       policy[MaiaEncoding.moveIndex('f8b4', true)] = 100;
-      await tester.pumpWidgetAndSettle(
-        MaterialApp(
-          home: GamePage(
-            electronicBoardTransport: board,
-            maiaEvaluator: (_, _) async => policy,
-          ),
-        ),
-      );
+      await _pumpBoard(tester, board, evaluate: (_, _) async => policy);
       board.ready(ChessnutProtocol.pieceMapFromFen(session.positions.last));
       await tester.pump();
       expect(board.beepCommands, hasLength(1));
@@ -728,22 +697,12 @@ void main() {
     setImmediateMaiaPreferences({});
     const pgn = '[Result "*"]\n\n1. e4 e5 2. Bc4 Nc6 *';
     final session = AnalysisSession.fromPgn(pgn);
-    await ActiveSessionStore.save({
-      'type': 'game',
-      'pgn': pgn,
-      'playerIsWhite': true,
-      'timePreset': 'unlimited',
-      'clockPaused': false,
-      'electronicBoard': 'chessnut-go',
-    });
+    await _saveBoardGame(pgn);
     final board = _FakeElectronicBoard()..beepGate = Completer<void>();
-    await tester.pumpWidgetAndSettle(
-      MaterialApp(
-        home: GamePage(
-          electronicBoardTransport: board,
-          maiaEvaluator: (_, _) async => Float32List(4352),
-        ),
-      ),
+    await _pumpBoard(
+      tester,
+      board,
+      evaluate: (_, _) async => Float32List(4352),
     );
     final before = chess.Chess.fromFEN(session.positions.last);
     board.ready(ChessnutProtocol.pieceMapFromFen(before.fen));
@@ -776,24 +735,10 @@ void main() {
 1. e4 e5 2. Bc4 Nc6 *
 ''';
     final session = AnalysisSession.fromPgn(pgn);
-    await ActiveSessionStore.save({
-      'type': 'game',
-      'pgn': pgn,
-      'playerIsWhite': true,
-      'timePreset': 'unlimited',
-      'clockPaused': false,
-      'electronicBoard': 'chessnut-go',
-    });
+    await _saveBoardGame(pgn);
     final board = _FakeElectronicBoard();
     final pendingMaia = Completer<Float32List>();
-    await tester.pumpWidgetAndSettle(
-      MaterialApp(
-        home: GamePage(
-          electronicBoardTransport: board,
-          maiaEvaluator: (_, _) => pendingMaia.future,
-        ),
-      ),
-    );
+    await _pumpBoard(tester, board, evaluate: (_, _) => pendingMaia.future);
     final beforeCheck = chess.Chess.fromFEN(session.positions.last);
     board.ready(ChessnutProtocol.pieceMapFromFen(beforeCheck.fen));
     await tester.pump();
@@ -829,26 +774,12 @@ void main() {
 23. g3 gxf5 24. f4 Rxd2 25. Rf2 Rxf2 26. Rd1 *
 ''';
     final session = AnalysisSession.fromPgn(pgn);
-    await ActiveSessionStore.save({
-      'type': 'game',
-      'pgn': pgn,
-      'playerIsWhite': true,
-      'timePreset': 'unlimited',
-      'clockPaused': false,
-      'electronicBoard': 'chessnut-go',
-    });
+    await _saveBoardGame(pgn);
     final board = _FakeElectronicBoard();
     final policy = Float32List(4352)..fillRange(0, 4352, -100);
     policy[MaiaEncoding.moveIndex('d5g2', true)] = 100;
 
-    await tester.pumpWidgetAndSettle(
-      MaterialApp(
-        home: GamePage(
-          electronicBoardTransport: board,
-          maiaEvaluator: (_, _) async => policy,
-        ),
-      ),
-    );
+    await _pumpBoard(tester, board, evaluate: (_, _) async => policy);
     final beforeMate = chess.Chess.fromFEN(session.positions.last);
     board.ready(ChessnutProtocol.pieceMapFromFen(beforeMate.fen));
     await tester.pump();
@@ -891,23 +822,13 @@ void main() {
 1. f3 e5 2. g4 *
 ''';
     final session = AnalysisSession.fromPgn(pgn);
-    await ActiveSessionStore.save({
-      'type': 'game',
-      'pgn': pgn,
-      'playerIsWhite': false,
-      'timePreset': 'unlimited',
-      'clockPaused': false,
-      'electronicBoard': 'chessnut-go',
-    });
+    await _saveBoardGame(pgn, playerIsWhite: false);
     final board = _FakeElectronicBoard();
 
-    await tester.pumpWidgetAndSettle(
-      MaterialApp(
-        home: GamePage(
-          electronicBoardTransport: board,
-          maiaEvaluator: (_, _) async => Float32List(4352),
-        ),
-      ),
+    await _pumpBoard(
+      tester,
+      board,
+      evaluate: (_, _) async => Float32List(4352),
     );
     final beforeMate = chess.Chess.fromFEN(session.positions.last);
     board.ready(ChessnutProtocol.pieceMapFromFen(beforeMate.fen));
@@ -948,14 +869,7 @@ void main() {
     final session = AnalysisSession.fromPgn(pgn);
     expect(session.sanMoves, const ['Rxe1#']);
     expect(chess.Chess.fromFEN(session.positions.last).in_checkmate, isTrue);
-    await ActiveSessionStore.save({
-      'type': 'game',
-      'pgn': pgn,
-      'playerIsWhite': true,
-      'timePreset': 'unlimited',
-      'clockPaused': false,
-      'electronicBoard': 'chessnut-go',
-    });
+    await _saveBoardGame(pgn);
 
     await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
 
