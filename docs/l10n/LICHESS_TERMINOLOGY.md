@@ -11,15 +11,16 @@ counts below; it is editorial source comparison, not native-speaker acceptance.
 | Original unmapped messages | Count |
 | --- | ---: |
 | Unused; retired after resolved production-caller audit | 13 |
-| Consolidated into a mapped shared getter | 14 |
-| Newly mapped without a getter consolidation | 23 |
-| Context or composition candidate still requiring review | 59 |
+| Consolidated into a mapped shared getter | 17 |
+| Newly mapped without a getter consolidation | 25 |
+| Context, partial-alias or pin-limit candidate not adopted | 53 |
+| Consolidated into an unmapped local getter | 1 |
 | No complete equivalent found in the inspected source scope | 265 |
 | Total | 374 |
 
-The catalog shrinks from 474 to 447 messages; mapped messages change from 100 to
-123. Sixteen unused getters are retired in total, including three previously
-mapped labels. The remaining 324 messages equal the 59 held candidates plus
+The catalog shrinks from 474 to 444 messages; mapped messages change from 100 to
+126. Sixteen unused getters are retired in total, including three previously
+mapped labels. The remaining 318 messages equal the 53 held candidates plus
 265 scoped findings. Held targets are unverified suggestions, not approved
 aliases; a scoped absence is not permanent permission to diverge. Preview-only
 retirements do not remove Stable's active Maia/Chessnut labels.
@@ -40,6 +41,14 @@ Mobile key is absent from Stable's pin; Clear annotations is a different action.
 Descriptive castling accessibility labels also remain held. US English View
 licenses, missing translations and language-specific context exceptions are
 recorded in the reference rather than silently overriding the source.
+
+The context follow-up also shares Play between the configured start actions and
+reuses New game/Reset for confirmation titles while retaining their separate
+warnings and hardware guards. Run analysis again reuses the local Run analysis
+getter; this is local deduplication, not upstream coverage. The notation tooltip
+uses nvui Move list. The generic upstream FEN hint correctly covers the editor's
+placement-only input as well as Analysis's six-field validation. HISTORY/START
+remain replay-position indicators; Recent games/Play would mislabel them.
 
 Mobile Maia follows Lichess as its baseline for clear, uncluttered chess UI/UX
 and free/open-source design philosophy. Consistent terminology is part of that

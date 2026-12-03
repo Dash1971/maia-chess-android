@@ -181,7 +181,7 @@ void main() {
           expect(archive.active, isNull);
           expect(archive.records, hasLength(80));
           await back(tester, predictive: predictive);
-          expect(find.text('Start game'), findsOneWidget);
+          expect(find.text('Play'), findsOneWidget);
         },
       );
     }
@@ -227,7 +227,7 @@ void main() {
     await back(tester); // Result dialog.
     await tester.tap(find.byKey(const ValueKey('game-home-button')));
     await tester.pumpAndSettle();
-    expect(find.text('Start game'), findsOneWidget);
+    expect(find.text('Play'), findsOneWidget);
     expect(find.byType(RecentGamesPage), findsNothing);
     await tester.tap(find.text('Recent games'));
     await tester.pumpAndSettle();
@@ -246,7 +246,7 @@ void main() {
         if (home) {
           await tester.tap(find.byTooltip('Home'));
           await tester.pumpAndSettle();
-          expect(find.text('Start game'), findsOneWidget);
+          expect(find.text('Play'), findsOneWidget);
           expect(find.byType(RecentGamesPage), findsNothing);
           await tester.tap(find.text('Recent games'));
           await tester.pumpAndSettle();
@@ -300,6 +300,6 @@ void main() {
     expect(find.byType(RecentGamesPage), findsOneWidget);
     await back(tester);
     expect(find.byType(RecentGamesPage), findsNothing);
-    expect(find.text('Start game'), findsOneWidget);
+    expect(find.text('Play'), findsOneWidget);
   });
 }

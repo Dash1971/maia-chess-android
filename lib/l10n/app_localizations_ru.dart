@@ -61,9 +61,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settings => 'Настройки';
 
   @override
-  String get startGame => 'Начать партию';
-
-  @override
   String get timeControl => 'Контроль времени';
 
   @override
@@ -222,12 +219,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get continueAction => 'Продолжить';
 
   @override
-  String get startANewGame => 'Начать новую партию?';
-
-  @override
-  String get resetGameQuestion => 'Начать партию заново?';
-
-  @override
   String get yourCompletedGameWillRemainInRecentGames =>
       'Завершённая партия останется в разделе «Недавние игры».';
 
@@ -329,7 +320,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get turnEngineOn => 'Включить движок';
 
   @override
-  String get moves => 'Ходы';
+  String get moves => 'Список ходов';
 
   @override
   String get computerAnalysis => 'Компьютерный анализ';
@@ -381,9 +372,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stopAnalysis => 'Стоп';
 
   @override
-  String get runAnalysisAgain => 'Повторить компьютерный анализ';
-
-  @override
   String get runAnalysis => 'Выполнить компьютерный анализ';
 
   @override
@@ -401,7 +389,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get showRawProbabilities => 'Показать все исходные вероятности модели';
 
   @override
-  String get pasteFen => 'Вставьте полный FEN из шести полей';
+  String get pasteFen => 'Вставьте строку в формате FEN';
 
   @override
   String get pastePgn => 'Вставьте текст в формате PGN';
@@ -1674,4 +1662,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get gameOver => 'Партия окончена';
+
+  @override
+  String get play => 'Игра';
 }

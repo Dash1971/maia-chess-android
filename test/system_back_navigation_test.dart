@@ -96,7 +96,7 @@ void main() {
         await tester.pumpAndSettle();
         expectAppHandlesBack();
         await back(tester);
-        expect(find.text('Start game'), findsOneWidget);
+        expect(find.text('Play'), findsOneWidget);
         expectNoExit();
       });
     }
@@ -141,7 +141,7 @@ void main() {
           await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
           await tester.pumpAndSettle();
         }
-        expect(find.text('Start game'), findsOneWidget);
+        expect(find.text('Play'), findsOneWidget);
         expect(await ActiveSessionStore.load(), isNull);
         expectNoExit();
       });

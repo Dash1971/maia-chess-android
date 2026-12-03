@@ -282,16 +282,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester
-            .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'Start game'),
-            )
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Play'))
             .onPressed,
         isNull,
       );
       expect(board.starts, isEmpty);
       await tester.tap(find.byKey(const ValueKey('board-confirm-setup')));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Start game'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Play'));
       await tester.pumpAndSettle();
       expect(board.starts, ['black']);
       expect(board.motorMoves, hasLength(1));

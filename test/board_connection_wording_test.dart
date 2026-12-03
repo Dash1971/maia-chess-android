@@ -147,7 +147,7 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('board-confirm-setup')));
         await tester.pumpAndSettle();
         final strings = await AppLocalizations.delegate.load(locale);
-        await tester.tap(find.widgetWithText(FilledButton, strings.startGame));
+        await tester.tap(find.widgetWithText(FilledButton, strings.play));
         await tester.pumpAndSettle();
         final button = tester.widget<IconButton>(
           find.byKey(const ValueKey('chessnut-status-button')),

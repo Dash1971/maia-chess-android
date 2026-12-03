@@ -61,9 +61,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings => 'Configurações';
 
   @override
-  String get startGame => 'Iniciar partida';
-
-  @override
   String get timeControl => 'Ritmo';
 
   @override
@@ -222,12 +219,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get continueAction => 'Continuar';
 
   @override
-  String get startANewGame => 'Iniciar uma nova partida?';
-
-  @override
-  String get resetGameQuestion => 'Reiniciar partida?';
-
-  @override
   String get yourCompletedGameWillRemainInRecentGames =>
       'Sua partida concluída continuará em Partidas recentes.';
 
@@ -380,9 +371,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get stopAnalysis => 'Interromper análise';
 
   @override
-  String get runAnalysisAgain => 'Executar novamente a análise do computador';
-
-  @override
   String get runAnalysis => 'Executar análise do computador';
 
   @override
@@ -401,7 +389,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mostrar todas as probabilidades brutas do modelo';
 
   @override
-  String get pasteFen => 'Cole uma FEN completa com seis campos';
+  String get pasteFen => 'Cole a notação FEN aqui';
 
   @override
   String get pastePgn => 'Cole a notação PGN aqui';
@@ -1654,4 +1642,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get gameOver => 'Fim da partida';
+
+  @override
+  String get play => 'Jogar';
 }

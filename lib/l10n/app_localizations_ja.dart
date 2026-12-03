@@ -61,9 +61,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings => '設定';
 
   @override
-  String get startGame => '対局開始';
-
-  @override
   String get timeControl => '持時間';
 
   @override
@@ -217,12 +214,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get continueAction => '続ける';
 
   @override
-  String get startANewGame => '新しい対局を始めますか？';
-
-  @override
-  String get resetGameQuestion => '対局をリセットしますか？';
-
-  @override
   String get yourCompletedGameWillRemainInRecentGames => '終了した対局は「最近の対局」に残ります。';
 
   @override
@@ -322,7 +313,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get turnEngineOn => 'エンジンをオン';
 
   @override
-  String get moves => '指し手';
+  String get moves => '指し手リスト';
 
   @override
   String get computerAnalysis => 'コンピューター解析';
@@ -373,9 +364,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get stopAnalysis => '解析を停止';
 
   @override
-  String get runAnalysisAgain => 'コンピューター解析を再実行';
-
-  @override
   String get runAnalysis => 'コンピューター解析を実行';
 
   @override
@@ -392,7 +380,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get showRawProbabilities => 'モデルの生の確率をすべて表示';
 
   @override
-  String get pasteFen => '6項目すべてを含むFENを貼り付け';
+  String get pasteFen => 'ここにFEN形式の局面をペースト';
 
   @override
   String get pastePgn => 'ここにPGN形式の棋譜をペースト';
@@ -1511,4 +1499,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get gameOver => '終局';
+
+  @override
+  String get play => '対局';
 }

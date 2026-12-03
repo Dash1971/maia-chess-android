@@ -89,7 +89,7 @@ void main() {
       );
       await tester.tap(find.byTooltip('Home'));
       await tester.pumpAndSettle();
-      expect(find.text('Start game'), findsOneWidget);
+      expect(find.text('Play'), findsOneWidget);
       expect(find.byKey(const ValueKey('game-home-button')), findsNothing);
       expect(await ActiveSessionStore.load(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -132,13 +132,13 @@ void main() {
       expect(find.byType(ReviewPage), findsNothing);
       if (hasActiveGame) {
         expect(find.byKey(const ValueKey('game-home-button')), findsOneWidget);
-        expect(find.text('Start game'), findsNothing);
+        expect(find.text('Play'), findsNothing);
         final saved = (await ActiveSessionStore.load())!;
         expect(saved['type'], 'game');
         expect(saved['uciMoves'], session.uciMoves);
         expect(saved['forcedResult'], isNull);
       } else {
-        expect(find.text('Start game'), findsOneWidget);
+        expect(find.text('Play'), findsOneWidget);
         expect(await ActiveSessionStore.load(), isNull);
       }
       await tester.pumpWidget(const SizedBox.shrink());

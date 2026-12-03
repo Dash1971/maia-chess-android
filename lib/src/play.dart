@@ -3813,9 +3813,7 @@ class _GamePageState extends State<GamePage>
                   return AlertDialog(
                     scrollable: true,
                     title: Text(
-                      completed
-                          ? l10n(context).startANewGame
-                          : l10n(context).resetGameQuestion,
+                      completed ? l10n(context).newGame : l10n(context).reset,
                     ),
                     content: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -5077,7 +5075,7 @@ class _GamePageState extends State<GamePage>
                   ? _startGame
                   : null,
               icon: const Icon(Icons.play_arrow),
-              label: Text(l10n(context).startGame),
+              label: Text(l10n(context).play),
             ),
             if (includeShortcuts) ...[
               SizedBox(height: compact ? 4 : 12),

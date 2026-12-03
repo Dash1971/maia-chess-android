@@ -122,7 +122,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('board-confirm-setup')));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Start game'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Play'));
       await tester.pumpAndSettle();
       expect(board.motorMoves, hasLength(1));
       final trace = calls

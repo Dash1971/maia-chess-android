@@ -33,8 +33,8 @@ void main() {
       findsOneWidget,
     );
 
-    for (final label in ['Start game', 'Analysis Board', 'Recent games']) {
-      final button = label == 'Start game'
+    for (final label in ['Play', 'Analysis Board', 'Recent games']) {
+      final button = label == 'Play'
           ? find.widgetWithText(FilledButton, label)
           : find.widgetWithText(OutlinedButton, label);
       expect(button, findsOneWidget);
@@ -123,7 +123,7 @@ void main() {
     );
     expect(find.byKey(const ValueKey('chessnut-sounds-toggle')), findsNothing);
 
-    final start = find.widgetWithText(FilledButton, 'Start game');
+    final start = find.widgetWithText(FilledButton, 'Play');
     await tester.ensureVisible(start);
     expect(start, findsOneWidget);
     expect(tester.takeException(), isNull);

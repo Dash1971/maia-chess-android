@@ -3397,6 +3397,61 @@
           "reason": "Agree with the implied feminine análise for this analysis-quality option."
         }
       }
+    },
+    "play": {
+      "upstream_key": "play",
+      "upstream": {
+        "en": "Play",
+        "ja": "対局",
+        "zh": "对弈",
+        "ko": "플레이",
+        "es": "Jugar",
+        "de": "Spielen",
+        "fr": "Jouer",
+        "ru": "Игра",
+        "hi": "खेलें",
+        "pt": "Jogar"
+      },
+      "adaptations": {}
+    },
+    "moves": {
+      "upstream_key": "moveList",
+      "upstream": {
+        "en": "Move list",
+        "ja": "指し手リスト",
+        "zh": "着法列表",
+        "ko": "수 목록",
+        "es": "Lista de movimientos",
+        "de": "Zugliste",
+        "fr": "Liste des coups",
+        "ru": "Список ходов",
+        "hi": null,
+        "pt": "Lances"
+      },
+      "adaptations": {
+        "hi": {
+          "value": "चालें",
+          "reason": "No translation for this key in the pinned source catalog; retain native Mobile Maia wording for this action or move-list control."
+        }
+      },
+      "source": "website",
+      "module": "nvui"
+    },
+    "pasteFen": {
+      "upstream_key": "pasteTheFenStringHere",
+      "upstream": {
+        "en": "Paste the FEN text here",
+        "ja": "ここにFEN形式の局面をペースト",
+        "zh": "在此处粘贴 FEN 文本",
+        "ko": "FEN값을 붙여 넣으세요",
+        "es": "Pega el texto FEN aquí",
+        "de": "Füge den FEN-Text hier ein",
+        "fr": "Coller le FEN ici",
+        "ru": "Вставьте строку в формате FEN",
+        "hi": "FEN को यहा रखें (paste)",
+        "pt": "Cole a notação FEN aqui"
+      },
+      "adaptations": {}
     }
   },
   "website_reference": {

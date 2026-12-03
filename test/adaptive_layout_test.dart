@@ -111,7 +111,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('adaptive-home')), findsOneWidget);
       for (final label in [
-        'Start game',
+        'Play',
         'Analysis Board',
         'Recent games',
         'Settings',
