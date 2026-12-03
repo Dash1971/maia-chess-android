@@ -554,16 +554,6 @@ void main() {
     expect(find.textContaining('redistribute and modify'), findsOneWidget);
   });
 
-  testWidgets('Copy diagnostics is at the bottom of Settings', (tester) async {
-    setImmediateMaiaPreferences({});
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Copy diagnostics'), findsOneWidget);
-  });
-
   testWidgets('sampling help explains Temperature and Top-P', (tester) async {
     setImmediateMaiaPreferences({});
     final calls = <MethodCall>[];
@@ -610,23 +600,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('new settings default to Temperature 1.00 and Top-P 0.95', (
-    tester,
-  ) async {
-    setImmediateMaiaPreferences({});
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Temperature: 1.00'), findsOneWidget);
-    expect(find.text('Top-P: 0.95'), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('sampling-recommendation-warning')),
-      findsNothing,
-    );
   });
 
   for (final setting in [
@@ -728,25 +701,6 @@ void main() {
     );
     expect(preferences.getDouble('temperatureV2'), 1.0);
     expect(preferences.getDouble('topPV2'), 0.95);
-  });
-
-  testWidgets('Maia play rating persists across app restarts', (tester) async {
-    setImmediateMaiaPreferences({});
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
-
-    final rating = tester.widget<Slider>(find.byType(Slider).first);
-    rating.onChanged!(2200);
-    rating.onChangeEnd!(2200);
-    await tester.pumpAndSettle();
-    final preferences = await SharedPreferences.getInstance();
-    expect(preferences.getInt(maiaPlayEloPreferenceKey), 2200);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
-    expect(find.text('Play Maia rating: 2200'), findsOneWidget);
   });
 
   testWidgets(

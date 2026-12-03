@@ -237,6 +237,7 @@ void main() {
         ),
       ),
     );
+    expect(find.textContaining('Maia error'), findsOneWidget);
     await tester.tapAndSettle(find.textContaining('Retry'));
     expect(attempts, 2);
     expect(find.textContaining('Maia error'), findsNothing);
