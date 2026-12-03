@@ -98,6 +98,34 @@ update the reference and ARBs together, and explain any adaptation. Add newly
 introduced direct equivalents to the reference; its checker cannot discover them.
 Do not fetch upstream translations at build time or on a user's device.
 
+### Review an offline mapped refresh
+
+Use already acquired local Git objects at explicit full commit pins. The helper
+never fetches, uses replacement refs, or changes catalogs/reference files:
+
+```sh
+python3 tool/check_lichess_terminology.py --propose-refresh \
+  --mobile-repo /path/to/mobile.git --website-repo /path/to/lila.git \
+  > proposed.patch 2> report.json
+```
+
+The current reference supplies the default pins, locale aliases, selected keys
+and adaptations. An explicit `--revision <full-SHA>` proposes a new app pin.
+References with website entries also require `--website-repo /path/to/lila.git`;
+`--website-revision <full-SHA>` proposes its separate pin. Website XML module and
+English-source paths remain explicit. No complete upstream catalog is imported.
+
+Inspect both outputs before applying any patch. Errors leave standard output
+empty. Missing catalogs/new missing keys, incompatible placeholder contracts and
+changed formatted messages are rejected; ICU changes need manual review rather
+than another parser. Existing documented missing translations retain their
+reviewed fallbacks. Every adaptation object, including US-English/context
+wording, stays intact and still needs review when upstream wording changes.
+The report is a proposal, not linguistic approval or an updated review date.
+After review, apply the selected diff and run the checks below, including Flutter
+localization generation for any catalog change. Stable and Preview retain their
+own mappings/pins and feature inventories; this command does not promote text.
+
 Run:
 
 ```sh
