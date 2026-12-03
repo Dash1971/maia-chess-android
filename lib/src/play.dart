@@ -4091,11 +4091,8 @@ class _GamePageState extends State<GamePage>
     unawaited(_saveGameState());
   }
 
-  Future<void> _copyPgn() async => PgnFiles.copy(
-    this,
-    _exportPgn(),
-    includeAnalysis: _includePgnAnalysis,
-  );
+  Future<void> _copyPgn() async =>
+      PgnFiles.copy(this, _exportPgn(), includeAnalysis: _includePgnAnalysis);
 
   Future<void> _copyCurrentFen() async =>
       PgnFiles.copy(this, _game.fen, fen: true);

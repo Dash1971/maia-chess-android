@@ -3205,8 +3205,7 @@ class _ReviewPageState extends State<ReviewPage>
     includeAnalysis: _includePgnAnalysis,
   );
 
-  Future<void> _copyFen() async =>
-      PgnFiles.copy(this, _currentFen, fen: true);
+  Future<void> _copyFen() async => PgnFiles.copy(this, _currentFen, fen: true);
 
   bool get _hasAnalysisMenu =>
       widget.onClearMoves != null ||

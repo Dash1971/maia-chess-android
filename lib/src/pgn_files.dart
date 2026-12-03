@@ -60,11 +60,10 @@ class PgnFiles {
     if (!fen && !includeAnalysis) text = await _withoutAnalysis(text);
     await Clipboard.setData(ClipboardData(text: text));
     if (owner.mounted) {
-      final context = owner.context;
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(owner.context).showSnackBar(
         SnackBar(
           content: Text(
-            fen ? l10n(context).fenCopied : l10n(context).pgnCopied,
+            fen ? l10n(owner.context).fenCopied : l10n(owner.context).pgnCopied,
           ),
         ),
       );
