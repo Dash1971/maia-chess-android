@@ -64,6 +64,12 @@ def parse_pgn(pgn):
     return game
 
 
+def canonical_pgn(pgn):
+    """Compare full ordered PGN structure independently of optional numbering."""
+    return parse_pgn(pgn).accept(chess.pgn.StringExporter(
+        headers=True, variations=True, comments=True))
+
+
 def semantics(pgn):
     game = parse_pgn(pgn)
     notes, leaves = {}, []
@@ -424,14 +430,14 @@ def verify(args, report):
             from_archive = wait_saved(json.loads(archive_raw)['updatedAt'])
             write_report(args.output / 'archive-restored.json', from_archive)
             check_restored(before, from_archive, args.legacy_game_format)
-            require(from_archive['data']['pgn'] == after['data']['pgn'],
+            require(canonical_pgn(from_archive['data']['pgn']) == canonical_pgn(after['data']['pgn']),
                     'Archived snapshot restores differently from the upgraded active game.')
             stage('Checking force-stop and restart')
             shell('am', 'force-stop', args.package)
             launch(identities[1])
             restored = wait_saved(from_archive['updatedAt'])
             check_restored(after, restored)
-            require(restored['data']['pgn'] == after['data']['pgn'], 'Restart changed the corrected PGN.')
+            require(canonical_pgn(restored['data']['pgn']) == canonical_pgn(after['data']['pgn']), 'Restart changed the corrected PGN.')
             write_report(args.output / 'restarted.json', restored)
             logs = command('logcat', '-d', '-v', 'threadtime')
             (args.output / 'logcat.log').write_bytes(logs)
