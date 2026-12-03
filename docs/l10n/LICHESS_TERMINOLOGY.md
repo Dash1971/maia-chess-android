@@ -1,5 +1,46 @@
 # Lichess terminology baseline — 2026-10-06
 
+## Semantic coverage follow-up — December 3, 2026
+
+The [complete original inventory](../lichess-translation-coverage.csv) accounts
+for all 374 previously unmapped messages at Stable `48ed353`. It uses production
+callers, the pinned Mobile catalog and the paired Preview review of 3,885 English
+messages from Mobile and eleven Lila modules. This supersedes older inventory
+counts below; it is editorial source comparison, not native-speaker acceptance.
+
+| Original unmapped messages | Count |
+| --- | ---: |
+| Unused; retired after resolved production-caller audit | 13 |
+| Consolidated into a mapped shared getter | 14 |
+| Newly mapped without a getter consolidation | 23 |
+| Context or composition candidate still requiring review | 59 |
+| No complete equivalent found in the inspected source scope | 265 |
+| Total | 374 |
+
+The catalog shrinks from 474 to 447 messages; mapped messages change from 100 to
+123. Sixteen unused getters are retired in total, including three previously
+mapped labels. The remaining 324 messages equal the 59 held candidates plus
+265 scoped findings. Held targets are unverified suggestions, not approved
+aliases; a scoped absence is not permanent permission to diverge. Preview-only
+retirements do not remove Stable's active Maia/Chessnut labels.
+
+Menus, successful copy confirmation, terminal status and PGN import share
+canonical getters. Reset, New game, Accuracy, Cancel, Delete, Offer draw and
+Resign reuse existing mapped getters. Existing import destinations, confirmation
+dialogs, async feedback, game identifiers and layouts retain their behavior.
+The paired existing reference supplies twelve colored editor pieces, saved-game
+Date/Result headers and Fast analysis quality after their Stable callers were
+compared. Reference adaptations and native fallbacks remain explicit.
+
+Mobile stays pinned to `99dd3e0e4859afc7de37290b3f1905045af92004`. Its catalog lacks
+Stop, so that single entry uses Lila site at the existing paired website pin
+`bd2c85b1aafb785761f76639f9e97b5b50c1ec26`; editor pieces use nvui and table
+headers use search at that same pin. Clear moves remains held because its newer
+Mobile key is absent from Stable's pin; Clear annotations is a different action.
+Descriptive castling accessibility labels also remain held. US English View
+licenses, missing translations and language-specific context exceptions are
+recorded in the reference rather than silently overriding the source.
+
 Mobile Maia follows Lichess as its baseline for clear, uncluttered chess UI/UX
 and free/open-source design philosophy. Consistent terminology is part of that
 approach. Lichess is authoritative for direct equivalents in **all ten supported languages**.

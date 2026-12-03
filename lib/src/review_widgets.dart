@@ -1173,7 +1173,7 @@ class AccuracySummary extends StatelessWidget {
       ),
     );
     return Semantics(
-      label: l10n(context).gameAccuracy,
+      label: l10n(context).accuracy,
       child: Card(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

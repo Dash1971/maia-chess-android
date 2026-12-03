@@ -3497,7 +3497,7 @@ class _GamePageState extends State<GamePage>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(l10n(context).offerDrawQuestion),
+        title: Text(l10n(context).offerDraw),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -3613,7 +3613,7 @@ class _GamePageState extends State<GamePage>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(l10n(context).resignGameQuestion),
+        title: Text(l10n(context).resign),
         content: Text(l10n(context).resignEndsImmediately),
         actions: [
           TextButton(
@@ -3853,7 +3853,7 @@ class _GamePageState extends State<GamePage>
                         },
                         child: Text(
                           completed
-                              ? l10n(context).startNewGame
+                              ? l10n(context).newGame
                               : l10n(context).reset,
                         ),
                       ),
@@ -4144,9 +4144,7 @@ class _GamePageState extends State<GamePage>
               ListTile(
                 leading: const Icon(Icons.refresh),
                 title: Text(
-                  _gameFinished
-                      ? l10n(context).newGame
-                      : l10n(context).resetGame,
+                  _gameFinished ? l10n(context).newGame : l10n(context).reset,
                 ),
                 onTap: () => Navigator.pop(context, 'new'),
               ),
@@ -4208,7 +4206,7 @@ class _GamePageState extends State<GamePage>
           '1-0' => l10n(context).whiteIsVictorious,
           '0-1' => l10n(context).blackIsVictorious,
           '1/2-1/2' => l10n(context).theGameIsADraw,
-          _ => l10n(context).theGameHasEnded,
+          _ => l10n(context).gameOver,
         }),
         actions: [
           TextButton(
@@ -4390,7 +4388,7 @@ class _GamePageState extends State<GamePage>
             icon: const Icon(Icons.refresh),
             tooltip: _gameFinished
                 ? l10n(context).newGame
-                : l10n(context).resetGame,
+                : l10n(context).reset,
           ),
           PopupMenuButton<String>(
             key: const ValueKey('game-share-menu'),
@@ -5596,9 +5594,9 @@ class _GamePageState extends State<GamePage>
               onPressed: () async {
                 await AppDiagnostics.copyToClipboard();
                 if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n(context).diagnosticsCopied)),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(l10n(context).copied)));
               },
               icon: const Icon(Icons.copy),
               label: Text(l10n(context).copyDiagnostics),
@@ -5738,7 +5736,7 @@ class _GamePageState extends State<GamePage>
         key: const ValueKey('game-actions-menu'),
         onPressed: _drawOfferEvaluating ? null : _showGameMenu,
         icon: const Icon(Icons.menu),
-        tooltip: l10n(context).gameMenu,
+        tooltip: l10n(context).menu,
       ),
       IconButton(
         key: const ValueKey('quick-resign-button'),

@@ -37,9 +37,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get engineSettings => '엔진 설정';
 
   @override
-  String get gameMenu => '대국 메뉴';
-
-  @override
   String get gameReady => '대국 준비 완료';
 
   @override
@@ -79,10 +76,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get custom => '사용자 지정';
 
   @override
-  String get seconds => '초';
-
-  @override
-  String get yourSide => '내 기물 색';
+  String get yourSide => '색';
 
   @override
   String get you => '나';
@@ -92,15 +86,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get language => '언어';
-
-  @override
-  String get playMaiaRating => '상대 Maia 레이팅';
-
-  @override
-  String get minutes => '분';
-
-  @override
-  String get increment => '추가 시간';
 
   @override
   String get gameSounds => '대국 소리';
@@ -159,17 +144,11 @@ class AppLocalizationsKo extends AppLocalizations {
       '기본으로 켜져 있습니다. 양쪽의 처음 다섯 수에는 온도와 Top-P 1.0 / 1.0을 사용하고, 여섯 번째 수부터 설정값을 사용합니다. 오프닝 선택은 넓게 유지하고 이후에는 낮은 확률의 수를 걸러낼 수 있습니다. 저장 대국을 재개하거나 특정 위치에서 이어 두어도 해당 위치의 수 번호를 따릅니다.\n\n1.0 / 1.0에서는 이미 대국 내내 모든 후보를 유지하므로 스위치가 꺼진 채 비활성화됩니다.';
 
   @override
-  String get maiaAnalysisRating => 'Maia 분석 레이팅';
-
-  @override
   String get addSecondMaiaEngine => '두 번째 Maia 엔진 추가';
 
   @override
   String get compareAnotherMaiaRatingInAnalysisAndReview =>
       '분석과 복기에서 다른 Maia 레이팅 비교';
-
-  @override
-  String get secondMaiaAnalysisRating => '두 번째 Maia 분석 레이팅';
 
   @override
   String get gameAnalysisQuality => '대국 분석 품질';
@@ -188,13 +167,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get copyDiagnostics => '진단 정보 복사';
 
   @override
-  String get diagnosticsCopied => '진단 정보가 복사되었습니다';
-
-  @override
   String get newGame => '새 게임';
-
-  @override
-  String get resetGame => '대국 초기화';
 
   @override
   String get shareAndExport => '공유 및 내보내기';
@@ -257,9 +230,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get thisGameWillBePermanentlyErased => '이 대국은 영구적으로 삭제됩니다.';
 
   @override
-  String get startNewGame => '새 대국 시작';
-
-  @override
   String get reset => '초기화';
 
   @override
@@ -281,9 +251,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get theGameIsADraw => '무승부 대국입니다.';
 
   @override
-  String get theGameHasEnded => '대국 종료';
-
-  @override
   String get rematch => '재대결';
 
   @override
@@ -302,16 +269,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get load => '불러오기';
 
   @override
-  String get editBoard => '보드 편집';
-
-  @override
   String get done => '완료';
-
-  @override
-  String get whitePieces => '백 기물';
-
-  @override
-  String get blackPieces => '흑 기물';
 
   @override
   String get whiteToMove => '백 차례';
@@ -344,10 +302,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get clearBoard => '보드 지우기';
 
   @override
-  String get loadFen => 'FEN 불러오기';
-
-  @override
-  String get loadPgn => 'PGN 불러오기';
+  String get loadFen => 'FEN으로 포지션 가져오기';
 
   @override
   String get openPgnFile => 'PGN 파일 열기';
@@ -360,9 +315,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get endPosition => '마지막 포지션';
-
-  @override
-  String get analysisMenu => '분석 메뉴';
 
   @override
   String get turnEngineOff => '엔진 끄기';
@@ -419,7 +371,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get graphReadyClassifying => '그래프 준비 완료 · 수 분류 중…';
 
   @override
-  String get stopAnalysis => '분석 중지';
+  String get stopAnalysis => '중지';
 
   @override
   String get runAnalysisAgain => '컴퓨터 분석 다시 실행';
@@ -434,9 +386,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pgnCopied => 'PGN 복사 완료.';
 
   @override
-  String get fenCopied => 'FEN 복사됨';
-
-  @override
   String get rawProbabilitiesExplanation =>
       '모든 합법적인 수에 대해 정규화한 모델의 원시 확률입니다. 온도와 Top-P 설정은 적용되지 않습니다.';
 
@@ -447,7 +396,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pasteFen => '6개 필드가 모두 포함된 FEN 붙여넣기';
 
   @override
-  String get pastePgn => 'PGN 기보 붙여넣기';
+  String get pastePgn => 'PGN값을 붙여 넣으세요';
 
   @override
   String get invalidPosition => '유효하지 않은 포지션입니다. 보드와 FEN을 확인해 주세요.';
@@ -456,7 +405,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pgnLoadFailed => 'PGN 기보를 불러올 수 없습니다. 파일 또는 붙여넣은 텍스트를 확인해 주세요.';
 
   @override
-  String get goToNext => '다음으로 이동';
+  String get goToNext => '다음으로';
 
   @override
   String tapForNext(String label) {
@@ -465,9 +414,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get notEnoughMoves => '수가 부족합니다';
-
-  @override
-  String get gameAccuracy => '대국 정확도';
 
   @override
   String get accuracy => '정확도';
@@ -598,9 +544,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get phaseEndgame => '엔드게임';
 
   @override
-  String get pieceKing => '킹';
-
-  @override
   String get pieceQueen => '퀸';
 
   @override
@@ -611,9 +554,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pieceKnight => '나이트';
-
-  @override
-  String get piecePawn => '폰';
 
   @override
   String recentPlayerMaia(String rating) {
@@ -629,7 +569,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recentIncomplete => '미완료';
 
   @override
-  String get recentCompleted => '완료';
+  String get recentCompleted => '종료됨';
 
   @override
   String get recentDeleteFailed => '저장된 대국을 삭제하지 못했습니다. 다시 시도해 주세요.';
@@ -662,25 +602,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recentUpdating => '저장된 대국 업데이트 중';
 
   @override
-  String get recentCancelSelection => '선택 취소';
-
-  @override
   String get recentClearSelection => '선택 해제';
 
   @override
   String get recentSelectAll => '모든 대국 선택';
 
   @override
-  String get recentDeleteSelected => '선택한 대국 삭제';
-
-  @override
   String get recentSelectGames => '대국 선택';
 
   @override
   String get recentDeleteAll => '모든 대국 삭제';
-
-  @override
-  String get recentDeleteOne => '저장된 대국 삭제';
 
   @override
   String recentSelectedCount(num count) {
@@ -827,9 +758,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get maiaWins => 'Maia가 이겼습니다.';
 
   @override
-  String get gameEnded => '대국이 끝났습니다.';
-
-  @override
   String get consideringDraw => 'Maia가 무승부 제안을 검토 중…';
 
   @override
@@ -851,9 +779,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chessnutUnavailable => 'Chessnut을 사용할 수 없음';
 
   @override
-  String get chessnutDisconnected => 'Chessnut 연결 끊김';
-
-  @override
   String get reconnect => '다시 연결';
 
   @override
@@ -866,12 +791,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get checkCheckmateIllegalMoves => '체크, 체크메이트, 규칙에 맞지 않는 수';
 
   @override
-  String get offerDrawQuestion => '무승부를 제안할까요?';
-
-  @override
-  String get resignGameQuestion => '기권할까요?';
-
-  @override
   String get resignEndsImmediately => '대국이 즉시 종료됩니다.';
 
   @override
@@ -882,9 +801,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get samplingTitle => '온도와 Top-P';
-
-  @override
-  String get samplingDefaultsQuestion => '원하는 수의 다양성을 선택하세요';
 
   @override
   String get samplingResearch => '전체 연구 데이터 (JSONL)';
@@ -905,7 +821,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get enCroissantProjectSource => 'En Croissant 프로젝트 및 소스 코드';
 
   @override
-  String get licence => '라이선스';
+  String get licence => '라이선스 보기';
 
   @override
   String get mobileMaiaSource => 'Mobile Maia 소스 코드';
@@ -1045,16 +961,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get boardConnecting => '체스보드 연결 중…';
 
   @override
-  String get boardDisconnected => '체스보드 연결이 끊어졌습니다';
-
-  @override
   String get boardConnectionError => '연결하지 못했습니다. 블루투스와 체스보드를 확인한 뒤 다시 시도하세요.';
 
   @override
   String get boardStartingPosition => '체스보드에 표준 시작 포지션을 배치하세요.';
-
-  @override
-  String get boardReady => '체스보드가 준비되었습니다';
 
   @override
   String get boardGameRestriction => '전자 체스보드 대국에는 시간 제한이 없습니다.';
@@ -1587,9 +1497,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get recentImportGames => 'PGN 가져오기';
-
-  @override
   String get pgnFirstGameOnly =>
       '첫 번째 대국만 열었습니다. 모든 대국을 가져오려면 최근 대국 → PGN 가져오기를 이용하세요.';
 
@@ -1598,4 +1505,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get analysisSaveFailed => '분석을 저장하지 못했습니다. 대국은 변경되지 않았습니다.';
+
+  @override
+  String get importPgn => 'PGN 가져오기';
+
+  @override
+  String get menu => '메뉴';
+
+  @override
+  String get copied => '복사 완료.';
+
+  @override
+  String get gameOver => '대국 종료';
 }

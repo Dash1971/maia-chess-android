@@ -519,9 +519,7 @@ void main() {
         find.byKey(const ValueKey('export-selected-games')),
       );
       final cancel = tester.widget<IconButton>(
-        find.byWidgetPredicate(
-          (w) => w is IconButton && w.tooltip == 'Cancel selection',
-        ),
+        find.byWidgetPredicate((w) => w is IconButton && w.tooltip == 'Cancel'),
       );
       final all = tester.widget<IconButton>(
         find.byKey(const ValueKey('select-all-games')),

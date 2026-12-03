@@ -672,7 +672,7 @@ class _BoardEditorPageState extends State<BoardEditorPage> {
     children: [
       IconButton(
         key: const ValueKey('editor-menu'),
-        tooltip: l10n(context).analysisMenu,
+        tooltip: l10n(context).menu,
         onPressed: _menu,
         icon: const Icon(Icons.menu),
       ),

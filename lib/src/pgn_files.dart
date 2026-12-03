@@ -63,7 +63,7 @@ class PgnFiles {
       ScaffoldMessenger.of(owner.context).showSnackBar(
         SnackBar(
           content: Text(
-            fen ? l10n(owner.context).fenCopied : l10n(owner.context).pgnCopied,
+            fen ? l10n(owner.context).copied : l10n(owner.context).pgnCopied,
           ),
         ),
       );

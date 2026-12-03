@@ -3275,7 +3275,7 @@ class _ReviewPageState extends State<ReviewPage>
               if (widget.onLoadPgn != null)
                 ListTile(
                   leading: const Icon(Icons.description_outlined),
-                  title: Text(l10n(context).loadPgn),
+                  title: Text(l10n(context).importPgn),
                   onTap: () => Navigator.pop(context, 'pgn'),
                 ),
               if (widget.onLoadPgnFile != null)
@@ -3381,7 +3381,7 @@ class _ReviewPageState extends State<ReviewPage>
           key: const ValueKey('analysis-actions-menu'),
           onPressed: _hasAnalysisMenu ? _showAnalysisMenu : null,
           icon: const Icon(Icons.menu),
-          tooltip: l10n(context).analysisMenu,
+          tooltip: l10n(context).menu,
         ),
         IconButton(
           key: const ValueKey('analysis-flip-button'),

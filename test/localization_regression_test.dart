@@ -142,7 +142,7 @@ void main() {
     tester.platformDispatcher.localesTestValue = const [Locale('ja')];
     await tester.pumpAndSettle();
     expect(boardOf(tester).controller.fen, fen);
-    expect(find.byTooltip('対局をリセット'), findsOneWidget);
+    expect(find.byTooltip('リセット'), findsOneWidget);
     expect(await ActiveSessionStore.load(), saved);
     expect(tester.takeException(), isNull);
     await disposeGame(tester);

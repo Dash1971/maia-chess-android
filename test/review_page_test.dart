@@ -540,7 +540,13 @@ void main() {
     expect(find.text('1.6.6'), findsOneWidget);
     expect(find.text('1.6.4'), findsNothing);
     expect(find.text('Copy diagnostics'), findsNothing);
-    expect(find.text('Licence'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.widgetWithIcon(TextButton, Icons.description_outlined),
+        matching: find.text('View licenses'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Mobile Maia source code'), findsOneWidget);
     expect(find.textContaining('runs entirely on your phone'), findsOneWidget);
     expect(find.textContaining('AGPL-3.0-only'), findsOneWidget);
@@ -1034,7 +1040,7 @@ void main() {
     expect(find.text('Analysis Board'), findsOneWidget);
     expect(find.text('Resign'), findsOneWidget);
     expect(find.text('Takeback'), findsOneWidget);
-    expect(find.text('Reset game'), findsOneWidget);
+    expect(find.text('Reset'), findsOneWidget);
     await tester.tap(find.text('Flip board'));
     await tester.pumpAndSettle();
     final after = tester.widget<cg.Chessboard>(

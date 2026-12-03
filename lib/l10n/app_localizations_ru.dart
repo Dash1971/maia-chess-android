@@ -37,9 +37,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get engineSettings => 'Настройки движка';
 
   @override
-  String get gameMenu => 'Меню партии';
-
-  @override
   String get gameReady => 'Всё готово к партии';
 
   @override
@@ -79,10 +76,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get custom => 'Своя игра';
 
   @override
-  String get seconds => 'секунды';
-
-  @override
-  String get yourSide => 'Ваш цвет';
+  String get yourSide => 'Сторона';
 
   @override
   String get you => 'Вы';
@@ -92,15 +86,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get language => 'Язык (Language)';
-
-  @override
-  String get playMaiaRating => 'Рейтинг Maia в игре';
-
-  @override
-  String get minutes => 'Минуты';
-
-  @override
-  String get increment => 'Добавка';
 
   @override
   String get gameSounds => 'Звуки игры';
@@ -162,17 +147,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Включено по умолчанию. На первых пяти ходах каждой стороны используются температура и Top-P 1,0 / 1,0, с шестого — ваши настройки. Это сохраняет широкий выбор дебютов и позволяет исключать маловероятные ходы позже. Учитывается номер хода позиции, в том числе при возобновлении или продолжении партии.\n\nПри 1,0 / 1,0 опция не нужна: переключатель выключен и недоступен, поскольку эти значения уже дают полное разнообразие на протяжении партии.';
 
   @override
-  String get maiaAnalysisRating => 'Рейтинг Maia для анализа';
-
-  @override
   String get addSecondMaiaEngine => 'Добавить второй движок Maia';
 
   @override
   String get compareAnotherMaiaRatingInAnalysisAndReview =>
       'Сравнивайте с другим рейтингом Maia при анализе и разборе';
-
-  @override
-  String get secondMaiaAnalysisRating => 'Второй рейтинг Maia для анализа';
 
   @override
   String get gameAnalysisQuality => 'Качество анализа партии';
@@ -191,13 +170,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get copyDiagnostics => 'Скопировать диагностику';
 
   @override
-  String get diagnosticsCopied => 'Диагностика скопирована';
-
-  @override
   String get newGame => 'Новая игра';
-
-  @override
-  String get resetGame => 'Начать партию заново';
 
   @override
   String get shareAndExport => 'Поделиться и экспортировать';
@@ -263,9 +236,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Эта партия будет удалена без возможности восстановления.';
 
   @override
-  String get startNewGame => 'Начать новую партию';
-
-  @override
   String get reset => 'Сбросить';
 
   @override
@@ -287,9 +257,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get theGameIsADraw => 'Игра окончилась вничью.';
 
   @override
-  String get theGameHasEnded => 'Партия завершена';
-
-  @override
   String get rematch => 'Реванш';
 
   @override
@@ -308,16 +275,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get load => 'Загрузить';
 
   @override
-  String get editBoard => 'Изменить позицию';
-
-  @override
   String get done => 'Готово';
-
-  @override
-  String get whitePieces => 'Белые фигуры';
-
-  @override
-  String get blackPieces => 'Чёрные фигуры';
 
   @override
   String get whiteToMove => 'Ход белых';
@@ -350,10 +308,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get clearBoard => 'Очистить доску';
 
   @override
-  String get loadFen => 'Загрузить FEN';
-
-  @override
-  String get loadPgn => 'Загрузить PGN';
+  String get loadFen => 'Загрузить позицию из FEN';
 
   @override
   String get openPgnFile => 'Открыть файл PGN';
@@ -366,9 +321,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get endPosition => 'конечная позиция';
-
-  @override
-  String get analysisMenu => 'Меню анализа';
 
   @override
   String get turnEngineOff => 'Выключить движок';
@@ -426,7 +378,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get graphReadyClassifying => 'График готов · классификация ходов…';
 
   @override
-  String get stopAnalysis => 'Остановить анализ';
+  String get stopAnalysis => 'Стоп';
 
   @override
   String get runAnalysisAgain => 'Повторить компьютерный анализ';
@@ -442,9 +394,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pgnCopied => 'PGN скопирован';
 
   @override
-  String get fenCopied => 'FEN скопирован';
-
-  @override
   String get rawProbabilitiesExplanation =>
       'Исходные вероятности выбора хода моделью, нормализованные по всем допустимым ходам. Температура и Top-P не применяются.';
 
@@ -455,7 +404,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pasteFen => 'Вставьте полный FEN из шести полей';
 
   @override
-  String get pastePgn => 'Вставьте партию в формате PGN';
+  String get pastePgn => 'Вставьте текст в формате PGN';
 
   @override
   String get invalidPosition => 'Недопустимая позиция. Проверьте доску и FEN.';
@@ -465,7 +414,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось загрузить партию PGN. Проверьте файл или вставленный текст.';
 
   @override
-  String get goToNext => 'Перейти к следующему ходу';
+  String get goToNext => 'Далее';
 
   @override
   String tapForNext(String label) {
@@ -474,9 +423,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notEnoughMoves => 'Недостаточно ходов';
-
-  @override
-  String get gameAccuracy => 'Точность игры';
 
   @override
   String get accuracy => 'Точность';
@@ -655,9 +601,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get phaseEndgame => 'Эндшпиль';
 
   @override
-  String get pieceKing => 'Король';
-
-  @override
   String get pieceQueen => 'Ферзь';
 
   @override
@@ -668,9 +611,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pieceKnight => 'Конь';
-
-  @override
-  String get piecePawn => 'Пешка';
 
   @override
   String recentPlayerMaia(String rating) {
@@ -741,25 +681,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recentUpdating => 'Обновление сохранённых партий';
 
   @override
-  String get recentCancelSelection => 'Отменить выбор';
-
-  @override
   String get recentClearSelection => 'Снять выделение';
 
   @override
   String get recentSelectAll => 'Выбрать все партии';
 
   @override
-  String get recentDeleteSelected => 'Удалить выбранные партии';
-
-  @override
   String get recentSelectGames => 'Выбрать партии';
 
   @override
   String get recentDeleteAll => 'Удалить все партии';
-
-  @override
-  String get recentDeleteOne => 'Удалить сохранённую партию';
 
   @override
   String recentSelectedCount(num count) {
@@ -926,9 +857,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get maiaWins => 'Победа Maia.';
 
   @override
-  String get gameEnded => 'Партия завершена.';
-
-  @override
   String get consideringDraw => 'Maia обдумывает предложение ничьей…';
 
   @override
@@ -950,9 +878,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get chessnutUnavailable => 'Chessnut недоступен';
 
   @override
-  String get chessnutDisconnected => 'Chessnut отключён';
-
-  @override
   String get reconnect => 'Подключить заново';
 
   @override
@@ -963,12 +888,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get checkCheckmateIllegalMoves => 'Шах, мат и невозможные ходы';
-
-  @override
-  String get offerDrawQuestion => 'Предложить ничью?';
-
-  @override
-  String get resignGameQuestion => 'Сдаться?';
 
   @override
   String get resignEndsImmediately => 'Это немедленно завершит партию.';
@@ -982,10 +901,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get samplingTitle => 'Температура и Top-P';
-
-  @override
-  String get samplingDefaultsQuestion =>
-      'Выберите, насколько разнообразной будет игра';
 
   @override
   String get samplingResearch => 'Полные данные для исследования (JSONL)';
@@ -1151,18 +1066,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get boardConnecting => 'Подключение к доске…';
 
   @override
-  String get boardDisconnected => 'Доска отключена';
-
-  @override
   String get boardConnectionError =>
       'Не удалось подключиться. Проверьте Bluetooth и доску и повторите попытку.';
 
   @override
   String get boardStartingPosition =>
       'Расставьте фигуры на доске в стандартной начальной позиции.';
-
-  @override
-  String get boardReady => 'Доска готова';
 
   @override
   String get boardGameRestriction =>
@@ -1574,7 +1483,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get editorEraseTool => 'Удалять фигуры';
 
   @override
-  String get editorEmptySquare => 'Пустое поле';
+  String get editorEmptySquare => 'Пусто';
 
   @override
   String get editorPositionSettings => 'Настройки позиции';
@@ -1744,9 +1653,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get recentImportGames => 'Импорт PGN';
-
-  @override
   String get pgnFirstGameOnly =>
       'Открыта только первая партия. Чтобы импортировать все партии, выберите Недавние игры → Импорт PGN.';
 
@@ -1756,4 +1662,16 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get analysisSaveFailed =>
       'Не удалось сохранить анализ. Партия не изменена.';
+
+  @override
+  String get importPgn => 'Импорт PGN';
+
+  @override
+  String get menu => 'Меню';
+
+  @override
+  String get copied => 'FEN скопирован';
+
+  @override
+  String get gameOver => 'Партия окончена';
 }

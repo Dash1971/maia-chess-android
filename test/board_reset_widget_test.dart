@@ -424,7 +424,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(find.widgetWithText(FilledButton, 'Start new game'));
+    await tester.tap(find.widgetWithText(FilledButton, 'New game'));
     await flush(tester);
     await tester.pumpAndSettle();
     final recent = (await tester.runAsync(
@@ -649,11 +649,8 @@ void main() {
       await flush(tester);
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
-      expect(
-        find.widgetWithText(FilledButton, 'Start new game'),
-        findsOneWidget,
-      );
-      await tester.tap(find.widgetWithText(FilledButton, 'Start new game'));
+      expect(find.widgetWithText(FilledButton, 'New game'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'New game'));
       await flush(tester);
       await tester.pumpAndSettle();
       final recent = (await tester.runAsync(

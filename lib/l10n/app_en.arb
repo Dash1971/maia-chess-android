@@ -36,10 +36,6 @@
   "@engineSettings": {
     "description": "Home / game setup: Engine settings"
   },
-  "gameMenu": "Game menu",
-  "@gameMenu": {
-    "description": "Home / game setup: Game menu"
-  },
   "gameReady": "Game ready",
   "@gameReady": {
     "description": "Home / game setup: Game ready"
@@ -92,11 +88,7 @@
   "@custom": {
     "description": "Home / game setup: Custom"
   },
-  "seconds": "seconds",
-  "@seconds": {
-    "description": "Home / game setup: seconds"
-  },
-  "yourSide": "Your side",
+  "yourSide": "Side",
   "@yourSide": {
     "description": "Home / game setup: Your side"
   },
@@ -111,18 +103,6 @@
   "language": "Language",
   "@language": {
     "description": "Settings: Language"
-  },
-  "playMaiaRating": "Play Maia rating",
-  "@playMaiaRating": {
-    "description": "Settings: Play Maia rating"
-  },
-  "minutes": "Minutes",
-  "@minutes": {
-    "description": "Settings: Minutes"
-  },
-  "increment": "Increment",
-  "@increment": {
-    "description": "Time added to a player’s chess clock after each move, in seconds. Not a generic numeric increment."
   },
   "gameSounds": "Game sounds",
   "@gameSounds": {
@@ -192,10 +172,6 @@
   "@maxOpeningVarietyHelp": {
     "description": "Maia-specific sampling guidance for the 2.5 default proposal. Preserve probability mass versus individual move probability, the five-full-move boundary and conditional direct-match strength claims. Not a Lichess equivalent. Explanation selector changes prose only."
   },
-  "maiaAnalysisRating": "Maia analysis rating",
-  "@maiaAnalysisRating": {
-    "description": "Settings: Maia analysis rating"
-  },
   "addSecondMaiaEngine": "Add second Maia engine",
   "@addSecondMaiaEngine": {
     "description": "Settings: Add second Maia engine"
@@ -203,10 +179,6 @@
   "compareAnotherMaiaRatingInAnalysisAndReview": "Compare another Maia rating in analysis and review",
   "@compareAnotherMaiaRatingInAnalysisAndReview": {
     "description": "Settings: Compare another Maia rating in analysis and review"
-  },
-  "secondMaiaAnalysisRating": "Second Maia analysis rating",
-  "@secondMaiaAnalysisRating": {
-    "description": "Settings: Second Maia analysis rating"
   },
   "gameAnalysisQuality": "Game analysis quality",
   "@gameAnalysisQuality": {
@@ -228,17 +200,9 @@
   "@copyDiagnostics": {
     "description": "Settings: Copy diagnostics"
   },
-  "diagnosticsCopied": "Diagnostics copied",
-  "@diagnosticsCopied": {
-    "description": "Settings: Diagnostics copied"
-  },
   "newGame": "New game",
   "@newGame": {
     "description": "Live game: New game"
-  },
-  "resetGame": "Reset game",
-  "@resetGame": {
-    "description": "Live game: Reset game"
   },
   "shareAndExport": "Share and export",
   "@shareAndExport": {
@@ -320,10 +284,6 @@
   "@thisGameWillBePermanentlyErased": {
     "description": "Live game: This game will be permanently erased."
   },
-  "startNewGame": "Start new game",
-  "@startNewGame": {
-    "description": "Live game: Start new game"
-  },
   "reset": "Reset",
   "@reset": {
     "description": "Live game: Reset"
@@ -352,10 +312,6 @@
   "@theGameIsADraw": {
     "description": "Live game: The game is a draw"
   },
-  "theGameHasEnded": "The game has ended",
-  "@theGameHasEnded": {
-    "description": "Live game: The game has ended"
-  },
   "rematch": "Rematch",
   "@rematch": {
     "description": "Live game: Rematch"
@@ -380,21 +336,9 @@
   "@load": {
     "description": "Analysis Board / Review: Load"
   },
-  "editBoard": "Edit Board",
-  "@editBoard": {
-    "description": "Analysis Board / Review: Edit Board"
-  },
   "done": "Done",
   "@done": {
     "description": "Analysis Board / Review: Done"
-  },
-  "whitePieces": "White pieces",
-  "@whitePieces": {
-    "description": "Analysis Board / Review: White pieces"
-  },
-  "blackPieces": "Black pieces",
-  "@blackPieces": {
-    "description": "Analysis Board / Review: Black pieces"
   },
   "whiteToMove": "White to move",
   "@whiteToMove": {
@@ -436,13 +380,9 @@
   "@clearBoard": {
     "description": "Analysis Board / Review: Clear board"
   },
-  "loadFen": "Load FEN",
+  "loadFen": "Load a position from FEN",
   "@loadFen": {
     "description": "Analysis Board / Review: Load FEN"
-  },
-  "loadPgn": "Load PGN",
-  "@loadPgn": {
-    "description": "Analysis Board / Review: Load PGN"
   },
   "openPgnFile": "Open PGN file",
   "@openPgnFile": {
@@ -459,10 +399,6 @@
   "endPosition": "end position",
   "@endPosition": {
     "description": "Analysis Board / Review: end position"
-  },
-  "analysisMenu": "Analysis menu",
-  "@analysisMenu": {
-    "description": "Analysis Board / Review: Analysis menu"
   },
   "turnEngineOff": "Turn engine off",
   "@turnEngineOff": {
@@ -536,7 +472,7 @@
   "@graphReadyClassifying": {
     "description": "Analysis and review UI: Graph ready · classifying moves…"
   },
-  "stopAnalysis": "Stop analysis",
+  "stopAnalysis": "Stop",
   "@stopAnalysis": {
     "description": "Analysis and review UI: Stop analysis"
   },
@@ -556,10 +492,6 @@
   "@pgnCopied": {
     "description": "Play screen: PGN copied"
   },
-  "fenCopied": "FEN copied",
-  "@fenCopied": {
-    "description": "Play screen: FEN copied"
-  },
   "rawProbabilitiesExplanation": "Raw model probabilities normalized across every legal move. Temperature and Top-P are not applied.",
   "@rawProbabilitiesExplanation": {
     "description": "Analysis and review UI: Raw model probabilities normalized across every legal move. Temperature and Top-P are not applied."
@@ -572,7 +504,7 @@
   "@pasteFen": {
     "description": "Analysis and review UI: Paste a complete six-field FEN"
   },
-  "pastePgn": "Paste a PGN game",
+  "pastePgn": "Paste the PGN text here",
   "@pastePgn": {
     "description": "Analysis and review UI: Paste a PGN game"
   },
@@ -584,7 +516,7 @@
   "@pgnLoadFailed": {
     "description": "Analysis and review UI: Could not load the PGN game. Check the file or pasted text."
   },
-  "goToNext": "Go to next",
+  "goToNext": "Next",
   "@goToNext": {
     "description": "Analysis and review UI: Go to next"
   },
@@ -600,10 +532,6 @@
   "notEnoughMoves": "Not enough moves",
   "@notEnoughMoves": {
     "description": "Analysis and review UI: Not enough moves"
-  },
-  "gameAccuracy": "Game accuracy",
-  "@gameAccuracy": {
-    "description": "Analysis and review UI: Game accuracy"
   },
   "accuracy": "Accuracy",
   "@accuracy": {
@@ -834,10 +762,6 @@
   "@phaseEndgame": {
     "description": "Chess review UI: Endgame"
   },
-  "pieceKing": "King",
-  "@pieceKing": {
-    "description": "Chess review UI: King"
-  },
   "pieceQueen": "Queen",
   "@pieceQueen": {
     "description": "Chess review UI: Queen"
@@ -853,10 +777,6 @@
   "pieceKnight": "Knight",
   "@pieceKnight": {
     "description": "Chess review UI: Knight"
-  },
-  "piecePawn": "Pawn",
-  "@piecePawn": {
-    "description": "Chess review UI: Pawn"
   },
   "recentPlayerMaia": "Player — Maia {rating}",
   "@recentPlayerMaia": {
@@ -882,7 +802,7 @@
   "@recentIncomplete": {
     "description": "Recent Games display only; preserve canonical game/PGN data."
   },
-  "recentCompleted": "Completed",
+  "recentCompleted": "Finished",
   "@recentCompleted": {
     "description": "Recent Games display only; preserve canonical game/PGN data."
   },
@@ -924,10 +844,6 @@
   "@recentUpdating": {
     "description": "Recent Games display only; preserve canonical game/PGN data."
   },
-  "recentCancelSelection": "Cancel selection",
-  "@recentCancelSelection": {
-    "description": "Recent Games display only; preserve canonical game/PGN data."
-  },
   "recentClearSelection": "Clear selection",
   "@recentClearSelection": {
     "description": "Recent Games display only; preserve canonical game/PGN data."
@@ -936,20 +852,12 @@
   "@recentSelectAll": {
     "description": "Recent Games display only; preserve canonical game/PGN data."
   },
-  "recentDeleteSelected": "Delete selected games",
-  "@recentDeleteSelected": {
-    "description": "Recent Games display only; preserve canonical game/PGN data."
-  },
   "recentSelectGames": "Select games",
   "@recentSelectGames": {
     "description": "Recent Games display only; preserve canonical game/PGN data."
   },
   "recentDeleteAll": "Delete all games",
   "@recentDeleteAll": {
-    "description": "Recent Games display only; preserve canonical game/PGN data."
-  },
-  "recentDeleteOne": "Delete saved game",
-  "@recentDeleteOne": {
     "description": "Recent Games display only; preserve canonical game/PGN data."
   },
   "recentSelectedCount": "{count} selected",
@@ -1155,10 +1063,6 @@
   "@maiaWins": {
     "description": "Play screen: Maia wins."
   },
-  "gameEnded": "Game ended.",
-  "@gameEnded": {
-    "description": "Play screen: Game ended."
-  },
   "consideringDraw": "Maia is considering the draw offer…",
   "@consideringDraw": {
     "description": "Play screen: Maia is considering the draw offer…"
@@ -1187,10 +1091,6 @@
   "@chessnutUnavailable": {
     "description": "Play screen: Chessnut unavailable"
   },
-  "chessnutDisconnected": "Chessnut disconnected",
-  "@chessnutDisconnected": {
-    "description": "Play screen: Chessnut disconnected"
-  },
   "reconnect": "Reconnect",
   "@reconnect": {
     "description": "Play screen: Reconnect"
@@ -1207,14 +1107,6 @@
   "@checkCheckmateIllegalMoves": {
     "description": "Play screen: Check, checkmate, and illegal moves"
   },
-  "offerDrawQuestion": "Offer draw?",
-  "@offerDrawQuestion": {
-    "description": "Play screen: Offer draw?"
-  },
-  "resignGameQuestion": "Resign game?",
-  "@resignGameQuestion": {
-    "description": "Play screen: Resign game?"
-  },
   "resignEndsImmediately": "This will end the game immediately.",
   "@resignEndsImmediately": {
     "description": "Play screen: This will end the game immediately."
@@ -1230,10 +1122,6 @@
   "samplingTitle": "Temperature and Top-P",
   "@samplingTitle": {
     "description": "Play screen: Temperature and Top-P"
-  },
-  "samplingDefaultsQuestion": "Choose how much variety you want",
-  "@samplingDefaultsQuestion": {
-    "description": "Maia-specific sampling help: Choose how much variety you want"
   },
   "samplingResearch": "Full research data (JSONL)",
   "samplingResearchLink": "Visual guide and research",
@@ -1259,9 +1147,9 @@
   "@enCroissantProjectSource": {
     "description": "Play screen: En Croissant project and source code"
   },
-  "licence": "Licence",
+  "licence": "View licenses",
   "@licence": {
-    "description": "Play screen: Licence"
+    "description": "Open the app and dependency licenses page."
   },
   "mobileMaiaSource": "Mobile Maia source code",
   "@mobileMaiaSource": {
@@ -1477,10 +1365,6 @@
   "@boardConnecting": {
     "description": "Electronic board support: Bluetooth board connection in progress."
   },
-  "boardDisconnected": "Board disconnected",
-  "@boardDisconnected": {
-    "description": "Electronic board support: Board connection lost status."
-  },
   "boardConnectionError": "Could not connect. Check Bluetooth and the board, then retry.",
   "@boardConnectionError": {
     "description": "Electronic board support: Connection failure recovery instruction; Bluetooth is a product/protocol name."
@@ -1488,10 +1372,6 @@
   "boardStartingPosition": "Set up the standard starting position on your board.",
   "@boardStartingPosition": {
     "description": "Electronic board support: Physical standard initial-position setup instruction."
-  },
-  "boardReady": "Board ready",
-  "@boardReady": {
-    "description": "Electronic board support: Physical board synchronization complete status."
   },
   "boardGameRestriction": "Electronic-board games use unlimited time.",
   "@boardGameRestriction": {
@@ -2002,7 +1882,7 @@
   "@editorEraseTool": {
     "description": "Standard-chess board editor: Erase pieces. Tool labels must distinguish moving existing pieces, repeated placement and erasure. FEN counters are preserved; camera recognition is unavailable."
   },
-  "editorEmptySquare": "Empty square",
+  "editorEmptySquare": "Empty",
   "@editorEmptySquare": {
     "description": "Standard-chess board editor: Empty square. Tool labels must distinguish moving existing pieces, repeated placement and erasure. FEN counters are preserved; camera recognition is unavailable."
   },
@@ -2147,7 +2027,14 @@
   },
   "recentExportTooLarge": "Selected games exceed the 5 MB export limit. Select fewer games and try again.",
   "pgnCollectionImported": "{count, plural, one{{count} game added to Recent games.} other{{count} games added to Recent games.}}",
-  "@pgnCollectionImported": {"description": "A whole PGN collection was validated and added to Recent games without replacing the current game. Reuse the existing localized Recent games screen name.", "placeholders": {"count": {"type": "int"}}},
+  "@pgnCollectionImported": {
+    "description": "A whole PGN collection was validated and added to Recent games without replacing the current game. Reuse the existing localized Recent games screen name.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "recentExportGameTooLarge": "A selected game exceeds the 5 MB limit per game.",
   "@recentExportGameTooLarge": {
     "description": "One selected PGN exceeds the 5 MiB individual-game parser limit, shown as 5 MB (or localized equivalent). This is distinct from the 5 MiB combined export limit. Nothing is saved/shared and saved games are unchanged."
@@ -2188,11 +2075,7 @@
       }
     }
   },
-  "recentImportGames": "Import PGN",
   "pgnFirstGameOnly": "Only the first game was opened. To import all games, use Recent games → Import PGN.",
-  "@recentImportGames": {
-    "description": "Recent games menu: import every game from a PGN file. Uses pinned Lichess importPgn wording."
-  },
   "@pgnFirstGameOnly": {
     "description": "Analysis Board opened only the first game of a multi-game PGN. Direct the user to the localized Recent games screen and Import PGN menu entry to import the whole collection."
   },
@@ -2203,5 +2086,21 @@
   },
   "@analysisSaveFailed": {
     "description": "Completed computer analysis could not be saved into the PGN; the existing saved game is preserved."
+  },
+  "importPgn": "Import PGN",
+  "@importPgn": {
+    "description": "Import PGN from text or a file. Analysis explores the chosen game; Recent explicitly imports saved games. These destinations remain distinct."
+  },
+  "menu": "Menu",
+  "@menu": {
+    "description": "Tooltip for the current game, analysis, or board-editor menu. Does not change menu contents."
+  },
+  "copied": "Copied.",
+  "@copied": {
+    "description": "Confirmation after successful clipboard copy; the action immediately identifies FEN or diagnostics."
+  },
+  "gameOver": "Game Over",
+  "@gameOver": {
+    "description": "Terminal game-ended status; winner-specific results keep their separate messages."
   }
 }

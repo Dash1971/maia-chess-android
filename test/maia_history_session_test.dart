@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'fixtures/immediate_maia_preferences.dart';
 
 void main() {
@@ -204,7 +205,7 @@ void main() {
       expect((await ActiveSessionStore.load())!['historyPrefix'], [start]);
       await tester.tap(find.byKey(const ValueKey('analysis-actions-menu')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Load FEN'));
+      await tester.tap(find.text('Load a position from FEN'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), start);
       await tester.tap(find.text('Load').last);
@@ -279,9 +280,7 @@ void main() {
     testWidgets('history preference defaults safely for $malformed', (
       tester,
     ) async {
-      setImmediateMaiaPreferences({
-        'maiaUseMoveHistoryV1': ?malformed,
-      });
+      setImmediateMaiaPreferences({'maiaUseMoveHistoryV1': ?malformed});
       await tester.pumpWidget(const MaterialApp(home: GamePage()));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('home-settings-button')));

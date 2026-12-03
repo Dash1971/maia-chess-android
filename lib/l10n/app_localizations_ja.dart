@@ -37,9 +37,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get engineSettings => 'エンジンの設定';
 
   @override
-  String get gameMenu => '対局メニュー';
-
-  @override
   String get gameReady => '対局の準備完了';
 
   @override
@@ -79,9 +76,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get custom => '自由設定';
 
   @override
-  String get seconds => '秒';
-
-  @override
   String get yourSide => '駒の色';
 
   @override
@@ -92,15 +86,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get language => '言語';
-
-  @override
-  String get playMaiaRating => '対局用Maiaのレーティング';
-
-  @override
-  String get minutes => '分';
-
-  @override
-  String get increment => '追加時間';
 
   @override
   String get gameSounds => '対局の効果音';
@@ -158,17 +143,11 @@ class AppLocalizationsJa extends AppLocalizations {
       '初期設定ではオンです。双方の最初の5手には温度とTop-P 1.0 / 1.0を使い、6手目から設定した値を使います。序盤の幅広い選択肢を保ちつつ、その後は確率の低い手を絞れます。再開や途中局面からの対局でも、その局面の手数に従います。\n\n1.0 / 1.0では最初から最後まで幅広い候補を使うため、このスイッチは不要となり、オフの状態で選択できなくなります。';
 
   @override
-  String get maiaAnalysisRating => '解析用Maiaのレーティング';
-
-  @override
   String get addSecondMaiaEngine => '2つ目のMaiaエンジンを追加';
 
   @override
   String get compareAnotherMaiaRatingInAnalysisAndReview =>
       '解析や棋譜レビューで、異なるレーティングのMaiaを比較します';
-
-  @override
-  String get secondMaiaAnalysisRating => '2つ目のMaiaのレーティング';
 
   @override
   String get gameAnalysisQuality => '対局解析の品質';
@@ -187,13 +166,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get copyDiagnostics => '診断情報をコピー';
 
   @override
-  String get diagnosticsCopied => '診断情報をコピーしました';
-
-  @override
   String get newGame => '新しい対局';
-
-  @override
-  String get resetGame => '対局をリセット';
 
   @override
   String get shareAndExport => '共有とエクスポート';
@@ -256,9 +229,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get thisGameWillBePermanentlyErased => 'この対局は完全に削除されます。';
 
   @override
-  String get startNewGame => '新しい対局を開始';
-
-  @override
   String get reset => 'リセット';
 
   @override
@@ -280,9 +250,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get theGameIsADraw => 'ドロー（引き分け）です。';
 
   @override
-  String get theGameHasEnded => '対局終了';
-
-  @override
   String get rematch => '再対局';
 
   @override
@@ -301,16 +268,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get load => '読み込む';
 
   @override
-  String get editBoard => '盤面を編集';
-
-  @override
   String get done => '完了';
-
-  @override
-  String get whitePieces => '白の駒';
-
-  @override
-  String get blackPieces => '黒の駒';
 
   @override
   String get whiteToMove => '白の手番';
@@ -343,10 +301,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get clearBoard => '盤面をクリアする';
 
   @override
-  String get loadFen => 'FENを読み込む';
-
-  @override
-  String get loadPgn => 'PGNを読み込む';
+  String get loadFen => '局面を FEN で読み込み';
 
   @override
   String get openPgnFile => 'PGNファイルを開く';
@@ -359,9 +314,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get endPosition => '最後の局面';
-
-  @override
-  String get analysisMenu => '解析メニュー';
 
   @override
   String get turnEngineOff => 'エンジンをオフ';
@@ -433,9 +385,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pgnCopied => 'PGNをコピーしました。';
 
   @override
-  String get fenCopied => 'FENをコピーしました';
-
-  @override
   String get rawProbabilitiesExplanation =>
       '全合法手で正規化したモデルの生の確率です。温度とTop-Pは適用されません。';
 
@@ -446,7 +395,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pasteFen => '6項目すべてを含むFENを貼り付け';
 
   @override
-  String get pastePgn => 'PGNの棋譜を貼り付け';
+  String get pastePgn => 'ここにPGN形式の棋譜をペースト';
 
   @override
   String get invalidPosition => '無効な局面です。盤面とFENを確認してください。';
@@ -455,7 +404,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pgnLoadFailed => 'PGNを読み込めませんでした。ファイルや貼り付けた棋譜を確認してください。';
 
   @override
-  String get goToNext => '次へ移動';
+  String get goToNext => '次';
 
   @override
   String tapForNext(String label) {
@@ -464,9 +413,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get notEnoughMoves => '指し手が不足しています';
-
-  @override
-  String get gameAccuracy => '対局の正確度';
 
   @override
   String get accuracy => '正確度';
@@ -597,9 +543,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get phaseEndgame => '終盤';
 
   @override
-  String get pieceKing => 'キング';
-
-  @override
   String get pieceQueen => 'クイーン';
 
   @override
@@ -610,9 +553,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pieceKnight => 'ナイト';
-
-  @override
-  String get piecePawn => 'ポーン';
 
   @override
   String recentPlayerMaia(String rating) {
@@ -661,25 +601,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recentUpdating => '保存した対局を更新中';
 
   @override
-  String get recentCancelSelection => '選択をキャンセル';
-
-  @override
   String get recentClearSelection => '選択を解除';
 
   @override
   String get recentSelectAll => 'すべての対局を選択';
 
   @override
-  String get recentDeleteSelected => '選択した対局を削除';
-
-  @override
   String get recentSelectGames => '対局を選択';
 
   @override
   String get recentDeleteAll => 'すべての対局を削除';
-
-  @override
-  String get recentDeleteOne => '保存した対局を削除';
 
   @override
   String recentSelectedCount(num count) {
@@ -826,9 +757,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get maiaWins => 'Maiaの勝ちです。';
 
   @override
-  String get gameEnded => '対局が終了しました。';
-
-  @override
   String get consideringDraw => 'Maiaが引き分けの提案を検討中…';
 
   @override
@@ -850,9 +778,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chessnutUnavailable => 'Chessnutを利用できません';
 
   @override
-  String get chessnutDisconnected => 'Chessnut未接続';
-
-  @override
   String get reconnect => '再接続';
 
   @override
@@ -865,12 +790,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get checkCheckmateIllegalMoves => 'チェック・チェックメイト・反則手';
 
   @override
-  String get offerDrawQuestion => '引き分けを提案しますか？';
-
-  @override
-  String get resignGameQuestion => '投了しますか？';
-
-  @override
   String get resignEndsImmediately => '対局は直ちに終了します。';
 
   @override
@@ -881,9 +800,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get samplingTitle => '温度とTop-P';
-
-  @override
-  String get samplingDefaultsQuestion => '指し手の多様さを選ぶ';
 
   @override
   String get samplingResearch => '研究用の全データ（JSONL）';
@@ -904,7 +820,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enCroissantProjectSource => 'En Croissantのプロジェクトとソースコード';
 
   @override
-  String get licence => 'ライセンス';
+  String get licence => 'ライセンスを表示';
 
   @override
   String get mobileMaiaSource => 'Mobile Maiaのソースコード';
@@ -1043,17 +959,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get boardConnecting => 'チェス盤に接続中…';
 
   @override
-  String get boardDisconnected => 'チェス盤との接続が切れました';
-
-  @override
   String get boardConnectionError =>
       '接続できませんでした。Bluetoothとチェス盤を確認して、もう一度お試しください。';
 
   @override
   String get boardStartingPosition => 'チェス盤に標準の初期配置を並べてください。';
-
-  @override
-  String get boardReady => 'チェス盤の準備ができました';
 
   @override
   String get boardGameRestriction => '電子チェス盤での対局は持ち時間無制限です。';
@@ -1440,7 +1350,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get editorEraseTool => '駒を削除';
 
   @override
-  String get editorEmptySquare => '空きマス';
+  String get editorEmptySquare => '空白';
 
   @override
   String get editorPositionSettings => '局面の設定';
@@ -1581,9 +1491,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get recentImportGames => 'PGN をインポート';
-
-  @override
   String get pgnFirstGameOnly =>
       '最初の対局のみを開きました。すべての対局をインポートするには、最近の対局 → PGN をインポートを選んでください。';
 
@@ -1592,4 +1499,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get analysisSaveFailed => '解析を保存できませんでした。対局は変更されていません。';
+
+  @override
+  String get importPgn => 'PGN をインポート';
+
+  @override
+  String get menu => 'メニュー';
+
+  @override
+  String get copied => 'コピーしました。';
+
+  @override
+  String get gameOver => '終局';
 }

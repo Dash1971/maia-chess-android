@@ -157,7 +157,7 @@ enum _PlayMessage {
     _PlayMessage.drawByAgreement => l10n(context).drawByAgreement,
     _PlayMessage.youWin => l10n(context).youWin,
     _PlayMessage.maiaWins => l10n(context).maiaWins,
-    _PlayMessage.gameEnded => l10n(context).gameEnded,
+    _PlayMessage.gameEnded => l10n(context).gameOver,
     _PlayMessage.consideringDraw => l10n(context).consideringDraw,
     _PlayMessage.maiaDeclinedDraw => l10n(context).maiaDeclinedDraw,
     _PlayMessage.couldNotEvaluateDraw => l10n(context).couldNotEvaluateDraw,

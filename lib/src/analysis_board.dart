@@ -760,7 +760,7 @@ class _AnalysisBoardPageState extends State<AnalysisBoardPage> {
 
   Future<void> _loadPgn() async {
     final value = await _textDialog(
-      l10n(context).loadPgn,
+      l10n(context).importPgn,
       l10n(context).pastePgn,
     );
     if (!mounted || value == null || value.trim().isEmpty) return;
