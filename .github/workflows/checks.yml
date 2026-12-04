@@ -73,6 +73,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            android/**/*.gradle*
+            android/gradle/wrapper/gradle-wrapper.properties
+            pubspec.lock
       - name: Install pinned Flutter
         run: |
           git clone --depth 1 --branch 3.47.8 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
@@ -83,7 +88,7 @@ jobs:
         run: |
           flutter build apk --release --config-only --no-pub
           cd android
-          ./gradlew -I ../tool/dependency_audit.init.gradle :app:writeReleaseDependencyAudit --console=plain
+          python3 ../tool/run_ci_gradle.py --output ../release-checks/dependency-attempts -- ./gradlew -I ../tool/dependency_audit.init.gradle :app:writeReleaseDependencyAudit --console=plain
       - name: Audit locked dependencies against OSV
         run: |
           python3 -m venv "$RUNNER_TEMP/dependency-audit"
@@ -122,6 +127,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            android/**/*.gradle*
+            android/gradle/wrapper/gradle-wrapper.properties
+            pubspec.lock
       - name: Install pinned Flutter
         run: |
           git clone --depth 1 --branch 3.47.8 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
@@ -133,7 +143,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p release-checks
-          tool/build_android_release.sh 2>&1 | tee release-checks/build.log
+          python3 tool/run_ci_gradle.py --output release-checks/build-attempts -- tool/build_android_release.sh 2>&1 | tee release-checks/build.log
       - name: Verify release packaging
         run: |
           python3 tool/verify_release_apk.py build/app/outputs/flutter-apk/app-release.apk \
