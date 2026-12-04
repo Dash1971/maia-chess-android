@@ -68,3 +68,7 @@ procedure and separate identity. For the 2.6 board policy, Chessnut and Grand
 Kingdom are supported while Pegasus is withdrawn; this does not retroactively
 change older published APKs. Automatic diagnostics remain Dev-only. Preserve
 channel identities and fail-closed packaging checks when synchronizing tooling.
+
+## CI dependency rate limits
+
+Gradle-resolving CI jobs restore the existing pinned setup-java action’s Gradle cache, keyed by Android build scripts/wrapper and the Pub lockfile. Cache reuse does not change dependency versions, source guards or independent reproduction. The shared `tool/run_ci_gradle.py` retries only a failed Gradle dependency-resolution section containing HTTP429, at most three identical commands with30/60-second delays. Successful commands and compile/source/security failures are not retried. Per-attempt logs and exit status remain release/audit evidence. No mirror, lock refresh, signing change or app promotion is added. The cold-cache first run still depends on upstream availability.
