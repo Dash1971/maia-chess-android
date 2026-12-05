@@ -209,8 +209,6 @@ Then run the qualification gate with that environment:
 ```sh
 cp tool/release-evidence.example.json /path/to/evidence/evidence.json
 # Fill in the manifest using actual files and the inspected upstream state.
-# Include chess_upstream_review: the retained CI review JSON; qualification
-# requires exact source, age <=24 hours and reasons for behind packages.
 /absolute/task/bulk/release-test-venv/bin/python tool/qualify_release.py \
   --evidence /path/to/evidence/evidence.json \
   --sdk-root /path/to/android-sdk --output /path/to/evidence/qualification.json

@@ -20,7 +20,6 @@ from urllib.request import urlopen
 from check_release_source import VERSION_PATTERN, check_release_source
 from release_common import file_digest, require, run, sdk_arguments
 from verify_release_apk import verify
-from review_chess_upstream import source_snapshot, validate_receipt
 
 REPOSITORY = 'Dash1971/maia-chess-android'
 PACKAGE = 'com.dash1971.maia_chess'
@@ -104,11 +103,6 @@ def check_review(review, sha, now=None):
         require(isinstance(review[key], str) and review[key].strip(), f'Missing review {key}.')
 
 
-def check_chess_review(path, sha):
-    """Fresh publication decision bound to immutable source, without re-resolving it."""
-    return validate_receipt(json.loads(path.read_bytes()), source_snapshot(ROOT, commit=sha), publication=True)
-
-
 def check_signer(signature):
     found = re.findall(r'^Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]{64})$',
                        signature, re.MULTILINE)
@@ -156,9 +150,7 @@ def qualify(args):
         return value
 
     paths = {key: path(key) for key in ('ci_unsigned_apk', 'fdroid_unsigned_apk',
-                                      'signed_apk', 'fdroid_recipe', 'fdroid_log', 'fdroid_exit_code',
-                                      'chess_upstream_review')}
-    chess_review = check_chess_review(paths['chess_upstream_review'], sha)
+                                      'signed_apk', 'fdroid_recipe', 'fdroid_log', 'fdroid_exit_code')}
     file_hashes = {key: file_digest(value) for key, value in paths.items()}
     hashes = {key: file_hashes[key] for key in
               ('ci_unsigned_apk', 'fdroid_unsigned_apk', 'signed_apk')}
@@ -243,10 +235,9 @@ def qualify(args):
             'fdroidserver_commit': evidence['fdroidserver_commit'], 'apk_hashes': hashes,
             'evidence_sha256': manifest_hash, 'evidence_file_hashes': file_hashes,
             'verification_tool_hashes': {name: file_digest(Path(__file__).parent / name) for name in
-                                        ('qualify_release.py', 'review_chess_upstream.py', 'check_release_source.py',
+                                        ('qualify_release.py', 'check_release_source.py',
                                          'verify_release_apk.py', 'release_common.py', 'verify_model.py',
                                          'requirements-release.txt')},
-            'chess_upstream_review': chess_review,
             'operator_review': evidence['review'], 'apk_verification': apk,
             'signature_reconstruction': 'byte-identical',
             'scope': 'Prepublication qualification only. No tag, upload, or store publication performed.'}

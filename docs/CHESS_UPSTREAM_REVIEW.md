@@ -46,10 +46,7 @@ deferrals:
   --validate-publication /absolute/evidence/chess-upstream-review.json
 ```
 
-Stable's `qualify_release.py` requires this receipt as `chess_upstream_review`
-and validates immutable candidate Git inputs. A stale review requires new
-operator evidence, not a changed APK. Receipts are source-bound evidence, not
-cryptographic attestations of human approval or a complete security audit.
+Stable 2.7 retains the automatic review already shipped in Preview, alongside its existing manual dependency/security review. It does not add a separate `chess_upstream_review` input or 24-hour chess-receipt gate to `qualify_release.py`. Any extra Stable gate is deferred. Preview keeps its existing publication validation above. Receipts are source-bound evidence, not cryptographic attestations of human approval or a complete security audit.
 
 ## Independent or historical reproduction
 
