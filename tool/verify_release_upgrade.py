@@ -201,7 +201,8 @@ def check_notes(before, old_notes, notes):
             minutes, rest = divmod(rest, 60000)
             seconds, fraction = divmod(rest, 1000)
             path = (*path, move.uci())
-            expected[path] = f'[%clk {hours}:{minutes:02}:{seconds:02}.{fraction:03}]'
+            expected[path] = canonical_clock_comment(
+                f'[%clk {hours}:{minutes:02}:{seconds:02}.{fraction:03}]')
             board.push(move)
     added = 0
     for path, entry in notes.items():
@@ -456,6 +457,8 @@ def verify(args, report):
             unrelated = args.output / 'unopened.json'
             unopened = json.loads(raw[targets[1]])
             unopened['id'] = 'release-upgrade-unopened'
+            # Give the untouched game a distinct observed Recent-row title.
+            unopened['data']['elo'] = 800
             write_report(unrelated, unopened)
             command('push', unrelated, sessions + '/' + untouched)
             shell('chown', uid + ':' + uid, sessions + '/' + untouched)
