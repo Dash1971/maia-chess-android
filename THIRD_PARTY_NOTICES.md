@@ -452,7 +452,7 @@ section 13. The existing bundled GPL license text is available in license inform
 
 <a id="open-board-scanner-preview-27-draft"></a>
 
-## Open Board Scanner (Preview 2.7)
+## Open Board Scanner (Stable 2.7)
 
 - Source: [Open Board Scanner](https://github.com/Dash1971/open-board-scanner/tree/5c2b9bea9788ba8b8daeb48d22b98c665c34f4ef), revision `5c2b9bea9788ba8b8daeb48d22b98c665c34f4ef`.
 - Android `BoardScanCore.kt` adapts `boardscan/pipeline.py` and `boardscan/geometry.py`.
@@ -465,7 +465,7 @@ The Dev flavor uses [Maia3-5M](https://huggingface.co/UofTCSSLab/Maia3-5M); offi
 
 <a id="open-brilly-finder--preview-27-draft"></a>
 
-## Open Brilly Finder — Preview 2.7
+## Open Brilly Finder — Stable 2.7
 
 - Project: <https://github.com/Dash1971/open-brilly-finder>
 - Pinned revision: `59cab58a8b63387d9775252f03a6875fe451f697`

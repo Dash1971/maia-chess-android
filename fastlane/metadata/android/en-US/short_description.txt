@@ -1,1 +1,1 @@
-Offline Maia chess with saved analysis, PGN transfer and electronic-board play
+Offline Maia-3 79M model chess with electronic-board play

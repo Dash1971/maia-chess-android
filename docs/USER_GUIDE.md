@@ -1,6 +1,6 @@
 # Mobile Maia user guide
 
-This guide describes the **Stable 2.7 promotion candidate**. Published Stable remains 2.6.0; use the [published release page](https://github.com/Dash1971/maia-chess-android/releases/latest) for downloads. See [2.7 changes](release-notes/v2.7.0.md) and [readiness](stable-2.7-preparation.md).
+This guide describes **Stable 2.7**. See the [2.7 release notes](release-notes/v2.7.0.md). Downloads are listed on the [published release page](https://github.com/Dash1971/maia-chess-android/releases/latest).
 
 Current UI images are host renders of the promoted widgets with synthetic data, not Android APK qualification. [Capture provenance](screenshots/20261205_stable_2_7_provenance.md) identifies their source and limits. Older game examples are explicitly dated.
 
@@ -442,7 +442,7 @@ board when it is flipped.
 
 ## Move classifications
 
-Review classifies moves as **Brilliant**, **Good**, **Interesting**, **Dubious**, **Mistake** and **Blunder**. The 2.7 candidate uses pinned Open Brilly Finder **Mute Exchange** evidence for Brilliant; the remaining quality and accuracy meanings are unchanged. Saved awards change only on explicit reanalysis. See [classification behavior and limits](OPEN_BRILLY_FINDER_27.md).
+Review classifies moves as **Brilliant**, **Good**, **Interesting**, **Dubious**, **Mistake** and **Blunder**. Mobile Maia 2.7 uses pinned Open Brilly Finder **Mute Exchange** evidence for Brilliant; the remaining quality and accuracy meanings are unchanged. Saved awards change only on explicit reanalysis. See [classification behavior and limits](OPEN_BRILLY_FINDER_27.md).
 
 During reanalysis, prior markings remain until replacement classification completes. **Stop** preserves the last completed graph and markings.
 
@@ -458,15 +458,15 @@ tags and the six quality symbols from the exported copy. Stored games retain
 their annotations. Comments, clocks, variations and other positional annotations
 are kept either way. Collection export has no Copy action.
 
-**Recent games** contains completed games and unfinished games explicitly saved
-with Home. Each entry identifies the player side and Maia rating (for
+**Recent games** contains completed games and unfinished games (shown as
+**Incomplete**). Each entry identifies the player side and Maia rating (for
 example, **Player — Maia 1600**) and shows the actual result (**1-0**, **0-1**,
 or **1/2-1/2**) or **Incomplete**, plus the original played date. Opening or
 analyzing a record changes neither its date nor its chronological position.
 Older records without a reliable played date show **Date unknown**.
 Only the result text is colored: green for the player's win, red for a loss,
-amber for a draw and gray for Incomplete. A `1-0` is therefore green if you
-played White and red if you played Black; unknown results stay neutral.
+gray for a draw and gray for Incomplete. A `1-0` is therefore green if you
+played White and red if you played Black; unknown or imported results stay neutral.
 It supports
 multi-select, select all, selected deletion, and delete all. An unfinished
 record becomes the same completed record when play ends.
@@ -500,7 +500,7 @@ The scanner targets printed or onscreen 2D diagrams. It does not promise general
 
 Ordinary Home/Back exits keep their confirmation but leave without waiting for a successful save. A failed write shows an error and keeps the last successful checkpoint; latest unsaved moves may be lost. Startup puts that checkpoint into Recent. Existing saved games, preferences and supported legacy JSON game branches remain readable; standalone Analysis is intentionally not migrated. Unknown-format files are skipped and preserved rather than blocking normal use.
 
-For phone play, claim a reached threefold or 50-move position through the game menu. Eligibility is rechecked on confirmation. Fivefold and 75-move endings are automatic, with checkmate taking precedence. On an electronic board, reached threefold ends the game after physical move confirmation. Existing Maia draw offers remain separate. The clock keeps running in the claim dialog; the optional 100 ms premove penalty retains the [known timing limit](stable-2.7-preparation.md#deferred-bugs-and-enhancements).
+For phone play, claim a reached threefold or 50-move position through the game menu. Eligibility is rechecked on confirmation. Fivefold and 75-move endings are automatic, with checkmate taking precedence. On an electronic board, reached threefold ends the game after physical move confirmation. Existing Maia draw offers remain separate. The clock normally keeps running in the claim dialog. When the optional premove penalty is on, time spent in this dialog is not charged.
 
 <a id="about-privacy-and-licences"></a>
 

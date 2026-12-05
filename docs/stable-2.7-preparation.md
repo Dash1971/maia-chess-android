@@ -8,6 +8,34 @@ Preparation snapshot, **December 5, 2026**. Candidate **2.7.0 / code 85** on
 This is a readiness report, not a qualification receipt. The authoritative
 [Stable release procedure](RELEASING.md) remains the release gate.
 
+## Owner documentation review — December 5, 2026
+
+**Current scope:** the code and review APK preparation are complete. Only the
+owner's documentation review remains in this preparation task. Standard release
+tests and qualification will run as part of the normal, separately authorized
+build and publish cycle. No merge or publication is authorized here.
+
+The review APK from `429c2945fa3244c7b3fc4418d02216e3b3a4da20` passed the
+canonical Linux build, independent F-Droid reproduction/scans and combined gate.
+Both unsigned outputs have SHA-256
+`458a27809aee8757a61e4fe6231418d3ba3de64ef908b70345ac79cc6e4d0354`.
+The signed review APK has SHA-256
+`66dab7b1bcad35aeaa5a731b7f209b84e72f5ff45b918576fd1d0a021af8a816`.
+Three canonical upgrade fixtures and an actual production-signed Stable 2.6 →
+2.7 installation passed on the owned ARM64 emulator, preserving saved games,
+preferences and unopened archives. The [promotion PR](https://github.com/Dash1971/maia-chess-android/pull/122)
+records CI, artifact provenance and cleanup. The original snapshot below retains
+its historical scope; its unperformed-build/upgrade statements describe the
+earlier preparation, not the current review APK. No additional test results are
+claimed by this documentation update.
+
+The owner's edited Pages copy has been reconciled into release notes, README,
+user guide and both store descriptions. Credits now identify copied/adapted
+Lichess Mobile GPL-3.0 source, Open Board Scanner and Open Brilly Finder. Store
+wording is shortened; release-facing candidate wording is removed without
+claiming a public 2.7 download. Public legacy README anchors are preserved. In-app About-credit clarity is
+tracked separately for 2.8 in [Preview #413](https://github.com/Dash1971/maia-chess-android-preview/issues/413).
+
 ## Selected Preview source
 
 - Starting publication: [Preview v2.7.0-beta.9](https://github.com/Dash1971/maia-chess-android-preview/releases/tag/v2.7.0-beta.9), exact APK/app source
