@@ -92,10 +92,13 @@ vulnerability reporting for security issues.
 
 ## Build
 
-Use the pins in [`.fvmrc`](.fvmrc), the locked dependencies and shared toolchains.
-See [Contributing](CONTRIBUTING.md) for setup/debug runs, [reproducible builds](REPRODUCIBLE_BUILDS.md)
-for APK comparison, and [the release procedure](docs/RELEASING.md) for mandatory
-qualification and publication. A source ZIP contains LFS pointers, not weights.
+Follow [Build your own Stable APK](docs/BUILD_YOUR_OWN_APK.md) for step-by-step
+instructions: install the tools, download the source and models, build, sign
+with your own key, and install the APK on your phone.
+
+[Contributing](CONTRIBUTING.md) covers development and debug runs.
+[Reproducible builds](REPRODUCIBLE_BUILDS.md) and the
+[release procedure](docs/RELEASING.md) are separate maintainer references.
 
 ## Re-export Maia-3
 
