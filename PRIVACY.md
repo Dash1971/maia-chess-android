@@ -26,7 +26,7 @@ the actual APK manifest. Bluetooth hardware is optional for phone-only play.
   retention policy. Exports may contain your players, games and move choices.
 - Copy/save diagnostics is an explicit user action. Review files before putting
   them in a public report. Automatic detailed tracing is a Dev-only feature.
-- The [2.7 scanner](docs/BOARD_SCANNER_27.md) reads selected photos and camera images locally. It uses temporary private files and scoped URI grants, then deletes its copies after use. Images are not uploaded or added to diagnostics. Android supplies the camera and image picker; no camera or broad media/storage permission is added. Scanning is included in the Stable 2.7 promotion candidate; published Stable 2.6 does not include it.
+- The [2.7 scanner](docs/BOARD_SCANNER_27.md) reads selected photos and camera images locally. It uses temporary private files and scoped URI grants, then deletes its copies after use. Images are not uploaded or added to diagnostics. Android supplies the camera and image picker; no camera or broad media/storage permission is added. Scanning is included in Stable 2.7. Earlier Stable 2.6 does not include it.
 
 The declared permissions are in
 [`AndroidManifest.xml`](android/app/src/main/AndroidManifest.xml); final APK

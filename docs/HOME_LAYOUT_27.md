@@ -1,19 +1,21 @@
-> **Stable 2.7 promotion, December 5, 2026:** this checkout carries published Preview beta.9 behavior for review. Stable 2.6.0 remains the published app. [Candidate status and qualification](stable-2.7-preparation.md). Preview release/draft statements below retain their source chronology; they are not Stable publication claims.
+> **Stable 2.7.0 released, December 5, 2026:** [download and release notes](https://github.com/Dash1971/maia-chess-android/releases/tag/v2.7.0) · [qualification and distribution](release-notes/v2.7.0-verification.md). The current feature behavior below ships in Stable 2.7. Dated Preview development and verification records retain their original sources, outcomes and limits.
 
-# Home layout — Preview 2.7 follow-up
+<a id="home-layout--preview-27-follow-up"></a>
+
+# Home layout — Mobile Maia 2.7
 
 Implemented in [PR #300](https://github.com/Dash1971/maia-chess-android-preview/pull/300).
 Published in [Preview 2.7.0-beta.5](https://github.com/Dash1971/maia-chess-android-preview/releases/tag/v2.7.0-beta.5) after exact-source qualification and installed production-APK checks. Beta.4 and PR #297 did not include this layout.
 
-- The play card contains side, rating, time control and Start game.
+- The play card contains side, rating, time control and Play.
 - Analysis Board and Recent games are full-width actions outside the play card.
 - Endgame drills and Scan board share a smaller row, stacking for narrow layouts
   or large text. Labels wrap and use existing ten-language translations.
 - Settings and Bluetooth are 56 dp icon buttons with accessible tooltips.
   Connected boards use the accent color and a connected dot.
-- Landscape retains two columns. Short landscape phones keep Start at the
+- Landscape retains two columns. Short landscape phones keep Play at the
   bottom of the play card. Taller layouts, including tablets, top-align the
-  columns and keep the card at content height, with Start just below time control.
+  columns and keep the card at content height, with Play just below time control.
   Right-side shortcuts scroll above the fixed footer.
 - Bluetooth opens a scrollable native bottom sheet. **Connect board** starts the
   existing discovery/connection flow; the separate board-mode switch is removed.
@@ -22,9 +24,9 @@ Published in [Preview 2.7.0-beta.5](https://github.com/Dash1971/maia-chess-andro
   again. **Choose another board** remains available whenever board mode is active,
   including while connecting or after failure, and starts a fresh discovery.
   **Play in app** also restores on-screen play, including during discovery.
-- When board mode prevents Start, a tappable status beneath Start opens the sheet.
+- When board mode prevents Play, a tappable status beneath Play opens the sheet.
   It distinguishes connection status, required physical-position confirmation and
-  an incorrect/missing starting position. Start's existing safety checks remain.
+  an incorrect/missing starting position. Play's existing safety checks remain.
 - The sheet retains board selection, readiness, battery, Chessnut sounds and
   required motor setup confirmation. Live events refresh the sheet. Existing
   connection/protocol handlers and all ten catalogs' current labels are reused.
@@ -32,8 +34,7 @@ Published in [Preview 2.7.0-beta.5](https://github.com/Dash1971/maia-chess-andro
 Drill entry, scanner entry, Recent games, settings and game launch use their
 existing handlers. Gameplay, custom time controls and storage safeguards remain.
 
-Stable 2.6 has no drills/scanner shortcuts to port. This Preview feature reaches
-Stable through separate 2.7 promotion; shared build tooling is unchanged.
+This layout is included in Stable 2.7. Earlier Stable 2.6 has no drills/scanner shortcuts. Shared build tooling is unchanged.
 
 <a id="one-tap-dismissal--draft-follow-up"></a>
 
@@ -43,7 +44,7 @@ Published in Preview beta.6; not included in beta.5.
 When a board is unavailable, a 48 dp close button beside the Home status returns
 straight to on-screen play. It uses the existing **Play in app** label for its
 tooltip/accessibility and the existing board-mode handler. The message disappears,
-Start becomes available when otherwise ready, and the preferred time control is
+Play becomes available when otherwise ready, and the preferred time control is
 restored. Tapping the status still opens board setup. Connected-board setup
 confirmation and starting-position checks remain unchanged; they have no close
 shortcut. Saved games are retained.

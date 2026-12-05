@@ -2,10 +2,12 @@
 
 Start with the [README](../README.md), [user guide](USER_GUIDE.md), [privacy](../PRIVACY.md) and [download verification](VERIFY_DOWNLOAD.md).
 
-## Stable 2.7 promotion
+<a id="stable-27-promotion"></a>
+
+## Stable 2.7
 
 - [Source selection, open-PR overlap, readiness and deferred work](stable-2.7-preparation.md)
-- [Candidate release notes](release-notes/v2.7.0.md) and [published release history](release-notes/README.md)
+- [Release notes](release-notes/v2.7.0.md) and [qualification and distribution](release-notes/v2.7.0-verification.md) and [published release history](release-notes/README.md)
 - [Channel and publication status](BUILD_CHANNELS.md)
 - [Owner decisions and Lichess baseline](LICHESS_DIFFERENCES.md)
 - [Current screenshot provenance](screenshots/20261205_stable_2_7_provenance.md)

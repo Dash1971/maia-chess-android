@@ -64,7 +64,7 @@ that was byte-for-byte identical to the bundled ONNX file.
 
 ## Stable 2.7 classifier and scanner
 
-The promotion candidate adds the pinned Open Brilly Finder Mute Exchange classifier ([source, hash and parity](docs/OPEN_BRILLY_FINDER_27.md)) and two Open Board Scanner ONNX models ([source, hashes and training disclosure](docs/BOARD_SCANNER_27.md#model-and-scope)). They do not replace the Maia 79M engine. The scanner was [accepted for Stable 2.7 on the disclosed basis](docs/decisions/2026-11-30-board-scanner-stable.md); this is not F-Droid adjudication or artifact qualification. Stable retains only its existing 79M Maia model; the Preview Dev 5M configuration is not promoted.
+Stable 2.7 adds the pinned Open Brilly Finder Mute Exchange classifier ([source, hash and parity](docs/OPEN_BRILLY_FINDER_27.md)) and two Open Board Scanner ONNX models ([source, hashes and training disclosure](docs/BOARD_SCANNER_27.md#model-and-scope)). They do not replace the Maia 79M engine. The scanner was [accepted for Stable 2.7 on the disclosed basis](docs/decisions/2026-11-30-board-scanner-stable.md); this is not F-Droid adjudication or artifact qualification. Stable retains only its existing 79M Maia model; the Preview Dev 5M configuration is not promoted.
 
 <a id="open-brilly-finder--preview-27-draft"></a>
 

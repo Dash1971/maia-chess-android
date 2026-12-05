@@ -1,5 +1,7 @@
 # Stable 2.7 promotion dependency review
 
+> **Release outcome, December 5, 2026:** the fresh exact-source reviews and Maven/OSV audit passed for the published release. [Qualification](release-notes/v2.7.0-verification.md) records the final source and receipts; the preparation scope below remains dated.
+
 Reviewed **December 5, 2026**. This preparation retains the dependency lock shipped
 in Preview beta.9; no additional package, model, engine or toolchain upgrade is
 mixed into promotion. Repeat the source-bound review and full Maven/OSV audit on

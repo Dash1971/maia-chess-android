@@ -488,7 +488,7 @@ app settings or live electronic-board session state.
 
 Open **Home → Endgame drills**, choose a position family, Maia rating and time, then **Play**. Practice checkmates, pawn endings and defensive positions using the normal playing board, premoves and engine. The goal and tips appear in setup; **Include pawns** is on by default where optional. Timed Maia receives the player's allowance plus 30 seconds.
 
-Resume returns to an unfinished attempt. Retry repeats the setup; New position randomizes it. Use **Save game** explicitly to put a drill in Recent games. Returning from background resumes automatically. See the [drill guide](ENDGAME_DRILLS_27.md).
+Resume returns to an unfinished attempt. Retry repeats the setup; New position randomizes it. Use **Save** explicitly to put a drill in Recent games. Returning from background resumes automatically. See the [drill guide](ENDGAME_DRILLS_27.md).
 
 ## Scan a board
 

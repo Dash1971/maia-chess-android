@@ -46,7 +46,7 @@ Compare these files before submitting a change. Apply common safeguards to the
 existing wrappers; do not replace a channel's wrapper with another channel's.
 Both CI suites discover the shared Python tests through `*_test.py`.
 
-The shared PGN manifest regression covers the current in-app-only PGN policy in both 2.7 candidate trees; published Stable 2.6 retains its older routing. It runs through normal Python test discovery.
+The shared PGN manifest regression covers the in-app-only PGN policy in Stable 2.7 and current Preview; earlier Stable 2.6 retains its older routing. It runs through normal Python test discovery.
 
 ## Lichess source tracking
 

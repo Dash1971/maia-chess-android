@@ -1,10 +1,10 @@
-> **Stable 2.7 promotion, December 5, 2026:** this checkout carries published Preview beta.9 behavior for review. Stable 2.6.0 remains the published app. [Candidate status and qualification](stable-2.7-preparation.md). Preview release/draft statements below retain their source chronology; they are not Stable publication claims.
+> **Stable 2.7.0 released, December 5, 2026:** [download and release notes](https://github.com/Dash1971/maia-chess-android/releases/tag/v2.7.0) · [qualification and distribution](release-notes/v2.7.0-verification.md). The current feature behavior below ships in Stable 2.7. Dated Preview development and verification records retain their original sources, outcomes and limits.
 
 # PGN import and export
 
-Preview beta.9 and the Stable 2.7 candidate import/export collections through Recent games and offer the Analysis game chooser described below. Published Stable 2.6 retains its first-game-only Analysis path. Both directions allow 5 MiB.
+Preview beta.9 and Stable 2.7 import/export collections through Recent games and offer the Analysis game chooser described below. Earlier Stable 2.6 retains its first-game-only Analysis path. Both directions allow 5 MiB.
 See [saved analysis](PGN_ANALYSIS.md) for optional evaluation/quality annotations
-and [Stable qualification](https://github.com/Dash1971/maia-chess-android/blob/main/docs/release-notes/v2.6.0-verification.md) for the released APK checks.
+and [Stable qualification](release-notes/v2.7.0-verification.md) for the released APK checks.
 
 Long-press a game, or choose Select games from the Recent Games menu. Select one
 or more games, or use Select all. **Export games** opens the existing **Save PGN
@@ -51,7 +51,7 @@ framing. That framing preserves headerless games and tag-like text inside
 comments/variations; it no longer replays unselected games. Consolidating the
 remaining strict parsing/scanning is tracked separately in [#320][parser-issue].
 Recent games deliberately retains complete validation before its atomic import.
-The chooser introduced by [#314][chooser-pr] is published in Preview beta.7 and later, including beta.9; Stable 2.6 retains its existing first-game behavior. The [2.7 parity tracker][parity-tracker] records remaining work.
+The chooser introduced by [#314][chooser-pr] is published in Preview beta.7 and later, including beta.9, and is included in Stable 2.7. Earlier Stable 2.6 retains its first-game behavior. The [2.7 parity tracker][parity-tracker] records remaining work.
 
 [lazy-import]: https://github.com/lichess-org/mobile/blob/d675ab834b246d1fffdb8b4e7ee770738929533d/lib/src/view/more/import_pgn_screen.dart
 [game-list]: https://github.com/lichess-org/mobile/blob/d675ab834b246d1fffdb8b4e7ee770738929533d/lib/src/view/analysis/pgn_games_list_screen.dart
