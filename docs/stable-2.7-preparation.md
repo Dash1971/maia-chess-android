@@ -76,7 +76,7 @@ not establish Android APK, engine, physical-board or camera acceptance.
 ## Open Stable PR overlap audit
 
 All **19** open Stable PRs were inspected on December 5, including their head/base,
-description and changed paths, against the selected Preview source. None was merged, rebased or replayed as a patch series. At the owner's subsequent request to clean up PRs, 18 superseded or unnecessary standalone PRs were closed; #120 is the only remaining separate tooling PR. Branches and history are retained. Disposition:
+description and changed paths, against the selected Preview source. None was merged, rebased or replayed as a patch series. At the owner's subsequent request to clean up PRs, all 19 original PRs were closed as superseded or unnecessary standalone work. The promotion is the only open Stable PR. Original branch heads are preserved at non-release archive tags. Disposition:
 
 | Stable PR | Overlap and promotion treatment |
 | --- | --- |
@@ -101,10 +101,10 @@ description and changed paths, against the selected Preview source. None was mer
 | [#120](https://github.com/Dash1971/maia-chess-android/pull/120) | Adopt canonical PGN/clock comparison with the promoted native recorded-path/result semantics. Preserve Stable's legacy-data checks and update the existing verifier for Home → Recent reopening. |
 
 Closed after overlap/review: #97, #102-#108, #110-#119.
-Retained open: #120 only. Its PR description links the promotion and explains its current Stable use. No merges were performed. Before any later merge, update each against current Stable, rerun its checks and account for overlap in this promotion.
+#120 was initially retained for current Stable use, then closed after the final review confirmed that its complete helper, call sites and both regression files are already carried in #122. No separate tooling merge remains necessary for this promotion. No merges were performed.
 The shared verification/documentation companion is
 [Preview #412](https://github.com/Dash1971/maia-chess-android-preview/pull/412),
-head `98c2384e05f9f1449a985666a958df5de6a472f2`. It is **draft and unmerged**,
+head `d8f216f60fa05a25d726b30446603e4c4f6717db`. It is **draft and unmerged**,
 separate from this [Stable promotion #122](https://github.com/Dash1971/maia-chess-android/pull/122),
 also draft/unmerged. All 15 declared shared operator files are byte-identical.
 The remaining Stable-only audit/source/qualification/signing helpers have no
@@ -228,13 +228,13 @@ its four hashed source inputs; the final frozen source still requires its automa
 | #106 (closed) | Preview's existing automatic version check comes with #122; the additional Stable gate is deferred. | No separate merge for 2.7. |
 | #108 (closed) | Adds expected en passant test data used by the new 2.7 rules test. Stable 2.6 does not use it. | Already included with its consumer in #122; no separate merge. |
 | #110 (closed) | The existing Preview helper comes with #122. More translation-refresh work can wait. | No separate merge; revisit later when needed. |
-| #120 | Avoids false upgrade failures when PGN formatting changes but the game and clocks stay the same. | Before 2.7 upgrade checks. |
+| #120 (closed) | Avoids false upgrade failures when PGN formatting changes but the game and clocks stay the same. | Complete fix and regressions already included in #122; no separate merge. |
 
-No PR was merged. #120 remains open; its proposed timing is not permission to merge.
+No PR was merged. All five former tooling PRs are closed; the applicable changes are already in #122.
 
 ## Current CI limitation
 
-The initial Stable dependency job exhausted its three bounded attempts on Maven HTTP 429 while resolving Kotlin build dependencies. OSV did not run in that attempt, so there is no clean advisory result from it. The original failure/artifact is retained. A fresh final-head run is required; persistent rate limiting remains a release-readiness blocker. Do not change repositories, package pins or retry guards merely to obtain a green result.
+The initial Stable dependency job exhausted its three bounded attempts on Maven HTTP 429 while resolving Kotlin build dependencies. OSV did not run in that attempt, so there is no clean advisory result from it. The original failure/artifact is retained. A later run resolved dependencies but exposed the Pub-version checker bug described below. After the fix, [run 47487686860](https://github.com/Dash1971/maia-chess-android/actions/runs/47487686860) passes the dependency audit on `3282023807a3fa5243601d495cd4a74772d47019`; its separate host tests and any later source head must pass independently. Persistent rate limiting would remain a release-readiness blocker. Do not change repositories, package pins or retry guards merely to obtain a green result.
 
 ## Preparation cleanup
 
@@ -244,10 +244,10 @@ PR #108 classification was corrected after inspecting its consumer: the test dat
 
 ## Claude review - December 5
 
-The new comments were on #103, #106, #110 and #120, not #122/#412. #103's empty inventory is superseded by the promoted inventory. #110 needs no separate merge because its already published Preview helper is carried with the app; further maintenance work waits. #120 is a justified current verifier fix, including the observed redundant clock-fraction zeros. #106 requires a distinction: D49 explicitly requires automatic chess-version review, already shipped in Preview, so that behavior remains. Its extra Stable-only 24-hour chess-receipt qualification gate is not adopted for 2.7. The existing Stable operator attestation/security/reproduction gates remain unchanged. #103/#106/#110 are closed with those reasons.
+The first comments were on #103, #106, #110 and #120. The later [promotion review](https://github.com/Dash1971/maia-chess-android/pull/122#issuecomment-7433165058) independently confirms the beta.9 app comparison and identifies the same Pub-version audit bug fixed here. #103's empty inventory is superseded by the promoted inventory. #110 needs no separate merge because its already published Preview helper is carried with the app; further maintenance work waits. #120 is a justified current verifier fix, including the observed redundant clock-fraction zeros. #106 requires a distinction: D49 explicitly requires automatic chess-version review, already shipped in Preview, so that behavior remains. Its extra Stable-only 24-hour chess-receipt qualification gate is not adopted for 2.7. The existing Stable operator attestation/security/reproduction gates remain unchanged. #103/#106/#110 are closed with those reasons. The later review also confirms #120 is already fully carried; it is now closed. Earlier Preview data-transplant checks (31 games) and in-place Preview upgrade checks (33 games) are relevant supporting evidence, as recorded in that review, but do not replace the final signed Stable-to-Stable upgrade check.
 
 ## Branch cleanup and audit correction
 
-At the owner's request, 20 old remote Stable branches were retired after each original head was verified at a non-release `archive/stable-...-20261205` tag. Stable now has three branches: `main`, the promotion branch and #120's clock-verifier branch. No local branch/worktree, existing tag, source history, key or release was deleted; no release was published.
+At the owner's request, 21 old remote Stable branches were retired after each original head was verified at a non-release `archive/stable-...-20261205` tag. Stable now has two remote branches: `main` and the promotion branch. No local branch/worktree, existing tag, source history, key or release was deleted; no release was published.
 
 The later CI run reached the audit and found a checker bug: fixed Pub version `visibility_detector 0.4.0+2` was incorrectly treated as a Maven-style dynamic version. The fix accepts Pub semantic-version build metadata unchanged while retaining rejection of dynamic Maven selectors, ranges and malformed Pub versions. Existing audit tests now cover both boundaries. A local audit using the actual CI Maven graph and complete promoted lockfile passes all **198 packages**, with no returned advisory findings. The old failed run remains failed; the new full-SHA CI run must pass independently. Preview has no corresponding full Maven/OSV audit tool, so no port of this Stable-only checker applies.
