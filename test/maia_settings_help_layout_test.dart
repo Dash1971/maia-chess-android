@@ -1,9 +1,13 @@
+import 'fixtures/view.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fixtures/widget_actions.dart';
 
 void main() {
   for (final code in [
@@ -25,15 +29,16 @@ void main() {
         'temperatureV2': 0.5,
         'topPV2': 0.9,
       });
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      setTestView(tester, const Size(320, 568));
       final calls = <MethodCall>[];
+      var failLink = false;
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         maiaEngineChannel,
         (call) async {
           calls.add(call);
+          if (failLink && call.method == 'openUrl') {
+            throw PlatformException(code: 'url_unavailable');
+          }
           return null;
         },
       );
@@ -44,7 +49,7 @@ void main() {
         ),
       );
       final strings = await AppLocalizations.delegate.load(Locale(code));
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           locale: Locale(code),
           supportedLocales: AppLocalizations.supportedLocales,
@@ -57,19 +62,16 @@ void main() {
           home: const GamePage(),
         ),
       );
-      await tester.pumpAndSettle();
       final settings = find.byKey(const ValueKey('home-settings-button'));
       await tester.ensureVisible(settings);
-      await tester.tap(settings);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(settings);
       final toggle = find.byKey(const ValueKey('maia-history-setting'));
       await tester.ensureVisible(toggle);
       expect(tester.widget<SettingsInfoSwitch>(toggle).value, isFalse);
       expect(tester.takeException(), isNull);
       final help = find.byKey(const ValueKey('sampling-help'));
       await tester.ensureVisible(help);
-      await tester.tap(help);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(help);
       // The approved prose must remain in reading order and scroll to its link.
       final paragraphs = [
         strings.samplingHelpIntro,
@@ -106,12 +108,10 @@ void main() {
         ('history-research-link', 'studies/move-history-2026-10-09/REPORT.md'),
       ]) {
         if (key == 'history-research-link') {
-          await tester.tap(find.text(strings.close));
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(find.text(strings.close));
           final historyHelp = find.byKey(const ValueKey('maia-history-help'));
           await tester.ensureVisible(historyHelp);
-          await tester.tap(historyHelp);
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(historyHelp);
           expect(find.text(strings.maiaHistoryHelp), findsOneWidget);
           expect(find.text(strings.samplingHelpDefaults), findsNothing);
           expect(tester.widget<SettingsInfoSwitch>(toggle).value, isFalse);
@@ -120,23 +120,25 @@ void main() {
         await Scrollable.ensureVisible(tester.element(link), alignment: 0.5);
         await tester.pumpAndSettle();
         expect(link.hitTestable(), findsOneWidget);
-        await tester.tap(link);
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(link);
         expect(calls.lastWhere((call) => call.method == 'openUrl').arguments, {
           'url':
               'https://github.com/Dash1971/mobile-maia-research/blob/main/$path',
         });
+        failLink = true;
+        await tester.tapAndSettle(link);
+        expect(find.text(strings.noAppCanOpenLink), findsOneWidget);
         expect(tester.takeException(), isNull);
+        await tester.tapAndSettle(find.text(strings.close).last);
+        failLink = false;
       }
-      await tester.tap(find.text(strings.close));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text(strings.close));
       expect(find.byType(AlertDialog), findsNothing);
       final preferences = await SharedPreferences.getInstance();
       expect(preferences.getDouble('temperatureV2'), 0.5);
       expect(preferences.getDouble('topPV2'), 0.9);
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     });
   }
 }

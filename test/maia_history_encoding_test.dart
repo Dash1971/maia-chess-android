@@ -1,7 +1,8 @@
+import 'package:dartchess/dartchess.dart' as dc;
+
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
@@ -27,16 +28,16 @@ void main() {
   });
 
   test('cache identity isolates mode and same-FEN different histories', () {
-    final first = chess.Chess();
-    final second = chess.Chess();
+    dc.Position first = dc.Chess.initial;
+    dc.Position second = dc.Chess.initial;
     final a = [first.fen];
     final b = [second.fen];
     for (final san in ['Nf3', 'Nf6', 'Ng1', 'Ng8']) {
-      first.move(san);
+      first = first.play(first.parseSan(san)!);
       a.add(first.fen);
     }
     for (final san in ['Nc3', 'Nc6', 'Nb1', 'Nb8']) {
-      second.move(san);
+      second = second.play(second.parseSan(san)!);
       b.add(second.fen);
     }
     expect(a.last, b.last);
@@ -52,7 +53,7 @@ void main() {
   });
 
   test('short history pads earliest board, long history keeps last eight', () {
-    final game = chess.Chess();
+    dc.Position game = dc.Chess.initial;
     final positions = [game.fen];
     for (final san in [
       'd4',
@@ -68,7 +69,8 @@ void main() {
       'O-O',
       'O-O',
     ]) {
-      expect(game.move(san), isTrue);
+      expect(game.isLegal(game.parseSan(san)!), isTrue);
+      game = game.play(game.parseSan(san)!);
       positions.add(game.fen);
     }
     expect(

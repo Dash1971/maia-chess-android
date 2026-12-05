@@ -1,26 +1,23 @@
+import 'fixtures/pgn_annotations.dart' as pgn_fixture;
+
+import 'fixtures/pump_io.dart';
+
+import 'package:dartchess/dartchess.dart' as dc;
+
 import 'dart:async';
 import 'dart:io';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/widget_actions.dart';
+
 const imported =
     '1. e4 \$1 {[%eval 0.22,18] note [%clk 0:05:00]} '
     'e5 \$6 {[%eval -0.33,18]} *';
-
-Future<void> waitFor(WidgetTester tester, bool Function() ready) async {
-  for (var i = 0; i < 200 && !ready(); i++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 10)),
-    );
-    await tester.pump(const Duration(milliseconds: 20));
-  }
-  expect(ready(), isTrue);
-}
 
 ReviewPage review(
   String pgn,
@@ -29,16 +26,13 @@ ReviewPage review(
   String? initialCurrentFen,
   MoveClassificationRunner? classifier,
 }) {
-  final session = AnalysisSession.fromPgn(pgn);
   return ReviewPage(
     key: key,
     initialCurrentFen: initialCurrentFen,
-    positions: session.positions,
-    uciMoves: session.uciMoves,
-    sanMoves: session.sanMoves,
+    source: NativeTree.fromPgn(pgn),
     playerIsWhite: true,
-    pgn: pgn,
-    onHome: () {},
+
+    onHome: () => true,
     evaluator: evaluate,
     maiaEvaluator: (_, _) async => null,
     classifier: classifier,
@@ -59,7 +53,7 @@ void main() {
   test(
     'absent initial score retains all imported post-move scores and glyphs',
     () {
-      final saved = PgnAnalysisAnnotations.read(imported);
+      final saved = pgn_fixture.read(imported);
       expect(saved.scores, isNull);
       expect(saved.moveScores!.map((s) => s.evaluation), [22, -33]);
       expect(saved.classifications.map((m) => m.classification), [
@@ -78,7 +72,7 @@ void main() {
     test(
       'incomplete or explicitly malformed evaluations are not filled: $source',
       () {
-        final saved = PgnAnalysisAnnotations.read(source);
+        final saved = pgn_fixture.read(source);
         expect(saved.scores, isNull);
         expect(saved.moveScores, isNull);
       },
@@ -89,12 +83,12 @@ void main() {
     testWidgets(
       'only the initial position is evaluated; custom black start=$blackStart',
       (tester) async {
-        final fen = chess.Chess.DEFAULT_POSITION.replaceFirst(' w ', ' b ');
+        final fen = dc.kInitialFEN.replaceFirst(' w ', ' b ');
         final pgn = blackStart
             ? '[SetUp "1"]\n[FEN "$fen"]\n\n1... e5 {[%eval -0.25]} 2. e4 {[%eval #3]} *'
             : imported;
         final requests = <String>[];
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           MaterialApp(
             home: review(
               pgn,
@@ -113,9 +107,7 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
-        await tester.tap(find.byTooltip('Computer analysis'));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.byTooltip('Computer analysis'));
         final graph = tester.widget<AnalysisGraph>(find.byType(AnalysisGraph));
         expect(requests, [AnalysisSession.fromPgn(pgn).positions.first]);
         expect(graph.scores.first.evaluation, -74);
@@ -126,14 +118,13 @@ void main() {
           expect(graph.scores.last.evaluation, -33);
           expect(graph.classifications, hasLength(2));
         }
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pumpAndSettle();
+        await tester.pumpWidgetAndSettle(const SizedBox.shrink());
       },
     );
   }
 
   testWidgets(
-    'cancelled selected-root work falls back without replacing imported move scores',
+    'canceled selected-root work falls back without replacing imported move scores',
     (tester) async {
       final session = AnalysisSession.fromPgn(imported);
       final selected = Completer<StockfishReview>();
@@ -154,14 +145,12 @@ void main() {
       await tester.pump();
       selected.completeError(const AnalysisCancelled());
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Computer analysis'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byTooltip('Computer analysis'));
       final graph = tester.widget<AnalysisGraph>(find.byType(AnalysisGraph));
       expect(graph.scores.map((s) => s.evaluation), [53, 22, -33]);
       expect(roots, 2);
       expect(graph.classifications, hasLength(2));
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
 
@@ -185,13 +174,11 @@ void main() {
       expect(find.byType(AnalysisGraph), findsNothing);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Computer analysis'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byTooltip('Computer analysis'));
       final graph = tester.widget<AnalysisGraph>(find.byType(AnalysisGraph));
       expect(graph.scores.map((s) => s.evaluation), [53, 22, -33]);
       expect(calls, 1);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
 
@@ -221,7 +208,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('run-computer-analysis')));
       await tester.pump();
       root.complete(const StockfishReview(-10, ''));
-      await waitFor(
+      await pumpUntil(
         tester,
         () => find.byType(AnalysisGraph).evaluate().isNotEmpty,
       );
@@ -229,8 +216,7 @@ void main() {
       final graph = tester.widget<AnalysisGraph>(find.byType(AnalysisGraph));
       expect(graph.scores.map((s) => s.evaluation), [-10, 777, 777]);
       expect(graph.classifications, isEmpty);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
 
@@ -255,13 +241,11 @@ void main() {
     );
     root.complete(const StockfishReview(-10, ''));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Computer analysis'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.byTooltip('Computer analysis'));
     expect(find.byType(AnalysisGraph), findsNothing);
     expect(find.byKey(const ValueKey('run-computer-analysis')), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
   });
 
   testWidgets(
@@ -282,15 +266,14 @@ void main() {
       root.complete(const StockfishReview(14, ''));
       await tester.pumpAndSettle();
       expect(find.byType(AnalysisGraph), findsNothing);
-      await tester.tap(find.byKey(const ValueKey('analysis-engine-toggle')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Computer analysis'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('analysis-engine-toggle')),
+      );
+      await tester.tapAndSettle(find.byTooltip('Computer analysis'));
       final graph = tester.widget<AnalysisGraph>(find.byType(AnalysisGraph));
       expect(graph.scores.map((s) => s.evaluation), [14, 22, -33]);
       expect(calls, 1);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
 
@@ -329,7 +312,7 @@ void main() {
             }),
           );
         }
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           MaterialApp(
             builder: (context, child) => Listener(
               onPointerUp: (_) {
@@ -342,23 +325,23 @@ void main() {
                 : const GamePage(),
           ),
         );
-        await tester.pumpAndSettle();
-        await waitFor(
-          tester,
-          () => find.byType(PopupMenuButton<String>).evaluate().isNotEmpty,
+        if (surface == 'Game') await tester.openRecentGame();
+        final shareMenu = find.byKey(
+          ValueKey(
+            surface == 'Game' ? 'game-share-menu' : 'analysis-share-menu',
+          ),
         );
-        await tester.tap(find.byType(PopupMenuButton<String>));
-        await tester.pumpAndSettle();
-        await tester.tap(
+        await pumpUntil(tester, () => shareMenu.evaluate().isNotEmpty);
+        await tester.tapAndSettle(shareMenu);
+        await tester.tapAndSettle(
           find.byKey(const ValueKey('include-analysis-annotations')),
         );
-        await tester.pumpAndSettle();
         armed = true;
         await tester.tap(find.text('Copy PGN'));
         // Advance zero-duration fake timers before waiting for a real isolate.
         // pump() alone only flushes microtasks and may leave Timer.run pending.
         await tester.pump(Duration.zero);
-        await waitFor(tester, () => copied != null);
+        await pumpUntil(tester, () => copied != null);
         expect(
           yieldedBeforeCopy,
           isTrue,
@@ -376,8 +359,7 @@ void main() {
           expect(stored['pgn'], contains('[%eval'));
         }
         expect(pgn, contains('[%eval'));
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pumpAndSettle();
+        await tester.pumpWidgetAndSettle(const SizedBox.shrink());
       },
     );
   }

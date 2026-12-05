@@ -1,5 +1,70 @@
 # Lichess terminology baseline — 2026-10-06
 
+## Semantic coverage follow-up — December 3, 2026
+
+The coverage CSV is a one-time audit snapshot dated December 3, 2026 and
+requires no release-by-release upkeep. The ongoing sources remain the ARBs,
+`docs/lichess-terminology.json` and the existing translator
+`docs/l10n_review.csv`. Findings are limited to the inspected source scope
+and establish no permanent coverage ceiling.
+
+The [complete original inventory](../lichess-translation-coverage.csv) accounts for
+all 434 previously unmapped messages at Preview `6a79ec7`, using production
+callers and 3,885 messages in the pinned Mobile English catalog and eleven Lila
+English modules. This supersedes the older inventory counts below. It is an
+editorial source comparison, not native-speaker acceptance.
+
+| Original unmapped messages | Count |
+| --- | ---: |
+| Unused; retired after resolved production-caller audit | 17 |
+| Consolidated into a mapped shared getter | 18 |
+| Newly mapped without a getter consolidation | 12 |
+| Context, partial-alias or pin-limit candidate not adopted | 58 |
+| Consolidated into an unmapped local getter | 1 |
+| No complete equivalent found in the inspected source scope | 328 |
+| Total | 434 |
+
+The catalog shrinks from 564 to 530 messages; mapped messages change from 130 to
+144. Nineteen unused getters are retired in total, including two already mapped
+piece labels. The remaining 386 messages are the 58 held candidates plus 328
+scoped findings. A held candidate is an unverified suggestion, not an approved
+alias; absence from the inspected catalogs is not permanent permission to diverge.
+
+Menus, copy confirmation, terminal game status and PGN import share canonical
+getters. Reset, New game, Accuracy, Cancel, Delete, Offer draw and Resign reuse
+existing mapped getters. Import destinations, confirmation dialogs, asynchronous
+success feedback and serialized game/status identifiers retain their behavior.
+Plain drill Save stays separate from the sampling Save… format chooser.
+
+New mappings follow Mobile `f480b38928103f3ba6d5679e34cf544093e42963` in all ten
+catalogs. The reference records missing native-language fallbacks and actual
+context exceptions: Japanese piece color, Korean/French empty squares, German FEN loading,
+Chinese next-item navigation, the scanner's pinned Choose a photo action and
+US English View licenses. Descriptive castling accessibility labels remain held;
+short O-O labels would lose their spoken wing description.
+
+The archive/result fallback `recentCompleted` retains its prior local wording.
+It can cover an unknown or inconsistent result, so upstream Finished is not a
+complete equivalent. This rejects the mapping without changing outcome logic,
+saved data or endorsing the existing fallback as an ideal final label.
+
+The context follow-up also shares Play between the configured start actions and
+reuses New game/Reset for confirmation titles while retaining their separate
+warnings and hardware guards. Run analysis again reuses the local Run analysis
+getter; this is local deduplication, not upstream coverage. The notation tooltip
+uses nvui Move list. The generic upstream FEN hint correctly covers the editor's
+placement-only input as well as Analysis's six-field validation. HISTORY/START
+remain replay-position indicators; Recent games/Play would mislabel them.
+
+Current source precedence, pinned app/website revisions and the all-language
+[2 December 2026 scrub](TRANSLATION_SCRUB_2026_12_02.md) supersede the older
+baseline below. The earlier review is retained as dated history.
+
+The draft PGN analysis chooser uses the pinned baseline's `nbGames` plural
+message in all ten catalogs (`pgnGameCount`). Its search field and Back control
+use Flutter's localized platform labels. The chooser changes selection only;
+it does not change PGN import terminology or import collections automatically.
+
 Mobile Maia follows Lichess as its baseline for clear, uncluttered chess UI/UX
 and free/open-source design philosophy. Consistent terminology is part of that
 approach. Lichess is authoritative for direct equivalents in **all ten supported languages**.
@@ -7,6 +72,11 @@ This applies to chess terms and matching UI actions, not to Mobile Maia's engine
 behavior or analysis algorithms. Maia-specific text still needs its own translation.
 
 ## Source and scope
+
+The Home menu's `scanBoard` label is app-specific: the pinned baseline has no
+board-scanning action. It is translated in all ten catalogs. The menu button
+uses Flutter's localized Material menu tooltip rather than introducing another
+English-only navigation label.
 
 The reviewed source is [Lichess Mobile commit
 99dd3e0e4859afc7de37290b3f1905045af92004](https://github.com/lichess-org/mobile/tree/99dd3e0e4859afc7de37290b3f1905045af92004/lib/l10n).
@@ -84,7 +154,11 @@ The final pre-publication pass also aligned English Touch feedback and Takeback,
 and English/French turn announcements. Existing punctuation, screen titles,
 piece-picker articles and compact category headings have explicit context reasons
 in the reference. Chinese turn messages retain the app’s consistent 你 form, and
-Korean status messages address the player rather than copying a first-person label.
+Korean status messages addressed the player rather than copying a first-person
+label in that review. **Superseded by the 2 December scrub follow-up:** current
+Korean turn statuses use Lichess 내 차례 in sentence form, 내 차례입니다.; win
+announcements omit the unnecessary 당신 pronoun. The current reference records
+this correction instead of retaining the earlier second-person adaptation.
 
 The Temperature/Top-P explanations were reviewed and retained. No gameplay,
 engine behavior, saved-data formats, language selection or analysis logic changed.
@@ -97,6 +171,34 @@ is a deliberate source change: pin a new commit, review matching keys and meanin
 update the reference and ARBs together, and explain any adaptation. Add newly
 introduced direct equivalents to the reference; its checker cannot discover them.
 Do not fetch upstream translations at build time or on a user's device.
+
+### Review an offline mapped refresh
+
+Use already acquired local Git objects at explicit full commit pins. The helper
+never fetches, uses replacement refs, or changes catalogs/reference files:
+
+```sh
+python3 tool/check_lichess_terminology.py --propose-refresh \
+  --mobile-repo /path/to/mobile.git --website-repo /path/to/lila.git \
+  > proposed.patch 2> report.json
+```
+
+The current reference supplies the default pins, locale aliases, selected keys
+and adaptations. An explicit `--revision <full-SHA>` proposes a new app pin.
+References with website entries also require `--website-repo /path/to/lila.git`;
+`--website-revision <full-SHA>` proposes its separate pin. Website XML module and
+English-source paths remain explicit. No complete upstream catalog is imported.
+
+Inspect both outputs before applying any patch. Errors leave standard output
+empty. Missing catalogs/new missing keys, incompatible placeholder contracts and
+changed formatted messages are rejected; ICU changes need manual review rather
+than another parser. Existing documented missing translations retain their
+reviewed fallbacks. Every adaptation object, including US-English/context
+wording, stays intact and still needs review when upstream wording changes.
+The report is a proposal, not linguistic approval or an updated review date.
+After review, apply the selected diff and run the checks below, including Flutter
+localization generation for any catalog change. Stable and Preview retain their
+own mappings/pins and feature inventories; this command does not promote text.
 
 Run:
 
@@ -216,14 +318,16 @@ explaining that deleting sampling data cannot be undone. Separately saved/shared
 files remain unaffected. All ten translations receive layout and terminology checks; this is not native-speaker
 certification.
 
-## Settings organisation (#137)
+<a id="settings-organisation-137"></a>
+
+## Settings organization (#137)
 
 Analysis settings uses pinned Lichess `preferencesAnalysisSettings` in nine
 languages; Hindi has no upstream value and uses a documented native fallback.
 Sampling data and the reset-scope explanation are Maia-specific prose translated
 in all ten languages. The move-history setting and on-status drop only their
 experimental suffix; the substantive help, off recommendation and saved-session
-behaviour remain unchanged. Experimental electronic-board wording is untouched.
+behavior remain unchanged. Experimental electronic-board wording is untouched.
 The now-unused inline history subtitle and export-row title were removed.
 
 ## Research-link language and settings help
@@ -431,9 +535,9 @@ The Hindi dragged-piece target label corrects upstream grammatical agreement
 and uses मोहरा for a chess piece. The original reference is retained with a
 documented adaptation; the terminology regression rejects restoring the typo.
 
-Editor piece names use complete singular phrases for each colour and role, rather
+Editor piece names use complete singular phrases for each color and role, rather
 than concatenating the White/Black player labels. The pinned Lichess catalog has
-no complete coloured-piece labels; existing Lichess role names are retained with
+no complete colored-piece labels; existing Lichess role names are retained with
 native word order and grammatical agreement (for example Rey blanco / Dama blanca,
 Roi blanc / Dame blanche). Dedicated messages cover all twelve kinds in all
 ten languages, including palette tooltips and board-square accessibility labels.
@@ -466,6 +570,28 @@ These device/error messages are app-specific, with no direct pinned Lichess
 equivalent; they reuse the existing board, Bluetooth, PGN and size terminology.
 Generated catalogs, the review CSV and compact/large-text regression tests cover
 all ten languages. Translations remain provisional pending native-speaker review.
+
+## Android board-permission recovery (#372, Preview draft)
+
+`boardPermissionSettings`, `openSettings` and `openSettingsFailed` describe
+Android app-permission recovery, with no direct Lichess chess equivalent.
+The permission/settings terminology follows Google's official
+[Android permission guidance](https://support.google.com/android/answer/9431959),
+inspected on December 4 in [Japanese](https://support.google.com/android/answer/9431959?hl=ja),
+[Simplified Chinese](https://support.google.com/android/answer/9431959?hl=zh-Hans),
+[Korean](https://support.google.com/android/answer/9431959?hl=ko),
+[Spanish](https://support.google.com/android/answer/9431959?hl=es),
+[German](https://support.google.com/android/answer/9431959?hl=de),
+[French](https://support.google.com/android/answer/9431959?hl=fr),
+[Russian](https://support.google.com/android/answer/9431959?hl=ru),
+[Hindi](https://support.google.com/android/answer/9431959?hl=hi) and
+[Brazilian Portuguese](https://support.google.com/android/answer/9431959?hl=pt-BR).
+Each page loaded its requested language. These sentences are contextual
+translations for a board reconnect, not claims of verbatim Android labels or
+completed native-speaker review. The instruction names both Nearby devices and Location, using each page's
+localized permission-group labels, because BLE uses Nearby devices on Android
+12 and later and Location on older supported versions. The action opens this app's settings, not the
+Bluetooth device picker. Existing Bluetooth-off and no-board guidance is reused.
 
 ## Pegasus withdrawal — 22 November 2026
 
@@ -500,3 +626,101 @@ or this failure message. All ten catalogs therefore use contextual translations
 rather than borrowing an unrelated study or engine action. Existing Save PGN,
 Share PGN, Copy PGN and move-classification labels retain the reviewed baseline.
 Compact/large-text widget coverage includes the new checkbox in every locale.
+
+<a id="board-editor-camera--27-draft"></a>
+
+## Board Editor camera — Preview 2.7
+
+The new camera follows Lichess Mobile’s outlined Board Editor action and exact English “Take a photo” / “Choose a photo” labels. Lichess’s current scanner source hardcodes these labels; the pinned translated catalogs have no equivalent camera/recognition messages. All ten catalogs therefore use contextual native translations for the eight new keys, recorded in the review sheet. They do not add a separate review/confirmation concept. Translations remain provisional pending native-speaker review.
+
+The editor’s Rotate position 180° action changes the actual placement; it is not
+the existing Lichess Flip board view action. The pinned catalogs have no matching
+action. All ten languages use dedicated contextual wording, including the menu’s
+accessible label. Existing chess terms are retained; native review remains pending.
+
+<a id="open-brilly-finder-credits--27-draft"></a>
+
+## Open Brilly Finder credits — Preview 2.7
+
+The existing About review credit now distinguishes En Croissant's move grades
+from Open Brilly Finder's Brilliant classification. This is app-specific project
+attribution, with no equivalent Lichess string. All ten catalogs retain the
+project names and translate the explanation; move-grade names are unchanged.
+These translations remain provisional pending native-speaker review.
+
+<a id="endgame-drills-27-draft"></a>
+
+## Endgame drills (Preview 2.7)
+
+The drill result headings use the pinned `checkmate` and `draw` strings in all
+ten locales. Drill names combine the existing chess-piece terminology; Lucena
+and Philidor use localized position names. Setup actions, first-move clock
+help and explicit saving are app-specific. New position means another start
+for the same drill, rather than another drill category. No color selector is
+added to drill setup.
+
+The first-move hint uses Lichess's pinned `stormMoveToStart` in all ten languages.
+The two pawn collection names adapt `puzzleThemePawnEndgame` to include a win or
+defend goal. The pinned reference records those contextual adaptations.
+
+The drill setup hint `drillMaiaTimeBonus` describes Mobile Maia’s automatic
+30-second Maia clock bonus. It is app-specific, has no equivalent in the pinned
+Lichess catalog, and is translated in all ten languages.
+
+
+The drill-only `drillLeaveUnsaved` confirmation appears after an actual checkpoint
+write failure when leaving through Home or leaving drill setup. The pinned
+Lichess catalog has no direct equivalent for this recovery case. All ten catalogs
+have contextual translations;
+the existing Cancel, Continue and leave-game labels are reused. Back from play
+retains the attempt in setup without this confirmation. Native-language review remains pending.
+
+
+## Drill menu refinements — Preview 2.7 follow-up
+
+The two with-pieces names, Return to menu, Goal & technique,
+practice tips and standard-technique summaries are contextual drill messages in
+all ten catalogs. The pinned Lichess baseline has no direct equivalent for these
+combined flows. Existing piece, premove, settings and result terminology is
+retained. These translations remain provisional pending native-speaker review.
+
+The unused Your pawns message was removed in all ten catalogs: both with-pieces
+drills always include two own pawns and have no pawn checkbox.
+
+
+## Drill reset and result controls — December 1, 2026
+
+Settings reset now includes drill setup preferences while preserving resumable
+attempts. The scope and preservation text is updated in all ten catalogs.
+The existing return-to-menu action has the shorter label **Drill menu**. Its
+action is unchanged. The new move-count summary describes player moves made
+from the drill root, not the PGN's absolute move number, with native plural
+forms. These are app-specific messages with no direct pinned Lichess equivalent;
+existing result, piece and analysis terminology is retained. Translations remain
+provisional pending native-speaker review.
+
+### Drill setup regrouping — December 1, 2026
+
+Include pawns replaces the negative No pawns label in the seven optional mating
+drills. Switch-on includes pawns; the stored negative preference is unchanged.
+Both with-pieces drills retain mandatory own pawns and have no switch. The
+combined first-move/30-second clock caption and Maia rating line are app-specific
+messages with no direct pinned Lichess equivalent. All ten catalogs use the
+existing pawn, rating, move and clock terminology; translations remain
+provisional pending native review. Resume drill keeps its existing label.
+
+## Scanner progress — December 2, 2026
+
+The five scanner stage labels, stage count, elapsed-time label and local-processing
+reassurance describe Mobile Maia's offline native pipeline. The pinned Lichess
+catalogs have no equivalent stage/timing messages. All ten ARBs use contextual
+native wording and existing board/piece terminology; the same labels describe
+the progress bar to accessibility services. They count processing stages, not
+estimated remaining time. Translations remain provisional pending native review.
+
+
+The scanner's `scanFinishingPrevious` message explains native single-job ownership
+when the user returns through Home before the previous read has released its
+image. The pinned Lichess catalogs have no equivalent. All ten catalogs use
+context-specific wording and no estimated finish time. Translations remain
+provisional pending native review.

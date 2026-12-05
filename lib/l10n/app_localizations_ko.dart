@@ -25,19 +25,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get cancelPremoves => '미리두기 취소';
 
   @override
-  String get chessnutBoard => 'Chessnut';
-
-  @override
-  String get connectChessnut => 'Chessnut 연결';
-
-  @override
   String get disconnect => '연결 해제';
 
   @override
   String get engineSettings => '엔진 설정';
-
-  @override
-  String get gameMenu => '대국 메뉴';
 
   @override
   String get gameReady => '대국 준비 완료';
@@ -47,9 +38,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get home => '홈';
-
-  @override
-  String get playMaia => 'Maia와 대국';
 
   @override
   String get random => '무작위';
@@ -64,16 +52,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settings => '설정';
 
   @override
-  String get startGame => '대국 시작';
-
-  @override
   String get timeControl => '시간 제한';
 
   @override
   String get white => '백';
 
   @override
-  String get unlimited => '무제한';
+  String get unlimited => '제한 없음';
 
   @override
   String get custom => '사용자 지정';
@@ -82,7 +67,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get seconds => '초';
 
   @override
-  String get yourSide => '내 기물 색';
+  String get yourSide => '색';
 
   @override
   String get you => '나';
@@ -92,12 +77,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get language => '언어';
-
-  @override
-  String get playMaiaRating => '상대 Maia 레이팅';
-
-  @override
-  String get minutes => '분';
 
   @override
   String get increment => '추가 시간';
@@ -159,17 +138,11 @@ class AppLocalizationsKo extends AppLocalizations {
       '기본으로 켜져 있습니다. 양쪽의 처음 다섯 수에는 온도와 Top-P 1.0 / 1.0을 사용하고, 여섯 번째 수부터 설정값을 사용합니다. 오프닝 선택은 넓게 유지하고 이후에는 낮은 확률의 수를 걸러낼 수 있습니다. 저장 대국을 재개하거나 특정 위치에서 이어 두어도 해당 위치의 수 번호를 따릅니다.\n\n1.0 / 1.0에서는 이미 대국 내내 모든 후보를 유지하므로 스위치가 꺼진 채 비활성화됩니다.';
 
   @override
-  String get maiaAnalysisRating => 'Maia 분석 레이팅';
-
-  @override
   String get addSecondMaiaEngine => '두 번째 Maia 엔진 추가';
 
   @override
   String get compareAnotherMaiaRatingInAnalysisAndReview =>
       '분석과 복기에서 다른 Maia 레이팅 비교';
-
-  @override
-  String get secondMaiaAnalysisRating => '두 번째 Maia 분석 레이팅';
 
   @override
   String get gameAnalysisQuality => '대국 분석 품질';
@@ -188,13 +161,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get copyDiagnostics => '진단 정보 복사';
 
   @override
-  String get diagnosticsCopied => '진단 정보가 복사되었습니다';
-
-  @override
   String get newGame => '새 게임';
-
-  @override
-  String get resetGame => '대국 초기화';
 
   @override
   String get shareAndExport => '공유 및 내보내기';
@@ -245,19 +212,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get continueAction => '계속';
 
   @override
-  String get startANewGame => '새 대국을 시작하시겠습니까?';
-
-  @override
-  String get resetGameQuestion => '대국을 초기화하시겠습니까?';
-
-  @override
   String get yourCompletedGameWillRemainInRecentGames => '완료된 대국은 최근 대국에 남습니다.';
 
   @override
   String get thisGameWillBePermanentlyErased => '이 대국은 영구적으로 삭제됩니다.';
-
-  @override
-  String get startNewGame => '새 대국 시작';
 
   @override
   String get reset => '초기화';
@@ -281,9 +239,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get theGameIsADraw => '무승부 대국입니다.';
 
   @override
-  String get theGameHasEnded => '대국 종료';
-
-  @override
   String get rematch => '재대결';
 
   @override
@@ -302,16 +257,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get load => '불러오기';
 
   @override
-  String get editBoard => '보드 편집';
-
-  @override
   String get done => '완료';
-
-  @override
-  String get whitePieces => '백 기물';
-
-  @override
-  String get blackPieces => '흑 기물';
 
   @override
   String get whiteToMove => '백 차례';
@@ -344,10 +290,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get clearBoard => '보드 지우기';
 
   @override
-  String get loadFen => 'FEN 불러오기';
-
-  @override
-  String get loadPgn => 'PGN 불러오기';
+  String get loadFen => 'FEN으로 포지션 가져오기';
 
   @override
   String get openPgnFile => 'PGN 파일 열기';
@@ -362,16 +305,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get endPosition => '마지막 포지션';
 
   @override
-  String get analysisMenu => '분석 메뉴';
-
-  @override
   String get turnEngineOff => '엔진 끄기';
 
   @override
   String get turnEngineOn => '엔진 켜기';
 
   @override
-  String get moves => '수';
+  String get moves => '수 목록';
 
   @override
   String get computerAnalysis => '컴퓨터 분석';
@@ -419,10 +359,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get graphReadyClassifying => '그래프 준비 완료 · 수 분류 중…';
 
   @override
-  String get stopAnalysis => '분석 중지';
-
-  @override
-  String get runAnalysisAgain => '컴퓨터 분석 다시 실행';
+  String get stopAnalysis => '중지';
 
   @override
   String get runAnalysis => '컴퓨터 분석 실행';
@@ -434,9 +371,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pgnCopied => 'PGN 복사 완료.';
 
   @override
-  String get fenCopied => 'FEN 복사됨';
-
-  @override
   String get rawProbabilitiesExplanation =>
       '모든 합법적인 수에 대해 정규화한 모델의 원시 확률입니다. 온도와 Top-P 설정은 적용되지 않습니다.';
 
@@ -444,10 +378,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get showRawProbabilities => '전체 모델 원시 확률 표시';
 
   @override
-  String get pasteFen => '6개 필드가 모두 포함된 FEN 붙여넣기';
+  String get pasteFen => 'FEN값을 붙여 넣으세요';
 
   @override
-  String get pastePgn => 'PGN 기보 붙여넣기';
+  String get pastePgn => 'PGN값을 붙여 넣으세요';
 
   @override
   String get invalidPosition => '유효하지 않은 포지션입니다. 보드와 FEN을 확인해 주세요.';
@@ -456,7 +390,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pgnLoadFailed => 'PGN 기보를 불러올 수 없습니다. 파일 또는 붙여넣은 텍스트를 확인해 주세요.';
 
   @override
-  String get goToNext => '다음으로 이동';
+  String get goToNext => '다음으로';
 
   @override
   String tapForNext(String label) {
@@ -465,9 +399,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get notEnoughMoves => '수가 부족합니다';
-
-  @override
-  String get gameAccuracy => '대국 정확도';
 
   @override
   String get accuracy => '정확도';
@@ -598,9 +529,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get phaseEndgame => '엔드게임';
 
   @override
-  String get pieceKing => '킹';
-
-  @override
   String get pieceQueen => '퀸';
 
   @override
@@ -611,9 +539,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pieceKnight => '나이트';
-
-  @override
-  String get piecePawn => '폰';
 
   @override
   String recentPlayerMaia(String rating) {
@@ -662,25 +587,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recentUpdating => '저장된 대국 업데이트 중';
 
   @override
-  String get recentCancelSelection => '선택 취소';
-
-  @override
   String get recentClearSelection => '선택 해제';
 
   @override
   String get recentSelectAll => '모든 대국 선택';
 
   @override
-  String get recentDeleteSelected => '선택한 대국 삭제';
-
-  @override
   String get recentSelectGames => '대국 선택';
 
   @override
   String get recentDeleteAll => '모든 대국 삭제';
-
-  @override
-  String get recentDeleteOne => '저장된 대국 삭제';
 
   @override
   String recentSelectedCount(num count) {
@@ -759,7 +675,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chessnutIsDisconnected => 'Chessnut이 연결되지 않았습니다.';
 
   @override
-  String get yourMove => '당신 차례입니다.';
+  String get yourMove => '내 차례입니다.';
 
   @override
   String get yourMoveChessnut => 'Chessnut에서 수를 두세요.';
@@ -812,7 +728,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get checkmateMaiaWins => '체크메이트 — Maia가 이겼습니다.';
 
   @override
-  String get checkmateYouWin => '체크메이트 — 당신이 이겼습니다!';
+  String get checkmateYouWin => '체크메이트 — 승리했습니다!';
 
   @override
   String get drawResult => '무승부';
@@ -821,13 +737,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get drawByAgreement => '상호 동의에 의한 무승부';
 
   @override
-  String get youWin => '당신이 이겼습니다.';
+  String get youWin => '승리했습니다.';
 
   @override
   String get maiaWins => 'Maia가 이겼습니다.';
-
-  @override
-  String get gameEnded => '대국이 끝났습니다.';
 
   @override
   String get consideringDraw => 'Maia가 무승부 제안을 검토 중…';
@@ -842,16 +755,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get youResigned => '기권했습니다 — Maia가 이겼습니다.';
 
   @override
-  String get moveTakenBack => '수를 물렀습니다. 당신 차례입니다.';
+  String get moveTakenBack => '수를 물렀습니다. 내 차례입니다.';
 
   @override
   String get connectingChessnut => 'Chessnut 연결 중…';
 
   @override
   String get chessnutUnavailable => 'Chessnut을 사용할 수 없음';
-
-  @override
-  String get chessnutDisconnected => 'Chessnut 연결 끊김';
 
   @override
   String get reconnect => '다시 연결';
@@ -866,12 +776,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get checkCheckmateIllegalMoves => '체크, 체크메이트, 규칙에 맞지 않는 수';
 
   @override
-  String get offerDrawQuestion => '무승부를 제안할까요?';
-
-  @override
-  String get resignGameQuestion => '기권할까요?';
-
-  @override
   String get resignEndsImmediately => '대국이 즉시 종료됩니다.';
 
   @override
@@ -882,9 +786,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get samplingTitle => '온도와 Top-P';
-
-  @override
-  String get samplingDefaultsQuestion => '원하는 수의 다양성을 선택하세요';
 
   @override
   String get samplingResearch => '전체 연구 데이터 (JSONL)';
@@ -905,9 +806,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get enCroissantProjectSource => 'En Croissant 프로젝트 및 소스 코드';
 
   @override
-  String get licence => '라이선스';
-
-  @override
   String get mobileMaiaSource => 'Mobile Maia 소스 코드';
 
   @override
@@ -924,7 +822,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aboutReviewCredits =>
-      '대국 복기의 수 분류와 희생 감지 휴리스틱은 오픈 소스 체스 GUI En Croissant를 기반으로 합니다.';
+      '수의 등급은 En Croissant를 기반으로 합니다. 매우 좋은 수 판정에는 Open Brilly Finder를 사용합니다.';
 
   @override
   String get aboutLicence =>
@@ -972,12 +870,17 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String analysisQualityDetails(
-    String depth,
-    String seconds,
-    String extraSeconds,
-  ) {
-    return '깊이 $depth · 포지션당 최대 $seconds초, 눈에 띄는 수 확인에 추가로 최대 $extraSeconds초.';
+  String analysisQualityDetails(String depth, num seconds, num extraSeconds) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+    final intl.NumberFormat extraSecondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String extraSecondsString = extraSecondsNumberFormat.format(
+      extraSeconds,
+    );
+
+    return '깊이 $depth · 포지션당 최대 $secondsString초, 눈에 띄는 수 확인에 추가로 최대 $extraSecondsString초.';
   }
 
   @override
@@ -1045,16 +948,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get boardConnecting => '체스보드 연결 중…';
 
   @override
-  String get boardDisconnected => '체스보드 연결이 끊어졌습니다';
-
-  @override
   String get boardConnectionError => '연결하지 못했습니다. 블루투스와 체스보드를 확인한 뒤 다시 시도하세요.';
 
   @override
   String get boardStartingPosition => '체스보드에 표준 시작 포지션을 배치하세요.';
-
-  @override
-  String get boardReady => '체스보드가 준비되었습니다';
 
   @override
   String get boardGameRestriction => '전자 체스보드 대국에는 시간 제한이 없습니다.';
@@ -1142,7 +1039,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get samplingDataHelp =>
-      'Maia가 어떻게 두는지 살펴볼 수 있도록 수별 확률, 설정, 선택한 수를 이 기기에 저장합니다.\n\n내보낸 파일에는 보드 포지션, 수 기록, 모델 입력 및 선택 결과가 포함됩니다.\n\n데이터가 기록된 최근 10경기를 저장하고 최신 경기부터 보여 줍니다. 저장 용량 한도에 도달하면 이전 경기 데이터가 더 일찍 삭제될 수 있습니다. 이 데이터는 최근 대국과 별개입니다.\n\nMaia의 작동 원리를 기술적으로 자세히 연구하고 싶다면 이 기능을 사용하세요. 데이터는 앱 안에서 볼 수 없습니다. 일부 데이터를 보기 쉽게 정리한 HTML 파일이나 기록된 모든 데이터가 담긴 JSONL 파일로 내보낼 수 있습니다.\n\n기본값은 꺼짐이며, Maia의 작동 원리를 연구하려는 경우가 아니라면 꺼 두는 것을 권장합니다.';
+      'Maia가 어떻게 두는지 살펴볼 수 있도록 수별 확률, 설정, 선택한 수를 이 기기에 저장합니다.\n\n내보낸 파일에는 보드 포지션, 수 기록, 모델 입력 및 선택 결과가 포함됩니다.\n\n데이터가 기록된 최근 대국 10개를 저장하고 최신 대국부터 보여 줍니다. 저장 용량 한도에 도달하면 이전 대국 데이터가 더 일찍 삭제될 수 있습니다. 이 데이터는 최근 대국과 별개입니다.\n\nMaia의 작동 원리를 기술적으로 자세히 연구하고 싶다면 이 기능을 사용하세요. 데이터는 앱 안에서 볼 수 없습니다. 일부 데이터를 보기 쉽게 정리한 HTML 파일이나 기록된 모든 데이터가 담긴 JSONL 파일로 내보낼 수 있습니다.\n\n기본값은 꺼짐이며, Maia의 작동 원리를 연구하려는 경우가 아니라면 꺼 두는 것을 권장합니다.';
 
   @override
   String get clearSamplingData => '수 선택 데이터 삭제';
@@ -1196,7 +1093,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String samplingGame(String number) {
-    return '게임 $number';
+    return '대국 $number';
   }
 
   @override
@@ -1271,7 +1168,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get resetSettingsDefaultsScope =>
-      '이 화면의 모든 설정을 기본값으로 되돌립니다. 저장된 대국과 수 선택 데이터는 유지됩니다.';
+      '이 설정과 엔드게임 연습 설정을 초기화합니다. 저장된 대국, 이어 할 수 있는 연습과 수 선택 데이터는 유지됩니다.';
 
   @override
   String get settingsResetError => '일부 설정을 초기화하지 못했습니다. 다시 시도해 주세요.';
@@ -1280,7 +1177,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get resetSettingsConfirmation => '모든 설정을 기본값으로 되돌릴까요?';
 
   @override
-  String get resetSettingsKeepData => '저장된 대국과 수 선택 데이터는 유지됩니다.';
+  String get resetSettingsKeepData => '저장된 대국, 이어 할 수 있는 연습과 수 선택 데이터는 유지됩니다.';
 
   @override
   String get resetSettingsAction => '설정 초기화';
@@ -1394,7 +1291,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get boardTargetCircle => '원';
 
   @override
-  String get boardTargetSquare => '칸';
+  String get boardTargetSquare => '사각형';
 
   @override
   String get boardTargetNone => '없음';
@@ -1520,10 +1417,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '현재 특정 포지션에서 이어서 두는 기능은 Chessnut 체스보드만 지원합니다.';
 
   @override
-  String get sessionRecovery =>
-      '충돌을 일으켰을 수 있는 세션을 다시 열지 않고 홈 화면을 열었습니다. 저장된 대국과 설정은 유지됩니다.';
-
-  @override
   String get saveDevDiagnostics => 'Dev 진단 정보 저장…';
 
   @override
@@ -1534,7 +1427,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get devDiagnosticsExportFailed => 'Dev 진단 정보를 저장하지 못했습니다.';
 
   @override
-  String get boardPromotionTitle => 'Maia의 승격 확인';
+  String get boardPromotionTitle => 'Maia의 승진 확인';
 
   @override
   String boardPromotionMove(String square, String piece) {
@@ -1549,7 +1442,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get boardPromotionReplaced => '모터가 멈췄고 폰을 교체했으며 모든 기물이 화면과 일치합니다.';
 
   @override
-  String get recentExportGames => '대국 저장하기';
+  String get recentExportGames => '대국 내보내기';
 
   @override
   String get recentExportTooLarge =>
@@ -1587,15 +1480,369 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get recentImportGames => 'PGN 가져오기';
-
-  @override
-  String get pgnFirstGameOnly =>
-      '첫 번째 대국만 열었습니다. 모든 대국을 가져오려면 최근 대국 → PGN 가져오기를 이용하세요.';
-
-  @override
   String get includeAnalysisAnnotations => '분석 포함';
 
   @override
   String get analysisSaveFailed => '분석을 저장하지 못했습니다. 대국은 변경되지 않았습니다.';
+
+  @override
+  String get scanBoard => '체스판 스캔';
+
+  @override
+  String get scanCamera => '카메라';
+
+  @override
+  String get scanTakePhoto => '사진 촬영';
+
+  @override
+  String get scanChoosePhoto => '이미지 선택';
+
+  @override
+  String get scanReadingBoard => '체스판을 읽는 중…';
+
+  @override
+  String get scanReadFailed => '이 사진에서 체스판을 읽을 수 없습니다.';
+
+  @override
+  String get scanNoBoard => '전체 체스판을 찾을 수 없습니다. 다른 사진을 사용해 보세요.';
+
+  @override
+  String get scanImageTooLarge => '16 MiB보다 작은 이미지를 선택하세요.';
+
+  @override
+  String get scanSourceUnavailable => '이 방식으로 사진을 가져올 수 있는 앱이 없습니다.';
+
+  @override
+  String get editorRotatePosition => '기물 배치 180° 회전';
+
+  @override
+  String get endgameDrills => '엔드게임 연습';
+
+  @override
+  String get drill => '연습';
+
+  @override
+  String get drillIncludePawns => '폰 포함';
+
+  @override
+  String get drillQueen => '퀸 대 킹';
+
+  @override
+  String get drillTwoQueens => '퀸 둘 대 킹';
+
+  @override
+  String get drillQueenRook => '퀸과 룩 대 킹';
+
+  @override
+  String get drillTwoRooks => '룩 둘 대 킹';
+
+  @override
+  String get drillRook => '룩 대 킹';
+
+  @override
+  String get drillBishops => '비숍 둘 대 킹';
+
+  @override
+  String get drillBishopKnight => '비숍과 나이트 대 킹';
+
+  @override
+  String get drillTwoPawns => '연결된 폰 둘 대 킹';
+
+  @override
+  String get drillRookPawn => '룩과 폰 대 킹';
+
+  @override
+  String get drillRookThreePawns => '룩 + 서로 연결된 폰 세 개 대 룩';
+
+  @override
+  String get drillLucena => '루세나 포지션';
+
+  @override
+  String get drillPhilidor => '필리도어 포지션';
+
+  @override
+  String get drillCheckmateGoal => 'Maia 체크메이트하기';
+
+  @override
+  String get drillWinGoal => '대국에서 승리하기';
+
+  @override
+  String get drillDrawGoal => '무승부 지키기';
+
+  @override
+  String drillRatingValue(String rating) {
+    return 'Maia 레이팅 · $rating';
+  }
+
+  @override
+  String get drillResume => '재개';
+
+  @override
+  String get drillNewPosition => '새 포지션';
+
+  @override
+  String get drillCheckmate => '체크메이트';
+
+  @override
+  String get drillCheckmated => '체크메이트당함';
+
+  @override
+  String get drillDrawHeld => '무승부를 지켰습니다';
+
+  @override
+  String get drillDraw => '무승부';
+
+  @override
+  String get drillPositionUnavailable => '포지션을 준비할 수 없습니다. 현재 연습은 유지됩니다.';
+
+  @override
+  String get drillSaveGame => '저장하기';
+
+  @override
+  String get drillSaved => '최근 대국에 저장했습니다';
+
+  @override
+  String get drillStorageError => '연습을 저장할 수 없습니다. 다시 시도한 후 계속하세요.';
+
+  @override
+  String get drillTimeInvalid => '제한 시간은 1~3600초, 추가 시간은 0~30초로 설정하세요.';
+
+  @override
+  String get drillPawnWin => '폰 엔드게임: 승리';
+
+  @override
+  String get drillPawnDraw => '폰 엔드게임: 무승부 지키기';
+
+  @override
+  String get drillMoveToStart => '기물을 움직이면 시작';
+
+  @override
+  String get drillClockSummary => '첫 수를 두면 양쪽 시계가 시작됩니다 · Maia에게 30초가 추가됩니다';
+
+  @override
+  String get drillLeaveUnsaved => '최근 수를 저장하지 못했습니다. 그래도 나가시겠습니까?';
+
+  @override
+  String get drillQueenPieces => '퀸과 킹 + 추가 기물';
+
+  @override
+  String get drillTwoQueensPieces => '퀸 두 개 + 추가 기물';
+
+  @override
+  String get drillReturnToMenu => '연습 메뉴';
+
+  @override
+  String get drillTechnique => '목표와 기법';
+
+  @override
+  String get drillPracticeTips => '연습 도움말';
+
+  @override
+  String get drillPracticeMaster => '시간 압박 속 엔드게임의 달인이 되세요!';
+
+  @override
+  String get drillPracticeRepetition =>
+      '눈을 감고도, 잠결에도 할 수 있을 만큼 패턴을 반복해서 연습하세요.';
+
+  @override
+  String get drillPracticePremoves =>
+      '설정에서 여러 수 미리두기를 켜고, 연습에서 최대한 미리두기를 사용하며, 제한 시간을 서서히 몇 초까지 줄이는 것을 권장합니다.';
+
+  @override
+  String get drillTechniquePawnWin =>
+      '킹과 오포지션으로 패스드 폰을 만들거나 호위하세요. 승진한 뒤 체크메이트하세요.';
+
+  @override
+  String get drillTechniquePawnDraw =>
+      '오포지션, 중요한 칸과 적극적인 킹으로 승진을 막고 무승부를 지키세요.';
+
+  @override
+  String get drillTechniqueQueen =>
+      '퀸이 떠난 칸으로 킹을 옮기며 함께 전진하세요. 상대 킹을 구석으로 몰고 스테일메이트를 피하며 메이트하세요.';
+
+  @override
+  String get drillTechniqueQueenPieces =>
+      '퀸으로 안전한 구역을 만드세요. 미리두기로 여분의 기물과 폰을 그 뒤로 옮기고, 여분의 비숍 대각선을 막은 뒤 킹과 퀸으로 메이트하세요.';
+
+  @override
+  String get drillTechniqueTwoQueens =>
+      '보호되는 두 퀸을 번갈아 전진시켜 사다리 메이트를 만드세요. 필요하면 마지막 연속 체크 전에 두 퀸이 서로 지키게 해 스테일메이트를 피하세요.';
+
+  @override
+  String get drillTechniqueTwoQueensPieces =>
+      '미리두기로 킹, 여분의 기물과 폰을 퀸의 길에서 치우세요. 보호되는 두 퀸으로 사다리 메이트를 만들고 마지막 연속 체크 전에 두 퀸이 서로 지키게 해 스테일메이트를 피하세요.';
+
+  @override
+  String get drillTechniqueTwoPawns =>
+      '폰을 연결한 채 킹의 지원으로 전진하세요. 승진을 이룬 뒤 메이트하세요.';
+
+  @override
+  String get drillTechniqueQueenRook =>
+      '룩을 상대 킹 가까이에 두고 퀸이 뒤에서 지원하게 하세요. 두 기물을 번갈아 전진시켜 사다리를 만드세요.';
+
+  @override
+  String get drillTechniqueTwoRooks =>
+      '룩 사다리를 사용하고 공격받는 룩은 안전한 쪽으로 옮기세요. 킹이 참여하면 룩–킹–룩 패턴을 연습하세요.';
+
+  @override
+  String get drillTechniqueRook =>
+      '상대 킹의 공간을 줄이고 내 킹을 가까이 보내세요. 체크로 쫓기보다 오포지션과 대기 수를 사용하세요.';
+
+  @override
+  String get drillTechniqueRookPawn =>
+      '서로 보호하는 킹–룩–폰 대형을 미리두기로 전진시키세요. 승진 후에는 퀸과 룩의 사다리를 사용하세요.';
+
+  @override
+  String get drillTechniqueRookThreePawns =>
+      '킹과 룩으로 연결된 폰을 지원하며 전진하세요. 상대 룩 맞은편의 폰을 밀고 승진할 수 있도록 단순화하세요.';
+
+  @override
+  String get drillTechniqueBishops =>
+      '킹과 비숍이 협력해 상대 킹을 가장자리에서 구석으로 모세요. 마지막 연속 체크 전까지 탈출 수를 남기세요.';
+
+  @override
+  String get drillTechniqueBishopKnight =>
+      '나이트의 W자 경로와 세 기물의 협력으로 상대 킹을 비숍과 같은 색 구석으로 모세요.';
+
+  @override
+  String get drillTechniqueLucena =>
+      '룩으로 다리를 만들어 킹을 체크에서 보호하세요. 킹을 폰 앞에서 빼고 룩을 방패로 승진하세요.';
+
+  @override
+  String get drillTechniquePhilidor =>
+      '폰이 전진하기 전에는 수비 룩을 내 쪽 세 번째 랭크에 두세요. 폰이 전진하면 뒤에서 체크하세요.';
+
+  @override
+  String drillMoveCount(int count) {
+    return '$count수';
+  }
+
+  @override
+  String get scanPreparingPhoto => '사진 준비 중…';
+
+  @override
+  String get scanLoadingScanner => '스캐너 불러오는 중…';
+
+  @override
+  String get scanFindingBoard => '체스판 찾는 중…';
+
+  @override
+  String get scanPreparingBoard => '체스판 준비 중…';
+
+  @override
+  String get scanReadingPieces => '기물 읽는 중…';
+
+  @override
+  String scanStageProgress(int current, int total) {
+    return '$total단계 중 $current단계';
+  }
+
+  @override
+  String scanElapsed(int seconds) {
+    return '경과 시간: $seconds초';
+  }
+
+  @override
+  String get scanStillProcessing => '기기에서 계속 처리하고 있습니다…';
+
+  @override
+  String get scanFinishingPrevious => '이전 스캔을 마무리하고 있습니다. 잠시 후 다시 시도하세요.';
+
+  @override
+  String get claimADraw => '무승부 처리';
+
+  @override
+  String get threefoldRepetition => '3회 동형반복';
+
+  @override
+  String get fiftyMovesWithoutProgress => '진전 없이 50수 소모';
+
+  @override
+  String pgnGameCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개의 대국',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tenthsOfSeconds => '남은 시간을 0.1초 단위로 표시';
+
+  @override
+  String get whenTimeRemainingLessThanTenSeconds => '남은 시간이 10초 미만일 때';
+
+  @override
+  String get always => '항상';
+
+  @override
+  String get never => '안 함';
+
+  @override
+  String get savedPositionRecoveryLimited =>
+      '저장된 포지션을 복원하지 못했습니다. 보존 가능한 대국은 최근 대국에 있습니다. 분석, 편집 가능한 변화 수순 또는 드릴 진행 상황이 손실될 수 있습니다. 계속 플레이할 수 있습니다.';
+
+  @override
+  String get importPgn => 'PGN 가져오기';
+
+  @override
+  String get menu => '메뉴';
+
+  @override
+  String get copied => '복사 완료.';
+
+  @override
+  String get gameOver => '대국 종료';
+
+  @override
+  String get play => '플레이';
+
+  @override
+  String get gameSaveFailed => '최근 수를 저장하지 못했습니다.';
+
+  @override
+  String get boardPermissionSettings =>
+      'Android 앱 설정에서 근처 기기 또는 위치 권한을 허용한 후 보드를 다시 연결하세요.';
+
+  @override
+  String get openSettings => '설정 열기';
+
+  @override
+  String get openSettingsFailed => 'Android 앱 설정을 열 수 없습니다.';
+
+  @override
+  String get help => '도움말:';
+
+  @override
+  String get stalemate => '스테일메이트';
+
+  @override
+  String get insufficientMaterial => '기물 부족';
+
+  @override
+  String get seventyFiveMoveRule => '75수 규칙';
+
+  @override
+  String get fivefoldRepetition => '다섯 번 동형반복';
+
+  @override
+  String get noAppCanOpenLink => '이 링크를 열 수 있는 앱이 없습니다.';
+
+  @override
+  String get drillInitialTimeSeconds => '초기 제한 시간(초)';
+
+  @override
+  String confirmPgnImport(int count) {
+    return '최근 게임에 $count개 게임을 가져올까요?';
+  }
+
+  @override
+  String get importAction => '가져오기';
+
+  @override
+  String get continuePlaying => '계속 플레이';
+
+  @override
+  String get clearAnalysisConfirmation => '모든 수와 변화 수순을 지울까요?';
 }

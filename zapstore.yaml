@@ -6,18 +6,18 @@ name: Mobile Maia
 license: AGPL-3.0-only
 # Explicit Markdown: the Android store does not render Fastlane HTML.
 description: |
-  By Maia fans, for Maia fans. Mobile Maia is an offline chess app for Android using the latest Maia-3 79M engine and Stockfish.
+  By Maia fans, for Maia fans. Mobile Maia is an offline chess app for Android with the bundled Maia-3 79M model and Stockfish.
 
-  Choose a Maia rating from 600 to 2600 to play against and analyze human-like moves at different playing strengths.
+  Choose a Maia rating from 600 to 2600 to play against human-like moves or compare analysis at different ratings.
 
-  - Full-game analysis with evaluation graphs, accuracy scores and move annotations (including brilliant moves!!).
-  - Save analysis in PGN and restore it when reopening games.
-  - Import and export PGN collections, with or without analysis.
-  - Analysis board with opening names and multiple colored arrows to easily compare Stockfish and Maia analysis.
-  - Edit positions, explore variations and continue playing from a chosen position.
-  - Full set of Lichess time controls or choose a custom time control.
-  - Use takebacks, agree to draws, and stack chess.com style multiple premoves.
-  - Phone and tablet layouts, ten languages, and customizable boards and themes.
-  - Bluetooth eboard play with Chessnut Air, Go, Pro and Square Off Grand Kingdom. Chessnut Pro is supported but not fully tested.
+  - Full-game review with evaluation graphs, accuracy and move annotations, including Brilliant moves powered by Open Brilly Finder.
+  - Keep completed analysis in saved-game PGNs. Explore positions in a separate Analysis Board.
+  - Import and export PGN collections inside the app, with or without analysis. Read comments, glyphs and variations.
+  - Practice endgames against Maia.
+  - Use Open Board Scanner to scan 2D chess diagrams offline into Board Editor, correct the position, then analyze or play.
+  - Tap Stockfish lines, compare Maia probabilities, edit positions and continue from a chosen point.
+  - Lichess time controls, custom clocks, takebacks, draw offers and optional multiple premoves.
+  - Phone/tablet layouts, ten languages, customizable boards and themes.
+  - Bluetooth play with Chessnut Air, Go, Pro and Square Off Grand Kingdom.
 
-  Free and open source under AGPL-3.0-only. The Maia-3 79M model is included for offline use.
+  The scanner's AGPL code/models and disclosed training-source limitations are documented in the source repository. No model downloads or Internet permission. Free and open source under AGPL-3.0-only.

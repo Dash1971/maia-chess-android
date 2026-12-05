@@ -1,8 +1,9 @@
+import 'package:dartchess/dartchess.dart' as dc;
+
 import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
@@ -74,12 +75,15 @@ void replay(Map record) {
   final logits = floats(record['logits']);
   final trace = record['sampling'] as Map;
   final legal = trace['legalOrder'] as List;
-  final board = chess.Chess.fromFEN(record['fen']);
-  final moves = board.moves({'asObjects': true}).cast<chess.Move>();
+  dc.Position board = dc.Chess.fromSetup(dc.Setup.parseFen(record['fen']));
+  final moves = standardLegalMoves(board);
+  // Historical captures define their own order; the new rules engine must
+  // reproduce the complete legal set, not the old library's enumerator order.
+  expectSync(legal, hasLength(moves.length), reason: 'captured legal count');
   expectSync(
-    legal.map((m) => m['uci']),
-    moves.map(MaiaEncoding.uci),
-    reason: 'legal order',
+    legal.map((m) => m['uci']).toSet(),
+    moves.map((move) => standardUci(board, move)).toSet(),
+    reason: 'captured legal set',
   );
   // Independent vocabulary index: square pair, followed by promotions in
   // file/from, file/to, q/r/b/n order (mirrored vertically for Black).
@@ -106,6 +110,11 @@ void replay(Map record) {
   final policy = record['rawLegalPolicy'] as List;
   for (var i = 0; i < raw.length; i++) {
     expectSync(
+      policy[i]['uci'],
+      legal[i]['uci'],
+      reason: 'captured policy order',
+    );
+    expectSync(
       policy[i]['probability'],
       closeTo(raw[i] / sum, 1e-14),
       reason: 'raw probability',
@@ -113,7 +122,13 @@ void replay(Map record) {
   }
   if (trace['mode'] == 'argmax') {
     expectSync(trace['random'], isNull);
-    expectSync(trace['selected'], legal[scores.indexOf(peak)]['uci']);
+    final maxima = [
+      for (var i = 0; i < scores.length; i++)
+        if (scores[i] == peak) legal[i]['uci'] as String,
+    ];
+    if (trace['tieBreak'] == 'canonical-model-uci') maxima.sort();
+    // Legacy traces use the first captured maximum; new traces declare UCI ties.
+    expectSync(trace['selected'], maxima.first);
   } else {
     final temp = (trace['effectiveTemperature'] as num).toDouble();
     final random = trace['random'] as Map;
@@ -165,10 +180,16 @@ void replay(Map record) {
   if (record['outcome'] == 'committed') {
     expectSync(record['committedMove'], trace['selected']);
     final selected = moves.singleWhere(
-      (m) => MaiaEncoding.uci(m) == trace['selected'],
+      (m) => standardUci(board, m) == trace['selected'],
     );
-    expectSync(board.move(selected), isTrue);
-    expectSync(record['committedFen'], board.fen, reason: 'committed board');
+    expectSync(board.isLegal(selected), isTrue);
+    board = board.play(selected);
+    expectSync(
+      dc.Chess.fromSetup(dc.Setup.parseFen(record['committedFen'] as String))
+          .fen,
+      board.fen,
+      reason: 'canonical committed board',
+    );
   }
 }
 

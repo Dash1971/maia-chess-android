@@ -25,19 +25,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cancelPremoves => '取消预走棋';
 
   @override
-  String get chessnutBoard => 'Chessnut';
-
-  @override
-  String get connectChessnut => '连接 Chessnut';
-
-  @override
   String get disconnect => '断开连接';
 
   @override
   String get engineSettings => '引擎设置';
-
-  @override
-  String get gameMenu => '对局菜单';
 
   @override
   String get gameReady => '对局已准备就绪';
@@ -47,9 +38,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get home => '首页';
-
-  @override
-  String get playMaia => '与 Maia 对弈';
 
   @override
   String get random => '随机';
@@ -62,9 +50,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings => '设置';
-
-  @override
-  String get startGame => '开始对局';
 
   @override
   String get timeControl => '时间限制';
@@ -82,7 +67,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get seconds => '秒';
 
   @override
-  String get yourSide => '执棋颜色';
+  String get yourSide => '执棋方';
 
   @override
   String get you => '你';
@@ -92,12 +77,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get language => '语言';
-
-  @override
-  String get playMaiaRating => '对手 Maia 的等级分';
-
-  @override
-  String get minutes => '分钟';
 
   @override
   String get increment => '每步加秒';
@@ -153,10 +132,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get maxOpeningVarietyHelp =>
-      '默认开启。双方前五步使用温度和Top-P 1.0 / 1.0，从第六步开始使用您配置的设置。这样可保留广泛的开局选择，同时在之后去掉部分低概率走法。恢复对局或从某局面继续时，也按该局面的回合数执行。\n\n在1.0 / 1.0时无需此选项：这些设置已在全局保留完整多样性，因此开关显示为关闭且不可选。';
-
-  @override
-  String get maiaAnalysisRating => 'Maia 分析等级分';
+      '默认开启。双方前五步使用温度和Top-P 1.0 / 1.0，从第六步开始使用你配置的设置。这样可保留广泛的开局选择，同时在之后去掉部分低概率走法。恢复对局或从某局面继续时，也按该局面的回合数执行。\n\n在1.0 / 1.0时无需此选项：这些设置已在全局保留完整多样性，因此开关显示为关闭且不可选。';
 
   @override
   String get addSecondMaiaEngine => '添加第二个 Maia 引擎';
@@ -164,9 +140,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get compareAnotherMaiaRatingInAnalysisAndReview =>
       '在分析和复盘中比较另一等级分的 Maia';
-
-  @override
-  String get secondMaiaAnalysisRating => '第二个 Maia 的分析等级分';
 
   @override
   String get gameAnalysisQuality => '对局分析质量';
@@ -185,13 +158,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get copyDiagnostics => '复制诊断信息';
 
   @override
-  String get diagnosticsCopied => '已复制诊断信息';
-
-  @override
   String get newGame => '新的对局';
-
-  @override
-  String get resetGame => '重置对局';
 
   @override
   String get shareAndExport => '分享与导出';
@@ -242,19 +209,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get continueAction => '继续';
 
   @override
-  String get startANewGame => '开始新对局？';
-
-  @override
-  String get resetGameQuestion => '重置对局？';
-
-  @override
   String get yourCompletedGameWillRemainInRecentGames => '已结束的对局仍会保留在“最近对局”中。';
 
   @override
   String get thisGameWillBePermanentlyErased => '该对局将被永久删除。';
-
-  @override
-  String get startNewGame => '开始新对局';
 
   @override
   String get reset => '重置';
@@ -278,9 +236,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get theGameIsADraw => '对局和棋。';
 
   @override
-  String get theGameHasEnded => '对局已结束';
-
-  @override
   String get rematch => '重赛';
 
   @override
@@ -299,16 +254,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get load => '加载';
 
   @override
-  String get editBoard => '编辑棋盘';
-
-  @override
   String get done => '完成';
-
-  @override
-  String get whitePieces => '白方棋子';
-
-  @override
-  String get blackPieces => '黑方棋子';
 
   @override
   String get whiteToMove => '白方走棋';
@@ -341,10 +287,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get clearBoard => '清空棋盘';
 
   @override
-  String get loadFen => '加载 FEN';
-
-  @override
-  String get loadPgn => '加载 PGN';
+  String get loadFen => '从 FEN 加载局面';
 
   @override
   String get openPgnFile => '打开 PGN 文件';
@@ -359,16 +302,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get endPosition => '最终局面';
 
   @override
-  String get analysisMenu => '分析菜单';
-
-  @override
   String get turnEngineOff => '关闭引擎';
 
   @override
   String get turnEngineOn => '开启引擎';
 
   @override
-  String get moves => '着法';
+  String get moves => '着法列表';
 
   @override
   String get computerAnalysis => '电脑分析';
@@ -416,10 +356,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get graphReadyClassifying => '图表已就绪 · 正在对着法分类…';
 
   @override
-  String get stopAnalysis => '停止分析';
-
-  @override
-  String get runAnalysisAgain => '重新运行电脑分析';
+  String get stopAnalysis => '停止';
 
   @override
   String get runAnalysis => '运行电脑分析';
@@ -431,19 +368,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pgnCopied => 'PGN 复制成功！';
 
   @override
-  String get fenCopied => '已复制 FEN';
-
-  @override
   String get rawProbabilitiesExplanation => '模型原始概率已在所有合法着法间归一化，未应用温度和 Top-P。';
 
   @override
   String get showRawProbabilities => '显示所有模型原始概率';
 
   @override
-  String get pasteFen => '粘贴包含全部六个字段的 FEN';
+  String get pasteFen => '在此处粘贴 FEN 文本';
 
   @override
-  String get pastePgn => '粘贴 PGN 棋谱';
+  String get pastePgn => '在此处粘贴 PGN 文本';
 
   @override
   String get invalidPosition => '局面无效，请检查棋盘和 FEN。';
@@ -461,9 +395,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get notEnoughMoves => '着法数量不足';
-
-  @override
-  String get gameAccuracy => '对局准确度';
 
   @override
   String get accuracy => '准确度';
@@ -594,9 +525,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get phaseEndgame => '残局';
 
   @override
-  String get pieceKing => '王';
-
-  @override
   String get pieceQueen => '后';
 
   @override
@@ -607,9 +535,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pieceKnight => '马';
-
-  @override
-  String get piecePawn => '兵';
 
   @override
   String recentPlayerMaia(String rating) {
@@ -658,25 +583,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recentUpdating => '正在更新已保存的对局';
 
   @override
-  String get recentCancelSelection => '取消选择';
-
-  @override
   String get recentClearSelection => '清除选择';
 
   @override
   String get recentSelectAll => '选择所有对局';
 
   @override
-  String get recentDeleteSelected => '删除所选对局';
-
-  @override
   String get recentSelectGames => '选择对局';
 
   @override
   String get recentDeleteAll => '删除所有对局';
-
-  @override
-  String get recentDeleteOne => '删除已保存的对局';
 
   @override
   String recentSelectedCount(num count) {
@@ -819,9 +735,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get maiaWins => 'Maia 获胜。';
 
   @override
-  String get gameEnded => '对局已结束。';
-
-  @override
   String get consideringDraw => 'Maia 正在考虑和棋提议…';
 
   @override
@@ -843,9 +756,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chessnutUnavailable => 'Chessnut 不可用';
 
   @override
-  String get chessnutDisconnected => 'Chessnut 已断开连接';
-
-  @override
   String get reconnect => '重新连接';
 
   @override
@@ -858,12 +768,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checkCheckmateIllegalMoves => '将军、将杀和非法走法';
 
   @override
-  String get offerDrawQuestion => '提出和棋？';
-
-  @override
-  String get resignGameQuestion => '认输？';
-
-  @override
   String get resignEndsImmediately => '这将立即结束对局。';
 
   @override
@@ -874,9 +778,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get samplingTitle => '温度和 Top-P';
-
-  @override
-  String get samplingDefaultsQuestion => '选择你想要的变化程度';
 
   @override
   String get samplingResearch => '完整研究数据（JSONL）';
@@ -897,9 +798,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enCroissantProjectSource => 'En Croissant 项目与源代码';
 
   @override
-  String get licence => '许可证';
-
-  @override
   String get mobileMaiaSource => 'Mobile Maia 源代码';
 
   @override
@@ -914,7 +812,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aboutReviewCredits =>
-      '对局复盘中的着法分类和弃子检测启发式算法改编自开源国际象棋界面 En Croissant。';
+      '着法评级基于 En Croissant，妙着判定使用 Open Brilly Finder。';
 
   @override
   String get aboutLicence =>
@@ -961,12 +859,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String analysisQualityDetails(
-    String depth,
-    String seconds,
-    String extraSeconds,
-  ) {
-    return '搜索深度 $depth · 每个局面最多分析 $seconds 秒，另用最多 $extraSeconds 秒复核出色着法。';
+  String analysisQualityDetails(String depth, num seconds, num extraSeconds) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+    final intl.NumberFormat extraSecondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String extraSecondsString = extraSecondsNumberFormat.format(
+      extraSeconds,
+    );
+
+    return '搜索深度 $depth · 每个局面最多分析 $secondsString 秒，另用最多 $extraSecondsString 秒复核出色着法。';
   }
 
   @override
@@ -1034,16 +937,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardConnecting => '正在连接棋盘…';
 
   @override
-  String get boardDisconnected => '棋盘连接已断开';
-
-  @override
   String get boardConnectionError => '无法连接。请检查蓝牙和棋盘，然后重试。';
 
   @override
   String get boardStartingPosition => '请在棋盘上摆好标准起始局面。';
-
-  @override
-  String get boardReady => '棋盘已就绪';
 
   @override
   String get boardGameRestriction => '电子棋盘对局不限时。';
@@ -1128,7 +1025,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get samplingDataHelp =>
-      '将 Maia 的走法概率、设置和所选走法保存在此设备上，以便研究它如何下棋。\n\n导出的文件包含棋盘局面、走法历史，以及模型的输入和决策。\n\n最近 10 局有记录的对局数据会被保存，并按从新到旧的顺序呈现。如果达到存储上限，较早的对局数据可能会提前删除。这些数据与“最近对局”分开保存。\n\n如果您想研究 Maia 工作原理的技术细节，可以使用此功能。数据无法在应用内查看。您可以导出包含部分数据、便于查看的 HTML 文件，或包含所有已记录数据的 JSONL 文件。\n\n此功能默认关闭。除非您想研究 Maia 的工作原理，否则我们建议保持关闭。';
+      '将 Maia 的走法概率、设置和所选走法保存在此设备上，以便研究它如何下棋。\n\n导出的文件包含棋盘局面、走法历史，以及模型的输入和决策。\n\n最近 10 局有记录的对局数据会被保存，并按从新到旧的顺序呈现。如果达到存储上限，较早的对局数据可能会提前删除。这些数据与“最近对局”分开保存。\n\n如果你想研究 Maia 工作原理的技术细节，可以使用此功能。数据无法在应用内查看。你可以导出包含部分数据、便于查看的 HTML 文件，或包含所有已记录数据的 JSONL 文件。\n\n此功能默认关闭。除非你想研究 Maia 的工作原理，否则我们建议保持关闭。';
 
   @override
   String get clearSamplingData => '清除选招数据';
@@ -1161,7 +1058,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get samplingReportExplanation =>
-      '百分比表示应用当时的 温度 和 Top-P 设置后，每步棋被选中的概率，并非获胜概率或走法质量评分。';
+      '百分比表示应用当时的温度和 Top-P 设置后，每步棋被选中的概率，并非获胜概率或走法质量评分。';
 
   @override
   String get samplingReportPartial =>
@@ -1254,7 +1151,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get samplingData => '选招数据';
 
   @override
-  String get resetSettingsDefaultsScope => '将此页面上的所有设置恢复为默认值。已保存的对局和选招数据会保留。';
+  String get resetSettingsDefaultsScope =>
+      '重置此处设置和残局练习设置。保留已保存的对局、可继续的练习及选招数据。';
 
   @override
   String get settingsResetError => '部分设置未能重置，请重试。';
@@ -1263,7 +1161,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resetSettingsConfirmation => '将所有设置恢复为默认值？';
 
   @override
-  String get resetSettingsKeepData => '已保存的对局和选招数据会保留。';
+  String get resetSettingsKeepData => '保留已保存的对局、可继续的练习及选招数据。';
 
   @override
   String get resetSettingsAction => '重置设置';
@@ -1290,7 +1188,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get samplingHelpTopP =>
-      '我们建议保持“开局多样性最大化”开启，温度保持为1.0，Top-P保持为0.95。这就像一位富有创造力的棋手肩上有个天使，至少能劝它放弃那些特别离谱的走法——也就是概率最低、合计概率不超过5%的那些走法。它们可能是妙招，没错，但也可能是愚蠢的败着。因此，这应该能在开局的多样性、中局的创造力，以及通过排除部分极低概率的败着所获得的更强表现之间，取得良好的平衡。\n\n如果你勇于挑战，温度0在我们的测试中表现最强。祝你好运！';
+      '我们建议保持“开局多样性最大化”开启，温度保持为1.0，Top-P保持为0.95。这就像一位富有创造力的棋手肩上有个天使，至少能劝它放弃那些特别离谱的走法——也就是概率最低、合计概率不超过5%的那些走法。它们可能是妙着，没错，但也可能是愚蠢的败着。因此，这应该能在开局的多样性、中局的创造力，以及通过排除部分极低概率的败着所获得的更强表现之间，取得良好的平衡。\n\n如果你勇于挑战，温度0在我们的测试中表现最强。祝你好运！';
 
   @override
   String get samplingHelpResearchIntro => '查看图解指南，了解这些选择背后的研究，并访问完整结果。';
@@ -1300,7 +1198,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '温度和Top-P为1.0 / 1.0时，Maia可能走出更多不寻常的败着。';
 
   @override
-  String get samplingArgmaxNotice => '温度或Top-P为0时，Maia可能更强。祝您好运！';
+  String get samplingArgmaxNotice => '温度或Top-P为0时，Maia可能更强。祝你好运！';
 
   @override
   String get topPNotUsed => 'Top-P：不使用';
@@ -1310,7 +1208,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get topPNotUsedHelp =>
-      '温度为0时，Maia总是选择一个概率最高的走法，因此Top-P不起作用。您的Top-P值会保留，提高温度后可再次使用。如果开启开局多样性，双方的前五步仍使用1.0 / 1.0。';
+      '温度为0时，Maia总是选择一个概率最高的走法，因此Top-P不起作用。你的Top-P值会保留，提高温度后可再次使用。如果开启开局多样性，双方的前五步仍使用1.0 / 1.0。';
 
   @override
   String get samplingLowerNotice => '降低温度或Top-P后，Maia可能会下得更强。';
@@ -1424,7 +1322,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editorEraseTool => '移除棋子';
 
   @override
-  String get editorEmptySquare => '空格';
+  String get editorEmptySquare => '空';
 
   @override
   String get editorPositionSettings => '局面设置';
@@ -1496,10 +1394,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get continuationBoardUnsupported => '目前仅支持使用 Chessnut 棋盘从指定局面继续对局。';
 
   @override
-  String get sessionRecovery =>
-      '为避免重新打开可能导致崩溃的会话，Mobile Maia 已返回主页。已保存的对局和设置均已保留。';
-
-  @override
   String get saveDevDiagnostics => '保存Dev诊断信息…';
 
   @override
@@ -1562,14 +1456,354 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get recentImportGames => '导入 PGN';
-
-  @override
-  String get pgnFirstGameOnly => '仅打开了第一盘对局。要导入所有对局，请前往最近对局 → 导入 PGN。';
-
-  @override
   String get includeAnalysisAnnotations => '包含分析';
 
   @override
   String get analysisSaveFailed => '无法保存分析。对局未更改。';
+
+  @override
+  String get scanBoard => '扫描棋盘';
+
+  @override
+  String get scanCamera => '相机';
+
+  @override
+  String get scanTakePhoto => '拍照';
+
+  @override
+  String get scanChoosePhoto => '选择图像';
+
+  @override
+  String get scanReadingBoard => '正在识别棋盘…';
+
+  @override
+  String get scanReadFailed => '无法从这张照片识别棋盘。';
+
+  @override
+  String get scanNoBoard => '未找到完整棋盘，请尝试其他照片。';
+
+  @override
+  String get scanImageTooLarge => '请选择小于16 MiB的图片。';
+
+  @override
+  String get scanSourceUnavailable => '没有可用于获取此照片的应用。';
+
+  @override
+  String get editorRotatePosition => '将局面旋转180°';
+
+  @override
+  String get endgameDrills => '残局练习';
+
+  @override
+  String get drill => '练习';
+
+  @override
+  String get drillIncludePawns => '包含兵';
+
+  @override
+  String get drillQueen => '后对王';
+
+  @override
+  String get drillTwoQueens => '双后对王';
+
+  @override
+  String get drillQueenRook => '后车对王';
+
+  @override
+  String get drillTwoRooks => '双车对王';
+
+  @override
+  String get drillRook => '车对王';
+
+  @override
+  String get drillBishops => '双象对王';
+
+  @override
+  String get drillBishopKnight => '象马对王';
+
+  @override
+  String get drillTwoPawns => '双连兵对王';
+
+  @override
+  String get drillRookPawn => '车兵对王';
+
+  @override
+  String get drillRookThreePawns => '车与三连兵对车';
+
+  @override
+  String get drillLucena => '卢塞纳局面';
+
+  @override
+  String get drillPhilidor => '菲利多尔局面';
+
+  @override
+  String get drillCheckmateGoal => '将杀 Maia';
+
+  @override
+  String get drillWinGoal => '赢下对局';
+
+  @override
+  String get drillDrawGoal => '守和';
+
+  @override
+  String drillRatingValue(String rating) {
+    return 'Maia 等级分 · $rating';
+  }
+
+  @override
+  String get drillResume => '继续';
+
+  @override
+  String get drillNewPosition => '新局面';
+
+  @override
+  String get drillCheckmate => '将杀';
+
+  @override
+  String get drillCheckmated => '被将杀';
+
+  @override
+  String get drillDrawHeld => '守和成功';
+
+  @override
+  String get drillDraw => '平局';
+
+  @override
+  String get drillPositionUnavailable => '无法生成局面，已保留当前练习。';
+
+  @override
+  String get drillSaveGame => '保存';
+
+  @override
+  String get drillSaved => '已保存到最近对局';
+
+  @override
+  String get drillStorageError => '无法保存练习，请重试后继续。';
+
+  @override
+  String get drillTimeInvalid => '用时须为 1–3600 秒，每步加秒须为 0–30 秒。';
+
+  @override
+  String get drillPawnWin => '兵残局：争胜';
+
+  @override
+  String get drillPawnDraw => '兵残局：守和';
+
+  @override
+  String get drillMoveToStart => '走一步棋以开始';
+
+  @override
+  String get drillClockSummary => '走出第一步后，双方开始计时 · Maia 额外获得 30 秒';
+
+  @override
+  String get drillLeaveUnsaved => '最近的着法未能保存。仍要退出吗？';
+
+  @override
+  String get drillQueenPieces => '后和王＋其他棋子';
+
+  @override
+  String get drillTwoQueensPieces => '双后＋其他棋子';
+
+  @override
+  String get drillReturnToMenu => '练习菜单';
+
+  @override
+  String get drillTechnique => '目标与技巧';
+
+  @override
+  String get drillPracticeTips => '练习提示';
+
+  @override
+  String get drillPracticeMaster => '成为时间紧迫时的残局高手！';
+
+  @override
+  String get drillPracticeRepetition => '反复练习，直到闭着眼睛、睡梦中都能完成这些模式。';
+
+  @override
+  String get drillPracticePremoves => '建议在设置中启用多步预走棋，在练习中尽量使用预走棋，并逐渐将用时缩短到几秒。';
+
+  @override
+  String get drillTechniquePawnWin => '利用王和对王制造或护送通路兵。升变后完成将杀。';
+
+  @override
+  String get drillTechniquePawnDraw => '利用对王、关键格和积极的王阻止升变，守住和棋。';
+
+  @override
+  String get drillTechniqueQueen => '王后协同，王走到后刚离开的格子。把对方王逼向角落，避免逼和并完成将杀。';
+
+  @override
+  String get drillTechniqueQueenPieces =>
+      '用后划出安全区域，用预走棋把多余棋子和兵移到区域内，挡住多余象的斜线，再用王后将杀。';
+
+  @override
+  String get drillTechniqueTwoQueens =>
+      '用受到保护的双后交替推进，形成阶梯式将杀。必要时在最后的连续将军前，让双后互相保护，避免逼和。';
+
+  @override
+  String get drillTechniqueTwoQueensPieces =>
+      '用预走棋将王、多余棋子和兵移出双后的路线。用受到保护的双后形成阶梯式将杀，并在最后的连续将军前让双后互相保护，避免逼和。';
+
+  @override
+  String get drillTechniqueTwoPawns => '保持双兵相连，用王支援推进。确保升变后完成将杀。';
+
+  @override
+  String get drillTechniqueQueenRook => '车更靠近对方王，后在车后方支援。两子交替推进，形成受保护的阶梯。';
+
+  @override
+  String get drillTechniqueTwoRooks => '用双车阶梯推进，被攻击的车移至安全一侧。王参与时，练习车—王—车的配合。';
+
+  @override
+  String get drillTechniqueRook => '缩小对方王的活动范围，并让己方王靠近。使用对王和等着，不要只顾将军追赶。';
+
+  @override
+  String get drillTechniqueRookPawn => '用预走棋推进互相保护的王、车、兵阵形。升变后用后车阶梯将杀。';
+
+  @override
+  String get drillTechniqueRookThreePawns => '用王车支援相连兵推进。推进与对方车相对的兵，简化局面以实现升变。';
+
+  @override
+  String get drillTechniqueBishops => '王和双象协同，把对方王逼到边线再逼到角落。最后的连续将军前保留逃生格。';
+
+  @override
+  String get drillTechniqueBishopKnight => '运用马的W形路线，协调王、象、马，把对方王逼向与象同色的角落。';
+
+  @override
+  String get drillTechniqueLucena => '用车搭桥，掩护王躲避将军。王离开兵的前方，用车作掩护完成升变。';
+
+  @override
+  String get drillTechniquePhilidor => '对方兵未推进时，将守方车放在己方第三横线。兵推进后，改为从后方将军。';
+
+  @override
+  String drillMoveCount(int count) {
+    return '$count步';
+  }
+
+  @override
+  String get scanPreparingPhoto => '正在准备照片…';
+
+  @override
+  String get scanLoadingScanner => '正在加载扫描器…';
+
+  @override
+  String get scanFindingBoard => '正在查找棋盘…';
+
+  @override
+  String get scanPreparingBoard => '正在准备棋盘…';
+
+  @override
+  String get scanReadingPieces => '正在识别棋子…';
+
+  @override
+  String scanStageProgress(int current, int total) {
+    return '第 $current 步，共 $total 步';
+  }
+
+  @override
+  String scanElapsed(int seconds) {
+    return '已用时：$seconds 秒';
+  }
+
+  @override
+  String get scanStillProcessing => '仍在你的设备上处理…';
+
+  @override
+  String get scanFinishingPrevious => '正在完成上一次扫描。请稍后重试。';
+
+  @override
+  String get claimADraw => '宣布和棋';
+
+  @override
+  String get threefoldRepetition => '三次重复局面';
+
+  @override
+  String get fiftyMovesWithoutProgress => '五十步规则';
+
+  @override
+  String pgnGameCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 场对局',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tenthsOfSeconds => '显示十分之一秒';
+
+  @override
+  String get whenTimeRemainingLessThanTenSeconds => '当剩余时间小于 10 秒时';
+
+  @override
+  String get always => '总是';
+
+  @override
+  String get never => '从不';
+
+  @override
+  String get savedPositionRecoveryLimited =>
+      '无法恢复已保存的局面。可保留的棋局在“最近的棋局”中。分析、可编辑的变着或练习进度可能已丢失。你可以继续下棋。';
+
+  @override
+  String get importPgn => '导入 PGN';
+
+  @override
+  String get menu => '菜单';
+
+  @override
+  String get copied => '复制成功！';
+
+  @override
+  String get gameOver => '对局结束';
+
+  @override
+  String get play => '对弈';
+
+  @override
+  String get gameSaveFailed => '无法保存最近的着法。';
+
+  @override
+  String get boardPermissionSettings =>
+      '请在 Android 应用设置中允许“附近的设备”或“位置信息”权限，然后重新连接棋盘。';
+
+  @override
+  String get openSettings => '打开设置';
+
+  @override
+  String get openSettingsFailed => '无法打开 Android 应用设置。';
+
+  @override
+  String get help => '帮助：';
+
+  @override
+  String get stalemate => '逼和';
+
+  @override
+  String get insufficientMaterial => '子力不足';
+
+  @override
+  String get seventyFiveMoveRule => '75 回合规则';
+
+  @override
+  String get fivefoldRepetition => '五次重复局面';
+
+  @override
+  String get noAppCanOpenLink => '没有可打开此链接的应用。';
+
+  @override
+  String get drillInitialTimeSeconds => '初始用时（秒）';
+
+  @override
+  String confirmPgnImport(int count) {
+    return '将 $count 局棋导入最近对局？';
+  }
+
+  @override
+  String get importAction => '导入';
+
+  @override
+  String get continuePlaying => '继续对局';
+
+  @override
+  String get clearAnalysisConfirmation => '清除所有着法和变着？';
 }

@@ -13,6 +13,12 @@ on:
         description: Full source commit expected for the Android release build
         type: string
         required: true
+      chessground_rationale:
+        description: Dated deferral reason if Chessground is behind Pub or Lichess
+        type: string
+      dartchess_rationale:
+        description: Dated deferral reason if dartchess is behind Pub or Lichess
+        type: string
 permissions:
   contents: read
 jobs:
@@ -107,6 +113,15 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.build_android
     runs-on: ubuntu-24.04
     steps:
+      - name: Check Android job disk budget
+        run: |
+          python3 - <<'PYTHON'
+          import shutil
+          free = shutil.disk_usage('.').free / 2**30
+          print(f'Android build budget: {free:.1f} GiB free; 20 GiB growth + 10 GiB reserve')
+          if free < 30:
+              raise SystemExit('Insufficient disk space for Android build')
+          PYTHON
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           lfs: true
@@ -123,6 +138,17 @@ jobs:
         run: |
           set -euo pipefail
           test "$EXPECTED_SOURCE_SHA" = "$(git rev-parse HEAD)"
+      - name: Install pinned review tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/release-checks-venv"
+          "$RUNNER_TEMP/release-checks-venv/bin/pip" install -r tool/requirements-release-test.txt
+          echo "MAIA_OPERATOR_PYTHON=$RUNNER_TEMP/release-checks-venv/bin/python" >> "$GITHUB_ENV"
+      - name: Review current chess dependencies before build preparation
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MAIA_CHESSGROUND_RATIONALE: ${{ inputs.chessground_rationale }}
+          MAIA_DARTCHESS_RATIONALE: ${{ inputs.dartchess_rationale }}
+        run: '"$MAIA_OPERATOR_PYTHON" tool/review_chess_upstream.py --require-decisions'
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
           distribution: temurin
@@ -140,6 +166,8 @@ jobs:
       - run: python3 tool/verify_model.py
       - name: Build release APK
         shell: bash
+        env:
+          MAIA_CHESS_REVIEW_RECEIPT: ${{ github.workspace }}/release-checks/chess-upstream-review.json
         run: |
           set -o pipefail
           mkdir -p release-checks

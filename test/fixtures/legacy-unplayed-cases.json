@@ -1,0 +1,95 @@
+[
+  {
+    "playedPlies": 0,
+    "pgn": "[Event \"Mobile Maia Analysis\"]\n[SetUp \"1\"]\n[FEN \"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1\"]\n[Result \"*\"]\n\n{ Unplayed takeback line: ( Before tail ) 1. e4 $1 ( Keep editable tail note ) 1... c5 2. Nf3 * }\n*",
+    "legacyVariation": {
+      "basePly": 0,
+      "baseFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "sanMoves": [
+        "e4",
+        "c5",
+        "Nf3"
+      ],
+      "children": [],
+      "annotations": [
+        {
+          "comments": [
+            "Keep editable tail note"
+          ],
+          "startingComments": [
+            "Before tail"
+          ],
+          "nags": [
+            1
+          ]
+        }
+      ]
+    },
+    "parsedPlayedUci": [],
+    "nativeEditableNodeCount": 0,
+    "lostEditableTailPliesWithoutConversion": 3
+  },
+  {
+    "playedPlies": 1,
+    "pgn": "[Result \"*\"]\n\n{ Unplayed takeback line after ply 1: ( Before tail ) 1... c5 $1 ( Keep editable tail note ) 2. Nf3 * }\n1. e4 *",
+    "legacyVariation": {
+      "basePly": 1,
+      "baseFen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1",
+      "sanMoves": [
+        "c5",
+        "Nf3"
+      ],
+      "children": [],
+      "annotations": [
+        {
+          "comments": [
+            "Keep editable tail note"
+          ],
+          "startingComments": [
+            "Before tail"
+          ],
+          "nags": [
+            1
+          ]
+        }
+      ]
+    },
+    "parsedPlayedUci": [
+      "e2e4"
+    ],
+    "nativeEditableNodeCount": 1,
+    "lostEditableTailPliesWithoutConversion": 2
+  },
+  {
+    "playedPlies": 3,
+    "pgn": "[Result \"*\"]\n\n{ Unplayed takeback line after ply 3: ( Before tail ) 2... d6 $1 ( Keep editable tail note ) * }\n1. e4 c5 2. Nf3 *",
+    "legacyVariation": {
+      "basePly": 3,
+      "baseFen": "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+      "sanMoves": [
+        "d6"
+      ],
+      "children": [],
+      "annotations": [
+        {
+          "comments": [
+            "Keep editable tail note"
+          ],
+          "startingComments": [
+            "Before tail"
+          ],
+          "nags": [
+            1
+          ]
+        }
+      ]
+    },
+    "parsedPlayedUci": [
+      "e2e4",
+      "c7c5",
+      "g1f3"
+    ],
+    "nativeEditableNodeCount": 3,
+    "lostEditableTailPliesWithoutConversion": 1
+  }
+]

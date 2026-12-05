@@ -1,0 +1,1 @@
+2.7.0: Endgame drills, offline 2D board scanning, clearer Home and Bluetooth setup. Read PGN comments/glyphs, choose games and tap Stockfish lines. Brilliant moves use Open Brilly Finder. Updated clocks, draw claims, translations and board guidance. In-app PGN imports replace external Open with/Share intake.

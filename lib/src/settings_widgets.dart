@@ -58,7 +58,7 @@ class SettingsInfoSwitch extends StatelessWidget {
                   sortKey: const OrdinalSortKey(1),
                   child: IconButton(
                     key: helpKey,
-                    tooltip: title,
+                    tooltip: '${l10n(context).help} $title',
                     onPressed: onHelp,
                     icon: const Icon(Icons.info_outline),
                   ),

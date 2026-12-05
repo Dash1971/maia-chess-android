@@ -17,12 +17,15 @@ Duration sampleHumanMoveTime(
   if (random.nextDouble() < 0.06) {
     seconds += 1.5 + random.nextDouble() * 3;
   }
-  if (baseSeconds == 60 && incrementSeconds == 0) {
+  // Lichess speed categories use initial time + 40 increments.
+  // UltraBullet shares our bullet pacing; Unlimited keeps the default target.
+  final estimatedSeconds = baseSeconds == null
+      ? null
+      : baseSeconds + 40 * incrementSeconds;
+  if (estimatedSeconds != null && estimatedSeconds < 180) {
     // Include the occasional extra pause before halving and capping the target.
     seconds = min(seconds / 2, 3.0);
-  } else if ((baseSeconds == 120 && incrementSeconds == 1) ||
-      (baseSeconds == 180 &&
-          (incrementSeconds == 0 || incrementSeconds == 2))) {
+  } else if (estimatedSeconds != null && estimatedSeconds < 480) {
     seconds = min(seconds * 0.75, 4.5);
   }
   return Duration(milliseconds: (seconds * 1000).round());

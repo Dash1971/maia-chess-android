@@ -101,11 +101,13 @@ void main() {
       'type': 'status',
       'state': 'error',
       'message': 'Connection failed.',
+      'errorCode': 'bluetooth_disabled',
       'diagnostic': 'errorSource=native reason=connection-failed nativeReady=false gattPresent=false',
     });
 
     expect(event.connectionState, ElectronicBoardConnectionState.error);
     expect(event.diagnostic, contains('reason=connection-failed'));
     expect(event.message, 'Connection failed.');
+    expect(event.errorCode, 'bluetooth_disabled');
   });
 }

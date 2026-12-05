@@ -21,7 +21,7 @@ pinned library; already committed premove indicators remain independent.
 Writes are serialized; a late initialization reply cannot replace a user choice.
 A failed write keeps the visible choice and reports a localized retryable error.
 The existing confirmed Settings reset includes this preference and preserves saved
-games/captures. Cancelling either reset or the target chooser changes nothing.
+games/captures. Canceling either reset or the target chooser changes nothing.
 
 Verification covers malformed/legacy storage, restart-style controller recreation,
 serialized writes, failure recovery, independent mappings, target cancellation,
@@ -30,6 +30,25 @@ retained Review selection and all ten languages at 200% text in 320×640 and
 
 
 <a id="board-and-piece-designs-177"></a>
+
+<a id="castling-interaction--draft-27-correction"></a>
+
+## Castling interaction — Preview beta.7 correction
+
+The [#315 correction](https://github.com/Dash1971/maia-chess-android-preview/issues/315)
+accepts king onto rook and king two squares in ordinary play, Review/Analysis
+variations and the shared drill GamePage, with tap or drag for either color and
+side. The existing premove conversion now shares the same standard-castling
+translation. Actual turn/rights/path/check legality still comes from the rules
+engines; translating a gesture cannot grant castling rights.
+
+Lichess's pinned [board handling](https://github.com/lichess-org/mobile/blob/d675ab834b246d1fffdb8b4e7ee770738929533d/lib/src/widgets/board.dart#L245)
+supports both destinations and its default gesture is king onto rook. Recorded
+moves and the Maia model boundary continue to use standard king-destination UCI
+and O-O/O-O-O SAN. This is an input-boundary correction, not a saved-game
+migration or a reason to keep the two rules libraries; [#316](https://github.com/Dash1971/maia-chess-android-preview/issues/316)
+tracks their removal. The correction is published in Preview beta.7, absent from beta.6 and
+Stable 2.6.
 
 ## Board and piece designs
 
@@ -60,7 +79,9 @@ Flutter's bounded image cache handles selector samples and board textures.
 `docs/board-style-assets.json` records exact upstream files, pinned renderer and
 Lila notice revisions, authors, per-design licenses, preferred artwork paths/Git
 blobs, conversions, checksums and every excluded set. The vendored renderer is
-unchanged at 10.1.1. Its asset declarations include approved sets only, so hidden
+unmodified upstream 11.1.0 in the [package source inventory](../lib/src/lichess/UPSTREAM.md#preview-package-pins);
+published Stable 2.6 and Preview beta.6 use 10.1.1. Approved artwork and notices
+remain byte-identical. Its asset declarations include approved sets only, so hidden
 noncommercial/unclear sets are absent from APKs as well as the selector.
 Full notices and license texts are bundled in the app's license information.
 
@@ -71,7 +92,7 @@ check does not establish packaging. Compare qualified release APK sizes before
 qualifying a release; a debug integration APK does not establish release size.
 
 The source allowlist check runs automatically in every GitHub Checks test job.
-The existing release APK verifier also checks packaged artwork and bundled licence
+The existing release APK verifier also checks packaged artwork and bundled license
 notices, before Android SDK checks. Both fail closed on added, removed or changed
 assets/notices; Python optimization cannot disable the checks. Unit tests use tiny
 synthetic ZIPs, not Android builds. Build wrappers do not duplicate these gates.

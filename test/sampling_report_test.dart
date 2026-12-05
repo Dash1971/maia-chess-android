@@ -1,8 +1,9 @@
+import 'package:dartchess/dartchess.dart' as dc;
+
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
@@ -10,13 +11,13 @@ import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 
 Map<String, dynamic> reportRecord({
-  String fen = chess.Chess.DEFAULT_POSITION,
+  String fen = dc.kInitialFEN,
   String move = 'e2e4',
   String outcome = 'committed',
   String id = 'one',
 }) {
-  final board = chess.Chess.fromFEN(fen);
-  final moves = board.moves({'asObjects': true}).cast<chess.Move>();
+  final board = dc.Chess.fromSetup(dc.Setup.parseFen(fen));
+  final moves = standardLegalMoves(board);
   return {
     'schema': 1,
     'algorithm': 'mobile-maia-sampler-v1',
@@ -37,13 +38,13 @@ Map<String, dynamic> reportRecord({
         'nucleusCount': moves.length,
         'total': moves.length.toDouble(),
         'weightedOrder': [
-          for (final m in moves) {'uci': MaiaEncoding.uci(m), 'weight': 1.0},
+          for (final m in moves) {'uci': standardUci(board, m), 'weight': 1.0},
         ],
       },
     },
     'rawLegalPolicy': [
       for (final m in moves)
-        {'uci': MaiaEncoding.uci(m), 'probability': 1 / moves.length},
+        {'uci': standardUci(board, m), 'probability': 1 / moves.length},
     ],
   };
 }
@@ -136,7 +137,7 @@ void main() {
 
   test('notation for both colors, castling, en passant, promotion, check and disambiguation', () {
     for (final example in [
-      (chess.Chess.DEFAULT_POSITION, 'g1f3', 'Nf3'),
+      (dc.kInitialFEN, 'g1f3', 'Nf3'),
       (
         'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1',
         'g8f6',
@@ -269,8 +270,8 @@ void main() {
     },
   );
   test('effective probability uses the actual temperature weights and Top-P crossing move', () {
-    final board = chess.Chess();
-    final moves = board.moves({'asObjects': true}).cast<chess.Move>();
+    final board = dc.Chess.initial;
+    final moves = standardLegalMoves(board);
     final logits = List<double>.filled(4352, -1000);
     for (final pair in [('e2e4', 0.6), ('d2d4', 0.3), ('g1f3', 0.1)]) {
       logits[MaiaEncoding.moveIndex(pair.$1, false)] = log(pair.$2);
@@ -287,7 +288,7 @@ void main() {
           random: Random(42),
           onSample: (v) => trace = v,
         );
-        final record = reportRecord(move: MaiaEncoding.uci(selected))
+        final record = reportRecord(move: standardUci(board, selected))
           ..['sampling'] = trace;
         // Raw policy is deliberately unrelated: the report must not use it.
         final d = SamplingReportDecision.fromJson(record);

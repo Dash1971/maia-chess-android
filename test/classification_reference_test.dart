@@ -1,7 +1,8 @@
+import 'package:dartchess/dartchess.dart' as dc;
+
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
@@ -33,13 +34,11 @@ void verifyCorpus(String file) {
         final productionScores = <StockfishReview>[];
         final watch = Stopwatch()..start();
         for (var i = 0; i < positions.length; i++) {
-          final board = chess.Chess.fromFEN(positions[i]);
+          final board = dc.Chess.fromSetup(dc.Setup.parseFen(positions[i]));
           final expected = game['scores'][i] as Map<String, dynamic>;
           final parser = StockfishSearchSnapshots(
-            legalMoves: board
-                .moves({'asObjects': true})
-                .cast<chess.Move>()
-                .map(MaiaEncoding.uci)
+            legalMoves: standardLegalMoves(board)
+                .map((move) => standardUci(board, move))
                 .toSet(),
           );
           for (final text in expected['raw'] as List) {
@@ -48,7 +47,7 @@ void verifyCorpus(String file) {
           final completed = parser.completed;
           final lines =
               completed?.lines
-                  .map((line) => line.forWhite(board.turn == chess.Color.BLACK))
+                  .map((line) => line.forWhite(board.turn == dc.Side.black))
                   .toList() ??
               <StockfishLine>[];
           final result = StockfishReview(
@@ -89,15 +88,14 @@ void verifyCorpus(String file) {
                       previousLines:
                           parser.previous?.lines
                               .map(
-                                (l) =>
-                                    l.forWhite(board.turn == chess.Color.BLACK),
+                                (l) => l.forWhite(board.turn == dc.Side.black),
                               )
                               .toList() ??
                           const [],
                     ),
             ),
           );
-          if (!board.game_over) {
+          if (!board.isGameOver) {
             expect(
               MoveClassifier.materialEvaluation(positions[i]),
               game['material'][i],

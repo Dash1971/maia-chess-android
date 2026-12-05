@@ -1,7 +1,8 @@
+> **Stable 2.7 promotion, December 5, 2026:** this checkout carries published Preview beta.9 behavior for review. Stable 2.6.0 remains the published app. [Candidate status and qualification](stable-2.7-preparation.md). Preview release/draft statements below retain their source chronology; they are not Stable publication claims.
+
 # PGN import and export
 
-Released in Stable 2.6.0 and Preview 2.6. Recent games imports and exports
-collections; Analysis Board opens the first game. Both directions allow 5 MiB.
+Preview beta.9 and the Stable 2.7 candidate import/export collections through Recent games and offer the Analysis game chooser described below. Published Stable 2.6 retains its first-game-only Analysis path. Both directions allow 5 MiB.
 See [saved analysis](PGN_ANALYSIS.md) for optional evaluation/quality annotations
 and [Stable qualification](https://github.com/Dash1971/maia-chess-android/blob/main/docs/release-notes/v2.6.0-verification.md) for the released APK checks.
 
@@ -17,19 +18,54 @@ single-game file, into Recent games without opening or replacing the current
 game. To transfer games between installations, export from Recent games,
 move/share the file yourself, and use Import PGN in the receiving installation.
 
-In **Analysis Board → ☰ → Open PGN file**, only the first game opens for
+In Stable 2.6 and Preview 2.6, **Analysis Board → ☰ → Open PGN file** opens only the first game for
 analysis. **Load PGN** behaves the same way for pasted text. If there are more
 games, a notice explains: “Only the first game was opened. To import all games,
 use Recent games → Import PGN.” Later games are not imported or validated by
 this analysis-only action; a malformed later game does not prevent the first
 valid game opening. The 5 MiB limit still applies to the entire document.
 
-Android **Open with** and sharing a PGN attachment to Mobile Maia retain their
-existing routing: one game opens for analysis; a collection imports into Recent
-games using full-file validation and duplicate checking.
+<a id="draft-analysis-game-chooser"></a>
+
+### Analysis game chooser
+
+Preview 2.7 **Open PGN file** and pasted **Load PGN** read headers
+without replaying the games, then offers a list for multi-game files. Rows show
+player names, available titles/ratings and the result, above Event (Round), Site
+and Date. Collections with more than five games offer search. Selecting a game
+validates only that game's moves and variations, then opens a new Analysis
+screen above the list. Back returns to the same search and scroll position so
+another game can be selected; a bad game shows an error without blocking others.
+A single game opens directly above the original Analysis.
+
+Selection preserves that game's headers, comments, clock/evaluation annotations
+and variations. It does not import the collection into Recent games. Closing the
+list returns to the original tree, position and orientation in memory. Home
+clears the stack without reopening a dismissed screen. Analysis, chooser search
+and editor drafts are not saved or restored after Android closes the app.
+The 5 MiB document limit and strict selected-game validation remain in place.
+
+This follows Lichess's [lazy import][lazy-import] and [list → Analysis → Back][game-list]
+flow, using dartchess's header-only parser within the existing shared collection
+framing. That framing preserves headerless games and tag-like text inside
+comments/variations; it no longer replays unselected games. Consolidating the
+remaining strict parsing/scanning is tracked separately in [#320][parser-issue].
+Recent games deliberately retains complete validation before its atomic import.
+The chooser introduced by [#314][chooser-pr] is published in Preview beta.7 and later, including beta.9; Stable 2.6 retains its existing first-game behavior. The [2.7 parity tracker][parity-tracker] records remaining work.
+
+[lazy-import]: https://github.com/lichess-org/mobile/blob/d675ab834b246d1fffdb8b4e7ee770738929533d/lib/src/view/more/import_pgn_screen.dart
+[game-list]: https://github.com/lichess-org/mobile/blob/d675ab834b246d1fffdb8b4e7ee770738929533d/lib/src/view/analysis/pgn_games_list_screen.dart
+[parser-issue]: https://github.com/Dash1971/maia-chess-android-preview/issues/320
+[chooser-pr]: https://github.com/Dash1971/maia-chess-android-preview/pull/314
+[parity-tracker]: https://github.com/Dash1971/maia-chess-android-preview/issues/324
+
+In the #394 Preview change, PGN files open through **Recent games → Import PGN**
+or **Analysis → Open PGN file**. Mobile Maia no longer appears in Android
+**Open with** or incoming share menus. In-app importing and outgoing exports
+remain available.
 
 - A collection adds new games to Recent games. The current game and recovery
-  settings remain intact; imported unfinished games open paused.
+  settings remain intact; every imported game opens in Game review.
 - Identical saved PGNs and repeats within the incoming file are skipped. Formatting changes made by the exporter are normalized for comparison. Different metadata,
   comments, clocks or variations produce separate records.
 - Imports lasting more than 300 ms show a progress bar from validation through saving; quick imports finish without a dialog or dimming flash. Completion reports new games and
@@ -72,11 +108,11 @@ unfinished `*` games and supported custom starting positions use the same path.
   Recent games retains its file format and sorting; reading/decoding now runs in a background worker.
 - Save/share exports allow **5 MiB (5,242,880 UTF-8 bytes)**, including inter-game
   separators. This is a byte limit, not a game-count limit. The UI calls it
-  **5 MB**. Imports, including Open with/shared attachments, and the individual
-  game parser now use the same **5 MiB** limit. Importing a collection adds each new
+  **5 MB**. In-app imports and the individual
+  game parser use the same **5 MiB** limit. Importing a collection adds each new
   game to Recent games and skips identical PGNs, so exports can transfer games between installations.
   Recent games imports single games as saved records too; Analysis Board opens
-  only the first game, with collection guidance when appropriate.
+  a single game directly or offers the existing chooser for a collection.
 - A selected game over the individual 5 MiB parser limit fails with its own
   localized message, distinct from the combined 5 MiB collection error. Save and
   Share both stop before opening Android UI, retain selection and allow retry.
@@ -97,10 +133,7 @@ unfinished `*` games and supported custom starting positions use the same path.
 - Success, picker cancellation and failure preserve the selection. Cancellation
   shows no success message. A failed export leaves the screen usable for retry.
 
-The outgoing share chooser excludes Maia’s own receiving activity, so Android
-cannot automatically re-import a selected game and replace the active session
-when Maia is the only installed PGN receiver. Users can still import files
-explicitly through the existing import actions.
+Mobile Maia no longer registers an external PGN receiver. Outgoing Android sharing remains available; receiving installations import through the in-app actions.
 
 Android continues to use the existing document picker and FileProvider chooser,
 temporary URI grants and MIME type. Native import/export guards share one
@@ -129,24 +162,27 @@ Historical beta.3 signed-APK qualification covered small Select all, cancel/retr
 
 ## Collection import follow-up — 22 November 2026
 
-Recent games file import, Android Open with and shared collection attachments
-use the validated collection parser. It recognizes boundaries outside comments,
+Recent games file import uses the validated collection parser. It recognizes boundaries outside comments,
 headers and variations, validates every game off the UI thread and rejects an
-invalid later game. Analysis Board uses its first-game-only parser, so a later
-invalid game does not block the first valid game opening.
+invalid later game. Analysis Board parses the selected game after the collection chooser, so a later
+invalid game does not block the selected valid game opening.
 
 New records are staged privately, then published by one directory rename into
 Recent games. A failed write does not expose a partial collection. Existing
 records, the active checkpoint and crash-recovery preferences stay unchanged.
 Imported records retain PGN names, dates, results, comments, clocks, variations
-and starting positions. Equal-date imported records retain their source order.
+and starting positions. Every imported result uses neutral text, including draws and unfinished games; player-relative colors apply only to games played in Mobile Maia. Opening or analyzing an import never assigns the user a result color. Equal-date imported records retain their source order.
 A delayed progress bar covers validation, duplicate scanning and staged writes without resetting between phases. The completion message reports imported and skipped counts. Work runs off the UI isolate. Back cannot dismiss an in-progress import; success or failure closes the progress dialog.
 
-Import skips identical PGN content already present in saved games or earlier in the same collection. The same PGN serializer used by export normalizes formatting before comparison. Headers, comments, variations and clocks remain part of the comparison: differently annotated or identified copies are kept. Re-importing the same collection adds no extra copies. Completion reports imported and skipped counts. Single-game analysis opening is unchanged; explicit Recent games import stores
+Import skips identical PGN content already present in saved games or earlier in the same collection. The same PGN serializer used by export normalizes formatting before comparison. Headers, comments, variations and clocks remain part of the comparison: differently annotated or identified copies are kept. Re-importing the same collection adds no extra copies, including after opening a game and returning without edits. Saved imports retain their original import identity while duplicate comparison also recognizes their current exported content. Completion reports imported and skipped counts. Single-game analysis opening is unchanged; explicit Recent games import stores
 a single game in the list instead.
 PGN transfers games and annotations, not app settings or live clock/motor session
-checkpoints. This is not a complete app-data backup. Imported unfinished games
-open paused; no physical board connection or movement is restored from PGN.
+checkpoints. This is not a complete app-data backup. Every imported game opens
+in Game review without rewriting its saved PGN or assigning a player side or
+Maia opponent. The played line is read-only; analysis remains available. Only
+unfinished imports show Continue playing. Back returns to Recent games, and
+opening then returning preserves the original record bytes. No physical board
+connection or movement is restored from PGN.
 
 The 5 MiB limit is measured on actual UTF-8 file bytes. Export includes serialized
 headers and separators; source text just under the cap can grow during export
@@ -220,3 +256,7 @@ variations and other positional annotations remain; stored games are unchanged.
 The single-game Save/Share/Copy menu offers the same option, with stripping in a
 background worker. Different annotations remain part of duplicate identity.
 Older Stable versions do not gain this behavior without updating to 2.6.0 or later.
+
+## Known deferred content limits
+
+Movetext-only imported results can show Completed rather than the result (#406). Semicolon explanations survive unchanged raw import/open but can be lost during serializer-based edited save/export (#407). Both were explicitly deferred by the final owner scope in #394; brace comments, NAGs, clocks and variations retain their existing canonical coverage. These limitations are not claimed fixed by promotion.

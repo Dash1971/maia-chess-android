@@ -1,7 +1,7 @@
 {
   "renderer_repository": "https://github.com/lichess-org/flutter-chessground",
-  "renderer_revision": "0bd34fbe720097c4a51172e2c0d8f697637eda01",
-  "renderer_tag": "v10.1.1",
+  "renderer_revision": "6acd24eeec642c146a26b414ecb9211008ddf6a2",
+  "renderer_tag": "v11.1.0",
   "asset_notice_repository": "https://github.com/lichess-org/lila",
   "asset_notice_revision": "995e7ccc4a719bf45923202a1e8d55121df78283",
   "asset_notice_path": "COPYING.md",
@@ -67,7 +67,8 @@
     "symmetric": "Restricted/freeware or unclear/missing exact artwork rights; omit pending clarification.",
     "tatiana": "Noncommercial artwork license; excluded by issue scope.",
     "totoy": "Restricted/freeware, unclear rights or no matched primary provenance. Totoy is listed under a non-free heading despite a CC-BY link; defer until discrepancy is resolved.",
-    "xkcd": "Noncommercial artwork license; excluded by issue scope."
+    "xkcd": "Noncommercial artwork license; excluded by issue scope.",
+    "shahi-ivory-brown": "New upstream set outside the reviewed offline allowlist; omitted pending a separate artwork provenance/rights review."
   },
   "files": [
     {
@@ -90,8 +91,8 @@
     },
     {
       "path": "lib/src/premove.dart",
-      "sha256": "1335221bd6833e97433d76d4f649c9fee4c881a6791533cda58583a0f3f435d8",
-      "upstream_git_blob": "30d25851877f7f724e51d1dbe1f6489535b147ad",
+      "sha256": "cb767b6eb15383298fc7aa631caba1e0a73e471de996bd6ebf3c8989490a099e",
+      "upstream_git_blob": "6deb338d76f0aba9522af04e299288cac44cf9f9",
       "design": "renderer",
       "author": "the flutter-chessground authors",
       "license": "GPL-3.0-only",
@@ -108,8 +109,8 @@
     },
     {
       "path": "lib/src/board_color_scheme.dart",
-      "sha256": "9902f50902eb192db957c8f1ca8e4e30b0b633588c2d652d755f1823d366269c",
-      "upstream_git_blob": "49bed19f6bec4308e2acedcc5500c4c6c6a2053b",
+      "sha256": "67ec943ffdfa5baade945d5cc757b6365c9ee01fa68ebb186248d47150d3a159",
+      "upstream_git_blob": "4ad475e0ab42325fc3f8ef5d95cbfbcb645acb49",
       "design": "renderer",
       "author": "the flutter-chessground authors",
       "license": "GPL-3.0-only",
@@ -117,8 +118,8 @@
     },
     {
       "path": "lib/src/images.dart",
-      "sha256": "d4de9acf20473a32b73abc478f21930e4d8b20ea371aff2d47c27b092a014aea",
-      "upstream_git_blob": "aeef6faf17d3031242e9248d021ed21a30133e87",
+      "sha256": "851c3babe4bf0041b6689f0dfdcbbeaa56f0873ada429d9680ef966ef16a7b84",
+      "upstream_git_blob": "eff2211e3012c31f2af26cca5dd67a0998a5360c",
       "design": "renderer",
       "author": "the flutter-chessground authors",
       "license": "GPL-3.0-only",
@@ -126,8 +127,8 @@
     },
     {
       "path": "lib/src/piece_set.dart",
-      "sha256": "77a26aa92d4069b730483ad2c41da5982cc42c7a3fc54e360683593c3132a0dd",
-      "upstream_git_blob": "369647d3b82bad381287a56222697ccf781f0126",
+      "sha256": "94ccb389a745f3d9f0dca0fcab57e0b97e3afbe0cf82ea2e75086dabecd4bb67",
+      "upstream_git_blob": "fb5ef792b0a4d08ca8466255e78f9e34a9e963df",
       "design": "renderer",
       "author": "the flutter-chessground authors",
       "license": "GPL-3.0-only",
@@ -135,8 +136,8 @@
     },
     {
       "path": "lib/src/board_settings.dart",
-      "sha256": "6ce37dfe43cf41b6146e0e8fb620085017b367a4fe0591053ebe24616a82fd86",
-      "upstream_git_blob": "1766c4eae52c9e1f40f56a669d6fe7643812dc70",
+      "sha256": "f2296ce771c8146c5615f21dd91660e2ff00a4976687085d5dc6f00d605eca10",
+      "upstream_git_blob": "a4635910a750c975546ee9f276914dbd7283be75",
       "design": "renderer",
       "author": "the flutter-chessground authors",
       "license": "GPL-3.0-only",
@@ -144,8 +145,8 @@
     },
     {
       "path": "lib/src/models.dart",
-      "sha256": "6786a2cea4e3af711de43969afb33084f00c431599ec08ad87a373ac7c9826e5",
-      "upstream_git_blob": "dc1935bf5f677be7c7f1a2a144e3f9b39c0fb1d5",
+      "sha256": "95d948faa90dc974e7aaae73fca4fb8a8dcaa1f778d82ed9a610d72b16dd6629",
+      "upstream_git_blob": "cf12c6ad4f5bff529cb4fea815fd4d01ce350795",
       "design": "renderer",
       "author": "the flutter-chessground authors",
       "license": "GPL-3.0-only",
@@ -153,8 +154,8 @@
     },
     {
       "path": "lib/src/widgets/highlight.dart",
-      "sha256": "c57fad9ff448d775e3f607910c91acbdc7dbd4b6e46d2f8b5cf6089e10035fc0",
-      "upstream_git_blob": "81cf7563bb9b1e751296366dcf0b1ac29eb4555d",
+      "sha256": "66b8a574ec565264d60dc58bee2ed7178eeadfb13688c7e1add580accb4038cf",
+      "upstream_git_blob": "d66ebcc11ef93e790b6546dd9b610447533295ff",
       "design": "renderer",
       "author": "the flutter-chessground authors",
       "license": "GPL-3.0-only",
@@ -171,8 +172,8 @@
     },
     {
       "path": "lib/src/widgets/static_board.dart",
-      "sha256": "a0a0d5c339dbe8c72d50f23aed689f2d4f607f2845c5dd3462339c2b40d21977",
-      "upstream_git_blob": "cd31a189de78fc8d8072505969a684c8fa47f976",
+      "sha256": "b8387bee535bbbfdf10f9f486e466745808d882381ecbefba566188108706c89",
+      "upstream_git_blob": "ad8b5094538ef886afae38e9d1de768f9132421a",
       "design": "renderer",
       "author": "the flutter-chessground authors",
       "license": "GPL-3.0-only",
@@ -180,8 +181,8 @@
     },
     {
       "path": "lib/src/widgets/board_editor.dart",
-      "sha256": "598e9ab7c8153f1046d5d4284f989972c5f591e8b155ab3c3580f823f3497d19",
-      "upstream_git_blob": "f4b3fe67e0e53ca3164a611a8c5a5b00d5b44aa8",
+      "sha256": "be49c951d25bf9a36d46587ebd7c64b42baf677b46cf92ea370021d3d108614e",
+      "upstream_git_blob": "d45985df9ac95173641b14bab3072b596ae6c06c",
       "design": "renderer",
       "author": "the flutter-chessground authors",
       "license": "GPL-3.0-only",
@@ -189,8 +190,8 @@
     },
     {
       "path": "lib/src/widgets/positioned_square.dart",
-      "sha256": "26659da0e7e1ae297448115fc91f74fbdb74bcc8ad5526487bd3c1b60d2993fa",
-      "upstream_git_blob": "c4885815e7e7af055ca3275b9bee902088497e2d",
+      "sha256": "639d53c5a4fdb0bcf97b9e7e58230e73e8b1d72d68cea5f43c8c04f3d960aae4",
+      "upstream_git_blob": "8d93832698a6410d1cee6a7fb73a034c3806ba0c",
       "design": "renderer",
       "author": "the flutter-chessground authors",
       "license": "GPL-3.0-only",
@@ -216,8 +217,8 @@
     },
     {
       "path": "lib/src/widgets/color_filter.dart",
-      "sha256": "daae4121d00679648b9bbc11677b6f6738caa705cbd2270f8ca9161cc9a37aba",
-      "upstream_git_blob": "97c690d3e55b5877dbb3bc58c577f5e8387d0560",
+      "sha256": "e931d0b5adfb78bb428d925b40246d5ca716c66b7eaefb33d9f8348f22e27b82",
+      "upstream_git_blob": "95f79b70e84e2a3875de8a06b750df612740fbbc",
       "design": "renderer",
       "author": "the flutter-chessground authors",
       "license": "GPL-3.0-only",
@@ -225,8 +226,8 @@
     },
     {
       "path": "lib/src/widgets/board_border.dart",
-      "sha256": "172dd1eefac3df251da90b38adff019b54f7282819fa9fe1ac2735c59101ae1d",
-      "upstream_git_blob": "0522eaa9cb80a45b774cf45298ac33e5e9e091ea",
+      "sha256": "016973861037c825f035f64ea7e311b6c30681096d732528d33659ca7ae37947",
+      "upstream_git_blob": "113663027ead681231ea3d363eb6fb93625002e1",
       "design": "renderer",
       "author": "the flutter-chessground authors",
       "license": "GPL-3.0-only",
@@ -243,8 +244,8 @@
     },
     {
       "path": "lib/src/widgets/board.dart",
-      "sha256": "11f0779d7e129fbcda1043437c7aef015ce39e1879a2edd211a1691a20527838",
-      "upstream_git_blob": "4319fa8d30da3ebac2cb41e0a56362cc76c9bd6c",
+      "sha256": "624f0349b6642aa8712aefa94b1bef90bcaa4d6349eb156c954313cdbbc736d3",
+      "upstream_git_blob": "99c38ca4cf94bba7d32eb587bf970bb791fa0b2a",
       "design": "renderer",
       "author": "the flutter-chessground authors",
       "license": "GPL-3.0-only",
@@ -270,8 +271,8 @@
     },
     {
       "path": "lib/src/widgets/shape.dart",
-      "sha256": "53412e562399d3f8bd299f57f66530a4b1147a87b3f5c4e4f6cb19dc4d392a51",
-      "upstream_git_blob": "d0a526f1e4fb5cbc627b1c78dd88933ffc9b804a",
+      "sha256": "dc47e5cd861cfbcc6074c4c1bbae4323f786a5fcc2e5f19b6258335a0e34c914",
+      "upstream_git_blob": "75ce8a309b72aa2588dd728277209f6590fc48a7",
       "design": "renderer",
       "author": "the flutter-chessground authors",
       "license": "GPL-3.0-only",
@@ -315,8 +316,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "427196a2f231a61e208c7a1e8c3aca4ab5b702d936cc9e739040a7933836231e",
-      "upstream_git_blob": "14f8df711708c96cdab299e51fbb1cb66be8af39",
+      "sha256": "ae9d1a42fdd683df4cddc612c5b5683bb45650c84760a264f53027a542c35fd8",
+      "upstream_git_blob": "1c12b88ae3de741da3ac74d41972267755a59a33",
       "design": "renderer",
       "author": "the flutter-chessground authors",
       "license": "GPL-3.0-only",
@@ -324,8 +325,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "17b157855a5ff6ca11ae94f4b0642596b60d1be6a72cde73100d8f30a0f51271",
-      "upstream_git_blob": "104b4022aeb62007e8248611be592f8c79645f51",
+      "sha256": "938257338c05d0dade0434c523aa343822d317ae49b95432b9887ecd6c7d45e7",
+      "upstream_git_blob": "3c0335553e0274c53f2df7dedcbbd8719ccd4f7d",
       "design": "renderer",
       "author": "the flutter-chessground authors",
       "license": "GPL-3.0-only",

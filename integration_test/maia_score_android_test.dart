@@ -11,9 +11,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets(
-    'Stable 79M outcome head, independent ratings, header and persistence',
+    'Preview 79M outcome head, independent ratings, header and persistence',
     (tester) async {
-      expect(appFlavor ?? '', anyOf('', 'stable'));
+      expect(appFlavor, 'preview');
       final session = AnalysisSession.fromPgn('1. e4 *');
       final outputs = <int, MaiaInferenceResult>{};
       for (final rating in [1500, 2600]) {
@@ -67,12 +67,12 @@ void main() {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: ReviewPage(
-              positions: [session.positions.first],
-              uciMoves: const [],
-              sanMoves: const [],
-              pgn: '*',
+              source: NativeTree.fromPgn(
+                AnalysisSession.fromFen(session.positions.first).pgn,
+              ),
               playerIsWhite: true,
-              onHome: () {},
+
+              onHome: () => true,
               title: 'Analysis Board',
               maiaElo: 1500,
               secondMaiaElo: 2600,

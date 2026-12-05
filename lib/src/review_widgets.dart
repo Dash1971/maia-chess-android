@@ -1,7 +1,11 @@
 part of '../main.dart';
 
 class ComputerAnalysisLine {
-  const ComputerAnalysisLine({required this.positions, required this.uciMoves});
+  ComputerAnalysisLine({
+    required Iterable<String> positions,
+    required Iterable<String> uciMoves,
+  }) : positions = List.unmodifiable(positions),
+       uciMoves = List.unmodifiable(uciMoves);
 
   final List<String> positions;
   final List<String> uciMoves;
@@ -36,11 +40,16 @@ class ClassifiedMove {
     required this.ply,
     required this.classification,
     this.moverIsWhite,
+    this.annotationReliable,
   });
 
   final int ply;
   final MoveClassification classification;
   final bool? moverIsWhite;
+
+  /// Worker-computed reliability for a provisional Mute Exchange award.
+  /// Null retains the legacy/reference confidence policy.
+  final bool? annotationReliable;
   bool get whiteMoved => moverIsWhite ?? ply.isOdd;
 }
 
@@ -56,6 +65,7 @@ class _MoveClassificationRequest {
     this.uciMoves,
     this.requireReliableComparisons,
     this.materialCache,
+    this.exchangeModelJson,
   );
 
   final SendPort reply;
@@ -64,6 +74,7 @@ class _MoveClassificationRequest {
   final List<String> uciMoves;
   final bool requireReliableComparisons;
   final Map<String, int> materialCache;
+  final String? exchangeModelJson;
 }
 
 void _runMoveClassification(_MoveClassificationRequest request) {
@@ -74,6 +85,7 @@ void _runMoveClassification(_MoveClassificationRequest request) {
     uciMoves: request.uciMoves,
     requireReliableComparisons: request.requireReliableComparisons,
     materialCache: materialCache,
+    exchangeModelJson: request.exchangeModelJson,
   );
   request.reply.send([0, result, materialCache]);
 }
@@ -118,6 +130,7 @@ class MoveClassificationJob {
     required List<String> uciMoves,
     bool requireReliableComparisons = true,
     Map<String, int>? materialCache,
+    String? exchangeModelJson,
   }) {
     final job = MoveClassificationJob._(ReceivePort());
     unawaited(
@@ -127,6 +140,7 @@ class MoveClassificationJob {
         uciMoves,
         requireReliableComparisons,
         Map.of(materialCache ?? const {}),
+        exchangeModelJson,
       ),
     );
     return job;
@@ -138,6 +152,7 @@ class MoveClassificationJob {
     List<String> uciMoves,
     bool requireReliableComparisons,
     Map<String, int> materialCache,
+    String? exchangeModelJson,
   ) async {
     try {
       final port = _messages!.sendPort;
@@ -150,6 +165,7 @@ class MoveClassificationJob {
           uciMoves,
           requireReliableComparisons,
           materialCache,
+          exchangeModelJson,
         ),
         onError: port,
         onExit: port,
@@ -209,6 +225,36 @@ class MoveClassificationJob {
   }
 }
 
+class OpenBrillyFinderAssets {
+  static const path = 'assets/classifiers/mute-exchange-model.json';
+  static const sha256 =
+      '992a792a646b11e612486c4fe26796fc38ee47f395f2220b00d26db65ba1e27d';
+  static Future<String>? _loaded;
+  static String? _verified;
+  static Future<String> load() async {
+    if (_verified != null) return _verified!;
+    try {
+      return _verified = await (_loaded ??= _read());
+    } finally {
+      // Keep the immutable value, not a completed future tied to an old zone.
+      _loaded = null;
+    }
+  }
+
+  static Future<String> _read() async {
+    final data = await rootBundle.load(path);
+    final bytes = data.buffer.asUint8List(
+      data.offsetInBytes,
+      data.lengthInBytes,
+    );
+    if (bytes.length != 480186 ||
+        crypto.sha256.convert(bytes).toString() != sha256) {
+      throw const FormatException('Open Brilly Finder checksum mismatch');
+    }
+    return utf8.decode(bytes);
+  }
+}
+
 class MoveClassifier {
   // Adapted and translated to Dart from En Croissant v0.15.0's GPL-3.0
   // move-annotation and sacrifice-detection code:
@@ -218,30 +264,18 @@ class MoveClassifier {
   // En Croissant; a shared node cap changes the sacrifice classification.
   // See THIRD_PARTY_NOTICES.md.
 
-  static Future<List<ClassifiedMove>> classifyOffMainIsolate({
-    required List<StockfishReview> scores,
-    required List<String> positions,
-    required List<String> uciMoves,
-    bool requireReliableComparisons = true,
-    Map<String, int>? materialCache,
-  }) => startOffMainIsolate(
-    scores: scores,
-    positions: positions,
-    uciMoves: uciMoves,
-    requireReliableComparisons: requireReliableComparisons,
-    materialCache: materialCache,
-  ).result;
-
   static MoveClassificationJob startOffMainIsolate({
     required List<StockfishReview> scores,
     required List<String> positions,
     required List<String> uciMoves,
     bool requireReliableComparisons = true,
     Map<String, int>? materialCache,
+    String? exchangeModelJson,
   }) {
     // Threshold-only classification is cheap and common in injected tests or
     // engines without MultiPV. The sacrifice heuristic is the expensive part.
-    if (!scores.any((score) => score.lines.length > 1)) {
+    if (exchangeModelJson == null &&
+        !scores.any((score) => score.lines.length > 1)) {
       return MoveClassificationJob.completed(
         classify(
           scores: scores,
@@ -259,10 +293,251 @@ class MoveClassifier {
       uciMoves: uciMoves,
       requireReliableComparisons: requireReliableComparisons,
       materialCache: materialCache,
+      exchangeModelJson: exchangeModelJson,
     );
   }
 
+  /// Production Review supplies the checksum-verified model. Omitting it keeps
+  /// the existing En Croissant oracle available for differential tests and
+  /// explicitly injected test evaluators; it is not a user-selectable fallback.
   static List<ClassifiedMove> classify({
+    required List<StockfishReview> scores,
+    required List<String> positions,
+    required List<String> uciMoves,
+    void Function(Map<String, Object?>)? trace,
+    bool requireReliableComparisons = true,
+    Map<String, int>? materialCache,
+    String? exchangeModelJson,
+  }) {
+    if (exchangeModelJson == null) {
+      return _legacy(
+        scores: scores,
+        positions: positions,
+        uciMoves: uciMoves,
+        trace: trace,
+        requireReliableComparisons: requireReliableComparisons,
+        materialCache: materialCache,
+      );
+    }
+    final exchange = BrilliantExchange(
+      BrilliantExchangeModel.fromJson(exchangeModelJson),
+    );
+    final prior = {
+      for (final m in _legacy(
+        scores: scores,
+        positions: positions,
+        uciMoves: uciMoves,
+        requireReliableComparisons: false,
+        materialCache: materialCache,
+      ))
+        m.ply: m,
+    };
+    final count = min(
+      uciMoves.length,
+      min(scores.length - 1, positions.length - 1),
+    );
+    final result = <ClassifiedMove>[];
+    for (var ply = 1; ply <= count; ply++) {
+      final white = positions[ply - 1].split(' ')[1] == 'w';
+      var label = prior[ply]?.classification;
+      // Rejected legacy Brilliants may retain the existing Interesting grade;
+      // the old Brilliant predicate never awards !! in the new production path.
+      if (label == MoveClassification.brilliant) {
+        label = _normalized(scores[ply], white) > -200
+            ? MoveClassification.interesting
+            : null;
+      }
+      if (label == MoveClassification.good &&
+          requireReliableComparisons &&
+          !hasReliableAnnotation(
+            scores: scores,
+            positions: positions,
+            uciMoves: uciMoves,
+            ply: ply,
+            classification: MoveClassification.good,
+          )) {
+        label = null;
+      }
+      var decision = ExchangeDecision.none;
+      bool? reliable;
+      final error =
+          label == MoveClassification.blunder ||
+          label == MoveClassification.mistake ||
+          label == MoveClassification.dubious;
+      if (!error) {
+        decision = exchangeDecision(
+          exchange,
+          positions,
+          uciMoves,
+          ply,
+          scores[ply - 1],
+          scores[ply],
+        );
+        if (decision.brilliant) {
+          reliable = _reliableExchange(
+            exchange,
+            scores,
+            positions,
+            uciMoves,
+            ply,
+          );
+          if (!requireReliableComparisons || reliable) {
+            label = MoveClassification.brilliant;
+          }
+        }
+      }
+      trace?.call({
+        'ply': ply,
+        'move': uciMoves[ply - 1],
+        'classification': label?.name,
+        'brilliantPolicy': 'mute-exchange',
+        'brilliantCandidate': decision.candidate,
+        'brilliantScore': decision.score,
+        'comparisonReliable': reliable,
+      });
+      if (label != null) {
+        result.add(
+          ClassifiedMove(
+            ply: ply,
+            classification: label,
+            moverIsWhite: white,
+            annotationReliable: label == MoveClassification.brilliant
+                ? reliable
+                : null,
+          ),
+        );
+      }
+    }
+    return List.unmodifiable(result);
+  }
+
+  /// Adapt actual root lines. Missing/illegal/incomplete evidence never becomes
+  /// a zero evaluation, an invented alternative or an old-style Brilliant.
+  @visibleForTesting
+  static ExchangeDecision exchangeDecision(
+    BrilliantExchange exchange,
+    List<String> positions,
+    List<String> moves,
+    int ply,
+    StockfishReview before,
+    StockfishReview after,
+  ) {
+    if (ply < 1 ||
+        ply >= positions.length ||
+        ply > moves.length ||
+        before.lines.isEmpty ||
+        after.lines.isEmpty ||
+        (before.evidence != null && !before.evidence!.complete) ||
+        (after.evidence != null && !after.evidence!.complete)) {
+      return ExchangeDecision.none;
+    }
+    final pos = dc.Chess.fromSetup(dc.Setup.parseFen(positions[ply - 1]));
+    final next = dc.Chess.fromSetup(dc.Setup.parseFen(positions[ply]));
+    final move = dc.Move.parse(moves[ply - 1]);
+    if (move == null ||
+        !pos.isLegal(move) ||
+        pos.playUnchecked(move).board.fen != next.board.fen ||
+        pos.turn == next.turn) {
+      return ExchangeDecision.none;
+    }
+    final legal = pos.legalMoves;
+    var legalCount = 0;
+    for (final e in legal.entries) {
+      for (final to in e.value.squares) {
+        legalCount +=
+            pos.board.roleAt(e.key) == dc.Role.pawn &&
+                (to.rank == 0 || to.rank == 7)
+            ? 4
+            : 1;
+      }
+    }
+    if (before.lines.length < min(2, legalCount)) return ExchangeDecision.none;
+    final lines = before.lines.take(2).toList();
+    bool scalarMatches(StockfishReview r) =>
+        r.evaluation == r.lines.first.evaluation &&
+        r.mate == r.lines.first.mate &&
+        r.bestMove == r.lines.first.moves.firstOrNull;
+    if (!scalarMatches(before) || !scalarMatches(after)) {
+      return ExchangeDecision.none;
+    }
+    bool valid(StockfishLine l, dc.Position p) {
+      if (l.moves.isEmpty) return false;
+      final m = dc.Move.parse(l.moves.first);
+      return m != null && p.isLegal(m);
+    }
+
+    if (lines.any((l) => !valid(l, pos)) ||
+        !valid(after.lines.first, next) ||
+        lines.map((l) => l.moves.first).toSet().length != lines.length) {
+      return ExchangeDecision.none;
+    }
+    final white = pos.turn == dc.Side.white;
+    int cp(StockfishLine l) => BrilliantExchange.lineCp(
+      cp: l.evaluation,
+      mate: l.mate,
+      moverIsWhite: white,
+    );
+    // Even on the first reply of a FEN-start game, the actual root is valid
+    // history for the reference feature extractor. Never invent an earlier FEN.
+    return exchange.evaluate(
+      ply > 1 ? positions[ply - 2] : null,
+      positions[ply - 1],
+      moves[ply - 1],
+      ExchangeEvidence(
+        [for (final l in lines) ExchangeLine(l.moves.first, cp(l))],
+        cp(after.lines.first),
+        after.lines.first.moves.first,
+      ),
+    );
+  }
+
+  static bool _reliableExchange(
+    BrilliantExchange exchange,
+    List<StockfishReview> scores,
+    List<String> positions,
+    List<String> moves,
+    int ply,
+  ) {
+    final before = scores[ply - 1], after = scores[ply];
+    final quality = before.evidence?.quality;
+    if (quality == null) {
+      return true; // Raw differential fixtures, same as the existing oracle.
+    }
+    bool complete(StockfishReview r) =>
+        _complete(r) && r.evidence!.quality == quality;
+    if (!complete(before) || !complete(after)) return false;
+    final confirmation = before.annotationConfirmation;
+    if (confirmation != null) {
+      if (!complete(confirmation.before) ||
+          !complete(confirmation.after) ||
+          confirmation.before.evidence!.depth < before.evidence!.depth ||
+          confirmation.after.evidence!.depth < after.evidence!.depth) {
+        return false;
+      }
+      return exchangeDecision(
+        exchange,
+        positions,
+        moves,
+        ply,
+        confirmation.before,
+        confirmation.after,
+      ).brilliant;
+    }
+    final previousBefore = _previousIteration(before),
+        previousAfter = _previousIteration(after);
+    return previousBefore != null &&
+        previousAfter != null &&
+        exchangeDecision(
+          exchange,
+          positions,
+          moves,
+          ply,
+          previousBefore,
+          previousAfter,
+        ).brilliant;
+  }
+
+  static List<ClassifiedMove> _legacy({
     required List<StockfishReview> scores,
     required List<String> positions,
     required List<String> uciMoves,
@@ -302,7 +577,8 @@ class MoveClassifier {
           materialBefore = materialEvaluator.evaluate(positions[ply - 1]);
           materialAfter = -materialEvaluator.evaluate(positions[ply]);
           final isSacrifice =
-              !chess.Chess.fromFEN(positions[ply]).game_over &&
+              !dc.Chess.fromSetup(dc.Setup.parseFen(positions[ply]))
+                  .isGameOver &&
               materialBefore > materialAfter + 100;
           if (_winChance(best) - _winChance(second) > 10 &&
               uciMoves[ply - 1] == lines[0].moves.first) {
@@ -382,7 +658,7 @@ class MoveClassifier {
     final needsPrevious = classification == MoveClassification.good && ply > 1;
     final terminalAfter =
         scores[ply].evidence == null &&
-        chess.Chess.fromFEN(positions[ply]).game_over;
+        dc.Chess.fromSetup(dc.Setup.parseFen(positions[ply])).isGameOver;
     final quality = before.evidence!.quality;
     bool matchingQuality(StockfishReview review) =>
         review.evidence?.quality == quality;
@@ -543,13 +819,14 @@ class MoveClassifier {
           ply >= positions.length ||
           ply > uciMoves.length ||
           scores[ply - 1].evidence?.quality == null ||
-          hasReliableAnnotation(
-            scores: scores,
-            positions: positions,
-            uciMoves: uciMoves,
-            ply: ply,
-            classification: label,
-          )) {
+          (classified.annotationReliable ??
+              hasReliableAnnotation(
+                scores: scores,
+                positions: positions,
+                uciMoves: uciMoves,
+                ply: ply,
+                classification: label,
+              ))) {
         continue;
       }
       final cost = label == MoveClassification.good && ply > 1 ? 3 : 2;
@@ -581,27 +858,26 @@ class MoveClassifier {
   static int materialEvaluation(String fen) =>
       _NaiveMaterialEvaluator().evaluate(fen);
 
-  static int _materialForTurn(chess.Chess position) {
+  static int _materialForTurn(dc.Position position) {
     var white = 0;
     var black = 0;
-    for (final piece in position.board) {
-      if (piece == null) continue;
-      final value = _pieceValue(piece.type);
-      if (piece.color == chess.Color.WHITE) {
+    for (final (_, piece) in position.board.pieces) {
+      final value = _pieceValue(piece.role);
+      if (piece.color == dc.Side.white) {
         white += value;
       } else {
         black += value;
       }
     }
     final score = white - black;
-    return position.turn == chess.Color.WHITE ? score : -score;
+    return position.turn == dc.Side.white ? score : -score;
   }
 
-  static int _pieceValue(chess.PieceType piece) => switch (piece.name) {
-    'p' => 90,
-    'n' || 'b' => 300,
-    'r' => 500,
-    'q' => 1000,
+  static int _pieceValue(dc.Role piece) => switch (piece) {
+    dc.Role.pawn => 90,
+    dc.Role.knight || dc.Role.bishop => 300,
+    dc.Role.rook => 500,
+    dc.Role.queen => 1000,
     _ => 0,
   };
 }
@@ -612,48 +888,44 @@ class _NaiveMaterialEvaluator {
   final Map<String, int> _cache;
 
   int evaluate(String fen) => _cache.putIfAbsent(fen, () {
-    final position = chess.Chess.fromFEN(fen);
-    final moves = position
-        .moves({'asObjects': true})
-        .cast<chess.Move>()
-        .toList(growable: false);
-    if (moves.isEmpty) return position.in_checkmate ? -10000 : 0;
+    dc.Position position = dc.Chess.fromSetup(dc.Setup.parseFen(fen));
+    final moves = standardLegalMoves(position);
+    if (moves.isEmpty) return position.isCheckmate ? -10000 : 0;
     var best = -10000;
     for (final move in moves) {
-      // The move is already legal; avoid regenerating legal moves at each
-      // capture node. This is the chess.dart equivalent of play_unchecked.
-      position.make_move(move);
-      best = max(best, -_captureSearch(position, -10000, 10000));
-      position.undo_move();
+      best = max(
+        best,
+        -_captureSearch(position.playUnchecked(move), -10000, 10000),
+      );
     }
     return best;
   });
 
-  int _captureSearch(chess.Chess position, int alpha, int beta) {
+  int _captureSearch(dc.Position position, int alpha, int beta) {
     var lower = alpha;
     // En Croissant treats mate as -10000 even inside a capture sequence.
     // Check only when in check, avoiding a second legal-move generation at
     // the overwhelmingly common non-check nodes.
-    final standPat = position.in_check && position.in_checkmate
+    final standPat = position.isCheck && position.isCheckmate
         ? -10000
         : MoveClassifier._materialForTurn(position);
     if (standPat >= beta) return beta;
     lower = max(lower, standPat);
     final captures =
-        position
-            .moves({'asObjects': true})
-            .cast<chess.Move>()
-            .where((move) => move.captured != null)
+        standardLegalMoves(position)
+            .where((move) => capturedRole(position, move) != null)
             .toList(growable: false)
           ..sort(
-            (a, b) =>
-                MoveClassifier._pieceValue(b.captured!)
-                    .compareTo(MoveClassifier._pieceValue(a.captured!)),
+            (a, b) => MoveClassifier._pieceValue(
+              capturedRole(position, b)!,
+            ).compareTo(MoveClassifier._pieceValue(capturedRole(position, a)!)),
           );
     for (final capture in captures) {
-      position.make_move(capture);
-      final value = -_captureSearch(position, -beta, -lower);
-      position.undo_move();
+      final value = -_captureSearch(
+        position.playUnchecked(capture),
+        -beta,
+        -lower,
+      );
       if (value >= beta) return beta;
       lower = max(lower, value);
     }
@@ -1173,7 +1445,7 @@ class AccuracySummary extends StatelessWidget {
       ),
     );
     return Semantics(
-      label: l10n(context).gameAccuracy,
+      label: l10n(context).accuracy,
       child: Card(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -1368,6 +1640,37 @@ class AnalysisGraphPainter extends CustomPainter {
         ..style = PaintingStyle.stroke,
     );
     final phases = GamePhaseDetector.detect(positions);
+    void phaseLabel(double x, String label) {
+      // Match Lichess AcplChart: rotate a whole single-line word clockwise.
+      // Keep terminal labels inside Maia's clipped, rounded plot.
+      final text = TextPainter(
+        text: TextSpan(
+          text: label,
+          style: const TextStyle(
+            color: Color(0xffd0d0d0),
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+            // Keep the label readable when it crosses the light score fill.
+            shadows: [Shadow(color: Colors.black, blurRadius: 2)],
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      )..layout();
+      canvas.save();
+      final rightAnchor = x + text.height;
+      canvas.translate(
+        rightAnchor <= size.width - 4
+            ? rightAnchor
+            : min(x - 1, size.width - 4),
+        4,
+      );
+      canvas.rotate(pi / 2);
+      text.paint(canvas, Offset.zero);
+      canvas.restore();
+      text.dispose();
+    }
+
     void phaseLine(int ply, String label) {
       if (scores.length < 2 || ply <= 0 || ply >= scores.length) return;
       final x = ply * size.width / (scores.length - 1);
@@ -1381,18 +1684,7 @@ class AnalysisGraphPainter extends CustomPainter {
           paint,
         );
       }
-      final text = TextPainter(
-        text: TextSpan(
-          text: label,
-          style: const TextStyle(
-            color: Color(0xffd0d0d0),
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout(maxWidth: max(0.0, size.width - x - 4));
-      text.paint(canvas, Offset(min(x + 4, size.width - text.width), 4));
+      phaseLabel(x, label);
     }
 
     final initialPhase = phases.endgamePly == 0
@@ -1400,18 +1692,7 @@ class AnalysisGraphPainter extends CustomPainter {
         : phases.middlegamePly == 0
         ? middlegameLabel
         : openingLabel;
-    final opening = TextPainter(
-      text: TextSpan(
-        text: initialPhase,
-        style: const TextStyle(
-          color: Color(0xffd0d0d0),
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    opening.paint(canvas, const Offset(5, 4));
+    phaseLabel(5, initialPhase);
     if (phases.middlegamePly != null) {
       phaseLine(phases.middlegamePly!, middlegameLabel);
     }
@@ -1602,15 +1883,15 @@ class MaterialDifferenceData {
   final MaterialDifferenceSide white;
   final MaterialDifferenceSide black;
 
-  MaterialDifferenceSide byColor(chess.Color color) =>
-      color == chess.Color.WHITE ? white : black;
+  MaterialDifferenceSide byColor(dc.Side color) =>
+      color == dc.Side.white ? white : black;
 }
 
 class MaterialDifference extends StatelessWidget {
   const MaterialDifference({required this.fen, required this.side, super.key});
 
   final String fen;
-  final chess.Color side;
+  final dc.Side side;
 
   // These are the exact private-use glyphs used by Lichess Mobile's
   // MaterialDifferenceDisplay with its bundled LichessIcons font.
@@ -1659,7 +1940,7 @@ class MaterialDifference extends StatelessWidget {
         });
       }
     }
-    final sideName = side == chess.Color.WHITE
+    final sideName = side == dc.Side.white
         ? l10n(context).white
         : l10n(context).black;
     final score = difference.score > 0 ? '+${difference.score}' : '';
@@ -1669,7 +1950,7 @@ class MaterialDifference extends StatelessWidget {
     ].join(', ');
     return Semantics(
       key: ValueKey(
-        side == chess.Color.WHITE ? 'white-material' : 'black-material',
+        side == dc.Side.white ? 'white-material' : 'black-material',
       ),
       label: l10n(context).materialDescription(sideName, description),
       child: ExcludeSemantics(

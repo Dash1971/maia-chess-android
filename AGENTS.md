@@ -31,6 +31,8 @@ identities and release procedures; tooling work does not authorize promotion.
   promptly, including on failure/cancellation, before task completion. Preserve
   source, keys and others' active work; record removed paths and disk changes.
 
+- [Owner decision register](docs/LICHESS_DIFFERENCES.md): preserve approved Maia behavior, later supersessions and explicit exclusions when promoting or porting Lichess.
+
 ## Product and translation rules
 
 Grand Kingdom is supported across Stable, Preview and Dev and has **passed user
@@ -62,3 +64,7 @@ brief decisions/links in app docs. Do not add research bundles, private files,
 credentials or release archives to application source. Complete affected feature,
 README, release/store and screenshot documentation before source freeze; follow
 the release guide's final status and post-publication pass.
+
+## Promotion source boundaries
+
+Open Board Scanner is accepted for Stable 2.7 on its disclosed training/licensing basis. Before changing it, read [the full Lichess flow comparison](docs/BOARD_SCANNER_LICHESS_AUDIT.md) and its pinned reference. Preserve orientation, metadata, late-result/error handling and scoped offline images. New play modes reuse the normal GamePage mechanics and UI; do not create a second loop or lifecycle. App-owned English uses US English while preserving identifiers, URLs, legal text, upstream copies and public anchors.

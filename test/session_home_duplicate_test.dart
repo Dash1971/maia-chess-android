@@ -1,3 +1,6 @@
+import 'fixtures/widget_actions.dart';
+import 'fixtures/pump_io.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -6,21 +9,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Hold the Home transition after its real disk tombstone is committed. Android
-// can background the still-mounted game while the transition is finishing.
+// Hold acknowledgment after the exit save has committed. Backgrounding Home
+// must not create a second record while that acknowledgment is pending.
 class _HeldHomeRepository extends SessionRepository {
   _HeldHomeRepository(super.directory);
   bool hold = false;
-  final cleared = Completer<void>();
+  final savedForExit = Completer<void>();
   final release = Completer<void>();
 
   @override
-  Future<void> startNew({DateTime? gameStartedAt}) async {
-    await super.startNew(gameStartedAt: gameStartedAt);
-    if (hold) {
-      cleared.complete();
-      await release.future;
-    }
+  Future<void> save(Map<String, Object?> data) {
+    final saved = super.save(data);
+    if (!hold) return saved;
+    return saved.then((_) {
+      savedForExit.complete();
+      return release.future;
+    });
   }
 }
 
@@ -58,6 +62,7 @@ void main() {
       );
       final original = (await tester.runAsync(store.recent))!.single.id;
       await tester.pumpWidget(const MaiaChessApp());
+      await tester.openRecentGame(id: original);
       for (var i = 0; i < 100; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 10)),
@@ -78,13 +83,14 @@ void main() {
       await tester.pumpAndSettle();
       store.hold = true;
       await tester.tap(find.byTooltip('Home').first);
-      for (var i = 0; i < 100 && !store.cleared.isCompleted; i++) {
+      for (var i = 0; i < 100 && !store.savedForExit.isCompleted; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 10)),
         );
         await tester.pump();
       }
-      expect(store.cleared.isCompleted, isTrue);
+      expect(store.savedForExit.isCompleted, isTrue);
+      expect(find.byKey(const ValueKey('home-start-game')), findsOneWidget);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       await tester.pump();
       await tester.runAsync(
@@ -98,9 +104,9 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 100));
       }
-      final saved = (await tester.runAsync(store.recent))!;
+      final saved = await pumpIo(tester, store.recent);
       expect(saved.map((game) => game.id).toList(), [original]);
-      expect(await tester.runAsync(store.load), isNull);
+      expect(await pumpIo(tester, store.load), saved.single.data);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();

@@ -1,4 +1,4 @@
-import 'package:chess/chess.dart' as chess;
+import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
@@ -27,9 +27,10 @@ void main() {
   });
 
   test('model input repeats current board and keeps ponder channel zero', () {
-    final game = chess.Chess();
+    dc.Position game = dc.Chess.initial;
     final earliest = game.fen;
-    expect(game.move('e4'), isTrue);
+    expect(game.isLegal(game.parseSan('e4')!), isTrue);
+    game = game.play(game.parseSan('e4')!);
     final currentOnly = MaiaEncoding.historicalTokens([game.fen]);
     final tokens = MaiaEncoding.historicalTokens([earliest, game.fen]);
     const e2 = 12;
@@ -50,8 +51,8 @@ void main() {
   });
 
   test('top-p sampling keeps only the highest probability moves', () {
-    final game = chess.Chess();
-    final legalMoves = game.moves({'asObjects': true}).cast<chess.Move>();
+    dc.Position game = dc.Chess.initial;
+    final legalMoves = standardLegalMoves(game);
     final logits = List<double>.filled(4352, 0);
     logits[MaiaEncoding.moveIndex('e2e4', false)] = 20;
     final move = MaiaEncoding.sampleLegalMove(
@@ -61,12 +62,12 @@ void main() {
       temperature: 0.5,
       topP: 0.5,
     );
-    expect(MaiaEncoding.uci(move), 'e2e4');
+    expect(standardUci(game, move), 'e2e4');
   });
 
   test('zero temperature uses deterministic argmax', () {
-    final game = chess.Chess();
-    final legalMoves = game.moves({'asObjects': true}).cast<chess.Move>();
+    dc.Position game = dc.Chess.initial;
+    final legalMoves = standardLegalMoves(game);
     final logits = List<double>.filled(4352, -1);
     logits[MaiaEncoding.moveIndex('d2d4', false)] = 3;
     final move = MaiaEncoding.sampleLegalMove(
@@ -76,11 +77,11 @@ void main() {
       temperature: 0,
       topP: 0,
     );
-    expect(MaiaEncoding.uci(move), 'd2d4');
+    expect(standardUci(game, move), 'd2d4');
   });
 
   test('raw legal-move probabilities are normalized and ranked', () {
-    final game = chess.Chess();
+    dc.Position game = dc.Chess.initial;
     final logits = List<double>.filled(4352, -20);
     logits[MaiaEncoding.moveIndex('e2e4', false)] = 4;
     logits[MaiaEncoding.moveIndex('g1f3', false)] = 3;

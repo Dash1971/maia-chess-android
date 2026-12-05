@@ -8,7 +8,6 @@ import 'dart:ui' as ui;
 
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:chess/chess.dart' as chess;
 import 'package:chessground/chessground.dart' as cg;
 import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
@@ -19,6 +18,7 @@ import 'package:flutter/foundation.dart'
         LicenseEntryWithLineBreaks,
         mapEquals,
         listEquals,
+        ValueListenable,
         visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:flutter/semantics.dart' show OrdinalSortKey;
@@ -28,6 +28,28 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'l10n/app_localizations.dart';
+import 'src/brilliant_exchange.dart';
+import 'src/lichess/widgets/clock.dart';
+import 'src/lichess/utils/focus_detector.dart';
+import 'src/lichess/widgets/pgn_annotations.dart';
+
+import 'src/endgame_positions.dart';
+export 'src/endgame_positions.dart';
+
+import 'src/lichess/model/common/chess.dart';
+import 'src/lichess/model/common/local_game_clock.dart';
+import 'src/lichess/model/common/node.dart' as nt;
+import 'src/lichess/model/common/uci.dart';
+import 'src/pgn_parser.dart' as pg;
+
+import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+
+import 'src/standard_chess.dart';
+export 'src/lichess/model/common/chess.dart';
+export 'src/lichess/model/common/local_game_clock.dart';
+export 'src/standard_chess.dart';
+import 'src/offline_rules.dart';
+export 'src/offline_rules.dart';
 
 part 'src/engine_queue.dart';
 part 'src/session_repository.dart';
@@ -45,8 +67,11 @@ part 'src/sampling_report_format.dart';
 part 'src/diagnostics.dart';
 part 'src/dev_diagnostics.dart';
 part 'src/session_types.dart';
-part 'src/variation_tree.dart';
+part 'src/native_tree.dart';
 part 'src/game_clocks.dart';
+part 'src/game_controller.dart';
+part 'src/endgame_drills.dart';
+part 'src/endgame_drill_page.dart';
 part 'src/human_timing.dart';
 part 'src/premoves.dart';
 part 'src/active_session_store.dart';
@@ -57,6 +82,11 @@ part 'src/electronic_board.dart';
 part 'src/board_connection_session.dart';
 part 'src/board_reset.dart';
 part 'src/board_flow.dart';
+part 'src/game_controller_board.dart';
+part 'src/game_controller_commands.dart';
+part 'src/game_controller_drills.dart';
+part 'src/game_controller_reset.dart';
+part 'src/game_presentation.dart';
 part 'src/history_navigation.dart';
 part 'src/sound_effect.dart';
 part 'src/game_feedback.dart';
@@ -64,6 +94,7 @@ part 'src/play.dart';
 part 'src/play_localization.dart';
 part 'src/analysis_board.dart';
 part 'src/board_editor.dart';
+part 'src/board_scan.dart';
 part 'src/review.dart';
 part 'src/review_widgets.dart';
 part 'src/stockfish.dart';
@@ -87,6 +118,10 @@ Future<void> main() async {
     yield LicenseEntryWithLineBreaks([
       'Mobile Maia third-party notices',
     ], await rootBundle.loadString('THIRD_PARTY_NOTICES.md'));
+    yield LicenseEntryWithLineBreaks([
+      'Lichess Mobile offline code',
+      'dartchess',
+    ], await rootBundle.loadString('lib/src/lichess/LICENSE'));
   });
   LicenseRegistry.addLicense(() async* {
     for (final file in [
@@ -142,7 +177,10 @@ const lichessMultistockfishUrl =
     'https://github.com/lichess-org/dart-multistockfish';
 const enCroissantProjectUrl =
     'https://github.com/franciscoBSalgueiro/en-croissant';
-const mobileMaiaSourceUrl = 'https://github.com/Dash1971/maia-chess-android';
+const openBrillyFinderProjectUrl =
+    'https://github.com/Dash1971/open-brilly-finder';
+const mobileMaiaSourceUrl =
+    'https://github.com/Dash1971/maia-chess-android';
 const mobileMaiaLicenseUrl = '$mobileMaiaSourceUrl/blob/main/LICENSE';
 const maiaPlayEloPreferenceKey = 'maiaPlayEloV1';
 const maiaPlaySidePreferenceKey = 'maiaPlaySideV1';

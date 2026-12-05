@@ -1,15 +1,21 @@
-import 'package:chess/chess.dart' as chess;
+import 'fixtures/saved_game.dart';
+import 'fixtures/view.dart';
+
 import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/widget_actions.dart';
+
 void main() {
   test('natural result is derived from a checkmated board', () {
-    final game = chess.Chess.fromFEN('8/8/8/8/8/6k1/4r3/4R1K1 b - - 0 1');
-    expect(game.move('Rxe1#'), isTrue);
-    expect(game.in_checkmate, isTrue);
+    dc.Position game = dc.Chess.fromSetup(
+      dc.Setup.parseFen('8/8/8/8/8/6k1/4r3/4R1K1 b - - 0 1'),
+    );
+    game = playSan(game, 'Rxe1#');
+    expect(game.isCheckmate, isTrue);
     expect(naturalGameResult(game), '0-1');
   });
 
@@ -29,7 +35,7 @@ void main() {
   });
 
   test('material phase uses the documented endgame boundary', () {
-    expect(maiaMaterialPhase(chess.Chess.DEFAULT_POSITION), 24);
+    expect(maiaMaterialPhase(dc.kInitialFEN), 24);
     expect(maiaMaterialPhase('8/8/8/8/8/8/R6r/K6k w - - 0 1'), 4);
     expect(maiaMaterialPhase('7q/8/8/8/8/8/Q7/K6k w - - 0 1'), 8);
     expect(maiaMaterialPhase('6nq/8/8/8/8/8/QN6/K6k w - - 0 1'), 10);
@@ -105,15 +111,12 @@ void main() {
   testWidgets('game analysis quality persists and defaults to Fast', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(800, 1200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(800, 1200));
 
-    await tester.pumpWidget(const MaterialApp(home: GamePage()));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('home-settings-button')),
+    );
 
     DropdownButtonFormField<GameAnalysisQuality> field() => tester.widget(
       find.byType(DropdownButtonFormField<GameAnalysisQuality>),
@@ -122,10 +125,10 @@ void main() {
     await tester.ensureVisible(
       find.byType(DropdownButtonFormField<GameAnalysisQuality>),
     );
-    await tester.tap(find.byType(DropdownButtonFormField<GameAnalysisQuality>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Fast').last);
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(
+      find.byType(DropdownButtonFormField<GameAnalysisQuality>),
+    );
+    await tester.tapAndSettle(find.text('Fast').last);
     expect(
       (await SharedPreferences.getInstance()).getString(
         gameAnalysisQualityPreferenceKey,
@@ -135,18 +138,18 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
-    await tester.pumpWidget(const MaterialApp(home: GamePage()));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('home-settings-button')),
+    );
     expect(field().initialValue, GameAnalysisQuality.fast);
     expect(find.textContaining('checking standout moves'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('settings-back-button')));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('settings-back-button')),
+    );
     await tester.ensureVisible(find.text('Analysis Board'));
-    await tester.tap(find.text('Analysis Board'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.text('Analysis Board'));
     expect(
       tester.widget<ReviewPage>(find.byType(ReviewPage)).gameAnalysisQuality,
       GameAnalysisQuality.fast,
@@ -159,26 +162,25 @@ void main() {
     SharedPreferences.setMockInitialValues({
       gameAnalysisQualityPreferenceKey: 'thorough',
     });
-    tester.view.physicalSize = const Size(800, 1200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(800, 1200));
 
-    await tester.pumpWidget(const MaterialApp(home: GamePage()));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('home-settings-button')),
+    );
     expect(
-      tester.widget<DropdownButtonFormField<GameAnalysisQuality>>(
-        find.byType(DropdownButtonFormField<GameAnalysisQuality>),
-      ).initialValue,
+      tester
+          .widget<DropdownButtonFormField<GameAnalysisQuality>>(
+            find.byType(DropdownButtonFormField<GameAnalysisQuality>),
+          )
+          .initialValue,
       GameAnalysisQuality.thorough,
     );
     await tester.ensureVisible(find.text('Reset settings to default'));
-    await tester.tap(find.text('Reset settings to default'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('confirm-reset-settings')));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.text('Reset settings to default'));
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('confirm-reset-settings')),
+    );
     expect(
       (await SharedPreferences.getInstance()).getString(
         gameAnalysisQualityPreferenceKey,
@@ -194,15 +196,12 @@ void main() {
       gameSoundsPreferenceKey: false,
       gameHapticsPreferenceKey: true,
     });
-    tester.view.physicalSize = const Size(800, 1200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(800, 1200));
 
-    await tester.pumpWidget(const MaterialApp(home: GamePage()));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('home-settings-button')),
+    );
 
     SwitchListTile setting(String key) =>
         tester.widget<SwitchListTile>(find.byKey(ValueKey(key)));
@@ -218,10 +217,10 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
-    await tester.pumpWidget(const MaterialApp(home: GamePage()));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('home-settings-button')),
+    );
     expect(setting('game-sounds-setting').value, isTrue);
     expect(setting('game-haptics-setting').value, isFalse);
   });
@@ -229,20 +228,14 @@ void main() {
   testWidgets('last side and time-control settings survive a restart', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(800, 1100);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(800, 1100));
 
-    await tester.pumpWidget(const MaterialApp(home: GamePage()));
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
 
     await tester.tap(find.text('Random'));
     await tester.pump();
-    await tester.tap(find.text('Unlimited'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Custom').last);
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.text('Unlimited'));
+    await tester.tapAndSettle(find.text('Custom').last);
 
     final sliders = tester.widgetList<Slider>(find.byType(Slider)).toList();
     sliders[1].onChanged!(17);
@@ -259,8 +252,7 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
-    await tester.pumpWidget(const MaterialApp(home: GamePage()));
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
 
     expect(
       tester
@@ -275,13 +267,10 @@ void main() {
   });
 
   testWidgets('an accepted offer records a draw by agreement', (tester) async {
-    tester.view.physicalSize = const Size(800, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(800, 1000));
     const fen = '8/8/8/8/8/7k/R7/K7 w - - 0 1';
 
-    await tester.pumpWidget(
+    await tester.pumpWidgetAndSettle(
       MaterialApp(
         home: GamePage(
           startingFen: fen,
@@ -290,18 +279,17 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.byKey(const ValueKey('game-actions-menu')));
     expect(find.text('Offer draw'), findsOneWidget);
-    await tester.tap(find.text('Offer draw'));
-    await tester.pumpAndSettle();
-    expect(find.text('Offer draw?'), findsOneWidget);
-    await tester.tap(find.text('Offer draw'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.text('Offer draw'));
+    expect(
+      tester.widget<AlertDialog>(find.byType(AlertDialog)).title,
+      isA<Text>().having((title) => title.data, 'title', 'Offer draw'),
+    );
+    await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Offer draw'));
 
     expect(find.text('The game is a draw'), findsOneWidget);
-    final saved = await ActiveSessionStore.load();
+    final saved = await loadActiveSession();
     expect(saved!['forcedResult'], '1/2-1/2');
     expect(saved['pgn'], contains('[Termination "Draw by agreement"]'));
     expect(saved['pgn'], contains('[Result "1/2-1/2"]'));
@@ -310,13 +298,10 @@ void main() {
   testWidgets('a declined offer cannot repeat in the unchanged position', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(800, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(800, 1000));
     const fen = '8/8/8/8/8/7k/R7/K7 w - - 0 1';
 
-    await tester.pumpWidget(
+    await tester.pumpWidgetAndSettle(
       MaterialApp(
         home: GamePage(
           startingFen: fen,
@@ -325,19 +310,14 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Offer draw'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Offer draw'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.byKey(const ValueKey('game-actions-menu')));
+    await tester.tapAndSettle(find.text('Offer draw'));
+    await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Offer draw'));
     expect(find.text('Maia declined the draw.'), findsWidgets);
 
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.byKey(const ValueKey('game-actions-menu')));
     expect(find.text('Offer draw'), findsNothing);
   });
 

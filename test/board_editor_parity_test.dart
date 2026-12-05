@@ -1,3 +1,5 @@
+import 'fixtures/view.dart';
+
 import 'package:chessground/chessground.dart' as cg;
 import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
@@ -5,7 +7,42 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 
+import 'fixtures/widget_actions.dart';
+
 void main() {
+  test('Lichess full-FEN castling initialization does not revive missing-rook rights on a scan', () {
+    final draft = BoardEditorDraft('4k3/8/8/8/8/8/8/R3K3 w KQkq - 0 1');
+    expect(draft.castling, {'Q'});
+    draft.load('r3k2r/8/8/8/8/8/8/R3K2R');
+    expect(draft.fen, 'r3k2r/8/8/8/8/8/8/R3K2R w Q - 0 1');
+    // Illegal chess positions remain editable, as in the upstream controller test.
+    const illegal = 'r3k2r/8/8/8/8/4Q3/8/R3K2R w KQkq - 0 1';
+    draft.load(illegal);
+    expect(draft.fen, illegal);
+    expect(draft.castling, {'K', 'Q', 'k', 'q'});
+    expect(draft.validatedFen, throwsA(anything));
+  });
+  test(
+    'rotation changes all square coordinates, not colors or move counters',
+    () {
+      final draft = BoardEditorDraft(
+        'r3k2r/8/8/3pP3/8/8/8/R3K2R b KQkq d6 17 42',
+      );
+      final pieces = Map.of(draft.pieces);
+      draft.rotatePosition();
+      expect(draft.fen, 'R2K3R/8/8/8/3Pp3/8/8/r2k3r b - - 17 42');
+      draft.rotatePosition();
+      expect(draft.pieces, pieces);
+      expect(draft.turn, dc.Side.black);
+      expect(draft.castling, isEmpty);
+      expect(draft.enPassant, '-');
+      expect(draft.halfmoves, 17);
+      expect(draft.fullmoves, 42);
+      draft.clear();
+      draft.rotatePosition();
+      expect(draft.pieces, isEmpty);
+    },
+  );
   test('draft FEN retains counters and EP; failed load is atomic', () {
     final draft = BoardEditorDraft('4k3/8/8/3pP3/8/8/8/4K3 w - d6 17 42');
     expect(draft.fen, endsWith('w - d6 17 42'));
@@ -15,7 +52,9 @@ void main() {
     draft.load('4k3/8/8/3pP3/8/8/8/4K3');
     expect(draft.fen, before);
     draft.turn = dc.Side.black;
+    expect(draft.enPassant, 'd6'); // Preserve the raw selection like Lichess.
     expect(draft.fen, endsWith('b - d6 17 42'));
+    expect(draft.validatedFen(), endsWith('b - - 17 42')); // Handoff is legal.
   });
   test(
     'draft permits missing/extra kings but validates only a final position',
@@ -72,6 +111,7 @@ void main() {
       child: child!,
     ),
     home: BoardEditorPage(
+      onAnalyze: (_) async {},
       initialFen: fen ?? dc.Chess.initial.fen,
       onContinue: onContinue,
     ),
@@ -92,20 +132,18 @@ void main() {
     testWidgets('real touch/palette drag/move/erase (flipped=$flipped)', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(app());
-      await tester.pumpAndSettle();
+      setTestView(tester, const Size(390, 844));
+      await tester.pumpWidgetAndSettle(app());
       expect(find.byKey(const ValueKey('editor-from-image')), findsNothing);
-      expect(find.byIcon(Icons.photo_camera_outlined), findsNothing);
+      expect(find.byIcon(Icons.photo_camera_outlined), findsOneWidget);
       if (flipped) {
-        await tester.tap(find.byKey(const ValueKey('board-editor-flip')));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(
+          find.byKey(const ValueKey('board-editor-flip')),
+        );
       }
-      await tester.tap(find.byKey(const ValueKey('editor-knight-white')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('editor-knight-white')),
+      );
       await tester.tapAt(point(tester, dc.Square.d4));
       await tester.pumpAndSettle();
       expect(board(tester).pieces[dc.Square.d4]?.role, dc.Role.knight);
@@ -125,8 +163,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(board(tester).pieces[dc.Square.d4], isNull);
       expect(board(tester).pieces[dc.Square.e4]?.role, dc.Role.queen);
-      await tester.tap(find.byKey(const ValueKey('editor-erase-white')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('editor-erase-white')),
+      );
       await tester.tapAt(point(tester, dc.Square.e4));
       await tester.pumpAndSettle();
       expect(board(tester).pieces[dc.Square.e4], isNull);
@@ -135,19 +174,16 @@ void main() {
   testWidgets(
     'position settings expose four castling rights and preserve counters',
     (tester) async {
-      await tester.pumpWidget(app());
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('editor-settings')));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(app());
+      await tester.tapAndSettle(find.byKey(const ValueKey('editor-settings')));
       for (final right in ['K', 'Q', 'k', 'q']) {
         expect(find.byKey(ValueKey('editor-castle-$right')), findsOneWidget);
       }
-      await tester.tap(find.byKey(const ValueKey('editor-castle-K')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('editor-turn-black')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('FEN metadata'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('editor-castle-K')));
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('editor-turn-black')),
+      );
+      await tester.tapAndSettle(find.text('FEN metadata'));
       await tester.ensureVisible(find.byKey(const ValueKey('editor-fullmove')));
       await tester.enterText(
         find.byKey(const ValueKey('editor-fullmove')),
@@ -155,10 +191,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Done'));
-      await tester.tap(find.text('Done'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('editor-share')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Done'));
+      await tester.tapAndSettle(find.byKey(const ValueKey('editor-share')));
       expect(find.text('Share FEN'), findsOneWidget);
       expect(find.text('Copy FEN'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -168,7 +202,7 @@ void main() {
     'incomplete analysis/continuation is blocked without leaving the editor',
     (tester) async {
       var calls = 0;
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         app(
           fen: '8/8/8/8/8/8/8/8 w - - 7 12',
           onContinue: (_) async {
@@ -176,9 +210,7 @@ void main() {
           },
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('editor-analyze')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('editor-analyze')));
       expect(find.byType(BoardEditorPage), findsOneWidget);
       expect(
         find.text('Invalid position. Check the board and FEN.'),
@@ -187,12 +219,12 @@ void main() {
       ScaffoldMessenger.of(tester.element(find.byType(BoardEditorPage)))
           .removeCurrentSnackBar();
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('editor-menu')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('editor-menu')));
       expect(find.textContaining('Variant'), findsNothing);
       expect(find.textContaining('Challenge'), findsNothing);
-      await tester.tap(find.byKey(const ValueKey('editor-menu-continue')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('editor-menu-continue')),
+      );
       expect(calls, 0);
       expect(find.byType(BoardEditorPage), findsOneWidget);
     },
@@ -201,18 +233,17 @@ void main() {
     'continuation receives the edited FEN through the existing callback',
     (tester) async {
       String? continuation;
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         app(
           onContinue: (fen) async {
             continuation = fen;
           },
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('editor-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('editor-menu-continue')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('editor-menu')));
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('editor-menu-continue')),
+      );
       expect(continuation, dc.Chess.initial.fen);
       expect(find.byType(BoardEditorPage), findsOneWidget);
     },
@@ -233,12 +264,11 @@ void main() {
   };
   for (final locale in AppLocalizations.supportedLocales) {
     testWidgets(
-      '${locale.languageCode} editor uses singular coloured-piece labels',
+      '${locale.languageCode} editor uses singular colored-piece labels',
       (tester) async {
         final semantics = tester.ensureSemantics();
         try {
-          await tester.pumpWidget(app(locale: locale));
-          await tester.pumpAndSettle();
+          await tester.pumpWidgetAndSettle(app(locale: locale));
           const kinds = [
             dc.PieceKind.whiteKing,
             dc.PieceKind.whiteQueen,
@@ -290,11 +320,11 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         for (final size in [const Size(320, 640), const Size(640, 320)]) {
           tester.view.physicalSize = size;
-          await tester.pumpWidget(app(locale: locale, scale: 2));
-          await tester.pumpAndSettle();
+          await tester.pumpWidgetAndSettle(app(locale: locale, scale: 2));
           expect(board(tester).size, greaterThan(150));
-          await tester.tap(find.byKey(const ValueKey('editor-settings')));
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(
+            find.byKey(const ValueKey('editor-settings')),
+          );
           expect(tester.takeException(), isNull);
           await tester.binding.handlePopRoute();
           await tester.pumpAndSettle();

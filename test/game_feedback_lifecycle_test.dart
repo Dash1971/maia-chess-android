@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:chessground/chessground.dart' as cg;
 import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
@@ -9,6 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fixtures/widget_actions.dart';
 
 class DelayedSounds extends SoundEffect {
   final ready = Completer<void>();
@@ -42,7 +43,7 @@ void main() {
   });
 
   test(
-    'cancelled loading does not replay, and later valid sounds still work',
+    'canceled loading does not replay, and later valid sounds still work',
     () async {
       final sounds = DelayedSounds();
       final service = GameFeedbackService(soundEffect: sounds);
@@ -81,19 +82,18 @@ void main() {
       final sounds = DelayedSounds();
       final navigator = GlobalKey<NavigatorState>();
       final maia = Completer<Float32List>();
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           navigatorKey: navigator,
           navigatorObservers: [maiaRouteObserver],
           home: GamePage(
-            startingFen: chess.Chess.DEFAULT_POSITION,
+            startingFen: dc.kInitialFEN,
             startingSide: PlayerSide.white,
             maiaEvaluator: (_, _) => maia.future,
             gameFeedbackService: GameFeedbackService(soundEffect: sounds),
           ),
         ),
       );
-      await tester.pumpAndSettle();
       tester.widget<cg.Chessboard>(find.byType(cg.Chessboard)).onMove!(
         dc.NormalMove.fromUci('e2e4'),
       );
@@ -150,7 +150,7 @@ void main() {
       'game-end feedback ${enterAnalysis ? 'cancels in analysis' : 'plays once in game'}',
       (tester) async {
         final events = <GameFeedbackEvent>[];
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           MaterialApp(
             home: GamePage(
               startingFen: '8/8/8/8/8/6k1/4r3/4R1K1 b - - 0 1',
@@ -159,7 +159,6 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
         tester.widget<cg.Chessboard>(find.byType(cg.Chessboard)).onMove!(
           dc.NormalMove.fromUci('e2e1'),
         );
@@ -213,16 +212,15 @@ void main() {
       ),
     );
     final maia = Completer<Float32List>();
-    await tester.pumpWidget(
+    await tester.pumpWidgetAndSettle(
       MaterialApp(
         home: GamePage(
-          startingFen: chess.Chess.DEFAULT_POSITION,
+          startingFen: dc.kInitialFEN,
           startingSide: PlayerSide.white,
           maiaEvaluator: (_, _) => maia.future,
         ),
       ),
     );
-    await tester.pumpAndSettle();
     tester.widget<cg.Chessboard>(find.byType(cg.Chessboard)).onMove!(
       dc.NormalMove.fromUci('e2e4'),
     );

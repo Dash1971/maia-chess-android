@@ -76,7 +76,7 @@ The default is a dry run. Apply requires the stopped-process declaration,
 publication verification declaration and nonempty retained evidence. For Dev,
 `--publication-verified` declares the successful release/upload and retained
 notes described above; it does not assert a public-download check. For a
-failed/cancelled build, save diagnostics and replace `--publication-verified`
+failed/canceled build, save diagnostics and replace `--publication-verified`
 with `--abandoned`. Omit `--scratch` when cleaning only checkout intermediates.
 
 Only `build/`, `.dart_tool/`, `.flutter-plugins-dependencies`, `android/.gradle/`,

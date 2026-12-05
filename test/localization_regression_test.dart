@@ -1,3 +1,4 @@
+import 'fixtures/saved_game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
@@ -5,6 +6,7 @@ import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/launch_game.dart';
+import 'fixtures/widget_actions.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -19,10 +21,9 @@ void main() {
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({'appLanguageV1': invalid});
-      await tester.pumpWidget(const MaiaChessApp());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaiaChessApp());
       expect(tester.takeException(), isNull);
-      expect(find.text('Start game'), findsOneWidget);
+      expect(find.text('Play'), findsOneWidget);
       expect(
         (await SharedPreferences.getInstance()).containsKey('appLanguageV1'),
         isFalse,
@@ -43,8 +44,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await tester.pumpWidget(const MaiaChessApp());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const MaiaChessApp());
       expect(tester.takeException(), isNull);
       final sideControl = find.byType(SegmentedButton<PlayerSide>);
       expect(
@@ -56,19 +56,18 @@ void main() {
         matching: find.text(strings.random),
       );
       await tester.ensureVisible(randomSide);
-      await tester.tap(randomSide);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(randomSide);
       expect(tester.widget<SegmentedButton<PlayerSide>>(sideControl).selected, {
         PlayerSide.random,
       });
-      final button = find.widgetWithText(FilledButton, strings.startGame);
+      final button = find.widgetWithText(FilledButton, strings.play);
       await tester.ensureVisible(button);
       expect(button.hitTestable(), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('home-settings-button')),
+      );
       expect(tester.takeException(), isNull);
-      await tester.tap(find.byKey(ValueKey('app-language-$code')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(ValueKey('app-language-$code')));
       expect(tester.takeException(), isNull);
       await tester.scrollUntilVisible(
         find.text(strings.systemDefault),
@@ -76,8 +75,7 @@ void main() {
         scrollable: find.byType(Scrollable).last,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text(strings.systemDefault).last);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text(strings.systemDefault).last);
       expect(tester.takeException(), isNull);
       expect(
         (await SharedPreferences.getInstance()).containsKey('appLanguageV1'),
@@ -92,18 +90,17 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
       tester.platformDispatcher.localesTestValue = const [Locale('ja', 'JP')];
-      await tester.pumpWidget(const MaiaChessApp());
-      await tester.pumpAndSettle();
-      expect(find.text('対局開始'), findsOneWidget);
+      await tester.pumpWidgetAndSettle(const MaiaChessApp());
+      expect(find.text('対局'), findsOneWidget);
       tester.platformDispatcher.localesTestValue = const [Locale('es', 'MX')];
       await tester.pumpAndSettle();
-      expect(find.text('Iniciar partida'), findsOneWidget);
+      expect(find.text('Jugar'), findsOneWidget);
       tester.platformDispatcher.localesTestValue = const [Locale('pt', 'BR')];
       await tester.pumpAndSettle();
       final portuguese = await AppLocalizations.delegate.load(
         const Locale('pt'),
       );
-      expect(find.text(portuguese.startGame), findsOneWidget);
+      expect(find.text(portuguese.play), findsOneWidget);
       final context = tester.element(find.byType(GamePage));
       expect(MaterialLocalizations.of(context).saveButtonLabel, 'Salvar');
       expect(
@@ -113,13 +110,14 @@ void main() {
       );
       tester.platformDispatcher.localesTestValue = const [Locale('it', 'IT')];
       await tester.pumpAndSettle();
-      expect(find.text('Start game'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('app-language-system')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('日本語').last);
-      await tester.pumpAndSettle();
+      expect(find.text('Play'), findsOneWidget);
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('home-settings-button')),
+      );
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('app-language-system')),
+      );
+      await tester.tapAndSettle(find.text('日本語').last);
       tester.platformDispatcher.localesTestValue = const [Locale('ko', 'KR')];
       await tester.pumpAndSettle();
       expect(find.text('対局設定'), findsOneWidget);
@@ -135,15 +133,16 @@ void main() {
     await ActiveSessionStore.save(
       gameRecord(pgn: '1. e4 e5 *', white: 123000, black: 117000),
     );
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const MaiaChessApp());
+    await tester.openRecentGame();
+    await waitForGameBoard(tester);
     final fen = boardOf(tester).controller.fen;
-    final saved = await ActiveSessionStore.load();
+    final saved = await loadActiveSession();
     tester.platformDispatcher.localesTestValue = const [Locale('ja')];
     await tester.pumpAndSettle();
     expect(boardOf(tester).controller.fen, fen);
-    expect(find.byTooltip('対局をリセット'), findsOneWidget);
-    expect(await ActiveSessionStore.load(), saved);
+    expect(find.byTooltip('リセット'), findsOneWidget);
+    expect(await loadActiveSession(), saved);
     expect(tester.takeException(), isNull);
     await disposeGame(tester);
   });

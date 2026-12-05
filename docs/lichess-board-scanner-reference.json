@@ -1,0 +1,69 @@
+{
+  "checked_on": "2026-12-02",
+  "repository": "https://github.com/lichess-org/mobile",
+  "commit": "e9edf90b4b8fc6d29398ffc02cc5a3ca55900b8c",
+  "scope": "Scanner entry, source selection, model lifecycle, image preparation, decoding/orientation, dialog/error/dismissal, editor metadata and analysis handoff; source and tests, not an installed Lichess comparison.",
+  "files": [
+    {
+      "path": "lib/src/model/board_editor/board_vision.dart",
+      "sha256": "555acb34191d2fbbbbeb883d4ef47133c718debdbae83f1a4933c0cc268b57d7"
+    },
+    {
+      "path": "lib/src/view/board_editor/board_from_image.dart",
+      "sha256": "40ba30d11f3c95247aa0416d8627748b57dd0b0e18bb75e750ea548b9cb516d5"
+    },
+    {
+      "path": "lib/src/model/board_editor/board_editor_controller.dart",
+      "sha256": "1b42d3e339a2d5907a8aeff7653f9096fccbdb4da2788b5ae7c881d459f6e41a"
+    },
+    {
+      "path": "lib/src/view/board_editor/board_editor_screen.dart",
+      "sha256": "7b89456b9cc3c3ca1c074201589a78d15b5425981867381a535629e9e59c4584"
+    },
+    {
+      "path": "lib/src/view/board_editor/board_editor_filters.dart",
+      "sha256": "fae697e3b3d04f4a2d55088c90d2cac99b285fcb81defc371f46c579f1ebd729"
+    },
+    {
+      "path": "lib/src/widgets/platform_alert_dialog.dart",
+      "sha256": "eb14a8aebf68b8e20852230a160677e15982f66e8fb07ba187e936f89c54d2dc"
+    },
+    {
+      "path": "test/model/board_editor/board_editor_controller_test.dart",
+      "sha256": "2c2cbeb757e04bfdbf79758ecf7f15b8a8f6982b040493ad54ad2d7e38ab8f4d"
+    },
+    {
+      "path": "test/model/board_editor/board_vision_test.dart",
+      "sha256": "d391c808a81b32a000e797966b07cf27702d5ccd35ceaa9279444e0165d5e633"
+    },
+    {
+      "path": "test/view/board_editor/board_editor_screen_test.dart",
+      "sha256": "71f7ebac9fb84435e0b644a108c3e74b3157ccd7268bed651ca1cdcbef5b891d"
+    },
+    {
+      "path": "pubspec.lock",
+      "sha256": "cf9ddedb5795f36d57095b018ed472f1e2f522540a78d27ed160a8bc8cd09815"
+    }
+  ],
+  "android_gallery_dependency": {
+    "package": "image_picker_android",
+    "version": "0.8.13+25",
+    "source_commit": "72fcf09ad26494caf6c4a94e16898ad6b7b31d23",
+    "files": [
+      {
+        "path": "packages/image_picker/image_picker_android/android/src/main/java/io/flutter/plugins/imagepicker/ImagePickerDelegate.java",
+        "sha256": "2848f76f45edac248ec2d7ef2676c339f1f8811122f526bfe293d7c80f5d81cc"
+      },
+      {
+        "path": "packages/image_picker/image_picker_android/android/src/main/java/io/flutter/plugins/imagepicker/ImagePickerUtils.java",
+        "sha256": "a9eaffdc91ba5fa9b0434196faf65497dd73dc2353b6af92c952931389f5dfab"
+      }
+    ]
+  },
+  "own_pipeline_orientation_reference": {
+    "repository": "https://github.com/Dash1971/open-board-scanner",
+    "commit": "5c2b9bea9788ba8b8daeb48d22b98c665c34f4ef",
+    "path": "boardscan/pipeline.py",
+    "sha256": "7e907ffb55faf39de4d06c3bac98a92278fc9fce18c52a30fbb942df87982f12"
+  }
+}

@@ -1,3 +1,33 @@
+## 11.1.0
+
+- Apply `brightness`, `contrast` and `hue` to the board border color, like the board background.
+- Apply `borderRadius` and `boxShadow` to the board border when there is one.
+- Update dartchess to 0.15.0
+
+## 11.0.0
+
+### New
+
+- Add a `contrast` setting to `ChessboardSettings` and `StaticChessboardSettings`,
+to adjust the contrast of the board. Brightness, contrast and hue are combined
+into a single color filter.
+
+### BREAKING CHANGES
+
+- `brightness` is now only applied to the board background, like `hue`. Pieces,
+shapes, highlights, annotations and the board border are no longer affected.
+- `BrightnessHueFilter` is renamed to `ColorAdjustFilter`, and accepts a new
+`contrast` parameter.
+
+## 10.3.0
+
+- Removed dependency on Flutter's material library.
+- Update dartchess to 0.14.0
+
+## 10.2.0
+
+- Add `CustomShape`: a `Shape` that draws an arbitrary widget on a square.
+
 ## 10.1.1
 
 - Fixed multitouch gesture handling: a second finger could start a new gesture

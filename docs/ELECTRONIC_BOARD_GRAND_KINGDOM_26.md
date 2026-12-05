@@ -247,7 +247,7 @@ the exact app build, firmware, phone/Android and scenario actually exercised.
 
 Start from the standard setup. Arbitrary-FEN motor initialization is not verified;
 do not use manual board rearrangement as a shortcut. A complete, repeatable
-underpromotion matrix may need a separately labelled maintainer-controlled Dev
+underpromotion matrix may need a separately labeled maintainer-controlled Dev
 scenario build from the standard position. The deterministic automated test
 scripts are not a claim that normal Maia play will quickly produce every case.
 

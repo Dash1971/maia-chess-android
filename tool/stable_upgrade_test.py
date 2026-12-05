@@ -20,8 +20,7 @@ class StableUpgradeTest(unittest.TestCase):
         after = copy.deepcopy(before)
         after['data']['forcedResult'] = None
         self.assertTrue(check_restored(before, after, True)['natural_result_normalized'])
-        with self.assertRaisesRegex(ValueError, 'forcedResult'):
-            check_restored(before, after)
+        self.assertTrue(check_restored(before, after)['natural_result_normalized'])
         after['data']['forcedResult'] = '1-0'
         with self.assertRaisesRegex(ValueError, 'forcedResult'):
             check_restored(before, after, True)
@@ -95,6 +94,29 @@ class StableUpgradeTest(unittest.TestCase):
         missing_existing_clock['data']['pgn'] = before['data']['pgn']
         with self.assertRaises(ValueError):
             check_restored(after, missing_existing_clock)
+
+
+class AddedClockPrecisionTest(unittest.TestCase):
+    def test_new_clock_tags_are_compared_at_canonical_precision(self):
+        before = seed_record('1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 1-0')
+        after = copy.deepcopy(before)
+        game = parse_pgn(after['data']['pgn'])
+        for ply, node in enumerate(game.mainline(), 1):
+            millis = before['data']['clockHistory'][ply][0 if node.parent.board().turn else 1]
+            hours, rest = divmod(millis, 3600000)
+            minutes, rest = divmod(rest, 60000)
+            seconds, fraction = divmod(rest, 1000)
+            node.comment = f'[%clk {hours}:{minutes:02}:{seconds:02}.{fraction:03}]'
+        self.assertIn('0:14:59.490', str(game))
+        after['data']['pgn'] = str(game)
+        check_baseline(before, after)
+        self.assertEqual(check_restored(before, after)['validated_new_clock_annotations'], 6)
+        for changed in [after['data']['pgn'].replace('59.490', '59.491'),
+                        after['data']['pgn'].replace('59.490]', '59.490] Extra prose')]:
+            broken = copy.deepcopy(after)
+            broken['data']['pgn'] = changed
+            with self.assertRaisesRegex(ValueError, 'comment or NAG'):
+                check_baseline(before, broken)
 
 
 if __name__ == '__main__':

@@ -25,20 +25,7 @@ class PremoveSequence {
   }
 
   static dc.NormalMove normalize(dc.Piece piece, dc.NormalMove move) {
-    // Chessground also accepts king-to-rook castling gestures. The game uses
-    // standard UCI, so retain one representation for validation and projection.
-    if (piece.role == dc.Role.king &&
-        move.from.file == 4 &&
-        move.from.rank == move.to.rank &&
-        (move.to.file == 0 || move.to.file == 7)) {
-      move = dc.NormalMove(
-        from: move.from,
-        to: dc.Square.fromCoords(
-          move.to.file == 0 ? dc.File.c : dc.File.g,
-          move.from.rank,
-        ),
-      );
-    }
+    move = standardCastlingMove(piece, move);
     if (piece.role == dc.Role.pawn &&
         (move.to.rank == 0 || move.to.rank == 7)) {
       move = dc.NormalMove(

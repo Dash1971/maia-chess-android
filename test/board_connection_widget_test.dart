@@ -1,3 +1,6 @@
+import 'fixtures/saved_game.dart';
+import 'fixtures/view.dart';
+
 import 'dart:async';
 import 'dart:typed_data';
 import 'dart:io';
@@ -9,6 +12,8 @@ import 'package:maia_chess/main.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 
 import 'fixtures/immediate_maia_preferences.dart';
+import 'fixtures/home_board_setup.dart';
+import 'fixtures/widget_actions.dart';
 
 class DiscoveryBoard implements DiscoverableBoardTransport {
   final controller = StreamController<ElectronicBoardEvent>.broadcast(
@@ -143,11 +148,8 @@ void main() {
         .setMockMethodCallHandler(maiaEngineChannel, null);
   });
   Future<void> launch(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1000, 1600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(
+    setTestView(tester, const Size(1000, 1600));
+    await tester.pumpWidgetAndSettle(
       MaterialApp(
         home: GamePage(
           electronicBoardTransport: board,
@@ -155,25 +157,24 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
   }
 
   Future<void> enable(WidgetTester tester) async {
+    await openHomeBoardSetup(tester);
     await tester.ensureVisible(
-      find.byKey(const ValueKey('home-chessnut-toggle')),
+      find.byKey(const ValueKey('chessnut-connect-button')),
     );
-    await tester.tap(find.byKey(const ValueKey('home-chessnut-toggle')));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('chessnut-connect-button')),
+    );
   }
 
   Future<void> dispose(WidgetTester tester) async {
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
   }
 
-  FilledButton start(WidgetTester tester) => tester.widget<FilledButton>(
-    find.widgetWithText(FilledButton, 'Start game'),
-  );
+  FilledButton start(WidgetTester tester) =>
+      tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Play'));
 
   test(
     'board labels use recognized products and conservative fallbacks',
@@ -317,11 +318,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.ensureVisible(
-        find.widgetWithText(FilledButton, 'Start game'),
-      );
-      await tester.tap(find.widgetWithText(FilledButton, 'Start game'));
-      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Play'));
+      await closeHomeBoardSetup(tester);
+      await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Play'));
       board.controller.add(
         const ElectronicBoardEvent(
           type: 'status',
@@ -354,12 +353,9 @@ void main() {
     testWidgets(
       'named board status fits compact large-text UI in ${locale.languageCode}',
       (tester) async {
-        tester.view.physicalSize = const Size(320, 568);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
+        setTestView(tester, const Size(320, 568));
         final strings = await AppLocalizations.delegate.load(locale);
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           MaterialApp(
             locale: locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -372,7 +368,6 @@ void main() {
             home: GamePage(electronicBoardTransport: board),
           ),
         );
-        await tester.pumpAndSettle();
         await enable(tester);
         board.status(BoardKind.squareOff);
         await tester.pumpAndSettle();
@@ -424,8 +419,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(board.selected, isEmpty);
-      await tester.tap(find.byKey(const ValueKey('board-candidate-board-two')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('board-candidate-board-two')),
+      );
       expect(board.selected, ['board-two']);
       expect(board.reconnects, isEmpty);
       await dispose(tester);
@@ -433,17 +429,18 @@ void main() {
   );
 
   testWidgets(
-    'chooser Cancel disconnects and late candidates after toggle off are ignored',
+    'chooser Cancel disconnects and late candidates after Play in app are ignored',
     (tester) async {
       await launch(tester);
       await enable(tester);
       board.candidates();
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.widgetWithText(TextButton, 'Cancel'));
       expect(board.disconnects, 1);
       expect(board.selected, isEmpty);
-      await enable(tester);
+      final playInApp = find.byKey(const ValueKey('home-board-play-in-app'));
+      await tester.ensureVisible(playInApp);
+      await tester.tapAndSettle(playInApp);
       board.candidates();
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
@@ -483,8 +480,11 @@ void main() {
       'clockPaused': true,
     });
     await launch(tester);
-    await tester.tap(find.byKey(const ValueKey('chessnut-inline-reconnect')));
+    await tester.openRecentGame();
     await tester.pumpAndSettle();
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('chessnut-inline-reconnect')),
+    );
     expect(board.reconnects, ['recorded-board']);
     expect(board.discoveries, 0);
     expect(board.selected, isEmpty);
@@ -502,8 +502,11 @@ void main() {
         'clockPaused': true,
       });
       await launch(tester);
-      await tester.tap(find.byKey(const ValueKey('chessnut-inline-reconnect')));
+      await tester.openRecentGame();
       await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('chessnut-inline-reconnect')),
+      );
       expect(board.reconnects, [null]);
       board.candidates();
       await tester.pumpAndSettle();
@@ -511,10 +514,11 @@ void main() {
         find.byKey(const ValueKey('board-candidate-board-two')),
         findsNothing,
       );
-      await tester.tap(find.byKey(const ValueKey('board-candidate-board-one')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('board-candidate-board-one')),
+      );
       expect(board.selected, ['board-one']);
-      expect((await ActiveSessionStore.load())!['pgn'], contains('e4'));
+      expect((await loadActiveSession())!['pgn'], contains('e4'));
       await dispose(tester);
     },
   );
@@ -530,10 +534,12 @@ void main() {
       'playerIsWhite': true,
     });
     await launch(tester);
+    await tester.openRecentGame();
+    await tester.pumpAndSettle();
     expect(board.reconnects, isEmpty);
     expect(board.discoveries, 0);
     expect(find.byKey(const ValueKey('chessnut-status-banner')), findsNothing);
-    expect((await ActiveSessionStore.load())!['pgn'], contains('Qh4#'));
+    expect((await loadActiveSession())!['pgn'], contains('Qh4#'));
     await dispose(tester);
   });
 
@@ -541,42 +547,42 @@ void main() {
     'Square Off requires manual setup and uncorrelated OK cannot finish a motor move',
     (tester) async {
       await launch(tester);
-      await tester.tap(find.text('Black').first);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Black').first);
       await enable(tester);
       board.status(BoardKind.squareOff);
       await tester.pumpAndSettle();
       expect(start(tester).onPressed, isNull);
       expect(board.starts, isEmpty);
       expect(board.motorMoves, isEmpty);
-      await tester.tap(find.byKey(const ValueKey('board-confirm-setup')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('board-confirm-setup')),
+      );
       expect(start(tester).onPressed, isNotNull);
       expect(board.starts, isEmpty);
-      await tester.tap(find.widgetWithText(FilledButton, 'Start game'));
-      await tester.pumpAndSettle();
+      await closeHomeBoardSetup(tester);
+      await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Play'));
       expect(board.starts, ['black']);
       expect(board.motorMoves, hasLength(1));
-      final saved = (await ActiveSessionStore.load())!;
+      final saved = (await loadActiveSession())!;
       final pending = saved['pendingPhysicalMaiaMove'];
       expect(pending, isNotNull);
       board.bytes(BoardKind.squareOff, 'OK'.codeUnits);
       await tester.pumpAndSettle();
       expect(
-        (await ActiveSessionStore.load())!['pendingPhysicalMaiaMove'],
+        (await loadActiveSession())!['pendingPhysicalMaiaMove'],
         pending,
       );
       expect(board.confirmations, isEmpty);
-      await tester.tap(find.byKey(const ValueKey('chessnut-status-button')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ListTile, 'Play in app'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('chessnut-status-button')),
+      );
+      await tester.tapAndSettle(find.widgetWithText(ListTile, 'Play in app'));
       expect(
         find.byKey(const ValueKey('chessnut-status-banner')),
         findsNothing,
       );
       expect(
-        (await ActiveSessionStore.load())!['pendingPhysicalMaiaMove'],
+        (await loadActiveSession())!['pendingPhysicalMaiaMove'],
         isNull,
       );
       expect(board.motorMoves, hasLength(1));
@@ -646,10 +652,7 @@ void main() {
     testWidgets(
       'compact hardware reset and chooser remain usable in ${locale.languageCode}',
       (tester) async {
-        tester.view.physicalSize = const Size(320, 568);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
+        setTestView(tester, const Size(320, 568));
         final strings = await AppLocalizations.delegate.load(locale);
         await ActiveSessionStore.save({
           'type': 'game',
@@ -658,7 +661,7 @@ void main() {
           'playerIsWhite': true,
           'clockPaused': true,
         });
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           MaterialApp(
             locale: locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -671,7 +674,7 @@ void main() {
             home: GamePage(electronicBoardTransport: board),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.openRecentGame();
         board.status(BoardKind.chessnut);
         board.controller.add(
           const ElectronicBoardEvent(
@@ -686,12 +689,11 @@ void main() {
         final confirm = find.widgetWithText(FilledButton, strings.reset);
         expect(cancel.hitTestable(), findsOneWidget);
         expect(confirm.hitTestable(), findsOneWidget);
-        await tester.tap(cancel);
-        await tester.pumpAndSettle();
-        expect((await ActiveSessionStore.load())!['pgn'], contains('e4'));
+        await tester.tapAndSettle(cancel);
+        expect((await loadActiveSession())!['pgn'], contains('e4'));
         await dispose(tester);
         await ActiveSessionStore.startNew();
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           MaterialApp(
             locale: locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -704,11 +706,10 @@ void main() {
             home: GamePage(electronicBoardTransport: board),
           ),
         );
-        await tester.pumpAndSettle();
-        final toggle = find.byKey(const ValueKey('home-chessnut-toggle'));
+        await openHomeBoardSetup(tester);
+        final toggle = find.byKey(const ValueKey('chessnut-connect-button'));
         await tester.ensureVisible(toggle);
-        await tester.tap(toggle);
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(toggle);
         board.candidates();
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
@@ -720,24 +721,26 @@ void main() {
           find.byKey(const ValueKey('board-candidate-board-two')).hitTestable(),
           findsOneWidget,
         );
-        await tester.tap(find.widgetWithText(TextButton, strings.cancel));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(
+          find.widgetWithText(TextButton, strings.cancel),
+        );
         expect(tester.takeException(), isNull);
         await dispose(tester);
       },
     );
   }
   testWidgets(
-    'motor acknowledgement completing after background requires phone recovery',
+    'motor acknowledgment completing after background requires phone recovery',
     (tester) async {
       await launch(tester);
       await enable(tester);
       board.status(BoardKind.squareOff);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('board-confirm-setup')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Start game'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('board-confirm-setup')),
+      );
+      await closeHomeBoardSetup(tester);
+      await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Play'));
       board.acknowledgementGate = Completer<void>();
       board.bytes(BoardKind.squareOff, 'e2e4'.codeUnits);
       await tester.pump();
@@ -758,10 +761,11 @@ void main() {
       );
       expect(board.motorMoves, isEmpty);
       expect(board.starts, ['white']);
-      expect((await ActiveSessionStore.load())!['uciMoves'], isEmpty);
+      expect(savedGameMoves((await loadActiveSession())!), isEmpty);
       expect(board.acknowledgements, [true]);
-      await tester.tap(find.byKey(const ValueKey('chessnut-play-in-app')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('chessnut-play-in-app')),
+      );
       expect(
         find.byKey(const ValueKey('chessnut-status-banner')),
         findsNothing,
@@ -777,15 +781,15 @@ void main() {
       ActiveSessionStore.setTestRepository(repository);
       addTearDown(() => ActiveSessionStore.setTestRepository(null));
       await launch(tester);
-      await tester.tap(find.text('Black').first);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Black').first);
       await enable(tester);
       board.status(BoardKind.squareOff);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('board-confirm-setup')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Start game'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('board-confirm-setup')),
+      );
+      await closeHomeBoardSetup(tester);
+      await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Play'));
       expect(repository.pending.isCompleted, isTrue);
       expect(board.motorMoves, isEmpty);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
@@ -800,8 +804,9 @@ void main() {
       );
       expect(board.motorMoves, isEmpty);
       expect(repository.data!['pendingPhysicalMaiaMove'], isNotNull);
-      await tester.tap(find.byKey(const ValueKey('chessnut-play-in-app')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('chessnut-play-in-app')),
+      );
       expect(repository.data!['pendingPhysicalMaiaMove'], isNull);
       expect(board.motorMoves, isEmpty);
       await dispose(tester);
@@ -812,23 +817,23 @@ void main() {
     'motor firmware initialization completes before Maia opening work',
     (tester) async {
       await launch(tester);
-      await tester.tap(find.text('Black').first);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Black').first);
       await enable(tester);
       board.status(BoardKind.squareOff);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('board-confirm-setup')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('board-confirm-setup')),
+      );
       board.startGate = Completer<void>();
-      await tester.tap(find.widgetWithText(FilledButton, 'Start game'));
-      await tester.pumpAndSettle();
+      await closeHomeBoardSetup(tester);
+      await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Play'));
       expect(board.starts, ['black']);
       expect(board.motorMoves, isEmpty);
-      expect((await ActiveSessionStore.load())!['uciMoves'], isEmpty);
+      expect(savedGameMoves((await loadActiveSession())!), isEmpty);
       board.startGate!.complete();
       await tester.pumpAndSettle();
       expect(board.motorMoves, hasLength(1));
-      expect((await ActiveSessionStore.load())!['uciMoves'], hasLength(1));
+      expect(savedGameMoves((await loadActiveSession())!), hasLength(1));
       await dispose(tester);
     },
   );

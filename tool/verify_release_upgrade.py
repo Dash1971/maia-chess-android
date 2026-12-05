@@ -19,11 +19,22 @@ import xml.etree.ElementTree as ET
 
 import chess.pgn
 
+from android_release_ui import open_recent_game
+
 from release_common import (apk_identity, file_digest, require, run,
                             sdk_arguments, sdk_tools, write_report)
 
 FIXTURE = Path(__file__).resolve().parent / 'hardening/fixtures/duplicate_takebacks.pgn'
-PRESERVED = ('uciMoves', 'positions', 'clockHistory', 'whiteMillis', 'blackMillis', 'forcedResult')
+PRESERVED = ('clockHistory', 'whiteMillis', 'blackMillis', 'forcedResult')
+
+
+def canonical_clock_comment(comment):
+    """Ignore only redundant fractional zeros in recognized PGN clock metadata."""
+    return re.sub(
+        r'(\[%clk[ \t]+\d+:\d{2}:\d{2})(\.\d+)(\])',
+        lambda match: match[1] + match[2].rstrip('0').rstrip('.') + match[3],
+        comment,
+    )
 
 
 class CommentBuilder(chess.pgn.GameBuilder):
@@ -33,6 +44,7 @@ class CommentBuilder(chess.pgn.GameBuilder):
         self.pending_comments = []
 
     def visit_comment(self, comment):
+        comment = canonical_clock_comment(comment)
         node = self.variation_stack[-1]
         if self.in_variation or (node.parent is None and node.is_end()):
             node.comment_parts = [*getattr(node, 'comment_parts', []), comment.strip()]
@@ -54,6 +66,12 @@ def parse_pgn(pgn):
     return game
 
 
+def canonical_pgn(pgn):
+    """Compare full ordered PGN structure independently of optional numbering."""
+    return parse_pgn(pgn).accept(chess.pgn.StringExporter(
+        headers=True, variations=True, comments=True))
+
+
 def semantics(pgn):
     game = parse_pgn(pgn)
     notes, leaves = {}, []
@@ -70,6 +88,40 @@ def semantics(pgn):
 
     walk(game)
     return notes, Counter(leaves)
+
+
+def recorded_line(data):
+    """Read the native recorded endpoint, or the published legacy move arrays."""
+    tree = data.get('tree')
+    if tree is None:
+        return data['uciMoves'], data['positions']
+    require(isinstance(tree, dict) and tree.get('version') == 2,
+            'Unsupported native tree version.')
+    node = parse_pgn(tree['pgn'])
+    require(node.headers['Result'] == parse_pgn(data['pgn']).headers['Result'],
+            'Native tree result differs from the saved game.')
+    path = tree.get('playedPath')
+    require(isinstance(path, list), 'Native tree has no recorded path.')
+    moves, positions = [], [node.board().fen(en_passant='fen')]
+    for index in path:
+        require(type(index) is int and 0 <= index < len(node.variations),
+                'Invalid native recorded path.')
+        node = node.variations[index]
+        moves.append(node.move.uci())
+        positions.append(node.board().fen(en_passant='fen'))
+    return moves, positions
+
+
+def same_forced_result(before, after):
+    old, new = before.get('forcedResult'), after.get('forcedResult')
+    if old == new:
+        return True
+    game, restored = parse_pgn(before['pgn']), parse_pgn(after['pgn'])
+    natural = game.end().board().result(claim_draw=False)
+    return (natural != '*' and game.headers['Result'] == natural and
+            restored.headers['Result'] == natural and
+            restored.end().board().result(claim_draw=False) == natural and
+            old in (None, natural) and new in (None, natural))
 
 
 def legacy_variations(game):
@@ -149,7 +201,8 @@ def check_notes(before, old_notes, notes):
             minutes, rest = divmod(rest, 60000)
             seconds, fraction = divmod(rest, 1000)
             path = (*path, move.uci())
-            expected[path] = f'[%clk {hours}:{minutes:02}:{seconds:02}.{fraction:03}]'
+            expected[path] = canonical_clock_comment(
+                f'[%clk {hours}:{minutes:02}:{seconds:02}.{fraction:03}]')
             board.push(move)
     added = 0
     for path, entry in notes.items():
@@ -164,21 +217,18 @@ def check_notes(before, old_notes, notes):
 
 def check_restored(before, after, legacy_before=False):
     require(after['id'] == before['id'], 'Saved game ID changed.')
-    natural_result_normalized = False
+    require(same_forced_result(before['data'], after['data']), 'Saved forcedResult changed.')
+    natural_result_normalized = before['data'].get('forcedResult') != after['data'].get('forcedResult')
     for key in PRESERVED:
-        if key == 'forcedResult' and before['data'].get(key) != after['data'].get(key) and legacy_before:
-            game = parse_pgn(before['data']['pgn'])
-            outcome = game.end().board().outcome()
-            require(outcome is not None and before['data'].get(key) == outcome.result() == game.headers['Result']
-                    and after['data'].get(key) is None, 'Saved forcedResult changed without the same natural result.')
-            natural_result_normalized = True
-            continue
-        require(after['data'].get(key) == before['data'].get(key), f'Saved {key} changed.')
+        if key != 'forcedResult':
+            require(after['data'].get(key) == before['data'].get(key), f'Saved {key} changed.')
+    require(recorded_line(before['data']) == recorded_line(after['data']), 'Saved played line changed.')
     for record in (before, after):
         game = parse_pgn(record['data']['pgn'])
-        require([move.uci() for move in game.mainline_moves()] == record['data']['uciMoves'],
+        moves, positions = recorded_line(record['data'])
+        require([move.uci() for move in game.mainline_moves()] == moves,
                 'PGN played main line differs from the saved moves.')
-        require(game.board().fen(en_passant='fen') == record['data']['positions'][0],
+        require(game.board().fen(en_passant='fen') == positions[0],
                 'PGN starting position differs from the saved position.')
     old_notes, old_paths = legacy_semantics(before) if legacy_before else semantics(before['data']['pgn'])
     notes, paths = semantics(after['data']['pgn'])
@@ -235,13 +285,15 @@ def restored_ui_ready(xml, elo, completed):
     labels = [node.get('content-desc', '') + node.get('text', '')
               for node in ET.fromstring(xml).iter('node')]
     return any(f'Maia3 {elo}elo' in label for label in labels) or (
-        completed and 'Analysis Board' in labels)
+        completed and any(title in labels for title in ('Analysis Board', 'Game review')))
 
 
 def check_baseline(fixture, before, legacy_game_format=False):
     # Natural endings can replace the seed's forced-result marker with null.
     # The chess result must still match; subsequent upgrade comparisons check
     # the baseline app's actual saved representation, including this marker.
+    require(recorded_line(fixture['data']) == recorded_line(before['data']),
+            'Baseline did not retain fixture recorded line.')
     for field in PRESERVED:
         if field != 'forcedResult':
             require(before['data'].get(field) == fixture['data'].get(field),
@@ -314,11 +366,25 @@ def verify(args, report):
     appdir = '/data/user/0/' + args.package
     sessions = appdir + '/files/sessions'
     targets = ('active.json', 'games/' + fixture['id'] + '.json')
+    untouched = 'games/release-upgrade-unopened.json'
 
     def read_raw(name='active.json'):
         return command('exec-out', 'cat', sessions + '/' + name)
 
-    def wait_saved(previous):
+    def snapshot():
+        shell('uiautomator', 'dump', '/sdcard/maia-release-check.xml')
+        return command('exec-out', 'cat', '/sdcard/maia-release-check.xml')
+
+    def select(node):
+        bounds = list(map(int, re.findall(r'-?\d+', node.get('bounds', ''))))
+        require(len(bounds) == 4, 'Selected row has no observed bounds.')
+        shell('input', 'tap', str((bounds[0] + bounds[2]) // 2), str((bounds[1] + bounds[3]) // 2))
+
+    def wait_saved(previous, *, home_first=False):
+        if home_first:
+            title = ('Player — Maia ' + str(fixture['data']['elo']) if fixture['data']['playerIsWhite']
+                     else 'Maia ' + str(fixture['data']['elo']) + ' — Player')
+            open_recent_game(snapshot, select, title, timeout=args.timeout)
         deadline = time.monotonic() + args.timeout
         # Neither live nor naturally finished games must rewrite a checkpoint
         # merely on opening. Background the real restored UI to request a save.
@@ -383,11 +449,21 @@ def verify(args, report):
             shell('chown', '-R', uid + ':' + uid, sessions)
             shell('chcon', '-R', context, sessions)
             launch(identities[0])
-            before = wait_saved(fixture['updatedAt'])
+            before = wait_saved(fixture['updatedAt'], home_first=args.baseline_home_first)
             write_report(args.output / 'before.json', before)
             check_baseline(fixture, before, args.legacy_game_format)
             shell('am', 'force-stop', args.package)
             raw = {name: read_raw(name) for name in targets}
+            unrelated = args.output / 'unopened.json'
+            unopened = json.loads(raw[targets[1]])
+            unopened['id'] = 'release-upgrade-unopened'
+            # Give the untouched game a distinct observed Recent-row title.
+            unopened['data']['elo'] = 800
+            write_report(unrelated, unopened)
+            command('push', unrelated, sessions + '/' + untouched)
+            shell('chown', uid + ':' + uid, sessions + '/' + untouched)
+            shell('chcon', context, sessions + '/' + untouched)
+            untouched_raw = read_raw(untouched)
             stage('Installing candidate and comparing saved game')
             command('install', '--no-incremental', '-r', signed[1], timeout=180)
             require(all(read_raw(name) == data for name, data in raw.items()),
@@ -395,14 +471,14 @@ def verify(args, report):
             require(shell('stat', '-c', '%u', appdir).decode().strip() == uid, 'App UID changed during update.')
             command('logcat', '-c')
             report['candidate_launch'] = launch(identities[1])
-            after = wait_saved(before['updatedAt'])
+            after = wait_saved(before['updatedAt'], home_first=True)
             write_report(args.output / 'after.json', after)
             report.update(check_restored(before, after, args.legacy_game_format))
             # Archives are snapshots, not live mirrors of the active game.
             # Preserve the original bytes, then exercise restoration of that
             # archived snapshot through the app's normal checkpoint reader.
             archive_raw = read_raw(targets[1])
-            require(archive_raw == raw[targets[1]], 'An unopened archived game changed.')
+            require(read_raw(untouched) == untouched_raw, 'An unopened archived game changed.')
             stage('Restoring archived snapshot')
             shell('am', 'force-stop', args.package)
             archive_source = args.output / 'archived-original.json'
@@ -411,23 +487,25 @@ def verify(args, report):
             shell('chown', uid + ':' + uid, sessions + '/active.json')
             shell('chcon', context, sessions + '/active.json')
             launch(identities[1])
-            from_archive = wait_saved(json.loads(archive_raw)['updatedAt'])
+            from_archive = wait_saved(json.loads(archive_raw)['updatedAt'], home_first=True)
             write_report(args.output / 'archive-restored.json', from_archive)
             check_restored(before, from_archive, args.legacy_game_format)
-            require(from_archive['data']['pgn'] == after['data']['pgn'],
+            require(canonical_pgn(from_archive['data']['pgn']) == canonical_pgn(after['data']['pgn']),
                     'Archived snapshot restores differently from the upgraded active game.')
             stage('Checking force-stop and restart')
             shell('am', 'force-stop', args.package)
             launch(identities[1])
-            restored = wait_saved(from_archive['updatedAt'])
+            restored = wait_saved(from_archive['updatedAt'], home_first=True)
             check_restored(after, restored)
-            require(restored['data']['pgn'] == after['data']['pgn'], 'Restart changed the corrected PGN.')
+            require(canonical_pgn(restored['data']['pgn']) == canonical_pgn(after['data']['pgn']), 'Restart changed the corrected PGN.')
             write_report(args.output / 'restarted.json', restored)
             logs = command('logcat', '-d', '-v', 'threadtime')
             (args.output / 'logcat.log').write_bytes(logs)
             require(b'FATAL EXCEPTION' not in logs and b'Unhandled Exception' not in logs,
                     'Crash/exception found in the isolated emulator logcat; inspect logcat.log.')
+            require(read_raw(untouched) == untouched_raw, 'An unopened archive changed after restart.')
             report.update(files_unchanged_before_launch=True, archive_preserved=True,
+                          candidate_home_first=True,
                           archived_snapshot_restored=True,
                           saved_game_preserved=True, restart_pgn_unchanged=True)
     finally:
@@ -452,6 +530,8 @@ def main():
     parser.add_argument('--candidate-apk', type=Path, required=True)
     parser.add_argument('--serial', required=True, help='Explicit disposable ARM64 AOSP emulator ID.')
     parser.add_argument('--fixture', type=Path, default=FIXTURE)
+    parser.add_argument('--baseline-home-first', action='store_true',
+                        help='Baseline already opens Home; restore the fixture through Recent too.')
     parser.add_argument('--legacy-game-format', action='store_true',
                         help='Stable 2.0: seed separate variation metadata and check it before upgrading.')
     parser.add_argument('--output', type=Path, required=True, help='New or empty directory for diagnostics.')

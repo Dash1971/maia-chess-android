@@ -1,48 +1,31 @@
 # Documentation
 
-Start with the [app README](../README.md), [User guide](USER_GUIDE.md),
-[privacy and permissions](../PRIVACY.md), and [download verification/troubleshooting](VERIFY_DOWNLOAD.md).
+Start with the [README](../README.md), [user guide](USER_GUIDE.md), [privacy](../PRIVACY.md) and [download verification](VERIFY_DOWNLOAD.md).
 
-## Contributors and testers
+## Stable 2.7 promotion
 
-- [Contributing](../CONTRIBUTING.md)
-- [Private security reporting](../SECURITY.md)
-- [Architecture map](ARCHITECTURE.md)
-- [Localization review](l10n/L10N_REVIEW.md) and [native chess-player review](l10n/NATIVE_REVIEW.md)
-- [Model provenance](../MODEL_PROVENANCE.md)
+- [Source selection, open-PR overlap, readiness and deferred work](stable-2.7-preparation.md)
+- [Candidate release notes](release-notes/v2.7.0.md) and [published release history](release-notes/README.md)
+- [Channel and publication status](BUILD_CHANNELS.md)
+- [Owner decisions and Lichess baseline](LICHESS_DIFFERENCES.md)
+- [Current screenshot provenance](screenshots/20261205_stable_2_7_provenance.md)
 
-## Build and release
+## Features and architecture
 
-- [Channel status](BUILD_CHANNELS.md)
-- [Release procedure](RELEASING.md) and [Zapstore publication](ZAPSTORE_PUBLISHING.md)
-- [Reproducible builds](../REPRODUCIBLE_BUILDS.md)
-- [Shared process and ownership](SHARED_BUILD_PROCESS.md)
-- [Operator test setup](RELEASE_TEST_SETUP.md)
-- [Build storage and cleanup](BUILD_WORKSPACE.md)
-- [Hardening tests](../tool/hardening/README.md) and [release verification](../tool/hardening/RELEASE_CHECKS.md)
+- [Home](HOME_LAYOUT_27.md), [endgame drills](ENDGAME_DRILLS_27.md) and [offline scanning](BOARD_SCANNER_27.md)
+- [Scanner inclusion decision](decisions/2026-11-30-board-scanner-stable.md) and [Lichess comparison](BOARD_SCANNER_LICHESS_AUDIT.md)
+- [Architecture, native tree, clocks and handoffs](ARCHITECTURE.md)
+- [Storage, startup and recovery](session-storage.md)
+- [Board Editor](BOARD_EDITOR.md), [board preferences](BOARD_PREFERENCES.md) and [fixed analysis panes](ANALYSIS_SCROLL_26.md)
+- [PGN analysis](PGN_ANALYSIS.md), [PGN transfer](RECENT_GAMES_PGN_EXPORT.md) and [Brilliant classification](OPEN_BRILLY_FINDER_27.md)
+- [Maia score](MAIA_SCORE.md), [move history](MAIA_MOVE_HISTORY.md), [sampling data](SAMPLING_DATA.md) and [feedback](game-feedback-reference.md)
+- [Electronic-board continuation](ELECTRONIC_BOARD_CONTINUATION.md), [Grand Kingdom acceptance](ELECTRONIC_BOARD_GRAND_KINGDOM_26.md) and [native protocol](ELECTRONIC_BOARD_NATIVE_PROTOCOL.md)
 
-## Feature and design references
+## Contributors and release operators
 
-- [Adaptive layouts for 2.6](ADAPTIVE_LAYOUTS_26.md)
-- [Fixed engine analysis and independent moves for 2.6](ANALYSIS_SCROLL_26.md)
-- [Board editor](BOARD_EDITOR.md)
-- [Board preferences](BOARD_PREFERENCES.md)
-- [CI artifact retention](CI_ARTIFACTS.md)
-- [Continue from here on an electronic board](ELECTRONIC_BOARD_CONTINUATION.md)
-- [Electronic-board testing](ELECTRONIC_BOARD_DEV.md)
-- [Grand Kingdom support and testing](ELECTRONIC_BOARD_GRAND_KINGDOM_26.md)
-- [Native electronic-board protocol evidence](ELECTRONIC_BOARD_NATIVE_PROTOCOL.md)
-- [Lichess terminology baseline — 2026-10-06](l10n/LICHESS_TERMINOLOGY.md)
-- [Maia move-history input](MAIA_MOVE_HISTORY.md)
-- [Optional Maia score](MAIA_SCORE.md)
-- [PGN import and export](RECENT_GAMES_PGN_EXPORT.md)
-- [Saved PGN evaluations, markings and export options](PGN_ANALYSIS.md)
-- [Opt-in Maia sampling data](SAMPLING_DATA.md)
-- [Engine arrows and classification badges](arrow-behavior.md)
-- [Game sound and haptic reference](game-feedback-reference.md)
-- [Saved-game history and compatibility contract](session-storage.md)
-
-## Records
-
-- [Release records](release-notes/README.md)
-- [Historical audits, verification, decisions and proposals](history/README.md)
+- [Contributing](../CONTRIBUTING.md), [security](../SECURITY.md), [localization](l10n/README.md) and [US English](US_ENGLISH.md)
+- [Canonical feature tests](TEST_COVERAGE.md) and [hardening](../tool/hardening/README.md)
+- [Pinned Lichess inventory](../lib/src/lichess/UPSTREAM.md), [chess dependency review](CHESS_UPSTREAM_REVIEW.md) and [model provenance](../MODEL_PROVENANCE.md)
+- [Authoritative Stable release procedure](RELEASING.md), [Zapstore](ZAPSTORE_PUBLISHING.md) and [reproducible builds](../REPRODUCIBLE_BUILDS.md)
+- [Shared process](SHARED_BUILD_PROCESS.md), [operator setup](RELEASE_TEST_SETUP.md), [disk/cleanup](BUILD_WORKSPACE.md) and [CI retention](CI_ARTIFACTS.md)
+- [Historical records and proposals](history/README.md)

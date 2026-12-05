@@ -1,15 +1,16 @@
+import 'package:dartchess/dartchess.dart' as dc;
+
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
 void main() {
   test('top-p includes the move that crosses its probability threshold', () {
-    final game = chess.Chess();
-    final legal = game.moves({'asObjects': true}).cast<chess.Move>();
+    final game = dc.Chess.initial;
+    final legal = standardLegalMoves(game);
     final logits = List<double>.filled(4352, -100);
     for (final entry in {'e2e4': 0.6, 'd2d4': 0.3, 'g1f3': 0.1}.entries) {
       logits[MaiaEncoding.moveIndex(entry.key, false)] = log(entry.value);
@@ -18,7 +19,8 @@ void main() {
     final random = Random(20260909);
     for (var i = 0; i < 200; i++) {
       sampled.add(
-        MaiaEncoding.uci(
+        standardUci(
+          game,
           MaiaEncoding.sampleLegalMove(
             game,
             legal,

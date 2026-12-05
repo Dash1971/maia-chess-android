@@ -8,7 +8,17 @@ Future<void> _continueFromPosition(
   List<String> positions, {
   required bool useMoveHistory,
   required ElectronicBoardTransport? transport,
+  FutureOr<bool> Function()? onHome,
+  Future<StockfishReview> Function(String fen)? reviewEvaluator,
 }) async {
+  try {
+    AnalysisSession.validateFen(fen);
+    _validateStoredCastling({'historyPrefix': positions});
+  } on FormatException {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n(context).invalidPosition)));
+    return;
+  }
   final preferences = await SharedPreferences.getInstance();
   if (!context.mounted) return;
   final defaults = _ContinuationSettings(
@@ -59,25 +69,94 @@ Future<void> _continueFromPosition(
   );
   if (selection == null) return;
   if (!context.mounted) {
-    await selection.boardLease?.release(disconnect: true);
+    await selection.boardLease?.release(
+      disconnect: true,
+      restorePrevious: true,
+    );
     return;
   }
-  await Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => GamePage(
-        startingFen: fen,
-        startingBoardLease: selection.boardLease,
-        startingUseMoveHistory: useMoveHistory,
-        startingPositionHistory: positions,
-        startingSide: selection.side,
-        startingElo: selection.elo,
-        startingTimePreset: selection.timePreset,
-        startingCustomMinutes: selection.customMinutes,
-        startingCustomIncrement: selection.customIncrement,
+  Future<void> Function() restore;
+  try {
+    restore = await ActiveSessionStore.preserveCheckpoint();
+  } catch (_) {
+    await selection.boardLease?.release(
+      disconnect: true,
+      restorePrevious: true,
+    );
+    rethrow;
+  }
+  if (!context.mounted) {
+    await selection.boardLease?.release(
+      disconnect: true,
+      restorePrevious: true,
+    );
+    return;
+  }
+  var leftForHome = false;
+  try {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => GamePage(
+          returnToPrevious: true,
+          onHome: () async {
+            // The exit save is queued. Restore archives the child before the
+            // source owner's Home action can save under its original identity.
+            await restore();
+            leftForHome = await onHome?.call() ?? true;
+            return leftForHome;
+          },
+          reviewEvaluator: reviewEvaluator,
+          startingFen: fen,
+          startingBoardLease: selection.boardLease,
+          startingUseMoveHistory: useMoveHistory,
+          startingPositionHistory: positions,
+          startingSide: selection.side,
+          startingElo: selection.elo,
+          startingTimePreset: selection.timePreset,
+          startingCustomMinutes: selection.customMinutes,
+          startingCustomIncrement: selection.customIncrement,
+        ),
       ),
-    ),
-  );
+    );
+  } finally {
+    if (context.mounted && !leftForHome) await restore();
+  }
 }
+
+// Imports and edited positions enter the same configured child analysis route.
+Future<void> _pushChildAnalysis(
+  BuildContext context,
+  AnalysisSession session, {
+  bool flipped = false,
+  NativeTree? initialTree,
+  FutureOr<bool> Function()? onHome,
+  required int maiaElo,
+  int? secondMaiaElo,
+  required bool useMoveHistory,
+  required GameAnalysisQuality gameAnalysisQuality,
+  Future<StockfishReview> Function(String)? evaluator,
+  Future<String?> Function(List<String>, int)? maiaEvaluator,
+  Future<List<double>?> Function(List<String>, int)? maiaPolicyEvaluator,
+  ElectronicBoardTransport? electronicBoardTransport,
+}) => Navigator.of(context).push<void>(
+  MaterialPageRoute(
+    builder: (_) => AnalysisBoardPage(
+      initialSession: session,
+      initialTree: initialTree,
+      initialFlipped: flipped,
+      returnToPrevious: true,
+      onHome: onHome,
+      maiaElo: maiaElo,
+      secondMaiaElo: secondMaiaElo,
+      useMoveHistory: useMoveHistory,
+      gameAnalysisQuality: gameAnalysisQuality,
+      evaluator: evaluator,
+      maiaEvaluator: maiaEvaluator,
+      maiaPolicyEvaluator: maiaPolicyEvaluator,
+      electronicBoardTransport: electronicBoardTransport,
+    ),
+  ),
+);
 
 class _ContinuationSettings {
   const _ContinuationSettings({
@@ -127,6 +206,7 @@ class _ContinueFromHereDialogState extends State<_ContinueFromHereDialog>
   ElectronicBoardConnectionState _state =
       ElectronicBoardConnectionState.disconnected;
   String? _error;
+  String? _errorCode;
   BuildContext? _chooserContext;
   List<BoardCandidate>? _pendingCandidates;
 
@@ -167,6 +247,7 @@ class _ContinueFromHereDialogState extends State<_ContinueFromHereDialog>
       _useBoard = enabled;
       _busy = true;
       _error = null;
+      _errorCode = null;
     });
     if (!enabled) {
       await _releaseBoard();
@@ -188,7 +269,7 @@ class _ContinueFromHereDialogState extends State<_ContinueFromHereDialog>
           if (mounted && identical(_lease, lease)) {
             setState(() {
               _state = ElectronicBoardConnectionState.error;
-              _error = l10n(context).boardConnectionError;
+              _connectionError(error is PlatformException ? error.code : null);
             });
             unawaited(
               AppDiagnostics.record('continuation-board', error, stack),
@@ -216,6 +297,13 @@ class _ContinueFromHereDialogState extends State<_ContinueFromHereDialog>
     if (mounted && epoch == _epoch) setState(() => _busy = false);
   }
 
+  void _connectionError(String? code) {
+    _errorCode = code;
+    _error = code == null
+        ? l10n(context).boardConnectionError
+        : _PlayMessage.fromPlatformError(code).text(context);
+  }
+
   Future<void> _connect() async {
     final lease = _lease;
     if (lease == null) return;
@@ -223,6 +311,7 @@ class _ContinueFromHereDialogState extends State<_ContinueFromHereDialog>
     setState(() {
       _state = ElectronicBoardConnectionState.scanning;
       _error = null;
+      _errorCode = null;
     });
     try {
       await lease.connect();
@@ -230,9 +319,7 @@ class _ContinueFromHereDialogState extends State<_ContinueFromHereDialog>
       if (!mounted || epoch != _epoch) return;
       setState(() {
         _state = ElectronicBoardConnectionState.error;
-        _error = error is PlatformException
-            ? _PlayMessage.fromPlatformError(error.code).text(context)
-            : l10n(context).boardConnectionError;
+        _connectionError(error is PlatformException ? error.code : null);
       });
       unawaited(
         AppDiagnostics.record('continuation-board-connect', error, stack),
@@ -254,7 +341,19 @@ class _ContinueFromHereDialogState extends State<_ContinueFromHereDialog>
         _state = supported
             ? event.connectionState!
             : ElectronicBoardConnectionState.error;
-        _error = supported ? null : l10n(context).continuationBoardUnsupported;
+        if (!supported) {
+          _errorCode = null;
+          _error = l10n(context).continuationBoardUnsupported;
+        } else if (_state == ElectronicBoardConnectionState.error) {
+          // The native error event may follow the failed method call. An
+          // unclassified trailing event must retain the specific explanation.
+          if (event.errorCode != null) {
+            _connectionError(event.errorCode);
+          }
+        } else {
+          _errorCode = null;
+          _error = null;
+        }
       });
       if (!supported &&
           !_borrowed &&
@@ -294,7 +393,7 @@ class _ContinueFromHereDialogState extends State<_ContinueFromHereDialog>
     if (supported.isEmpty) {
       setState(() {
         _state = ElectronicBoardConnectionState.error;
-        _error = l10n(context).boardNoResults;
+        _connectionError('no_results');
       });
       return;
     }
@@ -341,7 +440,7 @@ class _ContinueFromHereDialogState extends State<_ContinueFromHereDialog>
       if (!mounted || epoch != _epoch) return;
       setState(() {
         _state = ElectronicBoardConnectionState.error;
-        _error = l10n(context).boardConnectionError;
+        _connectionError(error is PlatformException ? error.code : null);
       });
       unawaited(
         AppDiagnostics.record('continuation-board-select', error, stack),
@@ -532,6 +631,10 @@ class _ContinueFromHereDialogState extends State<_ContinueFromHereDialog>
               l10n(context).continuationBoardUntimed,
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            if (_offersBoardSettings(
+              _PlayMessage.fromPlatformError(_errorCode ?? ''),
+            ))
+              _boardSettingsButton(context),
             if (_state == ElectronicBoardConnectionState.error ||
                 _state == ElectronicBoardConnectionState.disconnected)
               TextButton(
@@ -556,9 +659,7 @@ class _ContinueFromHereDialogState extends State<_ContinueFromHereDialog>
             ? null
             : _finish,
         child: Text(
-          _useBoard
-              ? l10n(context).continuationSetUpBoard
-              : l10n(context).startGame,
+          _useBoard ? l10n(context).continuationSetUpBoard : l10n(context).play,
         ),
       ),
     ],
@@ -617,10 +718,13 @@ class AnalysisBoardPage extends StatefulWidget {
     this.secondMaiaElo,
     this.useMoveHistory = false,
     this.historyPrefix = const [],
-    this.initialVariations = const [],
-    this.initialTreeIsAuthoritative = false,
+    this.initialTree,
+
     this.initialCurrentFen,
+    this.initialPath,
     this.initialFlipped = false,
+    this.returnToPrevious = false,
+    this.onHome,
     this.gameAnalysisQuality = GameAnalysisQuality.fast,
     this.evaluator,
     this.maiaEvaluator,
@@ -635,10 +739,13 @@ class AnalysisBoardPage extends StatefulWidget {
   final int? secondMaiaElo;
   final bool useMoveHistory;
   final List<String> historyPrefix;
-  final List<RecordedVariation> initialVariations;
-  final bool initialTreeIsAuthoritative;
+  final NativeTree? initialTree;
+
   final String? initialCurrentFen;
+  final UciPath? initialPath;
   final bool initialFlipped;
+  final bool returnToPrevious;
+  final FutureOr<bool> Function()? onHome;
   final GameAnalysisQuality gameAnalysisQuality;
   final Future<StockfishReview> Function(String fen)? evaluator;
   final Future<String?> Function(List<String> positions, int elo)?
@@ -652,61 +759,34 @@ class AnalysisBoardPage extends StatefulWidget {
 
 class _AnalysisBoardPageState extends State<AnalysisBoardPage> {
   late AnalysisSession _session = widget.initialSession;
-  late List<RecordedVariation> _initialVariations = widget.initialVariations;
+  late NativeTree _initialTree;
+  UciPath? _initialPath;
   late String? _initialCurrentFen = widget.initialCurrentFen;
   late bool _initialFlipped = widget.initialFlipped;
   int _revision = 0;
+  var _reviewKey = GlobalKey<_ReviewPageState>();
 
   @override
   void initState() {
     super.initState();
-    if (!widget.initialTreeIsAuthoritative && _initialVariations.isEmpty) {
-      _initialVariations = PgnVariationExporter.parseTree(_session.pgn);
-    }
-    unawaited(
-      _saveAnalysisState(
-        _initialCurrentFen ?? widget.initialSession.positions.first,
-        _initialFlipped,
-        _initialVariations,
-      ),
-    );
-  }
-
-  String? _persistedPgn;
-
-  Future<void> _saveAnalysisState(
-    String currentFen,
-    bool flipped,
-    List<RecordedVariation> variations, [
-    String? pgn,
-  ]) {
-    if (pgn != null) _persistedPgn = pgn;
-    return ActiveSessionStore.save({
-      'type': 'analysis',
-      'treeIsAuthoritative': true,
-      'session': {..._session.toJson(), 'pgn': _persistedPgn ?? _session.pgn},
-      'variations': variations.map((item) => item.toJson()).toList(),
-      'currentFen': currentFen,
-      'flipped': flipped,
-      'maiaElo': widget.maiaElo,
-      'maiaUseMoveHistory': widget.useMoveHistory,
-      'historyPrefix': _revision == 0 ? widget.historyPrefix : const <String>[],
-      if (widget.secondMaiaElo != null) 'secondMaiaElo': widget.secondMaiaElo,
-    });
+    _initialTree = (widget.initialTree ?? NativeTree.fromPgn(_session.pgn))
+        .copy();
+    // Analysis adopts its editable mainline; game Review keeps the played path.
+    _initialTree.playedPath = _initialTree.root.mainlinePath;
+    _initialPath = widget.initialPath;
   }
 
   void _replace(AnalysisSession session) {
+    final flipped = _reviewKey.currentState?._flipped ?? _initialFlipped;
     setState(() {
       _session = session;
-      _persistedPgn = null;
-      _initialVariations = PgnVariationExporter.parseTree(session.pgn);
+      _initialTree = NativeTree.fromPgn(session.pgn);
       _initialCurrentFen = session.positions.first;
-      _initialFlipped = false;
+      _initialPath = null;
+      _initialFlipped = flipped;
       _revision++;
+      _reviewKey = GlobalKey<_ReviewPageState>();
     });
-    unawaited(
-      _saveAnalysisState(session.positions.first, false, _initialVariations),
-    );
   }
 
   Future<String?> _textDialog(String title, String hint) async {
@@ -740,85 +820,111 @@ class _AnalysisBoardPageState extends State<AnalysisBoardPage> {
     );
     if (value == null || value.trim().isEmpty) return;
     try {
-      _replace(AnalysisSession.fromFen(value));
+      final session = AnalysisSession.fromFen(value);
+      if (await _confirmReplace(loadFen: true)) _replace(session);
     } catch (error) {
       _showError(error, fen: true);
     }
   }
 
-  Future<void> _loadPgnFile() async {
+  Future<void> _loadPgnFile() => _importPgn();
+
+  Future<void> _loadPgn() async {
+    final value = await _textDialog(
+      l10n(context).importPgn,
+      l10n(context).pastePgn,
+    );
+    if (!mounted || value == null || value.trim().isEmpty) return;
+    await _importPgn(text: value);
+  }
+
+  Future<void> _importPgn({String? text}) async {
     try {
-      final session = await PgnFiles.open(context);
-      if (session != null && mounted) {
-        await ActiveSessionStore.startNew();
-        if (mounted) _replace(session);
+      if (text == null) {
+        await PgnFiles.open(
+          context,
+          onAnalyze: _openChildAnalysis,
+          onChooseGame: _openPgnCollection,
+        );
+      } else {
+        await PgnFiles.importText(
+          context,
+          text,
+          destination: PgnDestination.analysis,
+          onAnalyze: _openChildAnalysis,
+          onChooseGame: _openPgnCollection,
+        );
       }
     } catch (error) {
       if (mounted) _showError(error);
     }
   }
 
-  Future<void> _loadPgn() async {
-    final value = await _textDialog(
-      l10n(context).loadPgn,
-      l10n(context).pastePgn,
-    );
-    if (!mounted || value == null || value.trim().isEmpty) return;
-    try {
-      final session = await PgnFiles.importText(
-        context,
-        value,
-        destination: PgnDestination.analysis,
-      );
-      if (!mounted || session == null) return;
-      await ActiveSessionStore.startNew();
-      if (mounted) _replace(session);
-    } catch (error) {
-      _showError(error);
-    }
-  }
-
-  Future<void> _editBoard(String fen) async {
-    final edited = await Navigator.of(context).push<String>(
-      MaterialPageRoute(
-        builder: (_) => BoardEditorPage(
-          initialFen: fen,
-          onContinue: (edited) => _playFrom(edited, [edited]),
-        ),
-      ),
-    );
-    if (edited != null) _replace(AnalysisSession.fromFen(edited));
-  }
-
-  Future<void> _playFrom(String fen, List<String> positions) async {
-    await _continueFromPosition(
-      context,
-      fen,
-      positions,
-      useMoveHistory: widget.useMoveHistory,
-      transport: widget.electronicBoardTransport,
+  Future<void> _openChildAnalysis(
+    AnalysisSession session,
+    NativeTree tree, {
+    bool flipped = false,
+  }) async {
+    if (!mounted || ModalRoute.of(context)?.isActive != true) return;
+    await _reviewKey.currentState?._openChildAnalysis(
+      session,
+      initialTree: tree,
+      flipped: flipped,
     );
   }
 
   Future<void> _clearMoves() async {
-    _replace(AnalysisSession.fromFen(_session.positions.first));
+    if (await _confirmReplace()) {
+      _replace(AnalysisSession.fromFen(_session.positions.first));
+    }
   }
+
+  Future<void> _openPgnCollection(PgnCollection collection) async {
+    await _reviewKey.currentState?._openPgnCollection(collection);
+  }
+
+  Future<bool> _confirmReplace({bool loadFen = false}) async {
+    final tree = _reviewKey.currentState?._tree ?? _initialTree;
+    final hasMoves = tree.root.children.isNotEmpty;
+    if (!hasMoves) return true;
+    return await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(
+              loadFen ? l10n(context).loadFen : l10n(context).clearMoves,
+            ),
+            content: Text(l10n(context).clearAnalysisConfirmation),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(l10n(context).cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(
+                  loadFen ? l10n(context).load : l10n(context).clearMoves,
+                ),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
+  Future<bool> _goHome() async => await widget.onHome?.call() ?? true;
 
   @override
   Widget build(BuildContext context) => ReviewPage(
-    key: ValueKey(_revision),
-    positions: _session.positions,
-    uciMoves: _session.uciMoves,
-    sanMoves: _session.sanMoves,
+    key: _reviewKey,
+    source: _initialTree,
     playerIsWhite: true,
-    pgn: _session.pgn,
-    initialVariations: _initialVariations,
-    initialTreeIsAuthoritative:
-        _revision == 0 && widget.initialTreeIsAuthoritative,
+
     initialCurrentFen: _initialCurrentFen,
+    initialPath: _initialPath,
     initialFlipped: _initialFlipped,
+    returnToPrevious: widget.returnToPrevious,
+    electronicBoardTransport: widget.electronicBoardTransport,
     gameAnalysisQuality: widget.gameAnalysisQuality,
-    onSessionChanged: _saveAnalysisState,
     maiaElo: widget.maiaElo,
     secondMaiaElo: widget.secondMaiaElo,
     useMoveHistory: widget.useMoveHistory,
@@ -827,13 +933,11 @@ class _AnalysisBoardPageState extends State<AnalysisBoardPage> {
     maiaEvaluator: widget.maiaEvaluator,
     maiaPolicyEvaluator: widget.maiaPolicyEvaluator,
     title: l10n(context).analysisBoard,
-    onHome: ActiveSessionStore.clear,
+    onHome: _goHome,
     onLoadFen: _loadFen,
     onLoadPgn: _loadPgn,
     onLoadPgnFile: _loadPgnFile,
     onClearMoves: _clearMoves,
-    onEditBoard: _editBoard,
-    onPlayFromHistory: _playFrom,
   );
 }
 

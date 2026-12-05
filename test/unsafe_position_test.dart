@@ -1,4 +1,4 @@
-import 'package:chess/chess.dart' as chess;
+import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
@@ -6,6 +6,7 @@ import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'stockfish_failure_test.dart' show FakeStockfish;
+import 'fixtures/widget_actions.dart';
 
 const reportedBoard = 'r1bqk1nr/ppppbppp/2n5/4R3/4R3/4RN2/PPPP1PPP/RNBQKB1R';
 
@@ -30,7 +31,7 @@ void main() {
     '4k3/8/8/8/8/8/8/3KK3 w - - 0 1',
     '4k3/8/8/8/8/8/8/P3K3 w - - 0 1',
     '4k3/8/8/8/8/8/4R3/4K3 w - - 0 1',
-    '${chess.Chess.DEFAULT_POSITION}\ngo depth 1',
+    '${dc.kInitialFEN}\ngo depth 1',
     '4k3/8/8/8/8/8/8/4K3 w - - 32768 1',
     '4k3/8/8/8/8/8/8/4K3 w - - 0 100001',
     '4k3/8/8/8/8/8/8/4K3 w - - 9999999999999999999999 1',
@@ -40,7 +41,7 @@ void main() {
     () async {
       final native = RecordingStockfish();
       final analyzer = StockfishAnalyzer.withFactory(native.create);
-      const fen = chess.Chess.DEFAULT_POSITION;
+      const fen = dc.kInitialFEN;
       await analyzer.evaluate('\n  $fen \t\n');
       expect(
         native.commands.where((command) => command.startsWith('position ')),
@@ -74,7 +75,7 @@ void main() {
         expect(
           () => MaiaEncoding.historicalTokens([
             fen,
-            chess.Chess.DEFAULT_POSITION,
+            dc.kInitialFEN,
           ], useMoveHistory: true),
           throwsFormatException,
         );
@@ -87,17 +88,14 @@ void main() {
           reason: 'Do not start or send commands to native Stockfish',
         );
         // Rejection must not poison the request queue.
-        expect(
-          (await analyzer.evaluate(chess.Chess.DEFAULT_POSITION)).evaluation,
-          42,
-        );
+        expect((await analyzer.evaluate(dc.kInitialFEN)).evaluation, 42);
         await analyzer.close();
         await native.output.close();
       },
     );
   }
   for (final fen in [
-    chess.Chess.DEFAULT_POSITION,
+    dc.kInitialFEN,
     // Five rooks are valid if enough pawns could have promoted.
     '4k3/8/8/8/8/RR6/PPPPP3/RR1K3R w - - 0 1',
     '4k3/8/8/8/8/8/8/4K3 w - - 9999 9999',
@@ -117,11 +115,12 @@ void main() {
     (tester) async {
       var continued = false;
       final fen = '$reportedBoard w KQkq - 0 1';
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: BoardEditorPage(
+            onAnalyze: (_) async {},
             initialFen: fen,
             onContinue: (_) async {
               continued = true;
@@ -129,9 +128,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('editor-analyze')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('editor-analyze')));
       expect(find.byType(BoardEditorPage), findsOneWidget);
       expect(
         find.text('Invalid position. Check the board and FEN.'),
@@ -140,10 +137,10 @@ void main() {
       ScaffoldMessenger.of(tester.element(find.byType(BoardEditorPage)))
           .removeCurrentSnackBar();
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('editor-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('editor-menu-continue')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('editor-menu')));
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('editor-menu-continue')),
+      );
       expect(continued, isFalse);
       expect(find.byType(BoardEditorPage), findsOneWidget);
       expect(tester.takeException(), isNull);

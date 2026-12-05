@@ -1,7 +1,11 @@
+import 'fixtures/saved_game.dart';
+import 'fixtures/view.dart';
+
+import 'package:dartchess/dartchess.dart' as dc;
+
 import 'dart:typed_data';
 import 'dart:async';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,17 +15,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/electronic_board.dart';
 import 'fixtures/immediate_maia_preferences.dart';
+import 'fixtures/home_board_setup.dart';
+import 'fixtures/widget_actions.dart';
 
 const before = 'r3k2r/pppp1ppp/2n5/4P3/8/8/PPP2PPP/R3K2R b KQkq - 0 11';
 const target = 'r3k2r/ppp2ppp/2n5/3pP3/8/8/PPP2PPP/R3K2R w KQkq d6 0 12';
 
 class PermissionBoard extends SimulatedElectronicBoard {
-  bool denied = true;
+  String? failure = 'permission_denied';
   @override
   Future<void> connect() async {
-    if (denied) {
+    if (failure case final code?) {
       connects++;
-      throw PlatformException(code: 'bluetooth_permission_denied');
+      throw PlatformException(code: code);
     }
     await super.connect();
   }
@@ -65,7 +71,7 @@ class ChoosingBoard extends SimulatedElectronicBoard
         deviceName: 'Chessnut Air',
       ),
     );
-    position(chess.Chess.DEFAULT_POSITION);
+    position(dc.kInitialFEN);
   }
 
   @override
@@ -116,13 +122,11 @@ void main() {
     double scale = 1,
   }) async {
     MaiaInferenceQueue.resetForTesting();
-    tester.view.physicalSize = scale > 1
-        ? const Size(320, 568)
-        : const Size(600, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(
+    setTestView(
+      tester,
+      scale > 1 ? const Size(320, 568) : const Size(600, 1000),
+    );
+    await tester.pumpWidgetAndSettle(
       MaterialApp(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -146,7 +150,6 @@ void main() {
               ),
       ),
     );
-    await tester.pumpAndSettle();
   }
 
   Future<void> tapKey(WidgetTester tester, String key) async {
@@ -155,8 +158,7 @@ void main() {
     final f = toggle.evaluate().isNotEmpty ? toggle : tile;
     await tester.ensureVisible(f);
     await tester.pumpAndSettle();
-    await tester.tap(f);
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(f);
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
   }
@@ -168,13 +170,11 @@ void main() {
     await tapKey(tester, 'analysis-actions-menu');
     final strings = await AppLocalizations.delegate.load(locale);
     await tester.ensureVisible(find.text(strings.continueFromHere));
-    await tester.tap(find.text(strings.continueFromHere));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.text(strings.continueFromHere));
   }
 
   Future<void> dispose(WidgetTester tester) async {
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
   }
 
   testWidgets(
@@ -192,14 +192,14 @@ void main() {
       expect(game.startingSide, PlayerSide.black);
       expect(game.startingTimePreset, TimePreset.unlimited);
       expect(game.startingPositionHistory, [before, target]);
-      var saved = (await ActiveSessionStore.load())!;
+      var saved = (await loadActiveSession())!;
       expect(saved['chessnutResetPending'], true);
       expect(saved['pgn'], contains(target));
       expect(predictions, 0);
       expect(
         board.leds.last.toSet(),
         ChessnutProtocol.mismatchSquares(
-          ChessnutProtocol.pieceMapFromFen(chess.Chess.DEFAULT_POSITION),
+          ChessnutProtocol.pieceMapFromFen(dc.kInitialFEN),
           ChessnutProtocol.pieceMapFromFen(target),
         ).toSet(),
       );
@@ -213,7 +213,7 @@ void main() {
       board.position(target);
       await tester.pumpAndSettle();
       expect(predictions, 1);
-      saved = (await ActiveSessionStore.load())!;
+      saved = (await loadActiveSession())!;
       expect(saved['chessnutResetPending'], isNull);
       expect(saved['timePreset'], TimePreset.unlimited.name);
       expect(
@@ -239,11 +239,13 @@ void main() {
         find.byKey(const ValueKey('continuation-custom-minutes')),
         findsOneWidget,
       );
-      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
-      await tester.pumpAndSettle();
-      expect(tester.widget<ReviewPage>(find.byType(ReviewPage)).positions, [
-        target,
-      ]);
+      await tester.tapAndSettle(find.widgetWithText(TextButton, 'Cancel'));
+      expect(
+        AnalysisSession.fromTree(
+          tester.widget<ReviewPage>(find.byType(ReviewPage)).source,
+        ).positions,
+        [target],
+      );
       expect(find.byType(GamePage), findsNothing);
       await dispose(tester);
     },
@@ -253,62 +255,111 @@ void main() {
     'existing home connection is borrowed without reconnect; cancel restores owner',
     (tester) async {
       await screen(tester, home: true);
-      await tapKey(tester, 'home-chessnut-toggle');
+      await openHomeBoardSetup(tester);
+      await tapKey(tester, 'chessnut-connect-button');
       expect(board.connects, 1);
+      await closeHomeBoardSetup(tester);
       final analysis = find.widgetWithText(OutlinedButton, 'Analysis Board');
       await tester.ensureVisible(analysis);
-      await tester.tap(analysis);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(analysis);
       await open(tester);
       await tapKey(tester, 'continuation-use-board');
       expect(board.connects, 1);
       expect(find.text('Chessnut connected'), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.widgetWithText(TextButton, 'Cancel'));
       expect(board.disconnects, 0);
       await open(tester);
       await tapKey(tester, 'continuation-use-board');
       await tapKey(tester, 'continuation-start-game');
       expect(board.connects, 1);
       expect(
-        (await ActiveSessionStore.load())!['electronicBoard'],
+        (await loadActiveSession())!['electronicBoard'],
         'chessnut-go',
       );
       await dispose(tester);
     },
   );
 
-  testWidgets(
-    'permission failure retries without losing position or controls',
-    (tester) async {
-      await board.close();
-      board = PermissionBoard();
-      await screen(tester);
-      await open(tester);
-      await tapKey(tester, 'continuation-use-board');
-      expect(
-        tester
-            .widget<FilledButton>(
-              find.byKey(const ValueKey('continuation-start-game')),
-            )
-            .onPressed,
-        isNull,
-      );
-      (board as PermissionBoard).denied = false;
-      await tapKey(tester, 'continuation-board-retry');
-      expect(board.connects, 2);
-      expect(find.text('Chessnut connected'), findsOneWidget);
-      await tapKey(tester, 'continuation-start-game');
-      expect(
-        tester.widget<GamePage>(find.byType(GamePage)).startingFen,
-        target,
-      );
-      await tapKey(tester, 'chessnut-play-in-app');
-      expect((await ActiveSessionStore.load())!['electronicBoard'], isNull);
-      expect(predictions, 1);
-      await dispose(tester);
-    },
-  );
+  for (final failure in [
+    'permission_denied',
+    'permission_denied_permanently',
+    'bluetooth_disabled',
+  ]) {
+    testWidgets(
+      'Analysis $failure retains late error guidance and permits retry',
+      (tester) async {
+        await board.close();
+        board = PermissionBoard()..failure = failure;
+        var settingsCalls = 0;
+        const settingsChannel = MethodChannel('maia_chess/chessnut');
+        messenger.setMockMethodCallHandler(settingsChannel, (_) async {
+          settingsCalls++;
+          return null;
+        });
+        addTearDown(
+          () => messenger.setMockMethodCallHandler(settingsChannel, null),
+        );
+        await screen(tester);
+        await open(tester);
+        await tapKey(tester, 'continuation-use-board');
+        expect(
+          tester
+              .widget<FilledButton>(
+                find.byKey(const ValueKey('continuation-start-game')),
+              )
+              .onPressed,
+          isNull,
+        );
+        final strings = await AppLocalizations.delegate.load(
+          const Locale('en'),
+        );
+        final message = switch (failure) {
+          'permission_denied_permanently' => strings.boardPermissionSettings,
+          'bluetooth_disabled' => strings.chessnutBluetoothDisabled,
+          _ => strings.chessnutPermissionPending,
+        };
+        for (final code in [failure, null]) {
+          board.controller.add(
+            ElectronicBoardEvent(
+              type: 'status',
+              connectionState: ElectronicBoardConnectionState.error,
+              errorCode: code,
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            tester
+                .widget<Text>(
+                  find.byKey(const ValueKey('continuation-board-status')),
+                )
+                .data,
+            message,
+          );
+        }
+        final settings = find.byKey(const ValueKey('board-open-settings'));
+        if (failure == 'bluetooth_disabled') {
+          expect(settings, findsNothing);
+        } else {
+          await tester.ensureVisible(settings);
+          await tester.tapAndSettle(settings);
+          expect(settingsCalls, 1);
+        }
+        (board as PermissionBoard).failure = null;
+        await tapKey(tester, 'continuation-board-retry');
+        expect(board.connects, 2);
+        expect(find.text('Chessnut connected'), findsOneWidget);
+        await tapKey(tester, 'continuation-start-game');
+        expect(
+          tester.widget<GamePage>(find.byType(GamePage)).startingFen,
+          target,
+        );
+        await tapKey(tester, 'chessnut-play-in-app');
+        expect((await loadActiveSession())!['electronicBoard'], isNull);
+        expect(predictions, 1);
+        await dispose(tester);
+      },
+    );
+  }
 
   testWidgets('borrow discovery in progress without replacing candidate IDs', (
     tester,
@@ -370,15 +421,17 @@ void main() {
     await screen(tester);
     await open(tester);
     await tapKey(tester, 'continuation-use-board');
-    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.widgetWithText(TextButton, 'Cancel'));
     gate.complete();
     await tester.pumpAndSettle();
     expect(find.byType(GamePage), findsNothing);
     expect(board.disconnects, 1);
-    expect(tester.widget<ReviewPage>(find.byType(ReviewPage)).positions, [
-      target,
-    ]);
+    expect(
+      AnalysisSession.fromTree(
+        tester.widget<ReviewPage>(find.byType(ReviewPage)).source,
+      ).positions,
+      [target],
+    );
     await dispose(tester);
   });
 

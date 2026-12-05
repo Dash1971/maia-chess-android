@@ -155,9 +155,9 @@ class MaiaEncoding {
     return result;
   }
 
-  static chess.Move sampleLegalMove(
-    chess.Chess game,
-    List<chess.Move> legalMoves,
+  static dc.NormalMove sampleLegalMove(
+    dc.Position game,
+    List<dc.NormalMove> legalMoves,
     List<double> logits, {
     double temperature = 1.0,
     double topP = 1.0,
@@ -167,12 +167,21 @@ class MaiaEncoding {
     final safeTopP = topP.clamp(0.0, 1.0);
     if (temperature <= 0) {
       final selected = legalMoves.reduce((best, move) {
-        final bestIndex = moveIndex(uci(best), game.turn == chess.Color.BLACK);
-        final moveIndexValue = moveIndex(
-          uci(move),
-          game.turn == chess.Color.BLACK,
+        final bestIndex = moveIndex(
+          standardUci(game, best),
+          game.turn == dc.Side.black,
         );
-        return logits[moveIndexValue] > logits[bestIndex] ? move : best;
+        final moveIndexValue = moveIndex(
+          standardUci(game, move),
+          game.turn == dc.Side.black,
+        );
+        final comparison = logits[moveIndexValue].compareTo(logits[bestIndex]);
+        return comparison > 0 ||
+                (comparison == 0 &&
+                    standardUci(game, move).compareTo(standardUci(game, best)) <
+                        0)
+            ? move
+            : best;
       });
       onSample?.call(
         _samplingTrace(game, legalMoves, temperature, topP, selected, null),
@@ -181,12 +190,11 @@ class MaiaEncoding {
     }
     final safeTemperature = temperature.clamp(0.001, 1.0);
     final scored = legalMoves.map((move) {
-      final uci =
-          '${move.fromAlgebraic}${move.toAlgebraic}${move.promotion?.name ?? ''}';
+      final uci = standardUci(game, move);
       return (
         move: move,
         logit:
-            logits[moveIndex(uci, game.turn == chess.Color.BLACK)] /
+            logits[moveIndex(uci, game.turn == dc.Side.black)] /
             safeTemperature,
       );
     }).toList();
@@ -197,12 +205,20 @@ class MaiaEncoding {
               (item) => (move: item.move, weight: exp(item.logit - maxLogit)),
             )
             .toList()
-          ..sort((a, b) => b.weight.compareTo(a.weight));
+          ..sort((a, b) {
+            final weight = b.weight.compareTo(a.weight);
+            return weight != 0
+                ? weight
+                : standardUci(
+                    game,
+                    a.move,
+                  ).compareTo(standardUci(game, b.move));
+          });
     final fullTotal = weighted.fold<double>(
       0,
       (sum, item) => sum + item.weight,
     );
-    final nucleus = <({chess.Move move, double weight})>[];
+    final nucleus = <({dc.NormalMove move, double weight})>[];
     var cumulative = 0.0;
     for (var index = 0; index < weighted.length; index++) {
       final item = weighted[index];
@@ -219,7 +235,7 @@ class MaiaEncoding {
     final draw = (random ?? _random).nextDouble();
     var target = draw * nucleusTotal;
     var lower = 0.0;
-    void record(chess.Move selected) {
+    void record(dc.NormalMove selected) {
       if (onSample == null) return;
       onSample(
         _samplingTrace(game, legalMoves, temperature, topP, selected, {
@@ -230,7 +246,9 @@ class MaiaEncoding {
           'upper': lower + nucleus.firstWhere((v) => v.move == selected).weight,
           'nucleusCount': nucleus.length,
           'weightedOrder': weighted
-              .map((v) => {'uci': uci(v.move), 'weight': v.weight})
+              .map(
+                (v) => {'uci': standardUci(game, v.move), 'weight': v.weight},
+              )
               .toList(),
         }),
       );
@@ -250,11 +268,11 @@ class MaiaEncoding {
   }
 
   static Map<String, Object?> _samplingTrace(
-    chess.Chess game,
-    List<chess.Move> moves,
+    dc.Position game,
+    List<dc.NormalMove> moves,
     double temperature,
     double topP,
-    chess.Move selected,
+    dc.NormalMove selected,
     Map<String, Object?>? random,
   ) => {
     'temperature': temperature,
@@ -264,62 +282,38 @@ class MaiaEncoding {
         : temperature.clamp(0.001, 1.0),
     'effectiveTopP': topP.clamp(0.0, 1.0),
     'mode': random == null ? 'argmax' : 'random',
-    'selected': uci(selected),
+    'tieBreak': 'canonical-model-uci',
+    'selected': standardUci(game, selected),
     'legalOrder': moves
         .map(
           (m) => {
-            'uci': uci(m),
-            'index': moveIndex(uci(m), game.turn == chess.Color.BLACK),
+            'uci': standardUci(game, m),
+            'index': moveIndex(
+              standardUci(game, m),
+              game.turn == dc.Side.black,
+            ),
           },
         )
         .toList(),
     'random': random,
   };
 
-  static ({double probability, String topMove}) reviewMove(
-    chess.Chess game,
-    String playedMove,
-    List<double> logits,
-  ) {
-    final legalMoves = game.moves({'asObjects': true}).cast<chess.Move>();
-    final scored = legalMoves.map((move) {
-      final moveUci = uci(move);
-      return (
-        uci: moveUci,
-        logit: logits[moveIndex(moveUci, game.turn == chess.Color.BLACK)],
-      );
-    }).toList();
-    final maxLogit = scored.map((item) => item.logit).reduce(max);
-    final weights = scored.map((item) => exp(item.logit - maxLogit)).toList();
-    final total = weights.reduce((a, b) => a + b);
-    var probability = 0.0;
-    var bestIndex = 0;
-    for (var i = 0; i < scored.length; i++) {
-      if (scored[i].uci == playedMove) probability = weights[i] / total;
-      if (weights[i] > weights[bestIndex]) bestIndex = i;
-    }
-    return (probability: probability, topMove: scored[bestIndex].uci);
-  }
-
   /// Raw Maia policy probabilities normalized over legal moves only.
   ///
   /// Temperature and Top-P deliberately do not apply here: this is an
   /// explanation of the model's policy, not the configured move sampler.
   static List<MaiaMoveProbability> legalMoveProbabilities(
-    chess.Chess game,
+    dc.Position game,
     List<double> logits,
   ) {
-    final legalMoves = game
-        .moves({'asObjects': true})
-        .cast<chess.Move>()
-        .toList(growable: false);
+    final legalMoves = standardLegalMoves(game);
     if (legalMoves.isEmpty) return const [];
     final scored = legalMoves
         .map((move) {
-          final moveUci = uci(move);
+          final moveUci = standardUci(game, move);
           return (
             uci: moveUci,
-            logit: logits[moveIndex(moveUci, game.turn == chess.Color.BLACK)],
+            logit: logits[moveIndex(moveUci, game.turn == dc.Side.black)],
           );
         })
         .toList(growable: false);
@@ -341,9 +335,6 @@ class MaiaEncoding {
     });
     return List.unmodifiable(probabilities);
   }
-
-  static String uci(chess.Move move) =>
-      '${move.fromAlgebraic}${move.toAlgebraic}${move.promotion?.name ?? ''}';
 
   static int moveIndex(String uci, bool blackToMove) {
     final normalized = blackToMove ? mirrorMove(uci) : uci;

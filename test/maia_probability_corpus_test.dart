@@ -1,6 +1,7 @@
+import 'package:dartchess/dartchess.dart' as dc;
+
 import 'dart:math';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
@@ -8,22 +9,22 @@ void main() {
   test('raw distribution matches direct softmax across legal-move edge cases and seeded games', () {
     var checked = 0;
     final logits = List<double>.generate(4352, (i) => sin(i * 0.17) * 5);
-    void check(chess.Chess game) {
-      final legal = game.moves({'asObjects': true}).cast<chess.Move>().toList();
+    void check(dc.Position game) {
+      final legal = standardLegalMoves(game).toList();
       final actual = MaiaEncoding.legalMoveProbabilities(game, logits);
       expect(
         actual.map((x) => x.uci).toSet(),
-        legal.map(MaiaEncoding.uci).toSet(),
+        legal.map((move) => standardUci(game, move)).toSet(),
         reason: game.fen,
       );
       expect(actual.length, legal.length);
       if (legal.isNotEmpty) {
         final weights = <String, double>{
           for (final move in legal)
-            MaiaEncoding.uci(move): exp(
+            standardUci(game, move): exp(
               logits[MaiaEncoding.moveIndex(
-                MaiaEncoding.uci(move),
-                game.turn == chess.Color.BLACK,
+                standardUci(game, move),
+                game.turn == dc.Side.black,
               )],
             ),
         };
@@ -59,16 +60,18 @@ void main() {
       '7k/6Q1/5K2/8/8/8/8/8 b - - 0 1',
       '7k/5K2/6Q1/8/8/8/8/8 b - - 0 1',
     ]) {
-      check(chess.Chess.fromFEN(fen));
+      check(dc.Chess.fromSetup(dc.Setup.parseFen(fen)));
     }
     final random = Random(20260928);
     for (var run = 0; run < 10; run++) {
-      final game = chess.Chess();
+      dc.Position game = dc.Chess.initial;
       for (var ply = 0; ply < 100; ply++) {
         check(game);
-        final legal = game.moves();
-        if (legal.isEmpty || game.game_over) break;
-        expect(game.move(legal[random.nextInt(legal.length)]), isTrue);
+        final legal = standardLegalMoves(game);
+        if (legal.isEmpty || game.isGameOver) break;
+        final move = legal[random.nextInt(legal.length)];
+        expect(game.isLegal(move), isTrue);
+        game = game.play(move);
       }
     }
     expect(checked, greaterThan(900));

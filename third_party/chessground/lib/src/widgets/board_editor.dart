@@ -201,7 +201,9 @@ class _BoardEditorState extends State<ChessboardEditor> {
           );
         }).toList();
 
-    final background = BrightnessHueFilter(
+    final background = ColorAdjustFilter(
+      brightness: widget.settings.brightness,
+      contrast: widget.settings.contrast,
       hue: widget.settings.hue,
       child:
           widget.settings.border == null && widget.settings.enableCoordinates
@@ -261,11 +263,16 @@ class _BoardEditorState extends State<ChessboardEditor> {
               orientation: widget.orientation,
               border: widget.settings.border!,
               showCoordinates: widget.settings.enableCoordinates,
+              borderRadius: widget.settings.borderRadius,
+              boxShadow: widget.settings.boxShadow,
+              brightness: widget.settings.brightness,
+              contrast: widget.settings.contrast,
+              hue: widget.settings.hue,
               child: board,
             )
             : board;
 
-    return BrightnessHueFilter(brightness: widget.settings.brightness, child: borderedChessboard);
+    return borderedChessboard;
   }
 
   void _onTapEvent(Offset localPosition) {

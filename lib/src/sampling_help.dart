@@ -51,9 +51,7 @@ class SamplingHelpDialog extends StatelessWidget {
             Text(strings.samplingHelpResearchIntro),
             TextButton.icon(
               key: const ValueKey('sampling-research-link'),
-              onPressed: () => maiaEngineChannel.invokeMethod<void>('openUrl', {
-                'url': samplingGuideUrl,
-              }),
+              onPressed: () => _openExternalLink(context, samplingGuideUrl),
               icon: const Icon(Icons.open_in_new),
               label: Text(strings.samplingResearchLink),
             ),

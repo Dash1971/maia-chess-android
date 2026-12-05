@@ -258,12 +258,12 @@ class StockfishAnalyzer {
   }) async {
     fen = fen.trim();
     AnalysisSession.validateFen(fen);
-    final position = chess.Chess.fromFEN(fen);
-    if (position.in_checkmate) {
+    dc.Position position = dc.Chess.fromSetup(dc.Setup.parseFen(fen));
+    if (position.isCheckmate) {
       final whiteToMove = fen.split(' ')[1] == 'w';
       return StockfishReview(0, '(none)', mate: whiteToMove ? -1 : 1);
     }
-    if (position.game_over) return const StockfishReview(0, '(none)');
+    if (position.isGameOver) return const StockfishReview(0, '(none)');
 
     await _ensureStarted();
     final engine = _engine;
@@ -273,10 +273,8 @@ class StockfishAnalyzer {
     completer.future.ignore();
     var bestMove = '';
     final snapshots = StockfishSearchSnapshots(
-      legalMoves: position
-          .moves({'asObjects': true})
-          .cast<chess.Move>()
-          .map(MaiaEncoding.uci)
+      legalMoves: standardLegalMoves(position)
+          .map((move) => standardUci(position, move))
           .toSet(),
     );
     late StreamSubscription<String> subscription;
@@ -342,7 +340,7 @@ class StockfishAnalyzer {
           'Stockfish returned no exact scored principal variation',
         );
       }
-      final blackToMove = position.turn == chess.Color.BLACK;
+      final blackToMove = position.turn == dc.Side.black;
       final lines = snapshot.lines
           .map((line) => line.forWhite(blackToMove))
           .toList(growable: false);

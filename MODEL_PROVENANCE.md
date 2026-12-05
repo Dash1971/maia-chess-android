@@ -13,11 +13,11 @@ that all play and analysis can run offline.
 - Checkpoint size: `315651851` bytes
 - Checkpoint SHA-256:
   `3fc6181d5db789b45a15305732148757ae74efa3e0028e81ba335b462dac45c2`
-- Licence: GNU Affero General Public License v3.0
+- License: GNU Affero General Public License v3.0
 
 The model card identifies the file as the released Maia3-79M checkpoint and
-applies the AGPL-3.0 licence to the model repository. The Maia-3 source
-repository is licensed under the same licence.
+applies the AGPL-3.0 license to the model repository. The Maia-3 source
+repository is licensed under the same license.
 
 ## Bundled conversion
 
@@ -31,7 +31,7 @@ repository is licensed under the same licence.
 
 The ONNX file is a converted form of the upstream checkpoint. It does not add
 training data or change the learned weights. It remains covered by Maia-3's
-AGPL-3.0 licence.
+AGPL-3.0 license.
 
 ## Reproduction
 
@@ -61,3 +61,29 @@ The exporter loads the checkpoint locally, exports with opset 17, validates
 the ONNX graph, and compares ONNX Runtime outputs with the PyTorch outputs. A
 clean re-export from the revisions and package versions above produced a file
 that was byte-for-byte identical to the bundled ONNX file.
+
+## Stable 2.7 classifier and scanner
+
+The promotion candidate adds the pinned Open Brilly Finder Mute Exchange classifier ([source, hash and parity](docs/OPEN_BRILLY_FINDER_27.md)) and two Open Board Scanner ONNX models ([source, hashes and training disclosure](docs/BOARD_SCANNER_27.md#model-and-scope)). They do not replace the Maia 79M engine. The scanner was [accepted for Stable 2.7 on the disclosed basis](docs/decisions/2026-11-30-board-scanner-stable.md); this is not F-Droid adjudication or artifact qualification. Stable retains only its existing 79M Maia model; the Preview Dev 5M configuration is not promoted.
+
+<a id="open-brilly-finder--preview-27-draft"></a>
+
+## Open Brilly Finder — Preview 2.7
+
+This is a separate move-classification model, not a replacement Maia engine.
+
+- Project: [Open Brilly Finder](https://github.com/Dash1971/open-brilly-finder),
+  revision `59cab58a8b63387d9775252f03a6875fe451f697`.
+- Exact source: `studies/brilliant-exchange-2026-11-22/model/mute-exchange-model.json`.
+- Bundled asset: `assets/classifiers/mute-exchange-model.json`, 480,186 bytes.
+- SHA-256: `992a792a646b11e612486c4fe26796fc38ee47f395f2220b00d26db65ba1e27d`.
+- 91 named features; 222 exported trees; cutoff `0.8193002847777424`.
+  The upstream description's 400 trees is the training iteration cap, not the
+  actual exported tree count. The asset is unchanged.
+- License: AGPL-3.0-only, under the pinned project's LICENSE and source boundaries.
+
+Runtime loading checks the asset's byte count and SHA-256. Dart inference is
+checked against all 360 upstream parity fixtures. See the
+[integration contract](docs/OPEN_BRILLY_FINDER_27.md) and
+[third-party notices](THIRD_PARTY_NOTICES.md). No training stack, engine binary,
+Node package or research corpus is added to the application bundle.

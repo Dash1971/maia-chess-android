@@ -1,4 +1,6 @@
-import 'package:chess/chess.dart' as chess;
+import '../test/fixtures/saved_game.dart';
+
+import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,7 +16,7 @@ void main() {
   testWidgets(
     'Android continuation handoff preserves FEN and uses real79M after physical match',
     (tester) async {
-      expect(appFlavor ?? '', anyOf('', 'stable'));
+      expect(appFlavor, 'preview');
       const before = 'r3k2r/pppp1ppp/2n5/4P3/8/8/PPP2PPP/R3K2R b KQkq - 0 11';
       const target = 'r3k2r/ppp2ppp/2n5/3pP3/8/8/PPP2PPP/R3K2R w KQkq d6 0 12';
       final prefs = await SharedPreferences.getInstance();
@@ -61,29 +63,30 @@ void main() {
       await tapKey('continuation-use-board');
       expect(board.connects, 1);
       await tapKey('continuation-start-game');
-      var saved = (await ActiveSessionStore.load())!;
-      expect(saved['positions'], [target]);
+      var saved = (await loadActiveSession())!;
+      expect(savedGamePositions(saved), [target]);
       expect(saved['historyPrefix'], [before]);
       expect(saved['timePreset'], TimePreset.unlimited.name);
       expect(saved['chessnutResetPending'], true);
-      expect(saved['uciMoves'], isEmpty);
+      expect(savedGameMoves(saved), isEmpty);
       expect((saved['pgn'] as String), contains(target));
       expect(board.leds.last, isNotEmpty);
       board.position(target);
       await tester.pumpAndSettle();
-      saved = (await ActiveSessionStore.load())!;
+      saved = (await loadActiveSession())!;
       expect(saved['chessnutResetPending'], isNull);
-      final position = chess.Chess.fromFEN(target);
-      expect(position.move({'from': 'e5', 'to': 'd6'}), isTrue);
+      dc.Position position = dc.Chess.fromSetup(dc.Setup.parseFen(target));
+      expect(position.parseSan('exd6'), isNotNull);
+      position = playSan(position, 'exd6');
       board.position(position.fen);
       for (var n = 0; n < 300; n++) {
         await tester.pump(const Duration(milliseconds: 100));
-        saved = (await ActiveSessionStore.load())!;
-        if ((saved['uciMoves'] as List).length >= 2) break;
+        saved = (await loadActiveSession())!;
+        if (savedGameMoves(saved).length >= 2) break;
       }
-      expect((saved['uciMoves'] as List).length, greaterThanOrEqualTo(2));
-      expect((saved['uciMoves'] as List).first, 'e5d6');
-      expect((saved['positions'] as List).first, target);
+      expect(savedGameMoves(saved).length, greaterThanOrEqualTo(2));
+      expect(savedGameMoves(saved).first, 'e5d6');
+      expect(savedGamePositions(saved).first, target);
       expect(saved['historyPrefix'], [before]);
       expect(saved['maiaUseMoveHistory'], true);
       expect(

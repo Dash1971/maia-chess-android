@@ -1,7 +1,8 @@
+import 'package:dartchess/dartchess.dart' as dc;
+
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
@@ -23,23 +24,20 @@ void main() {
       final material = (context['material'] as List).cast<int>();
       final cache = <String, int>{};
       for (var i = 0; i < positions.length; i++) {
-        final board = chess.Chess.fromFEN(positions[i]);
-        expect(board.game_over, isFalse);
+        dc.Position board = dc.Chess.fromSetup(dc.Setup.parseFen(positions[i]));
+        expect(board.isGameOver, isFalse);
         cache[positions[i]] = MoveClassifier.materialEvaluation(positions[i]);
         expect(cache[positions[i]], material[i], reason: 'Rust material $i');
         if (i < moves.length) {
-          expect(
-            board.move({
-              'from': moves[i].substring(0, 2),
-              'to': moves[i].substring(2, 4),
-            }),
-            isTrue,
-            reason: 'legal context move $i',
-          );
-          // python-chess omits an uncapturable en-passant target; the Dart
-          // package retains it. Board, turn, rights and clocks must agree.
+          final move = dc.NormalMove.fromUci(moves[i]);
+          expect(board.isLegal(move), isTrue, reason: 'legal context move $i');
+          board = board.play(move);
+          // Keep the independent fixture unchanged; compare its legal EP convention.
+          // Placement, turn, rights and counters retain their exact assertions.
           final actualFen = board.fen.split(' ');
-          final expectedFen = positions[i + 1].split(' ');
+          final expectedFen = dc.Chess.fromSetup(
+            dc.Setup.parseFen(positions[i + 1]),
+          ).fen.split(' ');
           expect(
             [
               for (final field in [0, 1, 2, 4, 5]) actualFen[field],
@@ -51,14 +49,13 @@ void main() {
           if (expectedFen[3] != '-') expect(actualFen[3], expectedFen[3]);
         }
       }
-      final before = chess.Chess.fromFEN(positions[targetPly - 1]);
-      expect(
-        before.move({
-          'from': (context['alternative'] as String).substring(0, 2),
-          'to': (context['alternative'] as String).substring(2, 4),
-        }),
-        isTrue,
+      final before = dc.Chess.fromSetup(
+        dc.Setup.parseFen(positions[targetPly - 1]),
       );
+      final alternative = dc.NormalMove.fromUci(
+        context['alternative'] as String,
+      );
+      expect(before.isLegal(alternative), isTrue);
       expect(
         material[targetPly - 1] > -material[targetPly] + 100,
         context['sacrifice'],

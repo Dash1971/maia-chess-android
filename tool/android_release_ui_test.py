@@ -23,44 +23,34 @@ class Clock:
     def sleep(self, duration): self.value += duration
 
 
-class LifecycleTests(unittest.TestCase):
-    def run_stop(self, values, checkpoint=False, running=False):
-        clock = Clock(); events = []; reads = iter(values)
-        def read(): return next(reads, values[-1])
-        result = u.normal_background_stop(read, lambda: checkpoint, lambda: running,
-            lambda: events.append('background'), lambda: events.append('stop'),
-            timeout=1, clock=clock.now, sleep=clock.sleep)
-        return result, events
-
-    def test_fresh_unlaunched_without_preferences_is_not_a_pending_restore(self):
-        self.assertEqual(self.run_stop([None]), ('fresh-unlaunched', ['background', 'stop']))
-
-    def test_missing_prefs_cannot_bypass_guard_for_an_existing_checkpoint(self):
-        with self.assertRaises(ValueError): self.run_stop([None], checkpoint=True)
-
-    def test_missing_prefs_cannot_bypass_guard_for_a_running_app(self):
-        with self.assertRaises(ValueError): self.run_stop([None], running=True)
-
-    def test_pending_restore_must_finish_before_forced_stop(self):
-        pending = b'<map><string name="flutter.sessionRestorePendingV1">token</string></map>'
-        self.assertEqual(self.run_stop([pending, pending, b'<map/>'])[1], ['background', 'stop'])
-
-    def test_pending_timeout_never_stops_the_app(self):
-        events = []; c = Clock()
-        with self.assertRaises(TimeoutError):
-            u.normal_background_stop(lambda: b'<map><string name="flutter.sessionRestorePendingV1">x</string></map>',
-                lambda: True, lambda: True, lambda: None, lambda: events.append('stop'),
-                timeout=1, clock=c.now, sleep=c.sleep)
-        self.assertEqual(events, [])
-
-    def test_blocked_restore_is_not_cleared_or_stopped(self):
-        with self.assertRaises(ValueError): self.run_stop([b'<map><boolean name="flutter.sessionRestoreBlockedV1" value="true"/></map>'])
-
-    def test_malformed_preferences_are_not_a_fresh_install(self):
-        with self.assertRaises(ValueError): self.run_stop([b'cat: file missing'])
-
-
 class UiTests(unittest.TestCase):
+    def test_home_first_restore_selects_the_observed_recent_row(self):
+        states = [xml({'text': 'Analysis Board'}, {'text': 'Recent games'}),
+                  xml({'text': 'Recent games'}, {'content-desc': 'Unknown date\nPlayer — Maia 700\nIncomplete'})]
+        clicks = []
+        def select(node):
+            clicks.append(node.get('text') or node.get('content-desc'))
+            if len(clicks) == 1: states.pop(0)
+        u.open_recent_game(lambda: states[0], select, 'Player — Maia 700')
+        self.assertEqual(clicks, ['Recent games', 'Unknown date\nPlayer — Maia 700\nIncomplete'])
+
+    def test_restore_does_not_select_a_different_or_offscreen_game(self):
+        for row in ({'text': 'Player — Maia 800'},
+                    {'text': 'Player — Maia 700', 'bounds': '[16,930][300,970]'}):
+            states = [xml({'text': 'Analysis Board'}, {'text': 'Recent games'}), xml(row)]
+            clicks = []; clock = Clock()
+            def select(node): clicks.append(node); states.pop(0)
+            with self.subTest(row=row), self.assertRaises(TimeoutError):
+                u.open_recent_game(lambda: states[0], select, 'Player — Maia 700',
+                                   timeout=1, clock=clock.now, sleep=clock.sleep)
+            self.assertEqual(len(clicks), 1)
+
+    def test_restore_rejects_ambiguous_rows(self):
+        states = [xml({'text': 'Analysis Board'}, {'text': 'Recent games'}),
+                  xml({'text': 'Player — Maia 700\n1-0'}, {'text': 'Player — Maia 700\n0-1'})]
+        with self.assertRaisesRegex(ValueError, 'ambiguous'):
+            u.open_recent_game(lambda: states[0], lambda n: states.pop(0), 'Player — Maia 700')
+
     def test_label_below_viewport_is_not_tapped(self):
         root = ET.fromstring(xml({'text': 'Save', 'bounds': '[16,930][300,970]'}, {'text': 'Save'}))
         self.assertEqual(u.visible_label(root, 'Save').get('bounds'), '[16,120][300,170]')

@@ -20,14 +20,6 @@
   "@cancelPremoves": {
     "description": "Home / game setup: Cancel premoves"
   },
-  "chessnutBoard": "Chessnut",
-  "@chessnutBoard": {
-    "description": "Home / game setup: Chessnut supported-board label"
-  },
-  "connectChessnut": "Connect Chessnut",
-  "@connectChessnut": {
-    "description": "Home / game setup: Connect Chessnut"
-  },
   "disconnect": "Disconnect",
   "@disconnect": {
     "description": "Home / game setup: Disconnect"
@@ -35,10 +27,6 @@
   "engineSettings": "Engine settings",
   "@engineSettings": {
     "description": "Home / game setup: Engine settings"
-  },
-  "gameMenu": "Game menu",
-  "@gameMenu": {
-    "description": "Home / game setup: Game menu"
   },
   "gameReady": "Game ready",
   "@gameReady": {
@@ -51,10 +39,6 @@
   "home": "Home",
   "@home": {
     "description": "Home / game setup: Home"
-  },
-  "playMaia": "Play Maia",
-  "@playMaia": {
-    "description": "Home / game setup: Play Maia"
   },
   "random": "Random",
   "@random": {
@@ -71,10 +55,6 @@
   "settings": "Settings",
   "@settings": {
     "description": "Home / game setup: Settings"
-  },
-  "startGame": "Start game",
-  "@startGame": {
-    "description": "Home / game setup: Start game"
   },
   "timeControl": "Time control",
   "@timeControl": {
@@ -96,7 +76,7 @@
   "@seconds": {
     "description": "Home / game setup: seconds"
   },
-  "yourSide": "Your side",
+  "yourSide": "Side",
   "@yourSide": {
     "description": "Home / game setup: Your side"
   },
@@ -111,14 +91,6 @@
   "language": "Language",
   "@language": {
     "description": "Settings: Language"
-  },
-  "playMaiaRating": "Play Maia rating",
-  "@playMaiaRating": {
-    "description": "Settings: Play Maia rating"
-  },
-  "minutes": "Minutes",
-  "@minutes": {
-    "description": "Settings: Minutes"
   },
   "increment": "Increment",
   "@increment": {
@@ -192,10 +164,6 @@
   "@maxOpeningVarietyHelp": {
     "description": "Maia-specific sampling guidance for the 2.5 default proposal. Preserve probability mass versus individual move probability, the five-full-move boundary and conditional direct-match strength claims. Not a Lichess equivalent. Explanation selector changes prose only."
   },
-  "maiaAnalysisRating": "Maia analysis rating",
-  "@maiaAnalysisRating": {
-    "description": "Settings: Maia analysis rating"
-  },
   "addSecondMaiaEngine": "Add second Maia engine",
   "@addSecondMaiaEngine": {
     "description": "Settings: Add second Maia engine"
@@ -204,17 +172,13 @@
   "@compareAnotherMaiaRatingInAnalysisAndReview": {
     "description": "Settings: Compare another Maia rating in analysis and review"
   },
-  "secondMaiaAnalysisRating": "Second Maia analysis rating",
-  "@secondMaiaAnalysisRating": {
-    "description": "Settings: Second Maia analysis rating"
-  },
   "gameAnalysisQuality": "Game analysis quality",
   "@gameAnalysisQuality": {
     "description": "Settings: Game analysis quality"
   },
   "resetSettingsDefaults": "Reset settings to default",
   "@resetSettingsDefaults": {
-    "description": "Settings: Reset settings on this screen to their defaults"
+    "description": "Settings: Reset settings on this screen and endgame drill setup to their defaults; preserve saved games, resumable drills and sampling data."
   },
   "boardSounds": "Board sounds",
   "@boardSounds": {
@@ -228,17 +192,9 @@
   "@copyDiagnostics": {
     "description": "Settings: Copy diagnostics"
   },
-  "diagnosticsCopied": "Diagnostics copied",
-  "@diagnosticsCopied": {
-    "description": "Settings: Diagnostics copied"
-  },
   "newGame": "New game",
   "@newGame": {
     "description": "Live game: New game"
-  },
-  "resetGame": "Reset game",
-  "@resetGame": {
-    "description": "Live game: Reset game"
   },
   "shareAndExport": "Share and export",
   "@shareAndExport": {
@@ -304,14 +260,6 @@
   "@continueAction": {
     "description": "Live game: Continue"
   },
-  "startANewGame": "Start a new game?",
-  "@startANewGame": {
-    "description": "Live game: Start a new game?"
-  },
-  "resetGameQuestion": "Reset game?",
-  "@resetGameQuestion": {
-    "description": "Live game: Reset game?"
-  },
   "yourCompletedGameWillRemainInRecentGames": "Your completed game will remain in Recent Games.",
   "@yourCompletedGameWillRemainInRecentGames": {
     "description": "Live game: Your completed game will remain in Recent Games."
@@ -319,10 +267,6 @@
   "thisGameWillBePermanentlyErased": "This game will be permanently erased.",
   "@thisGameWillBePermanentlyErased": {
     "description": "Live game: This game will be permanently erased."
-  },
-  "startNewGame": "Start new game",
-  "@startNewGame": {
-    "description": "Live game: Start new game"
   },
   "reset": "Reset",
   "@reset": {
@@ -352,10 +296,6 @@
   "@theGameIsADraw": {
     "description": "Live game: The game is a draw"
   },
-  "theGameHasEnded": "The game has ended",
-  "@theGameHasEnded": {
-    "description": "Live game: The game has ended"
-  },
   "rematch": "Rematch",
   "@rematch": {
     "description": "Live game: Rematch"
@@ -380,21 +320,9 @@
   "@load": {
     "description": "Analysis Board / Review: Load"
   },
-  "editBoard": "Edit Board",
-  "@editBoard": {
-    "description": "Analysis Board / Review: Edit Board"
-  },
   "done": "Done",
   "@done": {
     "description": "Analysis Board / Review: Done"
-  },
-  "whitePieces": "White pieces",
-  "@whitePieces": {
-    "description": "Analysis Board / Review: White pieces"
-  },
-  "blackPieces": "Black pieces",
-  "@blackPieces": {
-    "description": "Analysis Board / Review: Black pieces"
   },
   "whiteToMove": "White to move",
   "@whiteToMove": {
@@ -436,13 +364,9 @@
   "@clearBoard": {
     "description": "Analysis Board / Review: Clear board"
   },
-  "loadFen": "Load FEN",
+  "loadFen": "Load a position from FEN",
   "@loadFen": {
     "description": "Analysis Board / Review: Load FEN"
-  },
-  "loadPgn": "Load PGN",
-  "@loadPgn": {
-    "description": "Analysis Board / Review: Load PGN"
   },
   "openPgnFile": "Open PGN file",
   "@openPgnFile": {
@@ -460,10 +384,6 @@
   "@endPosition": {
     "description": "Analysis Board / Review: end position"
   },
-  "analysisMenu": "Analysis menu",
-  "@analysisMenu": {
-    "description": "Analysis Board / Review: Analysis menu"
-  },
   "turnEngineOff": "Turn engine off",
   "@turnEngineOff": {
     "description": "Analysis Board / Review: Turn engine off"
@@ -472,9 +392,9 @@
   "@turnEngineOn": {
     "description": "Analysis Board / Review: Turn engine on"
   },
-  "moves": "Moves",
+  "moves": "Move list",
   "@moves": {
-    "description": "Analysis Board / Review: Moves"
+    "description": "Tooltip for the Review notation pane containing the move list. Hold-arrow and variation navigation semantics stay separate."
   },
   "computerAnalysis": "Computer analysis",
   "@computerAnalysis": {
@@ -536,13 +456,9 @@
   "@graphReadyClassifying": {
     "description": "Analysis and review UI: Graph ready · classifying moves…"
   },
-  "stopAnalysis": "Stop analysis",
+  "stopAnalysis": "Stop",
   "@stopAnalysis": {
     "description": "Analysis and review UI: Stop analysis"
-  },
-  "runAnalysisAgain": "Run computer analysis again",
-  "@runAnalysisAgain": {
-    "description": "Analysis and review UI: Run computer analysis again"
   },
   "runAnalysis": "Run computer analysis",
   "@runAnalysis": {
@@ -556,10 +472,6 @@
   "@pgnCopied": {
     "description": "Play screen: PGN copied"
   },
-  "fenCopied": "FEN copied",
-  "@fenCopied": {
-    "description": "Play screen: FEN copied"
-  },
   "rawProbabilitiesExplanation": "Raw model probabilities normalized across every legal move. Temperature and Top-P are not applied.",
   "@rawProbabilitiesExplanation": {
     "description": "Analysis and review UI: Raw model probabilities normalized across every legal move. Temperature and Top-P are not applied."
@@ -568,11 +480,11 @@
   "@showRawProbabilities": {
     "description": "Analysis and review UI: Show full raw model probabilities"
   },
-  "pasteFen": "Paste a complete six-field FEN",
+  "pasteFen": "Paste the FEN text here",
   "@pasteFen": {
-    "description": "Analysis and review UI: Paste a complete six-field FEN"
+    "description": "Generic FEN input hint shared by Analysis (six fields) and Board Editor (piece placement or six fields); each validator keeps its existing contract."
   },
-  "pastePgn": "Paste a PGN game",
+  "pastePgn": "Paste the PGN text here",
   "@pastePgn": {
     "description": "Analysis and review UI: Paste a PGN game"
   },
@@ -584,7 +496,7 @@
   "@pgnLoadFailed": {
     "description": "Analysis and review UI: Could not load the PGN game. Check the file or pasted text."
   },
-  "goToNext": "Go to next",
+  "goToNext": "Next",
   "@goToNext": {
     "description": "Analysis and review UI: Go to next"
   },
@@ -600,10 +512,6 @@
   "notEnoughMoves": "Not enough moves",
   "@notEnoughMoves": {
     "description": "Analysis and review UI: Not enough moves"
-  },
-  "gameAccuracy": "Game accuracy",
-  "@gameAccuracy": {
-    "description": "Analysis and review UI: Game accuracy"
   },
   "accuracy": "Accuracy",
   "@accuracy": {
@@ -785,7 +693,7 @@
       }
     }
   },
-  "materialDescription": "{side} material: {description}",
+  "materialDescription": "{side} material difference: {description}",
   "@materialDescription": {
     "description": "Spoken board label for this side's material difference relative to the opponent, not its entire remaining army. {side} is White/Black; {description} lists extra pieces and any material advantage score.",
     "placeholders": {
@@ -834,10 +742,6 @@
   "@phaseEndgame": {
     "description": "Chess review UI: Endgame"
   },
-  "pieceKing": "King",
-  "@pieceKing": {
-    "description": "Chess review UI: King"
-  },
   "pieceQueen": "Queen",
   "@pieceQueen": {
     "description": "Chess review UI: Queen"
@@ -853,10 +757,6 @@
   "pieceKnight": "Knight",
   "@pieceKnight": {
     "description": "Chess review UI: Knight"
-  },
-  "piecePawn": "Pawn",
-  "@piecePawn": {
-    "description": "Chess review UI: Pawn"
   },
   "recentPlayerMaia": "Player — Maia {rating}",
   "@recentPlayerMaia": {
@@ -884,7 +784,7 @@
   },
   "recentCompleted": "Completed",
   "@recentCompleted": {
-    "description": "Recent Games display only; preserve canonical game/PGN data."
+    "description": "Fallback result label for an archived record without an unambiguous canonical final result. Preserve the established local wording; this label does not assert that chess play ended. Underlying status and saved game data stay unchanged."
   },
   "recentDeleteFailed": "Could not delete saved games. Please try again.",
   "@recentDeleteFailed": {
@@ -924,10 +824,6 @@
   "@recentUpdating": {
     "description": "Recent Games display only; preserve canonical game/PGN data."
   },
-  "recentCancelSelection": "Cancel selection",
-  "@recentCancelSelection": {
-    "description": "Recent Games display only; preserve canonical game/PGN data."
-  },
   "recentClearSelection": "Clear selection",
   "@recentClearSelection": {
     "description": "Recent Games display only; preserve canonical game/PGN data."
@@ -936,20 +832,12 @@
   "@recentSelectAll": {
     "description": "Recent Games display only; preserve canonical game/PGN data."
   },
-  "recentDeleteSelected": "Delete selected games",
-  "@recentDeleteSelected": {
-    "description": "Recent Games display only; preserve canonical game/PGN data."
-  },
   "recentSelectGames": "Select games",
   "@recentSelectGames": {
     "description": "Recent Games display only; preserve canonical game/PGN data."
   },
   "recentDeleteAll": "Delete all games",
   "@recentDeleteAll": {
-    "description": "Recent Games display only; preserve canonical game/PGN data."
-  },
-  "recentDeleteOne": "Delete saved game",
-  "@recentDeleteOne": {
     "description": "Recent Games display only; preserve canonical game/PGN data."
   },
   "recentSelectedCount": "{count} selected",
@@ -1155,10 +1043,6 @@
   "@maiaWins": {
     "description": "Play screen: Maia wins."
   },
-  "gameEnded": "Game ended.",
-  "@gameEnded": {
-    "description": "Play screen: Game ended."
-  },
   "consideringDraw": "Maia is considering the draw offer…",
   "@consideringDraw": {
     "description": "Play screen: Maia is considering the draw offer…"
@@ -1187,10 +1071,6 @@
   "@chessnutUnavailable": {
     "description": "Play screen: Chessnut unavailable"
   },
-  "chessnutDisconnected": "Chessnut disconnected",
-  "@chessnutDisconnected": {
-    "description": "Play screen: Chessnut disconnected"
-  },
   "reconnect": "Reconnect",
   "@reconnect": {
     "description": "Play screen: Reconnect"
@@ -1207,14 +1087,6 @@
   "@checkCheckmateIllegalMoves": {
     "description": "Play screen: Check, checkmate, and illegal moves"
   },
-  "offerDrawQuestion": "Offer draw?",
-  "@offerDrawQuestion": {
-    "description": "Play screen: Offer draw?"
-  },
-  "resignGameQuestion": "Resign game?",
-  "@resignGameQuestion": {
-    "description": "Play screen: Resign game?"
-  },
   "resignEndsImmediately": "This will end the game immediately.",
   "@resignEndsImmediately": {
     "description": "Play screen: This will end the game immediately."
@@ -1230,10 +1102,6 @@
   "samplingTitle": "Temperature and Top-P",
   "@samplingTitle": {
     "description": "Play screen: Temperature and Top-P"
-  },
-  "samplingDefaultsQuestion": "Choose how much variety you want",
-  "@samplingDefaultsQuestion": {
-    "description": "Maia-specific sampling help: Choose how much variety you want"
   },
   "samplingResearch": "Full research data (JSONL)",
   "samplingResearchLink": "Visual guide and research",
@@ -1259,10 +1127,6 @@
   "@enCroissantProjectSource": {
     "description": "Play screen: En Croissant project and source code"
   },
-  "licence": "Licence",
-  "@licence": {
-    "description": "Play screen: Licence"
-  },
   "mobileMaiaSource": "Mobile Maia source code",
   "@mobileMaiaSource": {
     "description": "Play screen: Mobile Maia source code"
@@ -1279,13 +1143,13 @@
   "@aboutBoardCredits": {
     "description": "Play help, about or error message: Board interface, default brown theme, and Cburnett pieces are provided by Lichess Flutter Chessground. Local Stockfish support uses Lichess multistockfish."
   },
-  "aboutReviewCredits": "Game Review move classification and sacrifice-detection heuristics are adapted from the En Croissant open-source chess GUI.",
+  "aboutReviewCredits": "Move grades build on En Croissant. Brilliant moves use Open Brilly Finder.",
   "@aboutReviewCredits": {
-    "description": "Play help, about or error message: Game Review move classification and sacrifice-detection heuristics are adapted from the En Croissant open-source chess GUI."
+    "description": "About credits: En Croissant remains the basis for move grades; Brilliant detection uses Open Brilly Finder. Project names stay unchanged in translation."
   },
-  "aboutLicence": "Mobile Maia is free software distributed under AGPL-3.0-only, without any warranty. You may redistribute and modify it under the terms of that licence. The complete source code is available from the project repository.",
+  "aboutLicence": "Mobile Maia is free software distributed under AGPL-3.0-only, without any warranty. You may redistribute and modify it under the terms of that license. The complete source code is available from the project repository.",
   "@aboutLicence": {
-    "description": "Play help, about or error message: Mobile Maia is free software distributed under AGPL-3.0-only, without any warranty. You may redistribute and modify it under the terms of that licence. The complete source code is available from the project repository."
+    "description": "Play help, about or error message: Mobile Maia is free software distributed under AGPL-3.0-only, without any warranty. You may redistribute and modify it under the terms of that license. The complete source code is available from the project repository."
   },
   "aboutIndependent": "This independent community app is not an official Maia-3 or University of Toronto, Lichess, or En Croissant application.",
   "@aboutIndependent": {
@@ -1359,7 +1223,7 @@
       }
     }
   },
-  "analysisQualityDetails": "Depth {depth} · up to {seconds} seconds per position, plus up to {extraSeconds} seconds checking standout moves.",
+  "analysisQualityDetails": "Depth {depth} · up to {seconds, plural, one{{seconds} second} other{{seconds} seconds}} per position, plus up to {extraSeconds, plural, one{{extraSeconds} second} other{{extraSeconds} seconds}} checking standout moves.",
   "@analysisQualityDetails": {
     "description": "Localized play label with numeric display values or canonical chess moves.",
     "placeholders": {
@@ -1368,12 +1232,14 @@
         "example": "1"
       },
       "seconds": {
-        "type": "String",
-        "example": "1"
+        "type": "num",
+        "example": "1",
+        "format": "decimalPattern"
       },
       "extraSeconds": {
-        "type": "String",
-        "example": "1"
+        "type": "num",
+        "example": "1",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1418,7 +1284,7 @@
   "savedGameVersionUnsupported": "This saved data uses an unsupported format. Update Mobile Maia to open it. This data has been preserved.",
   "gameStorageFailed": "Could not access saved-game storage. Please try again.",
   "@savedGameVersionUnsupported": {
-    "description": "Persistent warning when a saved session or its backup uses an unsupported format. Creation is blocked to protect the files; update the app, never delete or overwrite automatically."
+    "description": "Notice once per item per process when unsupported saved data is skipped without changing its path or bytes. Other games and new saves remain usable. Do not imply the unreadable item was converted or deleted."
   },
   "@gameStorageFailed": {
     "description": "Recoverable saved-game storage access/write failure. Do not promise the current game was written successfully; starting a new game is aborted."
@@ -1477,10 +1343,6 @@
   "@boardConnecting": {
     "description": "Electronic board support: Bluetooth board connection in progress."
   },
-  "boardDisconnected": "Board disconnected",
-  "@boardDisconnected": {
-    "description": "Electronic board support: Board connection lost status."
-  },
   "boardConnectionError": "Could not connect. Check Bluetooth and the board, then retry.",
   "@boardConnectionError": {
     "description": "Electronic board support: Connection failure recovery instruction; Bluetooth is a product/protocol name."
@@ -1488,10 +1350,6 @@
   "boardStartingPosition": "Set up the standard starting position on your board.",
   "@boardStartingPosition": {
     "description": "Electronic board support: Physical standard initial-position setup instruction."
-  },
-  "boardReady": "Board ready",
-  "@boardReady": {
-    "description": "Electronic board support: Physical board synchronization complete status."
   },
   "boardGameRestriction": "Electronic-board games use unlimited time.",
   "@boardGameRestriction": {
@@ -1784,7 +1642,7 @@
   },
   "analysisSettings": "Analysis settings",
   "samplingData": "Sampling data",
-  "resetSettingsDefaultsScope": "Resets all settings on this screen. Saved games and sampling data are kept.",
+  "resetSettingsDefaultsScope": "Resets these settings and endgame drill settings. Saved games, resumable drills and sampling data are kept.",
   "@analysisSettings": {
     "description": "Settings section for analysis ratings and full-game analysis quality. Uses Lichess preferencesAnalysisSettings."
   },
@@ -1792,7 +1650,7 @@
     "description": "Settings: stored Maia sampling captures, with saved count and export/delete actions."
   },
   "@resetSettingsDefaultsScope": {
-    "description": "Reset all preferences shown on Settings, including language, sounds and recording; preserve stored games and captures."
+    "description": "Reset preferences shown on Settings and all drill setup choices, including per-drill times. Preserve saved games, recoverable drill attempts and sampling data. Context-specific app behavior, not a direct Lichess equivalent."
   },
   "settingsResetError": "Some settings could not be reset. Please try again.",
   "@settingsResetError": {
@@ -1802,9 +1660,9 @@
   "@resetSettingsConfirmation": {
     "description": "Settings reset confirmation: question."
   },
-  "resetSettingsKeepData": "Your saved games and sampling data will be kept.",
+  "resetSettingsKeepData": "Saved games, resumable drills and sampling data are kept.",
   "@resetSettingsKeepData": {
-    "description": "Settings reset confirmation: preservation notice."
+    "description": "Reset confirmation: saved games, recoverable drill attempts and sampling data remain intact."
   },
   "resetSettingsAction": "Reset settings",
   "@resetSettingsAction": {
@@ -1996,35 +1854,35 @@
   },
   "editorMoveTool": "Move pieces",
   "@editorMoveTool": {
-    "description": "Standard-chess board editor: Move pieces. Tool labels must distinguish moving existing pieces, repeated placement and erasure. FEN counters are preserved; camera recognition is unavailable."
+    "description": "Standard-chess board editor: Move pieces. Tool labels must distinguish moving existing pieces, repeated placement and erasure. Manual edits preserve FEN counters. Scanning replaces piece placement and orientation while preserving editor position settings; castling rights are filtered by the king and rook squares."
   },
   "editorEraseTool": "Erase pieces",
   "@editorEraseTool": {
-    "description": "Standard-chess board editor: Erase pieces. Tool labels must distinguish moving existing pieces, repeated placement and erasure. FEN counters are preserved; camera recognition is unavailable."
+    "description": "Standard-chess board editor: Erase pieces. Tool labels must distinguish moving existing pieces, repeated placement and erasure. Manual edits preserve FEN counters. Scanning replaces piece placement and orientation while preserving editor position settings; castling rights are filtered by the king and rook squares."
   },
-  "editorEmptySquare": "Empty square",
+  "editorEmptySquare": "Empty",
   "@editorEmptySquare": {
-    "description": "Standard-chess board editor: Empty square. Tool labels must distinguish moving existing pieces, repeated placement and erasure. FEN counters are preserved; camera recognition is unavailable."
+    "description": "Standard-chess board editor: Empty square. Tool labels must distinguish moving existing pieces, repeated placement and erasure. Manual edits preserve FEN counters. Scanning replaces piece placement and orientation while preserving editor position settings; castling rights are filtered by the king and rook squares."
   },
   "editorPositionSettings": "Position settings",
   "@editorPositionSettings": {
-    "description": "Standard-chess board editor: Position settings. Tool labels must distinguish moving existing pieces, repeated placement and erasure. FEN counters are preserved; camera recognition is unavailable."
+    "description": "Standard-chess board editor: Position settings. Tool labels must distinguish moving existing pieces, repeated placement and erasure. Manual edits preserve FEN counters. Scanning replaces piece placement and orientation while preserving editor position settings; castling rights are filtered by the king and rook squares."
   },
   "editorShareFen": "Share FEN",
   "@editorShareFen": {
-    "description": "Standard-chess board editor: Share FEN. Tool labels must distinguish moving existing pieces, repeated placement and erasure. FEN counters are preserved; camera recognition is unavailable."
+    "description": "Standard-chess board editor: Share FEN. Tool labels must distinguish moving existing pieces, repeated placement and erasure. Manual edits preserve FEN counters. Scanning replaces piece placement and orientation while preserving editor position settings; castling rights are filtered by the king and rook squares."
   },
   "editorFenMetadata": "FEN metadata",
   "@editorFenMetadata": {
-    "description": "Standard-chess board editor: FEN metadata. Tool labels must distinguish moving existing pieces, repeated placement and erasure. FEN counters are preserved; camera recognition is unavailable."
+    "description": "Standard-chess board editor: FEN metadata. Tool labels must distinguish moving existing pieces, repeated placement and erasure. Manual edits preserve FEN counters. Scanning replaces piece placement and orientation while preserving editor position settings; castling rights are filtered by the king and rook squares."
   },
   "editorHalfmoveClock": "Halfmove clock",
   "@editorHalfmoveClock": {
-    "description": "Standard-chess board editor: Halfmove clock. Tool labels must distinguish moving existing pieces, repeated placement and erasure. FEN counters are preserved; camera recognition is unavailable."
+    "description": "Standard-chess board editor: Halfmove clock. Tool labels must distinguish moving existing pieces, repeated placement and erasure. Manual edits preserve FEN counters. Scanning replaces piece placement and orientation while preserving editor position settings; castling rights are filtered by the king and rook squares."
   },
   "editorFullmoveNumber": "Move number",
   "@editorFullmoveNumber": {
-    "description": "Standard-chess board editor: Move number. Tool labels must distinguish moving existing pieces, repeated placement and erasure. FEN counters are preserved; camera recognition is unavailable."
+    "description": "Standard-chess board editor: Move number. Tool labels must distinguish moving existing pieces, repeated placement and erasure. Manual edits preserve FEN counters. Scanning replaces piece placement and orientation while preserving editor position settings; castling rights are filtered by the king and rook squares."
   },
   "editorWhitePawn": "White pawn",
   "@editorWhitePawn": {
@@ -2098,10 +1956,6 @@
   "@continuationBoardUnsupported": {
     "description": "Continue from here dialog: explains that custom-position continuation currently supports only Chessnut hardware."
   },
-  "sessionRecovery": "Mobile Maia opened Home to avoid reopening a session that may have caused a crash. Your saved games and settings have been kept.",
-  "@sessionRecovery": {
-    "description": "Home notice after suppressing an unsafe or interrupted automatic session restore. No games or settings are deleted."
-  },
   "saveDevDiagnostics": "Save Dev diagnostics…",
   "@saveDevDiagnostics": {
     "description": "Dev-only local diagnostic export. App-specific testing feature; automatic bounded recording, manual export, never telemetry."
@@ -2147,7 +2001,14 @@
   },
   "recentExportTooLarge": "Selected games exceed the 5 MB export limit. Select fewer games and try again.",
   "pgnCollectionImported": "{count, plural, one{{count} game added to Recent games.} other{{count} games added to Recent games.}}",
-  "@pgnCollectionImported": {"description": "A whole PGN collection was validated and added to Recent games without replacing the current game. Reuse the existing localized Recent games screen name.", "placeholders": {"count": {"type": "int"}}},
+  "@pgnCollectionImported": {
+    "description": "A whole PGN collection was validated and added to Recent games without replacing the current game. Reuse the existing localized Recent games screen name.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "recentExportGameTooLarge": "A selected game exceeds the 5 MB limit per game.",
   "@recentExportGameTooLarge": {
     "description": "One selected PGN exceeds the 5 MiB individual-game parser limit, shown as 5 MB (or localized equivalent). This is distinct from the 5 MiB combined export limit. Nothing is saved/shared and saved games are unchanged."
@@ -2188,14 +2049,6 @@
       }
     }
   },
-  "recentImportGames": "Import PGN",
-  "pgnFirstGameOnly": "Only the first game was opened. To import all games, use Recent games → Import PGN.",
-  "@recentImportGames": {
-    "description": "Recent games menu: import every game from a PGN file. Uses pinned Lichess importPgn wording."
-  },
-  "@pgnFirstGameOnly": {
-    "description": "Analysis Board opened only the first game of a multi-game PGN. Direct the user to the localized Recent games screen and Import PGN menu entry to import the whole collection."
-  },
   "includeAnalysisAnnotations": "Include analysis",
   "analysisSaveFailed": "Could not save analysis. The game is unchanged.",
   "@includeAnalysisAnnotations": {
@@ -2203,5 +2056,470 @@
   },
   "@analysisSaveFailed": {
     "description": "Completed computer analysis could not be saved into the PGN; the existing saved game is preserved."
+  },
+  "scanBoard": "Scan board",
+  "@scanBoard": {
+    "description": "Home overflow-menu action that opens Board Editor photo recognition."
+  },
+  "scanCamera": "Camera",
+  "@scanCamera": {
+    "description": "Board Editor camera/photo recognition. Match Lichess camera flow; no direct equivalent in the pinned translated catalog. Screenshots and printed diagrams only; photos never uploaded."
+  },
+  "scanTakePhoto": "Take a photo",
+  "@scanTakePhoto": {
+    "description": "Board Editor camera/photo recognition. Match Lichess camera flow; no direct equivalent in the pinned translated catalog. Screenshots and printed diagrams only; photos never uploaded."
+  },
+  "scanChoosePhoto": "Choose a photo",
+  "@scanChoosePhoto": {
+    "description": "Board Editor camera/photo recognition. Match Lichess camera flow; no direct equivalent in the pinned translated catalog. Screenshots and printed diagrams only; photos never uploaded."
+  },
+  "scanReadingBoard": "Reading the board…",
+  "@scanReadingBoard": {
+    "description": "Board Editor camera/photo recognition. Match Lichess camera flow; no direct equivalent in the pinned translated catalog. Screenshots and printed diagrams only; photos never uploaded."
+  },
+  "scanReadFailed": "Could not read the board from this photo.",
+  "@scanReadFailed": {
+    "description": "Board Editor camera/photo recognition. Match Lichess camera flow; no direct equivalent in the pinned translated catalog. Screenshots and printed diagrams only; photos never uploaded."
+  },
+  "scanNoBoard": "No complete board found. Try another photo.",
+  "@scanNoBoard": {
+    "description": "Board Editor camera/photo recognition. Match Lichess camera flow; no direct equivalent in the pinned translated catalog. Screenshots and printed diagrams only; photos never uploaded."
+  },
+  "scanImageTooLarge": "Choose an image smaller than 16 MiB.",
+  "@scanImageTooLarge": {
+    "description": "Board Editor camera/photo recognition. Match Lichess camera flow; no direct equivalent in the pinned translated catalog. Screenshots and printed diagrams only; photos never uploaded."
+  },
+  "scanSourceUnavailable": "No app is available for this photo source.",
+  "@scanSourceUnavailable": {
+    "description": "Board Editor camera/photo recognition. Match Lichess camera flow; no direct equivalent in the pinned translated catalog. Screenshots and printed diagrams only; photos never uploaded."
+  },
+  "editorRotatePosition": "Rotate position 180°",
+  "@editorRotatePosition": {
+    "description": "Board Editor menu action. Rotate actual piece placement 180 degrees to correct an upside-down scan; keep piece colors, side to move and counters, clear castling/en passant. Different from Flip board, which only changes the view. No equivalent in the pinned Lichess catalog."
+  },
+  "endgameDrills": "Endgame drills",
+  "@endgameDrills": {
+    "description": "Endgame drills: Endgame drills. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drill": "Drill",
+  "@drill": {
+    "description": "Endgame drills: Drill. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillIncludePawns": "Include pawns",
+  "@drillIncludePawns": {
+    "description": "Drill setup switch for the seven original mating drills only. On includes pawns; off chooses the bare variant. The two with-pieces drills always include the player's pawns and never show this switch. Existing noPawns storage is preserved with inverted display polarity."
+  },
+  "drillQueen": "Queen vs. king",
+  "@drillQueen": {
+    "description": "Endgame drills: Queen vs. king. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillTwoQueens": "Two queens vs. king",
+  "@drillTwoQueens": {
+    "description": "Endgame drills: Two queens vs. king. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillQueenRook": "Queen and rook vs. king",
+  "@drillQueenRook": {
+    "description": "Endgame drills: Queen and rook vs. king. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillTwoRooks": "Two rooks vs. king",
+  "@drillTwoRooks": {
+    "description": "Endgame drills: Two rooks vs. king. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillRook": "Rook vs. king",
+  "@drillRook": {
+    "description": "Endgame drills: Rook vs. king. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillBishops": "Two bishops vs. king",
+  "@drillBishops": {
+    "description": "Endgame drills: Two bishops vs. king. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillBishopKnight": "Bishop and knight vs. king",
+  "@drillBishopKnight": {
+    "description": "Endgame drills: Bishop and knight vs. king. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillTwoPawns": "Two connected pawns vs. king",
+  "@drillTwoPawns": {
+    "description": "Endgame drills: Two connected pawns vs. king. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillRookPawn": "Rook and pawn vs. king",
+  "@drillRookPawn": {
+    "description": "Endgame drills: Rook and pawn vs. king. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillRookThreePawns": "Rook and three connected pawns vs. rook",
+  "@drillRookThreePawns": {
+    "description": "Endgame drills: Rook and three connected pawns vs. rook. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillLucena": "Lucena",
+  "@drillLucena": {
+    "description": "Endgame drills: Lucena. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillPhilidor": "Philidor",
+  "@drillPhilidor": {
+    "description": "Endgame drills: Philidor. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillCheckmateGoal": "Checkmate Maia",
+  "@drillCheckmateGoal": {
+    "description": "Endgame drills: Checkmate Maia. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillWinGoal": "Win the game",
+  "@drillWinGoal": {
+    "description": "Endgame drills: Win the game. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillDrawGoal": "Hold the draw",
+  "@drillDrawGoal": {
+    "description": "Endgame drills: Hold the draw. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillRatingValue": "Maia rating · {rating}",
+  "@drillRatingValue": {
+    "description": "Single rating label above the Home or drill slider. The current screen uses its own Maia rating preference; the displayed number is formatted for the current locale.",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "drillResume": "Resume",
+  "@drillResume": {
+    "description": "Endgame drills: Resume drill. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillNewPosition": "New position",
+  "@drillNewPosition": {
+    "description": "Endgame drills: New position. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillCheckmate": "Checkmate",
+  "@drillCheckmate": {
+    "description": "Endgame drills: Checkmate. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillCheckmated": "Checkmated",
+  "@drillCheckmated": {
+    "description": "Endgame drills: Checkmated. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillDrawHeld": "Draw held",
+  "@drillDrawHeld": {
+    "description": "Endgame drills: Draw held. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillDraw": "Draw",
+  "@drillDraw": {
+    "description": "Endgame drills: Draw. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillPositionUnavailable": "Position unavailable. Your current drill has been kept.",
+  "@drillPositionUnavailable": {
+    "description": "Endgame drills: Position unavailable. Your current drill has been kept.. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillSaveGame": "Save",
+  "@drillSaveGame": {
+    "description": "Endgame drills: Save game. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillSaved": "Saved to Recent games",
+  "@drillSaved": {
+    "description": "Endgame drills: Saved to Recent games. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillStorageError": "Could not save the drill. Retry before continuing.",
+  "@drillStorageError": {
+    "description": "Endgame drills: Could not save the drill. Retry before continuing.. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillTimeInvalid": "Use 1–3600 seconds and an increment of 0–30 seconds.",
+  "@drillTimeInvalid": {
+    "description": "Endgame drills: Use 1–3600 seconds and an increment of 0–30 seconds.. App-specific practice flow; all drills include both kings. New position keeps the drill type; Save game is explicit and never automatic."
+  },
+  "drillPawnWin": "Pawn endgames: Win",
+  "drillPawnDraw": "Pawn endgames: Hold a draw",
+  "drillMoveToStart": "Move to start",
+  "@drillPawnWin": {
+    "description": "Pawn-only endgame collection: convert a certified winning start. Both kings and one or more pawns; no other pieces."
+  },
+  "@drillPawnDraw": {
+    "description": "Pawn-only endgame collection: defend a certified drawn start. A draw or win succeeds; timing out does not."
+  },
+  "@drillMoveToStart": {
+    "description": "Shown with a frozen clock until the first legal move of a fresh drill. Retry and New position reset this state; pause/resume and takeback do not reset an already activated clock."
+  },
+  "drillClockSummary": "Clocks start on your first move · Maia gets 30 s extra",
+  "@drillClockSummary": {
+    "description": "Muted caption under drill Time control, shown only for timed drills. Both clocks start on the first legal player move. Maia starts with 30 more seconds; increment is the same for both sides. App-specific combined message with no direct Lichess equivalent."
+  },
+  "drillLeaveUnsaved": "The latest moves couldn't be saved. Leave anyway?",
+  "@drillLeaveUnsaved": {
+    "description": "Drill-only confirmation when leaving for Home or leaving drill setup after a checkpoint write failed. Cancel keeps the in-memory attempt; continuing can lose unsaved moves. No direct Lichess equivalent; existing translated navigation/action labels are reused."
+  },
+  "drillQueenPieces": "Queen + king with pieces",
+  "@drillQueenPieces": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillTwoQueensPieces": "Two queens with pieces",
+  "@drillTwoQueensPieces": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillReturnToMenu": "Drill menu",
+  "@drillReturnToMenu": {
+    "description": "Quiet result action, labeled Drill menu, that returns to endgame setup. Existing action ID retained. No confirmation for leaving finished history."
+  },
+  "drillTechnique": "Goal & technique",
+  "@drillTechnique": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillPracticeTips": "Practice tips",
+  "@drillPracticeTips": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillPracticeMaster": "Become a time-scramble endgame master!",
+  "@drillPracticeMaster": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillPracticeRepetition": "Practice until you can do the patterns blindfolded, in your sleep.",
+  "@drillPracticeRepetition": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillPracticePremoves": "We recommend enabling Multiple premoves in Settings, premoving as much as possible in the drills, and gradually reducing your time to a few seconds.",
+  "@drillPracticePremoves": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillTechniquePawnWin": "Use your king and opposition to create or escort a passed pawn. Promote, then finish the mate.",
+  "@drillTechniquePawnWin": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillTechniquePawnDraw": "Use opposition, key squares and an active king to stop promotion and hold the draw.",
+  "@drillTechniquePawnDraw": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillTechniqueQueen": "Keep king and queen together, stepping into the square the queen leaves. Drive the king toward a corner, then finish without stalemate.",
+  "@drillTechniqueQueen": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillTechniqueQueenPieces": "Fence off a safe area with the queen. Premove your spare pieces and pawns behind it, block spare bishops’ diagonals, then mate with king and queen.",
+  "@drillTechniqueQueenPieces": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillTechniqueTwoQueens": "Alternate protected queens in a ladder. Connect them before the final checks when needed to avoid stalemate.",
+  "@drillTechniqueTwoQueens": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillTechniqueTwoQueensPieces": "Premove your king, spare pieces and pawns out of the queens’ way. Use a protected queen ladder and connect the queens before the final checks to avoid stalemate.",
+  "@drillTechniqueTwoQueensPieces": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillTechniqueTwoPawns": "Keep the pawns connected and advance them with king support. Force promotion, then finish the mate.",
+  "@drillTechniqueTwoPawns": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillTechniqueQueenRook": "Keep the rook closer to the opposing king, with the queen behind it. Alternate the two pieces in a protected ladder.",
+  "@drillTechniqueQueenRook": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillTechniqueTwoRooks": "Use a rook ladder and move an attacked rook to safety. With your king involved, practice the rook–king–rook pattern.",
+  "@drillTechniqueTwoRooks": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillTechniqueRook": "Shrink the king’s box and bring your king closer. Use opposition and waiting moves rather than chasing with checks.",
+  "@drillTechniqueRook": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillTechniqueRookPawn": "Advance a protected king–rook–pawn formation with premoves. After promotion, use the queen-and-rook ladder.",
+  "@drillTechniqueRookPawn": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillTechniqueRookThreePawns": "Advance connected pawns with king and rook support. Push the pawn opposite the enemy rook and simplify into promotion.",
+  "@drillTechniqueRookThreePawns": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillTechniqueBishops": "Use king and bishops together to force the king to an edge, then a corner. Keep an escape move until the final checking sequence.",
+  "@drillTechniqueBishops": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillTechniqueBishopKnight": "Use the knight’s W pattern and coordinate all three pieces to drive the king toward a corner matching your bishop.",
+  "@drillTechniqueBishopKnight": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillTechniqueLucena": "Build a rook bridge to shelter your king from checks. Bring the king clear of the pawn and use the rook as cover to promote.",
+  "@drillTechniqueLucena": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillTechniquePhilidor": "Keep your defending rook on your third rank while the pawn stays back. When it advances, switch to checks from behind.",
+  "@drillTechniquePhilidor": {
+    "description": "Endgame drill setup, practice guidance or result navigation. App-specific; no direct equivalent in the pinned Lichess catalog. All spare pieces and required pawns belong to the player in the two with-pieces drills. Technique summaries describe standard chess patterns, not a required solution line."
+  },
+  "drillMoveCount": "{count, plural, one{{count} move} other{{count} moves}}",
+  "@drillMoveCount": {
+    "description": "Player moves made during this drill, counted from its starting position. Both colors begin on the player turn; a pair of half-moves counts as one move, including a final player move. Used after the drill name in the result summary. No direct pinned Lichess equivalent.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanPreparingPhoto": "Preparing photo…",
+  "@scanPreparingPhoto": {
+    "description": "Board scanner: actual native image/recognition stage, not a simulated timer."
+  },
+  "scanLoadingScanner": "Loading scanner…",
+  "@scanLoadingScanner": {
+    "description": "Board scanner: actual native image/recognition stage, not a simulated timer."
+  },
+  "scanFindingBoard": "Finding board…",
+  "@scanFindingBoard": {
+    "description": "Board scanner: actual native image/recognition stage, not a simulated timer."
+  },
+  "scanPreparingBoard": "Preparing board…",
+  "@scanPreparingBoard": {
+    "description": "Board scanner: actual native image/recognition stage, not a simulated timer."
+  },
+  "scanReadingPieces": "Reading pieces…",
+  "@scanReadingPieces": {
+    "description": "Board scanner: actual native image/recognition stage, not a simulated timer."
+  },
+  "scanStageProgress": "Stage {current} of {total}",
+  "@scanStageProgress": {
+    "description": "Board scanner: current processing stage out of total stages; counts stages, not estimated time or percent.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "scanElapsed": "Elapsed: {seconds} s",
+  "@scanElapsed": {
+    "description": "Board scanner: elapsed local recognition time in seconds, not an estimate of time remaining.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "scanStillProcessing": "Still processing on your device…",
+  "@scanStillProcessing": {
+    "description": "Board scanner: reassurance after 15 seconds; recognition runs locally."
+  },
+  "scanFinishingPrevious": "Finishing the previous scan. Try again shortly.",
+  "@scanFinishingPrevious": {
+    "description": "Board scanner: a previous native image/recognition job still owns the scanner after its UI was dismissed. Re-entry is temporarily busy; this is not a failure of a newly selected photo. No estimated remaining time."
+  },
+  "claimADraw": "Claim a draw",
+  "@claimADraw": {
+    "description": "Claim the draw in the current position, including after your own move."
+  },
+  "threefoldRepetition": "Threefold repetition",
+  "@threefoldRepetition": {
+    "description": "Reason the current position permits a draw claim."
+  },
+  "fiftyMovesWithoutProgress": "Fifty moves without progress",
+  "@fiftyMovesWithoutProgress": {
+    "description": "Reason the current position permits a draw claim."
+  },
+  "pgnGameCount": "{count, plural, =1{{count} game} other{{count} games}}",
+  "@pgnGameCount": {
+    "description": "Title of the multi-game PGN analysis chooser. Lichess nbGames at pinned terminology revision.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tenthsOfSeconds": "Tenths of seconds",
+  "whenTimeRemainingLessThanTenSeconds": "When time remaining < 10 seconds",
+  "always": "Always",
+  "never": "Never",
+  "@tenthsOfSeconds": {
+    "description": "Game Settings: clock fractional-seconds display preference, matching Lichess"
+  },
+  "@whenTimeRemainingLessThanTenSeconds": {
+    "description": "Clock tenths option: show below ten seconds, matching Lichess"
+  },
+  "@always": {
+    "description": "Clock tenths option: always show when less than one hour, matching Lichess"
+  },
+  "@never": {
+    "description": "Clock tenths option: hide fractional seconds, matching Lichess"
+  },
+  "savedPositionRecoveryLimited": "A saved position could not be restored. Any available game is in Recent games. Analysis, editable variations or drill progress may be lost. You can continue playing.",
+  "@savedPositionRecoveryLimited": {
+    "description": "Known saved-position recovery: any available ordinary source game is retained in Recent before releasing the active slot. Analysis/Review/drill checkpoint progress may be lost. Unsupported setups still reject reopening/export; no full-file/generation guarantee. Normal play can continue."
+  },
+  "importPgn": "Import PGN",
+  "@importPgn": {
+    "description": "Import PGN from text or a file. Analysis explores the chosen game; Recent explicitly imports saved games. These destinations remain distinct."
+  },
+  "menu": "Menu",
+  "@menu": {
+    "description": "Tooltip for the current game, analysis, or board-editor menu. Does not change menu contents."
+  },
+  "copied": "Copied.",
+  "@copied": {
+    "description": "Confirmation after successful clipboard copy; the action immediately identifies FEN or diagnostics."
+  },
+  "gameOver": "Game Over",
+  "@gameOver": {
+    "description": "Terminal game-ended status; winner-specific results keep their separate messages."
+  },
+  "play": "Play",
+  "@play": {
+    "description": "Play the configured game or continuation or start the selected drill. Preserve existing board setup prerequisites and separate Resume action."
+  },
+  "gameSaveFailed": "Could not save the latest moves.",
+  "@gameSaveFailed": {
+    "description": "Save failed during play or after leaving for Home/Back under #402. One-sentence storage message; the last good save remains and exit is allowed. Maia-specific UI: pinned Lichess offline storage logs failures without an equivalent message."
+  },
+  "boardPermissionSettings": "In Android app settings, allow Nearby devices or Location, then reconnect your board.",
+  "@boardPermissionSettings": {
+    "description": "Android app-permission recovery for supported electronic boards; platform-specific wording, not a chess term."
+  },
+  "openSettings": "Open settings",
+  "@openSettings": {
+    "description": "Android app-permission recovery for supported electronic boards; platform-specific wording, not a chess term."
+  },
+  "openSettingsFailed": "Could not open Android app settings.",
+  "@openSettingsFailed": {
+    "description": "Android app-permission recovery for supported electronic boards; platform-specific wording, not a chess term."
+  },
+  "help": "Help:",
+  "stalemate": "Stalemate",
+  "insufficientMaterial": "Insufficient material",
+  "seventyFiveMoveRule": "75-move rule",
+  "fivefoldRepetition": "Fivefold repetition",
+  "noAppCanOpenLink": "No app can open this link.",
+  "drillInitialTimeSeconds": "Initial time (seconds)",
+  "@help": {
+    "description": "Prefix for a setting help button, followed by the setting name. Lichess help label."
+  },
+  "@stalemate": {
+    "description": "Natural draw reason, shared with Lichess."
+  },
+  "@insufficientMaterial": {
+    "description": "Natural draw reason, shared with Lichess."
+  },
+  "@seventyFiveMoveRule": {
+    "description": "Mandatory draw after 75 moves without a pawn move or capture."
+  },
+  "@fivefoldRepetition": {
+    "description": "Mandatory draw after the same position appears five times."
+  },
+  "@noAppCanOpenLink": {
+    "description": "Feedback when the operating system cannot open an external link."
+  },
+  "@drillInitialTimeSeconds": {
+    "description": "Capitalized label for the human initial clock time in custom drill settings."
+  },
+  "confirmPgnImport": "{count, plural, one{Import {count} game into Recent games?} other{Import {count} games into Recent games?}}",
+  "importAction": "Import",
+  "continuePlaying": "Continue playing",
+  "@confirmPgnImport": {
+    "description": "Confirmation before Recent games imports a picked collection containing multiple games. A single picked game imports directly; external VIEW/SEND opens Analysis without saving to Recent.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@importAction": {
+    "description": "Confirm importing PGN games into Recent games."
+  },
+  "@continuePlaying": {
+    "description": "Imported unfinished game Review: start a separate game at the recorded endpoint using the Continue from here settings."
+  },
+  "clearAnalysisConfirmation": "Clear all moves and variations?",
+  "@clearAnalysisConfirmation": {
+    "description": "Analysis confirmation before replacing a tree that contains moves, variations or analysis. Cancel preserves the entire tree."
   }
 }

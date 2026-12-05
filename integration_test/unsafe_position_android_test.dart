@@ -1,6 +1,7 @@
+import 'package:dartchess/dartchess.dart' as dc;
+
 import 'dart:typed_data';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -22,6 +23,7 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: BoardEditorPage(
+          onAnalyze: (_) async {},
           initialFen: reportedFen,
           onContinue: (_) async => continued = true,
         ),
@@ -53,10 +55,10 @@ void main() {
       expect(() => MaiaEncoding.historicalTokens([fen]), throwsFormatException);
     }
     // Real FFI/native libraries, not mocks: rejection leaves the queue usable.
-    final review = await engine.evaluate(chess.Chess.DEFAULT_POSITION);
+    final review = await engine.evaluate(dc.kInitialFEN);
     expect(review.evaluation.isFinite, isTrue);
     final prediction = await MaiaInferenceQueue.predict({
-      'tokens': MaiaEncoding.historicalTokens([chess.Chess.DEFAULT_POSITION]),
+      'tokens': MaiaEncoding.historicalTokens([dc.kInitialFEN]),
       'selfElo': 1500,
       'opponentElo': 1500,
     }, timeout: const Duration(minutes: 3));

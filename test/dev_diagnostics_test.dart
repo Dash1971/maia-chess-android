@@ -1,3 +1,6 @@
+import 'fixtures/saved_game.dart';
+import 'fixtures/view.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -8,6 +11,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import 'board_connection_widget_test.dart' show DiscoveryBoard;
 import 'fixtures/immediate_maia_preferences.dart';
+import 'fixtures/home_board_setup.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -100,10 +104,7 @@ void main() {
   testWidgets(
     'Grand Kingdom intent carries the actual checkpoint and UCI without changing motor delivery',
     (tester) async {
-      tester.view.physicalSize = const Size(1000, 1600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      setTestView(tester, const Size(1000, 1600));
       final board = DiscoveryBoard();
       addTearDown(board.controller.close);
       await tester.pumpWidget(
@@ -116,13 +117,15 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Black').first);
-      await tester.tap(find.byKey(const ValueKey('home-chessnut-toggle')));
+      await openHomeBoardSetup(tester);
+      await tester.tap(find.byKey(const ValueKey('chessnut-connect-button')));
       await tester.pumpAndSettle();
       board.status(BoardKind.squareOff);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('board-confirm-setup')));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Start game'));
+      await closeHomeBoardSetup(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Play'));
       await tester.pumpAndSettle();
       expect(board.motorMoves, hasLength(1));
       final trace = calls
@@ -132,7 +135,7 @@ void main() {
       final intended = trace.singleWhere(
         (e) => e['event'] == 'grand-kingdom.maia-intended',
       );
-      final checkpoint = (await ActiveSessionStore.load())!;
+      final checkpoint = (await loadActiveSession())!;
       expect(intended['uci'], board.motorMoves.single);
       expect(intended['pending'], checkpoint['pendingPhysicalMaiaMove']);
       expect(intended['beforeFen'], startsWith('rnbqkbnr/pppppppp/'));
@@ -142,7 +145,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(board.motorMoves, hasLength(1));
       expect(
-        (await ActiveSessionStore.load())!['pendingPhysicalMaiaMove'],
+        (await loadActiveSession())!['pendingPhysicalMaiaMove'],
         intended['pending'],
       );
       await tester.pumpWidget(const SizedBox.shrink());

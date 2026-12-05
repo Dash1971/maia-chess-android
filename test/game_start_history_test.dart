@@ -1,14 +1,19 @@
+import 'fixtures/widget_actions.dart';
+import 'fixtures/pump_io.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:dartchess/dartchess.dart' as dc;
 import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'fixtures/launch_game.dart' show TestClock;
+import 'fixtures/saved_game.dart';
+import 'fixtures/launch_game.dart' show TestClock, ControlledMaia, boardOf;
 
 String _dateTag(DateTime date) =>
     '${date.year.toString().padLeft(4, '0')}.'
@@ -37,20 +42,25 @@ void main() {
     tester,
   ) async {
     final beforeStart = DateTime.now();
-    await tester.pumpWidget(const MaterialApp(home: GamePage()));
+    await tester.pumpWidget(
+      MaterialApp(home: GamePage(maiaEvaluator: ControlledMaia().call)),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Start game'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Play'));
     await tester.pumpAndSettle();
-    final saved = (await ActiveSessionStore.load())!;
+    final saved = (await loadActiveSession())!;
     expect(
       dateOf(saved),
       isIn([_dateTag(beforeStart), _dateTag(DateTime.now())]),
     );
+    boardOf(tester).onMove!(dc.NormalMove.fromUci('e2e4'));
+    await tester.pumpAndSettle();
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
     await tester.pumpWidget(const MaterialApp(home: GamePage()));
     await tester.pumpAndSettle();
-    expect(dateOf((await ActiveSessionStore.load())!), dateOf(saved));
+    await tester.openRecentGame();
+    expect(dateOf((await loadActiveSession())!), dateOf(saved));
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   });
@@ -66,18 +76,19 @@ void main() {
       });
       await tester.pumpWidget(const MaterialApp(home: GamePage()));
       await tester.pumpAndSettle();
-      expect(dateOf((await ActiveSessionStore.load())!), '2001.02.03');
+      await tester.openRecentGame();
+      expect(dateOf((await loadActiveSession())!), '2001.02.03');
       await tester.tap(find.byKey(const ValueKey('new-game-button')));
       await tester.pumpAndSettle();
       final beforeReset = DateTime.now();
       await tester.tap(find.widgetWithText(FilledButton, 'Reset'));
       await tester.pumpAndSettle();
-      final saved = (await ActiveSessionStore.load())!;
+      final saved = (await loadActiveSession())!;
       expect(
         dateOf(saved),
         isIn([_dateTag(beforeReset), _dateTag(DateTime.now())]),
       );
-      expect(saved['uciMoves'], isEmpty);
+      expect(savedGameMoves(saved), isEmpty);
       expect(saved['pgn'], isNot(contains('2001.02.03')));
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
@@ -109,7 +120,7 @@ void main() {
       final beforeStart = DateTime.now();
       await tester.tap(find.byKey(const ValueKey('continuation-start-game')));
       await tester.pumpAndSettle();
-      final saved = (await ActiveSessionStore.load())!;
+      final saved = (await loadActiveSession())!;
       expect(
         dateOf(saved),
         isIn([_dateTag(beforeStart), _dateTag(DateTime.now())]),
@@ -121,10 +132,10 @@ void main() {
     },
   );
   testWidgets(
-    'future inner schema shows persistent warning without changing preferences',
+    'future preference shows a dismissible notice and allows Play and Analysis',
     (tester) async {
       final future = jsonEncode({
-        'schema': 2,
+        'schema': 3,
         'type': 'game',
         'pgn': '1. e4 *',
       });
@@ -133,34 +144,18 @@ void main() {
       await tester.pumpAndSettle();
       final strings = await AppLocalizations.delegate.load(const Locale('en'));
       expect(find.text(strings.savedGameVersionUnsupported), findsOneWidget);
-      expect(
-        tester
-            .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'Start game'),
-            )
-            .onPressed,
-        isNull,
-      );
-      expect(
-        tester
-            .widget<OutlinedButton>(
-              find.widgetWithText(OutlinedButton, 'Analysis Board'),
-            )
-            .onPressed,
-        isNull,
-      );
-      expect(
-        (await SharedPreferences.getInstance()).getString('activeSessionV1'),
-        future,
-      );
-      await expectLater(
-        ActiveSessionStore.startNew(),
-        throwsA(isA<UnsupportedSessionFormatException>()),
-      );
-      await expectLater(
-        ActiveSessionStore.save({'type': 'game', 'pgn': '*'}),
-        throwsA(isA<UnsupportedSessionFormatException>()),
-      );
+      for (final key in ['home-start-game', 'home-analysis-board']) {
+        expect(
+          tester.widget<ButtonStyleButton>(find.byKey(ValueKey(key))).onPressed,
+          isNotNull,
+        );
+      }
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(find.text(strings.savedGameVersionUnsupported), findsNothing);
+      await ActiveSessionStore.startNew();
+      await ActiveSessionStore.save({'type': 'game', 'pgn': '1. e4 *'});
+      expect((await loadActiveSession())!['pgn'], '1. e4 *');
       expect(
         (await SharedPreferences.getInstance()).getString('activeSessionV1'),
         future,
@@ -171,35 +166,32 @@ void main() {
     },
   );
 
-  testWidgets('future legacy preference blocks empty repository mutation', (
-    tester,
-  ) async {
-    final directory = (await tester.runAsync(
-      () => Directory.systemTemp.createTemp('maia-future-legacy-'),
-    ))!;
-    final store = (await tester.runAsync(
-      () async => SessionRepository(directory),
-    ))!;
-    ActiveSessionStore.setTestRepository(store);
-    await tester.pump();
-    addTearDown(() async {
-      ActiveSessionStore.setTestRepository(null);
-      await tester.runAsync(() => directory.delete(recursive: true));
-    });
-    final future = jsonEncode({'schema': 2, 'type': 'game', 'pgn': '1. e4 *'});
-    SharedPreferences.setMockInitialValues({'activeSessionV1': future});
-    await tester.runAsync(() async {
-      await expectLater(
-        ActiveSessionStore.startNew(gameStartedAt: DateTime.now()),
-        throwsA(isA<UnsupportedSessionFormatException>()),
+  test(
+    'future legacy preference is retained while a new game can be saved',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'maia-future-legacy-',
       );
-      expect(await Directory(directory.path).list().isEmpty, isTrue);
-    });
-    expect(
-      (await SharedPreferences.getInstance()).getString('activeSessionV1'),
-      future,
-    );
-  });
+      ActiveSessionStore.setTestRepository(SessionRepository(directory));
+      addTearDown(() async {
+        ActiveSessionStore.setTestRepository(null);
+        await directory.delete(recursive: true);
+      });
+      final future = jsonEncode({
+        'schema': 3,
+        'type': 'game',
+        'pgn': '1. e4 *',
+      });
+      SharedPreferences.setMockInitialValues({'activeSessionV1': future});
+      await ActiveSessionStore.startNew(gameStartedAt: DateTime.now());
+      await ActiveSessionStore.save({'type': 'game', 'pgn': '1. d4 *'});
+      expect((await loadActiveSession())!['pgn'], '1. d4 *');
+      expect(
+        (await SharedPreferences.getInstance()).getString('activeSessionV1'),
+        future,
+      );
+    },
+  );
 
   testWidgets(
     'committed start survives lifecycle and a covering route without stale save',
@@ -250,6 +242,7 @@ void main() {
           home: const GamePage(),
         ),
       );
+      await tester.openRecentGame();
       await flushIo(
         until: () =>
             find.byKey(const ValueKey('new-game-button')).evaluate().isNotEmpty,
@@ -276,7 +269,7 @@ void main() {
       await flushIo(until: () => store.saves > beforeReleaseSaves);
       final saved = (await tester.runAsync(store.load))!;
       expect(saved['pgn'], isNot(contains('2001.02.03')));
-      expect(saved['uciMoves'], isEmpty);
+      expect(savedGameMoves(saved), isEmpty);
       expect(saved['clockPaused'], isTrue);
       expect(saved['recentState'], 'active');
       navigator.currentState!.pop();
@@ -315,9 +308,11 @@ void main() {
       }),
     );
     final clocks = <TestClock>[];
+    final maia = ControlledMaia();
     await tester.pumpWidget(
       MaterialApp(
         home: GamePage(
+          maiaEvaluator: maia.call,
           clockFactory: () {
             final clock = TestClock(0);
             clocks.add(clock);
@@ -340,11 +335,16 @@ void main() {
       );
     }
 
+    await tester.openRecentGame();
     await until(
       () => find.byKey(const ValueKey('new-game-button')).evaluate().isNotEmpty,
     );
-    expect(clocks.last.isRunning, isTrue);
-    final initialClocks = clocks.length;
+    boardOf(tester).onMove!(dc.NormalMove.fromUci('g1f3'));
+    await until(() => maia.requests.isNotEmpty);
+    final beforeReset = (await pumpIo(tester, store.load))!;
+    expect(savedGameMoves(beforeReset), ['e2e4', 'e7e5', 'g1f3']);
+    final gameClock = clocks.first;
+    expect(gameClock.isRunning, isTrue);
     await tester.tap(find.byKey(const ValueKey('new-game-button')));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Reset'));
@@ -352,8 +352,7 @@ void main() {
     await until(
       () => find.text(strings.gameStorageFailed).evaluate().isNotEmpty,
     );
-    expect(clocks.length, initialClocks + 1);
-    expect(clocks.last.isRunning, isTrue);
+    expect(gameClock.isRunning, isTrue);
     expect(find.text('e4'), findsOneWidget);
     expect(find.text('e5'), findsOneWidget);
     final retained = (await tester.runAsync(
@@ -361,6 +360,8 @@ void main() {
     ))!;
     expect(dateOf(retained), '2001.02.03');
     expect(retained['pgn'], contains('1. e4 e5'));
+    expect(savedGameMoves(retained), ['e2e4', 'e7e5', 'g1f3']);
+    expect([retained['whiteMillis'], retained['blackMillis']], [5000, 5000]);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -395,6 +396,6 @@ class _DelayedStartRepository extends SessionRepository {
 class _FailingDiscardRepository extends SessionRepository {
   _FailingDiscardRepository(super.directory);
   @override
-  Future<void> discardActive() async =>
+  Future<void> discardActive({bool keepArchive = false}) async =>
       throw const FileSystemException('Deliberate test failure');
 }

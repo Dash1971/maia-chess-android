@@ -1,197 +1,243 @@
+import 'fixtures/saved_game.dart';
+
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:chessground/chessground.dart' as cg;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/launch_game.dart';
+import 'fixtures/widget_actions.dart';
 import 'unsafe_position_test.dart' show reportedBoard;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  var previousCrash = false;
+  final engineCalls = <String>[];
   setUp(() {
-    previousCrash = false;
-    SharedPreferences.setMockInitialValues({
-      maiaPlayEloPreferenceKey: 1700,
-      'sentinelSetting': 'keep',
-    });
+    engineCalls.clear();
+    SharedPreferences.setMockInitialValues({'sentinelSetting': 'keep'});
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          maiaEngineChannel,
-          (call) async =>
-              call.method == 'previousProcessFailed' ? previousCrash : null,
-        );
+        .setMockMethodCallHandler(maiaEngineChannel, (call) async {
+          if (call.method == 'predict') engineCalls.add(call.method);
+          return null;
+        });
   });
   tearDown(() {
-    ActiveSessionStore.setTestRepository(null);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(maiaEngineChannel, null);
   });
 
-  test('interrupted auto-restore stays blocked; normal background and explicit new session reset it', () async {
-    expect(await ActiveSessionStore.beginAutomaticRestore(), isTrue);
-    // A widget recreation within this process is not a crash.
-    expect(await ActiveSessionStore.beginAutomaticRestore(), isTrue);
-    // Simulate process death: a marker belonging to another process.
-    await (await SharedPreferences.getInstance()).setString(
-      'sessionRestorePendingV1',
-      'previous-process',
-    );
-    expect(await ActiveSessionStore.beginAutomaticRestore(), isFalse);
-    await ActiveSessionStore.finishAutomaticRestore();
-    expect(await ActiveSessionStore.beginAutomaticRestore(), isFalse);
-    await ActiveSessionStore.startNew();
-    expect(await ActiveSessionStore.beginAutomaticRestore(), isTrue);
-    await ActiveSessionStore.finishAutomaticRestore();
-    expect(await ActiveSessionStore.beginAutomaticRestore(), isTrue);
-  });
-
-  for (final openAnotherGame in [false, true]) {
-    test('interrupted game can be recovered after selecting another game: $openAnotherGame', () async {
-      final dir = await Directory.systemTemp.createTemp('maia-interrupted-');
-      addTearDown(() => dir.delete(recursive: true));
-      final store = SessionRepository(dir);
-      ActiveSessionStore.setTestRepository(store);
-      await store.save({'type': 'game', 'pgn': '1. d4 *'});
-      final other = (await store.recent()).single;
-      final start = DateTime.utc(2026, 11, 1);
-      await store.startNew(gameStartedAt: start);
-      const game = {
-        'type': 'game', 'recentState': 'active', 'pgn': '1. e4 e5 *',
-        'clockPaused': false, 'whiteMillis': 61000, 'blackMillis': 52000,
-      };
-      await store.save({'type': 'review', 'activeGame': game});
-      expect(await ActiveSessionStore.recent(), hasLength(1));
-      previousCrash = true;
-      expect(await ActiveSessionStore.beginAutomaticRestore(), isFalse);
-      final recovered = (await ActiveSessionStore.recent()).singleWhere((g) => g.id != other.id);
-      expect(recovered.history.startedAt, start);
-      expect(recovered.isIncomplete, isTrue);
-      expect(await ActiveSessionStore.readPgnForExport(recovered.id), game['pgn']);
-      expect((await store.load())!['type'], 'review');
-      if (openAnotherGame) await ActiveSessionStore.open(other.id);
-      expect(await ActiveSessionStore.open(recovered.id), {
-        ...game, 'recentState': 'incomplete', 'clockPaused': true,
-      });
-      expect(await ActiveSessionStore.recent(), hasLength(2));
-    });
-  }
-
-  for (final source in [
-    'native-crash',
-    'interrupted-restore',
-    'invalid-pgn',
-    'invalid-current-fen',
-    'invalid-review',
-    'invalid-variation',
-    'invalid-game',
-  ]) {
+  for (final source in ['game', 'review', 'legacy']) {
     testWidgets(
-      'Home recovery preserves archive/checkpoint/settings: $source',
+      'startup archives $source once and waits for Recent selection',
       (tester) async {
-        final directory = await tester.runAsync(
-          () => Directory.systemTemp.createTemp('maia-crash-recovery-'),
-        );
-        final store = (await tester.runAsync(
-          () async => SessionRepository(directory!),
-        ))!;
-        ActiveSessionStore.setTestRepository(store);
-        addTearDown(() async {
-          await directory!.delete(recursive: true);
-        });
-        final good = AnalysisSession.fromPgn('1. f3 e5 2. g4 Qh4# 0-1');
-        final saved = <String, Object?>{
-          'type': source == 'invalid-review'
-              ? 'review'
-              : source == 'invalid-game'
-              ? 'game'
-              : 'analysis',
-          if (source == 'invalid-game')
-            'pgn': '[SetUp "1"]\n[FEN "$reportedBoard w KQkq - 0 1"]\n\n*',
-          if (source == 'invalid-review')
-            'activeGame': {'type': 'game', 'pgn': good.pgn},
-          if (source == 'invalid-variation')
-            'variations': [
-              {
-                'basePly': 0,
-                'baseFen': '$reportedBoard w KQkq - 0 1',
-                'sanMoves': <String>[],
-              },
-            ],
-          'session': source == 'invalid-pgn'
-              ? {'pgn': '[SetUp "1"]\n[FEN "$reportedBoard w KQkq - 0 1"]\n\n*'}
-              : good.toJson(),
-          'currentFen':
-              ['invalid-current-fen', 'invalid-review'].contains(source)
-              ? '$reportedBoard w KQkq - 0 1'
-              : good.positions.last,
+        final game = {
+          ...gameRecord(
+            pgn: '[Date "2020.02.29"]\n\n1. e4 e5 *',
+            white: 61000,
+            black: 52000,
+          ),
+          'recentState': 'active',
+          'clockPaused': false,
         };
-        late String archiveBefore;
-        late String checkpointBefore;
-        await tester.runAsync(() async {
-          await ActiveSessionStore.save({'type': 'game', 'pgn': good.pgn});
-          await ActiveSessionStore.startNew();
-          await ActiveSessionStore.save(saved);
-          archiveBefore = jsonEncode(
-            (await store.recent()).map((e) => [e.id, e.data]).toList(),
-          );
-          checkpointBefore = jsonEncode(await store.load());
-        });
-        previousCrash = source == 'native-crash';
-        if (source == 'interrupted-restore') {
+        if (source == 'legacy') {
           await (await SharedPreferences.getInstance()).setString(
-            'sessionRestorePendingV1',
-            'previous-process',
+            'activeSessionV1',
+            jsonEncode({'schema': 1, ...game}),
+          );
+        } else {
+          await ActiveSessionStore.save(
+            source == 'review'
+                ? {
+                    'type': 'review',
+                    'activeGame': game,
+                    'session': AnalysisSession.fromPgn('1. d4 *').toJson(),
+                  }
+                : game,
           );
         }
-        for (var restart = 0; restart < 2; restart++) {
-          await tester.pumpWidget(const MaiaChessApp());
-          // Real filesystem work must run outside the widget fake clock.
-          for (var i = 0; i < 15; i++) {
-            await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 10)),
-            );
-            await tester.pump();
+        for (var launch = 0; launch < 2; launch++) {
+          await tester.pumpWidgetAndSettle(const MaiaChessApp());
+          expect(find.byKey(const ValueKey('home-start-game')), findsOneWidget);
+          expect(find.byType(cg.Chessboard), findsNothing);
+          expect(engineCalls, isEmpty);
+          expect(await loadActiveSession(), isNull);
+          final saved = (await ActiveSessionStore.recent()).single;
+          expect(saved.isIncomplete, isTrue);
+          expect(saved.data['pgn'], game['pgn']);
+          expect(saved.data['whiteMillis'], 61000);
+          expect(saved.data['blackMillis'], 52000);
+          expect(saved.data['clockPaused'], isTrue);
+          expect(saved.history.playedOn, '2020-02-29');
+          if (launch == 0) {
+            await tester.pumpWidgetAndSettle(const SizedBox.shrink());
           }
-          await tester.pumpAndSettle();
-          expect(find.text('Start game'), findsOneWidget);
-          expect(find.byType(AnalysisBoardPage), findsNothing);
-          expect(find.byType(ReviewPage), findsNothing);
-          expect(tester.takeException(), isNull);
-          await tester.pumpWidget(const SizedBox.shrink());
-          await tester.pumpAndSettle();
         }
-        await tester.runAsync(() async {
-          expect(
-            jsonEncode(await SessionRepository(directory!).load()),
-            checkpointBefore,
-          );
-          expect(
-            jsonEncode(
-              (await SessionRepository(
-                directory,
-              ).recent()).map((e) => [e.id, e.data]).toList(),
-            ),
-            archiveBefore,
-          );
-        });
-        final preferences = await SharedPreferences.getInstance();
-        expect(preferences.getString('sentinelSetting'), 'keep');
-        expect(preferences.getInt(maiaPlayEloPreferenceKey), 1700);
-        // Explicitly opening an unaffected saved game remains possible.
-        await tester.runAsync(() async {
-          final reopened = SessionRepository(directory!);
-          ActiveSessionStore.setTestRepository(reopened);
-          final game = (await reopened.recent()).firstWhere(
-            (e) => e.data['type'] == 'game' && e.data['pgn'] == good.pgn,
-          );
-          expect((await ActiveSessionStore.open(game.id))!['pgn'], good.pgn);
-        });
-        previousCrash = false;
-        expect(await ActiveSessionStore.beginAutomaticRestore(), isTrue);
+        await tester.openRecentGame();
+        expect(find.byKey(const ValueKey('game-board')), findsOneWidget);
+        expect(
+          boardOf(tester).controller.fen,
+          AnalysisSession.fromPgn('1. e4 e5 *').positions.last,
+        );
+        expect(
+          (await SharedPreferences.getInstance()).getString('sentinelSetting'),
+          'keep',
+        );
+        await tester.pumpWidgetAndSettle(const SizedBox.shrink());
       },
     );
   }
+
+  testWidgets(
+    'startup drops an old Analysis checkpoint without opening its position',
+    (tester) async {
+      final saved = {
+        'type': 'analysis',
+        'session': AnalysisSession.start().toJson(),
+        // This is rejected only if the user actually tries to open the position.
+        'currentFen': '$reportedBoard w KQkq - 0 1',
+      };
+      await ActiveSessionStore.save(saved);
+      await tester.pumpWidgetAndSettle(const MaiaChessApp());
+      expect(find.byKey(const ValueKey('home-start-game')), findsOneWidget);
+      expect(find.byType(AnalysisBoardPage), findsNothing);
+      expect(await loadActiveSession(), isNull);
+      expect(engineCalls, isEmpty);
+      expect(await ActiveSessionStore.recent(), isEmpty);
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
+    },
+  );
+  for (final (name, pgn, tree, variations) in [
+    ('bare', '*', null, null),
+    ('note', '{Keep this note} *', null, null),
+    ('semicolon note', ';Keep this explanation\n*', null, null),
+    (
+      'unplayed branch',
+      '*',
+      {'version': 2, 'pgn': '1. e4 *', 'playedPath': <int>[]},
+      null,
+    ),
+    (
+      'legacy branch',
+      '*',
+      null,
+      [
+        {
+          'basePly': 0,
+          'baseFen': 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+          'sanMoves': ['e4'],
+        },
+      ],
+    ),
+    (
+      'custom position',
+      '[SetUp "1"]\n[FEN "7k/8/8/8/8/3Q4/8/4K3 w - - 0 1"]\n\n*',
+      null,
+      null,
+    ),
+  ]) {
+    testWidgets('startup archives an unplayed ordinary game: $name', (
+      tester,
+    ) async {
+      await ActiveSessionStore.save({
+        ...gameRecord(pgn: pgn),
+        'tree': ?tree,
+        'variations': ?variations,
+      });
+      await tester.pumpWidgetAndSettle(const MaiaChessApp());
+      expect(await loadActiveSession(), isNull);
+      final saved = (await ActiveSessionStore.recent()).single;
+      expect(saved.isIncomplete, isTrue);
+      expect(saved.data['pgn'], pgn);
+      if (tree != null) expect(saved.data['tree'], tree);
+      if (variations != null) expect(saved.data['variations'], variations);
+      expect(find.byKey(const ValueKey('home-start-game')), findsOneWidget);
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
+    });
+  }
+
+  testWidgets('an initial-position continuation remains in Recent', (
+    tester,
+  ) async {
+    await ActiveSessionStore.save({
+      ...gameRecord(),
+      'startingFen': 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+    });
+    await tester.pumpWidgetAndSettle(const MaiaChessApp());
+    expect(await ActiveSessionStore.recent(), hasLength(1));
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
+  });
+
+  testWidgets(
+    'failed startup archive keeps the original until the next launch',
+    (tester) async {
+      await ActiveSessionStore.save(
+        gameRecord(pgn: '1. e4 e5 *', white: 61000, black: 52000),
+      );
+      final store = await ActiveSessionStore.repository;
+      final active = File('${store.directory.path}/active.json');
+      final before = await active.readAsBytes();
+      final id = (jsonDecode(await active.readAsString()) as Map)['id'];
+      final obstruction = Directory(
+        '${store.directory.path}/games/$id.json.pending',
+      );
+      await obstruction.create(recursive: true);
+      await tester.pumpWidgetAndSettle(const MaiaChessApp());
+      expect(
+        find.text('Could not access saved-game storage. Please try again.'),
+        findsOneWidget,
+      );
+      expect(find.text('Retry'), findsOneWidget);
+      expect(await active.readAsBytes(), before);
+      expect(find.byType(cg.Chessboard), findsNothing);
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
+      await obstruction.delete();
+      ActiveSessionStore.setTestRepository(
+        SessionRepository.forTesting(store.directory),
+      );
+      await tester.pumpWidgetAndSettle(const MaiaChessApp());
+      expect(await loadActiveSession(), isNull);
+      final game = (await ActiveSessionStore.recent()).single;
+      expect(game.id, id);
+      expect(game.data['whiteMillis'], 61000);
+      expect(game.data['blackMillis'], 52000);
+      expect(
+        find.text('Could not access saved-game storage. Please try again.'),
+        findsNothing,
+      );
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets('an invalid selected game reports a simple open error', (
+    tester,
+  ) async {
+    await ActiveSessionStore.save({
+      ...gameRecord(pgn: '1. e4 e5 *'),
+      'whiteMillis': 'invalid',
+    });
+    final id = (await ActiveSessionStore.recent()).single.id;
+    await tester.pumpWidgetAndSettle(const MaiaChessApp());
+    await tester.ensureVisible(find.byKey(const ValueKey('home-recent-games')));
+    await tester.tapAndSettle(find.byKey(const ValueKey('home-recent-games')));
+    await tester.tapAndSettle(find.byKey(ValueKey('recent-game-$id')));
+    expect(
+      find.text('Could not open saved game. Please try again.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Could not access saved-game storage. Please try again.'),
+      findsNothing,
+    );
+    expect(
+      tester
+          .widget<FilledButton>(find.byKey(const ValueKey('home-start-game')))
+          .onPressed,
+      isNotNull,
+    );
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
+  });
 }

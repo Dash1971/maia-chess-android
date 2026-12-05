@@ -119,11 +119,10 @@ Report release availability/cleanup separately from documentation CI completion.
 The same tested helpers/fixtures are mirrored in Stable and Preview. Use them
 rather than copying a prior release's scripts and assumptions:
 
-- `android_release_ui.normal_background_stop` accepts a fresh installation only
-  when preferences, checkpoint and app PID are all absent. Otherwise it waits
-  for normal lifecycle completion, fails on malformed preferences/blocked restore
-  or timeout, and never clears recovery guards. The adapter returns `None` only
-  after an explicit file-existence check; a missing-file error is not XML.
+- Preview opens Home after a process restart. Background the app normally and
+  observe the expected saved checkpoint before stopping it; do not read or alter
+  obsolete automatic-restore marker preferences. Interrupted ordinary games
+  appear in Recent as Incomplete on the next launch. Published Stable 2.6 still uses its documented restore guards; the Stable 2.7 candidate follows Home → Recent reopening. The canonical upgrade verifier supports this directly; use `--baseline-home-first` only when the baseline already uses that launch policy.
 - `persisted_snapshot(..., phase='current'|'archive')` makes the persistence phase
   explicit. A `current` request fails if its matching live checkpoint is absent,
   tombstoned or unusable; it never falls back to an archive. After Home/clear,
@@ -196,7 +195,7 @@ Keep explicit file-absence checks and preserve transport/XML failures.
 
 Inspect actual catalog labels and the current Android tree before adapting a feature driver. File-picker headings vary with the requested MIME type. A menu tooltip can be shared by different routes; wait for the current route's menu contents. PGN player headers need not be the names shown by an ordinary-game fixture in Recent games: verify the restored checkpoint identity after selecting a row.
 
-Use fast snapshots for continuously updating screens. A valid root on a static Flutter screen can precede its labelled semantic children. If it has no labelled nodes, use a bounded standard `uiautomator dump`, then apply the same required-state predicate. Keep one driver per emulator and preserve failed snapshots. Wait for foreground probe readiness after `am start -W`; transient copy snackbars can cover bottom controls. Retain the exact root returned by a successful transient-message predicate, since a later screenshot may miss it.
+Use fast snapshots for continuously updating screens. A valid root on a static Flutter screen can precede its labeled semantic children. If it has no labeled nodes, use a bounded standard `uiautomator dump`, then apply the same required-state predicate. Keep one driver per emulator and preserve failed snapshots. Wait for foreground probe readiness after `am start -W`; transient copy snackbars can cover bottom controls. Retain the exact root returned by a successful transient-message predicate, since a later screenshot may miss it.
 
 Choose the persistence phase explicitly: archive before opening Recent games, current after the requested identity is restored. Complete evaluation scores can precede the background classifier's final quality symbols. Wait for both when testing completed analysis, and scroll using observed viewport bounds for offscreen controls. Checkpoint each completed verification phase so a driver repair can resume the affected phase without repeating successful engine/build/native work.
 

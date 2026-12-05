@@ -1,8 +1,8 @@
+import 'support/legacy_tree_fixture.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
@@ -17,10 +17,10 @@ void main() {
     ) as Map;
     final random = Random(corpus['seed'] as int);
 
-    RecordedVariation split(RecordedVariation line) {
+    LegacyVariation split(LegacyVariation line) {
       final children = line.children.map(split).toList();
       if (line.sanMoves.length < 2) {
-        return RecordedVariation(
+        return LegacyVariation(
           basePly: line.basePly,
           baseFen: line.baseFen,
           sanMoves: line.sanMoves,
@@ -29,19 +29,22 @@ void main() {
         );
       }
       final cut = 1 + random.nextInt(line.sanMoves.length - 1);
-      final position = chess.Chess.fromFEN(line.baseFen);
+      dc.Position position = dc.Chess.fromSetup(
+        dc.Setup.parseFen(line.baseFen),
+      );
       for (final san in line.sanMoves.take(cut)) {
-        expect(position.move(san), isTrue);
+        expect(position.isLegal(position.parseSan(san)!), isTrue);
+        position = position.play(position.parseSan(san)!);
       }
       final boundary = line.basePly + cut;
-      return RecordedVariation(
+      return LegacyVariation(
         basePly: line.basePly,
         baseFen: line.baseFen,
         sanMoves: line.sanMoves.take(cut).toList(),
         annotations: line.annotations.take(cut).toList(),
         children: [
           split(
-            RecordedVariation(
+            LegacyVariation(
               basePly: boundary,
               baseFen: position.fen,
               sanMoves: line.sanMoves.skip(cut).toList(),
@@ -87,9 +90,7 @@ void main() {
       walk(
         game.moves,
         dc.Chess.fromSetup(
-          dc.Setup.parseFen(
-            game.headers['FEN'] ?? chess.Chess.DEFAULT_POSITION,
-          ),
+          dc.Setup.parseFen(game.headers['FEN'] ?? dc.kInitialFEN),
         ),
         [],
       );
@@ -110,14 +111,14 @@ void main() {
     final watch = Stopwatch()..start();
     for (final row in (corpus['cases'] as List).cast<Map>()) {
       final session = AnalysisSession.fromPgn(row['pgn'] as String);
-      final roots = PgnVariationExporter.parseTree(session.pgn);
+      final roots = TreeFixture.parseTree(session.pgn);
       final main = roots.first;
-      final original = PgnVariationExporter.annotationsForMainline(
+      final original = TreeFixture.annotationsForMainline(
         session.sanMoves,
         roots,
       );
       final mixed = [...original, ...original.map(split)];
-      var pgn = PgnVariationExporter.export(
+      var pgn = TreeFixture.export(
         session.pgn,
         session.sanMoves,
         mixed,
@@ -126,12 +127,12 @@ void main() {
       );
       verify(pgn, row);
       for (var visit = 0; visit < 3; visit++) {
-        final current = PgnVariationExporter.parseTree(pgn);
-        final next = PgnVariationExporter.export(
+        final current = TreeFixture.parseTree(pgn);
+        final next = TreeFixture.export(
           pgn,
           session.sanMoves,
           [
-            ...PgnVariationExporter.annotationsForMainline(
+            ...TreeFixture.annotationsForMainline(
               session.sanMoves,
               current,
             ),

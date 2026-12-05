@@ -23,7 +23,7 @@ class BoardStyleAssetsTest(unittest.TestCase):
         self.package = self.root / 'third_party/chessground'
         self.asset = 'assets/piece_sets/cburnett/wK.png'
         self.data = b'approved artwork fixture'
-        self.notice = b'licence fixture'
+        self.notice = b'license fixture'
         self.write(self.asset, self.data)
         self.write('notices/COPYING.md', self.notice)
         self.write('pubspec.yaml', b'flutter:\n  assets:\n    - assets/piece_sets/cburnett/\n')
@@ -60,7 +60,7 @@ class BoardStyleAssetsTest(unittest.TestCase):
     def test_committed_catalogue_is_approved(self):
         report = check()
         self.assertEqual(report['approved_piece_sets'], 16)
-        self.assertEqual(report['excluded_piece_sets'], 24)
+        self.assertEqual(report['excluded_piece_sets'], 25)
 
     def test_source_and_packaged_assets_and_notices_pass(self):
         report = check(self.archive(), root=self.root)
@@ -96,7 +96,7 @@ class BoardStyleAssetsTest(unittest.TestCase):
             check(root=self.root)
 
     def test_modified_source_notice_is_rejected(self):
-        self.write('notices/COPYING.md', b'changed licence')
+        self.write('notices/COPYING.md', b'changed license')
         with self.assertRaisesRegex(ValueError, 'Notice hash mismatch'):
             check(root=self.root)
 
@@ -124,7 +124,7 @@ class BoardStyleAssetsTest(unittest.TestCase):
                     self.entries.pop(self.notice_entry, None)
                 else:
                     self.entries[self.notice_entry] = content
-                with self.assertRaisesRegex(ValueError, 'APK (missing licence notice|notice hash mismatch)'):
+                with self.assertRaisesRegex(ValueError, 'APK (missing license notice|notice hash mismatch)'):
                     check(self.archive(), root=self.root)
 
     def test_duplicate_apk_entries_are_rejected(self):

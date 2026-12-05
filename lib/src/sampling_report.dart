@@ -161,13 +161,9 @@ class SamplingReportDecision {
       throw const FormatException('Unsupported decision');
     }
     final fen = r['fen'] as String;
-    if (chess.Chess.validate_fen(fen)['valid'] != true) {
-      throw const FormatException('Invalid report position');
-    }
-    final game = chess.Chess.fromFEN(fen);
+    final game = AnalysisSession.validateFen(fen);
     final moves = {
-      for (final m in game.moves({'asObjects': true}).cast<chess.Move>())
-        MaiaEncoding.uci(m): m,
+      for (final m in standardLegalMoves(game)) standardUci(game, m): m,
     };
     final trace = r['sampling'] as Map?;
     double? setting(String name) {
@@ -254,7 +250,7 @@ class SamplingReportDecision {
       }
     }
     SamplingReportMove describe(String uci) =>
-        SamplingReportMove(uci, game.move_to_san(moves[uci]!), policy[uci]!);
+        SamplingReportMove(uci, game.makeSan(moves[uci]!).$2, policy[uci]!);
     final committed = r['outcome'] == 'committed';
     final chosen = r['committedMove'] as String?;
     if (committed &&

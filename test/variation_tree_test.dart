@@ -1,23 +1,24 @@
 import 'dart:convert';
 
-import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
+import 'package:maia_chess/src/lichess/model/common/uci.dart';
+
+import 'support/legacy_tree_fixture.dart';
 
 void main() {
   final session = AnalysisSession.fromPgn(
     '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 *',
   );
-  final moves = session.sanMoves.skip(1).toList();
-  RecordedVariation segment(
+  LegacyVariation segment(
     int start,
     int end, {
-    List<RecordedVariation> children = const [],
+    List<LegacyVariation> children = const [],
     String? comment,
-  }) => RecordedVariation(
-    basePly: start + 1,
-    baseFen: session.positions[start + 1],
-    sanMoves: moves.sublist(start, end),
+  }) => LegacyVariation(
+    basePly: start,
+    baseFen: session.positions[start],
+    sanMoves: session.sanMoves.sublist(start, end),
     children: children,
     annotations: comment == null
         ? const []
@@ -28,19 +29,18 @@ void main() {
             },
           ],
   );
-
   test(
-    'all 32 segmentations of one continuation merge with notes at their moves',
+    'all 32 legacy segmentations become one native continuation with notes',
     () {
-      final representations = <RecordedVariation>[];
+      final descriptors = <LegacyVariation>[];
       for (var mask = 0; mask < 32; mask++) {
         final cuts = [
-          0,
-          for (var i = 1; i < moves.length; i++)
-            if ((mask & (1 << (i - 1))) != 0) i,
-          moves.length,
+          1,
+          for (var i = 2; i < session.sanMoves.length; i++)
+            if ((mask & (1 << (i - 2))) != 0) i,
+          session.sanMoves.length,
         ];
-        RecordedVariation? tail;
+        LegacyVariation? tail;
         for (var i = cuts.length - 2; i >= 0; i--) {
           tail = segment(
             cuts[i],
@@ -49,154 +49,343 @@ void main() {
             comment: 'Note at ${cuts[i]}',
           );
         }
-        representations.add(tail!);
+        descriptors.add(tail!);
       }
-      final result = VariationTree.normalize(representations);
-      expect(result, hasLength(1));
-      expect(result.single.sanMoves, moves);
-      expect(result.single.children, isEmpty);
-      for (var i = 0; i < moves.length; i++) {
-        expect(result.single.annotations[i]['comments'], ['Note at $i']);
-        expect(result.single.annotations[i]['nags'], [1]);
+      final tree = readSessionTree({
+        'variations': descriptors.map((v) => v.toJson()).toList(),
+      }, '1. e4 *');
+      expect(tree.playedPath.size, 1);
+      expect(tree.root.mainline.map((n) => n.sanMove.san), session.sanMoves);
+      final nodes = tree.root.mainline.toList();
+      for (var i = 1; i < nodes.length; i++) {
+        expect(nodes[i].comments!.map((c) => c.text), ['Note at $i']);
+        expect(nodes[i].nags, [1]);
       }
-      final once = jsonEncode(result.map((v) => v.toJson()).toList());
+      final canonical = jsonEncode(tree.toJson());
       expect(
-        jsonEncode(
-          VariationTree.normalize([...result, ...representations])
-              .map((v) => v.toJson())
-              .toList(),
-        ),
-        once,
+        jsonEncode(NativeTree.fromJson(tree.toJson()).toJson()),
+        canonical,
       );
     },
   );
 
-  test('duplicate parents retain different child continuations and all annotations', () {
-    final end = session.positions[3];
-    final alternate = RecordedVariation(
-      basePly: 3,
-      baseFen: end,
-      sanMoves: ['Nc6'],
-      annotations: const [
-        {
-          'startingComments': ['Other idea'],
-        },
-      ],
-    );
-    final a = segment(0, 2, comment: 'First note', children: [segment(2, 6)]);
-    final b = segment(0, 6, comment: 'Second note', children: [alternate]);
-    final normalized = VariationTree.normalize([a, b]);
-    expect(normalized, hasLength(1));
-    expect(normalized.single.annotations.first['comments'], [
-      'First note',
-      'Second note',
-    ]);
-    expect(normalized.single.children.single.sanMoves, ['Nc6']);
-    expect(
-      normalized.single.children.single.annotations.first['startingComments'],
-      ['Other idea'],
-    );
-    final main = AnalysisSession.fromPgn('1. e4 e5 *');
-    final pgn = PgnVariationExporter.export(
-      main.pgn,
-      main.sanMoves,
-      normalized,
-      mainPositions: main.positions,
-    );
-    final parsed = dc.PgnGame.parsePgn(pgn);
-    final branch = parsed.moves.children.first.children[1];
-    expect(branch.data.san, 'c5');
-    expect(branch.children.first.children.map((n) => n.data.san), [
-      'd6',
-      'Nc6',
-    ]);
-    expect(AnalysisSession.fromPgn(pgn).uciMoves, main.uciMoves);
-  });
-
   for (final length in [0, 1, 3]) {
     test(
-      'protected mainline of $length plies never absorbs an undone continuation',
+      'played boundary $length retains a native editable tail without extending actual PGN',
       () {
-        final main = AnalysisSession.fromPgn('1. e4 c5 2. Nf3 *');
-        final child = RecordedVariation(
-          basePly: length,
-          baseFen: main.positions[length],
-          sanMoves: length == 3 ? ['d6'] : main.sanMoves.skip(length).toList(),
-        );
-        final root = RecordedVariation(
-          basePly: 0,
-          baseFen: main.positions.first,
-          sanMoves: main.sanMoves.take(length).toList(),
-          children: [child],
-        );
-        final normalized = VariationTree.normalize([
-          root,
-          root,
-        ], preserveFirst: true);
-        expect(normalized, hasLength(1));
-        expect(normalized.single.sanMoves, main.sanMoves.take(length).toList());
-        expect(normalized.single.children, hasLength(1));
-        final seed = length == 0
-            ? AnalysisSession.start()
-            : AnalysisSession.fromPgn(
-                '${main.sanMoves.take(length).join(' ')} *',
-              );
-        final exported = PgnVariationExporter.export(
-          seed.pgn,
-          seed.sanMoves,
-          normalized.single.children,
-          mainPositions: seed.positions,
-          preserveEmptyMainline: true,
-        );
-        expect(AnalysisSession.fromPgn(exported).uciMoves, seed.uciMoves);
-        expect(exported, contains('Unplayed takeback line'));
+        final sans = session.sanMoves.take(length).toList();
+        final main = NativeTree.fromPgn('*')..recordLine(sans, []);
+        final tree = readSessionTree({
+          'variations': [
+            segment(
+              length,
+              session.sanMoves.length,
+              comment: 'Keep tail',
+            ).toJson(),
+          ],
+        }, main.export());
+        expect(tree.playedPath.size, length);
+        expect(tree.root.mainline.length, session.sanMoves.length);
+        final reopened = NativeTree.fromJson(tree.toJson());
+        expect(reopened.playedPath, tree.playedPath);
+        expect(AnalysisSession.fromPgn(reopened.exportPlayed()).sanMoves, sans);
+        final tail = reopened.root
+            .branchesOn(reopened.root.mainlinePath)
+            .elementAt(length);
+        expect(tail.comments!.single.text, 'Keep tail');
+        expect(tail.nags, [1]);
       },
     );
   }
 
-  test('the same SAN at a different parent ply or different capture rights stays separate', () {
-    final ep = AnalysisSession.fromPgn('1. e4 a6 2. e5 d5 *').positions.last;
-    final noEp = ep.replaceFirst(' d6 ', ' - ');
-    final result = VariationTree.normalize([
-      RecordedVariation(basePly: 4, baseFen: ep, sanMoves: const ['Nf3']),
-      RecordedVariation(basePly: 4, baseFen: noEp, sanMoves: const ['Nf3']),
-      RecordedVariation(basePly: 6, baseFen: ep, sanMoves: const ['Nf3']),
+  test('PGN computed metadata supersedes JSON while human prose survives', () {
+    final tree = readSessionTree({
+      'variations': [
+        segment(0, 1, comment: 'Additional human note').toJson(),
+        segment(
+          0,
+          1,
+          comment: 'Recorded note [%eval 9.99] [%clk 0:00:01]',
+        ).toJson(),
+      ],
+    }, '1. e4 \$2 {Recorded note [%eval 0.31] [%clk 0:00:59.123]} *');
+    expect(tree.export(), contains('Recorded note'));
+    expect(tree.export(), contains('Additional human note'));
+    expect(RegExp('Recorded note').allMatches(tree.export()), hasLength(1));
+    expect(tree.export(), contains('[%eval 0.31]'));
+    expect(tree.export(), isNot(contains('[%eval 9.99]')));
+    expect(tree.root.children.single.nags, [2]);
+    expect(
+      tree.root.children.single.clock,
+      const Duration(milliseconds: 59123),
+    );
+  });
+
+  for (final operation in ['promote', 'delete sibling', 'leave side line']) {
+    test('played context survives duplicate $operation and serialization', () {
+      final tree = NativeTree.fromPgn(
+        '1. e4 {first} (1. e4 {second} e5 {second continuation [%clk 0:00:59.123]}) '
+        '(1. e4 {third}) e5 *',
+      );
+      final first = tree.root.children.first;
+      final second = tree.root.children[1];
+      tree.playedPath = UciPath.fromId(second.id) + second.children.single.id;
+      if (operation == 'promote') {
+        tree.root.promoteAt(tree.playedPath, toMainline: true);
+      } else if (operation == 'delete sibling') {
+        tree.root.deleteAt(UciPath.fromId(first.id));
+      }
+      final expected = tree.root.nodeAt(tree.playedPath).position.fen;
+      for (final clone in [tree.copy(), NativeTree.fromJson(tree.toJson())]) {
+        final selected = clone.root.branchAt(clone.playedPath)!;
+        expect(selected.comments!.single.text, 'second continuation');
+        expect(selected.clock, const Duration(milliseconds: 59123));
+        expect(selected.position.fen, expected);
+        expect(
+          clone.root.children.first.comments!.single.text,
+          operation == 'leave side line' ? 'first' : 'second',
+        );
+        expect(clone.export(), contains('third'));
+        final before = jsonEncode(clone.toJson());
+        final firstChild = clone.root.children.first;
+        final played = NativeTree.fromPgn(clone.exportPlayed());
+        expect(jsonEncode(clone.toJson()), before);
+        expect(clone.root.children.first, same(firstChild));
+        expect(
+          played.root.mainline.last.comments!.single.text,
+          'second continuation',
+        );
+        expect(
+          played.root.mainline.last.clock,
+          const Duration(milliseconds: 59123),
+        );
+      }
+    });
+  }
+
+  test('native insertion merges shared prefixes and preserves different descendants', () {
+    final tree = readSessionTree({
+      'variations': [
+        segment(
+          1,
+          3,
+          comment: 'First note',
+          children: [segment(3, 7)],
+        ).toJson(),
+        segment(
+          1,
+          7,
+          comment: 'Second note',
+          children: [
+            LegacyVariation(
+              basePly: 3,
+              baseFen: session.positions[3],
+              sanMoves: ['Nc6'],
+            ).toJson(),
+          ].map((v) => LegacyVariation.fromJson(v)).toList(),
+        ).toJson(),
+      ],
+    }, '1. e4 e5 *');
+    final c5 = tree.root.children.single.children[1];
+    expect(c5.comments!.map((c) => c.text), ['First note', 'Second note']);
+    expect(c5.children.single.children.map((n) => n.sanMove.san), [
+      'd6',
+      'Nc6',
     ]);
-    expect(result, hasLength(3));
   });
 
   test(
-    'legacy equivalent en-passant spellings combine without mutating inputs',
+    'ambiguous parent, illegal saved SAN, and unsupported native format fail',
     () {
-      final old = session.positions[1];
-      final canonical = dc.Chess.fromSetup(dc.Setup.parseFen(old)).fen;
-      final input = [
-        RecordedVariation(
-          basePly: 1,
-          baseFen: old,
-          sanMoves: const ['c5'],
-          annotations: const [
+      final descriptor = segment(1, 3).toJson();
+      expect(
+        () => readSessionTree({
+          'variations': [
+            {...descriptor, 'baseFen': session.positions[0]},
+          ],
+        }, '1. e4 *'),
+        throwsFormatException,
+      );
+      expect(
+        () => readSessionTree({
+          'variations': [
             {
-              'comments': ['First'],
+              ...descriptor,
+              'sanMoves': ['Qh8'],
             },
           ],
-        ),
-        RecordedVariation(
-          basePly: 1,
-          baseFen: canonical,
-          sanMoves: const ['c5'],
-          annotations: const [
-            {
-              'comments': ['Second'],
-            },
-          ],
-        ),
-      ];
-      final before = jsonEncode(input.map((v) => v.toJson()).toList());
-      final result = VariationTree.normalize(input);
-      expect(result, hasLength(1));
-      expect(result.single.annotations.first['comments'], ['First', 'Second']);
-      expect(jsonEncode(input.map((v) => v.toJson()).toList()), before);
+        }, '1. e4 *'),
+        throwsFormatException,
+      );
+      expect(
+        () => NativeTree.fromJson({'version': 3}),
+        throwsA(isA<UnsupportedSessionFormatException>()),
+      );
+      final tree = NativeTree.fromPgn('1. e4 *');
+      expect(
+        () => NativeTree.fromJson({...tree.toJson(), 'playedPath': 'x'}),
+        throwsFormatException,
+      );
+      expect(tree.root.nodeAtOrNull(UciPath.empty), same(tree.root));
     },
   );
+  test('unplayed top-level parents resolve uniquely and reject transposed ambiguity', () {
+    final first = LegacyVariation(
+      basePly: 0,
+      baseFen: session.positions.first,
+      sanMoves: const ['Nf3', 'Nf6', 'Nc3', 'Nc6'],
+    );
+    final other = LegacyVariation(
+      basePly: 0,
+      baseFen: session.positions.first,
+      sanMoves: const ['Nc3', 'Nc6', 'Nf3', 'Nf6'],
+    );
+    final fen = AnalysisSession.fromPgn('1. Nf3 Nf6 2. Nc3 Nc6 *')
+        .positions
+        .last;
+    final orphan = LegacyVariation(
+      basePly: 4,
+      baseFen: fen,
+      sanMoves: const ['e4'],
+    );
+    final recovered = readSessionTree({
+      'variations': [first.toJson(), orphan.toJson()],
+    }, '*');
+    expect(recovered.root.mainline.last.sanMove.san, 'e4');
+    expect(recovered.playedPath.size, 0);
+    expect(
+      () => readSessionTree({
+        'variations': [first.toJson(), other.toJson(), orphan.toJson()],
+      }, '*'),
+      throwsFormatException,
+    );
+  });
+  test('application import does not enable another chess rules variant', () {
+    expect(
+      () => AnalysisSession.fromPgn('[Variant "Crazyhouse"]\n\n1. e4 *'),
+      throwsFormatException,
+    );
+  });
+  test('human root prose sharing a generated-note prefix survives export copy and reopen', () {
+    const prose = 'Unplayed takeback lines explain the alternative';
+    const oldNote = 'Unplayed takeback line after ply 1: 1... c5 *';
+    final tree = NativeTree.fromPgn('{ $prose } {$oldNote} 1. e4 *');
+    final copied = tree.copy();
+    final exported = copied.exportPlayed();
+    expect(exported, contains(prose));
+    expect(NativeTree.fromPgn(exported).comments.map((c) => c.text), [
+      prose,
+      oldNote,
+    ]);
+    tree.root.addMoveAt(
+      tree.playedPath,
+      tree.root.nodeAt(tree.playedPath).position.parseSan('c5')!,
+    );
+    final withTail = tree.exportPlayed();
+    expect(withTail, contains(prose));
+    expect(RegExp('Analysis after ply 1:').allMatches(withTail), hasLength(1));
+    expect(RegExp(RegExp.escape(oldNote)).allMatches(withTail), hasLength(1));
+    expect(NativeTree.fromJson(tree.toJson()).exportPlayed(), withTail);
+    expect(NativeTree.fromPgn(withTail).exportPlayed(), withTail);
+  });
+  test('terminal portable description retains header-looking prose and blank lines', () {
+    const note = 'Intro\n[White "inside comment"]\n\nLast paragraph';
+    for (final (ply, moves) in [
+      (0, <String>[]),
+      (1, ['e4']),
+    ]) {
+      final tree = NativeTree.fromPgn('1. e4 e5 {$note} *');
+      tree.playedPath = tree.playedPath.truncate(ply);
+      final full = tree.export();
+      final portable = tree.exportPlayed();
+      expect(full, contains(note));
+      expect(portable, contains(note));
+      expect(portable, contains('Analysis after ply $ply:'));
+      expect(AnalysisSession.fromPgn(portable).sanMoves, moves);
+      expect(NativeTree.fromJson(tree.toJson()).export(), full);
+    }
+  });
+
+  test('conversion removes the exact historical header-stripped description only', () {
+    const note = 'Intro\n[White "inside comment"]\n\nLast paragraph';
+    const historical =
+        'Unplayed takeback line after ply 1: 1... e5 ( Intro\nLast paragraph ) *';
+    const prose = 'Unplayed takeback lines explain the alternative';
+    final tree = readSessionTree({
+      'variations': [
+        {
+          'basePly': 1,
+          'baseFen': AnalysisSession.fromPgn('1. e4 *').positions.last,
+          'sanMoves': ['e5'],
+          'annotations': [
+            {
+              'comments': [note],
+            },
+          ],
+        },
+      ],
+    }, '{$prose} {$historical} 1. e4 *');
+    expect(tree.comments.map((comment) => comment.text), [prose]);
+    expect(tree.root.mainline.last.comments!.single.text, note);
+    final exported = tree.exportPlayed();
+    expect(exported, contains(note));
+    expect(RegExp('Analysis after ply 1:').allMatches(exported), hasLength(1));
+    expect(exported, isNot(contains(historical)));
+    expect(NativeTree.fromJson(tree.toJson()).exportPlayed(), exported);
+  });
+
+  for (final (label, pgn, endpoint, selected, full, expected) in [
+    (
+      'longer mainline',
+      '1. e4 e5 (1... c5 2. Nf3 d6 3. d4) 2. Nf3 *',
+      null,
+      [0, 1, 0],
+      true,
+      ['e4', 'c5', 'Nf3', 'd6', 'd4'],
+    ),
+    (
+      'later move rank',
+      '1. e4 e5 (1... c5 2. Nf3 d6 3. d4) 2. Nf3 *',
+      null,
+      [0, 1, 0],
+      false,
+      ['e4', 'c5', 'Nf3', 'd6', 'd4'],
+    ),
+    (
+      'already first unplayed tail',
+      '1. e4 e5 2. Nf3 *',
+      [0],
+      [0, 0, 0],
+      true,
+      ['e4', 'e5', 'Nf3'],
+    ),
+    (
+      'nested rank keeps endpoint',
+      '1. e4 e5 (1... c5 2. Nf3 (2. Nc3 Nc6)) 2. Nf3 *',
+      [0],
+      [0, 1, 1],
+      false,
+      ['e4'],
+    ),
+    (
+      'rank from actual nonfirst source',
+      '1. e4 e5 (1... c5 2. Nf3) 2. Nf3 Nc6 *',
+      [0, 1, 0],
+      [0, 0],
+      false,
+      ['e4', 'e5', 'Nf3', 'Nc6'],
+    ),
+  ]) {
+    test('editable promotion: $label', () {
+      final tree = NativeTree.fromPgn(pgn);
+      if (endpoint != null) tree.playedPath = tree.readPath(endpoint)!;
+      final path = tree.readPath(selected)!;
+      tree.promote(path, toMainline: full, editable: true);
+      expect(tree.mainline.sanMoves, expected);
+      expect(AnalysisSession.fromPgn(tree.exportPlayed()).sanMoves, expected);
+      final reopened = NativeTree.fromJson(tree.toJson());
+      expect(reopened.mainline.sanMoves, expected);
+      expect(reopened.exportPlayed(), tree.exportPlayed());
+    });
+  }
 }

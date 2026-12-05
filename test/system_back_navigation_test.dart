@@ -1,3 +1,7 @@
+import 'fixtures/saved_game.dart';
+import 'fixtures/widget_actions.dart';
+import 'fixtures/view.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,10 +51,7 @@ void main() {
   });
 
   Future<void> mount(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(800, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(800, 1000));
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpWidget(const MaiaChessApp());
     await tester.pumpAndSettle();
@@ -96,28 +97,41 @@ void main() {
         await tester.pumpAndSettle();
         expectAppHandlesBack();
         await back(tester);
-        expect(find.text('Start game'), findsOneWidget);
+        expect(find.text('Play'), findsOneWidget);
         expectNoExit();
       });
     }
 
-    for (final finished in [false, true]) {
-      testWidgets('$mode from ${finished ? 'completed' : 'unfinished'} game', (
-        tester,
-      ) async {
+    for (final state in ['fresh', 'unfinished', 'completed']) {
+      final finished = state == 'completed';
+      testWidgets('$mode from $state game', (tester) async {
         final session = AnalysisSession.fromPgn(
-          finished ? '1. f3 e5 2. g4 Qh4# 0-1' : '1. e4 e5 *',
+          finished
+              ? '1. f3 e5 2. g4 Qh4# 0-1'
+              : state == 'fresh'
+              ? '*'
+              : '1. e4 e5 *',
         );
-        await ActiveSessionStore.save({
-          'type': 'game',
-          'pgn': session.pgn,
-          'positions': session.positions,
-          'uciMoves': session.uciMoves,
-          'playerIsWhite': true,
-          'timePreset': 'unlimited',
-          'clockPaused': true,
-        });
+        if (state != 'fresh') {
+          await ActiveSessionStore.save({
+            'type': 'game',
+            'pgn': session.pgn,
+            'positions': session.positions,
+            'uciMoves': session.uciMoves,
+            'playerIsWhite': true,
+            'timePreset': 'unlimited',
+            'clockPaused': true,
+          });
+        }
         await mount(tester);
+        if (state == 'fresh') {
+          await tester.tapAndSettle(
+            find.byKey(const ValueKey('home-start-game')),
+          );
+        } else {
+          await tester.openRecentGame();
+          await tester.pumpAndSettle();
+        }
         if (finished) {
           expect(
             find.byKey(const ValueKey('game-conclusion-dialog')),
@@ -128,7 +142,7 @@ void main() {
         }
         await back(tester);
         expectNoExit();
-        if (!finished) {
+        if (state == 'unfinished') {
           expect(find.text('Leave current game?'), findsOneWidget);
           // Cancel the confirmation without leaving the game.
           await back(tester);
@@ -136,13 +150,21 @@ void main() {
             find.byKey(const ValueKey('game-home-button')),
             findsOneWidget,
           );
-          expect(await ActiveSessionStore.load(), isNotNull);
+          expect(await loadActiveSession(), isNotNull);
           await back(tester);
           await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
           await tester.pumpAndSettle();
         }
-        expect(find.text('Start game'), findsOneWidget);
-        expect(await ActiveSessionStore.load(), isNull);
+        if (state != 'fresh') {
+          expect(find.byType(RecentGamesPage), findsOneWidget);
+          await back(tester);
+        }
+        expect(find.text('Play'), findsOneWidget);
+        expect(find.text('Leave current game?'), findsNothing);
+        final saved = await loadActiveSession();
+        final recent = await ActiveSessionStore.recent();
+        expect(recent, state == 'fresh' ? isEmpty : hasLength(1));
+        expect(saved, state == 'fresh' ? isNull : recent.single.data);
         expectNoExit();
       });
     }

@@ -25,19 +25,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelPremoves => 'Cancel premoves';
 
   @override
-  String get chessnutBoard => 'Chessnut';
-
-  @override
-  String get connectChessnut => 'Connect Chessnut';
-
-  @override
   String get disconnect => 'Disconnect';
 
   @override
   String get engineSettings => 'Engine settings';
-
-  @override
-  String get gameMenu => 'Game menu';
 
   @override
   String get gameReady => 'Game ready';
@@ -47,9 +38,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get home => 'Home';
-
-  @override
-  String get playMaia => 'Play Maia';
 
   @override
   String get random => 'Random';
@@ -62,9 +50,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings => 'Settings';
-
-  @override
-  String get startGame => 'Start game';
 
   @override
   String get timeControl => 'Time control';
@@ -82,7 +67,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seconds => 'seconds';
 
   @override
-  String get yourSide => 'Your side';
+  String get yourSide => 'Side';
 
   @override
   String get you => 'You';
@@ -92,12 +77,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get language => 'Language';
-
-  @override
-  String get playMaiaRating => 'Play Maia rating';
-
-  @override
-  String get minutes => 'Minutes';
 
   @override
   String get increment => 'Increment';
@@ -161,17 +140,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'On by default. Uses Temperature and Top-P 1.0 / 1.0 for the first five moves by each side, then your configured settings from move 6. This keeps broad opening choices while allowing you to trim low-probability moves later. It follows the position’s move number, including when resuming or continuing a game.\n\nNot needed at 1.0 / 1.0: the switch is off and unavailable because those settings already give full variety throughout.';
 
   @override
-  String get maiaAnalysisRating => 'Maia analysis rating';
-
-  @override
   String get addSecondMaiaEngine => 'Add second Maia engine';
 
   @override
   String get compareAnotherMaiaRatingInAnalysisAndReview =>
       'Compare another Maia rating in analysis and review';
-
-  @override
-  String get secondMaiaAnalysisRating => 'Second Maia analysis rating';
 
   @override
   String get gameAnalysisQuality => 'Game analysis quality';
@@ -190,13 +163,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copyDiagnostics => 'Copy diagnostics';
 
   @override
-  String get diagnosticsCopied => 'Diagnostics copied';
-
-  @override
   String get newGame => 'New game';
-
-  @override
-  String get resetGame => 'Reset game';
 
   @override
   String get shareAndExport => 'Share and export';
@@ -248,21 +215,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueAction => 'Continue';
 
   @override
-  String get startANewGame => 'Start a new game?';
-
-  @override
-  String get resetGameQuestion => 'Reset game?';
-
-  @override
   String get yourCompletedGameWillRemainInRecentGames =>
       'Your completed game will remain in Recent Games.';
 
   @override
   String get thisGameWillBePermanentlyErased =>
       'This game will be permanently erased.';
-
-  @override
-  String get startNewGame => 'Start new game';
 
   @override
   String get reset => 'Reset';
@@ -286,9 +244,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get theGameIsADraw => 'The game is a draw';
 
   @override
-  String get theGameHasEnded => 'The game has ended';
-
-  @override
   String get rematch => 'Rematch';
 
   @override
@@ -307,16 +262,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get load => 'Load';
 
   @override
-  String get editBoard => 'Edit Board';
-
-  @override
   String get done => 'Done';
-
-  @override
-  String get whitePieces => 'White pieces';
-
-  @override
-  String get blackPieces => 'Black pieces';
 
   @override
   String get whiteToMove => 'White to move';
@@ -349,10 +295,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearBoard => 'Clear board';
 
   @override
-  String get loadFen => 'Load FEN';
-
-  @override
-  String get loadPgn => 'Load PGN';
+  String get loadFen => 'Load a position from FEN';
 
   @override
   String get openPgnFile => 'Open PGN file';
@@ -367,16 +310,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get endPosition => 'end position';
 
   @override
-  String get analysisMenu => 'Analysis menu';
-
-  @override
   String get turnEngineOff => 'Turn engine off';
 
   @override
   String get turnEngineOn => 'Turn engine on';
 
   @override
-  String get moves => 'Moves';
+  String get moves => 'Move list';
 
   @override
   String get computerAnalysis => 'Computer analysis';
@@ -424,10 +364,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get graphReadyClassifying => 'Graph ready · classifying moves…';
 
   @override
-  String get stopAnalysis => 'Stop analysis';
-
-  @override
-  String get runAnalysisAgain => 'Run computer analysis again';
+  String get stopAnalysis => 'Stop';
 
   @override
   String get runAnalysis => 'Run computer analysis';
@@ -440,9 +377,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pgnCopied => 'PGN copied';
 
   @override
-  String get fenCopied => 'FEN copied';
-
-  @override
   String get rawProbabilitiesExplanation =>
       'Raw model probabilities normalized across every legal move. Temperature and Top-P are not applied.';
 
@@ -450,10 +384,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showRawProbabilities => 'Show full raw model probabilities';
 
   @override
-  String get pasteFen => 'Paste a complete six-field FEN';
+  String get pasteFen => 'Paste the FEN text here';
 
   @override
-  String get pastePgn => 'Paste a PGN game';
+  String get pastePgn => 'Paste the PGN text here';
 
   @override
   String get invalidPosition => 'Invalid position. Check the board and FEN.';
@@ -463,7 +397,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not load the PGN game. Check the file or pasted text.';
 
   @override
-  String get goToNext => 'Go to next';
+  String get goToNext => 'Next';
 
   @override
   String tapForNext(String label) {
@@ -472,9 +406,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notEnoughMoves => 'Not enough moves';
-
-  @override
-  String get gameAccuracy => 'Game accuracy';
 
   @override
   String get accuracy => 'Accuracy';
@@ -611,7 +542,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String materialDescription(String side, String description) {
-    return '$side material: $description';
+    return '$side material difference: $description';
   }
 
   @override
@@ -641,9 +572,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phaseEndgame => 'Endgame';
 
   @override
-  String get pieceKing => 'King';
-
-  @override
   String get pieceQueen => 'Queen';
 
   @override
@@ -654,9 +582,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pieceKnight => 'Knight';
-
-  @override
-  String get piecePawn => 'Pawn';
 
   @override
   String recentPlayerMaia(String rating) {
@@ -718,25 +643,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recentUpdating => 'Updating saved games';
 
   @override
-  String get recentCancelSelection => 'Cancel selection';
-
-  @override
   String get recentClearSelection => 'Clear selection';
 
   @override
   String get recentSelectAll => 'Select all games';
 
   @override
-  String get recentDeleteSelected => 'Delete selected games';
-
-  @override
   String get recentSelectGames => 'Select games';
 
   @override
   String get recentDeleteAll => 'Delete all games';
-
-  @override
-  String get recentDeleteOne => 'Delete saved game';
 
   @override
   String recentSelectedCount(num count) {
@@ -891,9 +807,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get maiaWins => 'Maia wins.';
 
   @override
-  String get gameEnded => 'Game ended.';
-
-  @override
   String get consideringDraw => 'Maia is considering the draw offer…';
 
   @override
@@ -915,9 +828,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chessnutUnavailable => 'Chessnut unavailable';
 
   @override
-  String get chessnutDisconnected => 'Chessnut disconnected';
-
-  @override
   String get reconnect => 'Reconnect';
 
   @override
@@ -931,12 +841,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Check, checkmate, and illegal moves';
 
   @override
-  String get offerDrawQuestion => 'Offer draw?';
-
-  @override
-  String get resignGameQuestion => 'Resign game?';
-
-  @override
   String get resignEndsImmediately => 'This will end the game immediately.';
 
   @override
@@ -947,9 +851,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get samplingTitle => 'Temperature and Top-P';
-
-  @override
-  String get samplingDefaultsQuestion => 'Choose how much variety you want';
 
   @override
   String get samplingResearch => 'Full research data (JSONL)';
@@ -970,9 +871,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enCroissantProjectSource => 'En Croissant project and source code';
 
   @override
-  String get licence => 'Licence';
-
-  @override
   String get mobileMaiaSource => 'Mobile Maia source code';
 
   @override
@@ -989,11 +887,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutReviewCredits =>
-      'Game Review move classification and sacrifice-detection heuristics are adapted from the En Croissant open-source chess GUI.';
+      'Move grades build on En Croissant. Brilliant moves use Open Brilly Finder.';
 
   @override
   String get aboutLicence =>
-      'Mobile Maia is free software distributed under AGPL-3.0-only, without any warranty. You may redistribute and modify it under the terms of that licence. The complete source code is available from the project repository.';
+      'Mobile Maia is free software distributed under AGPL-3.0-only, without any warranty. You may redistribute and modify it under the terms of that license. The complete source code is available from the project repository.';
 
   @override
   String get aboutIndependent =>
@@ -1037,12 +935,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String analysisQualityDetails(
-    String depth,
-    String seconds,
-    String extraSeconds,
-  ) {
-    return 'Depth $depth · up to $seconds seconds per position, plus up to $extraSeconds seconds checking standout moves.';
+  String analysisQualityDetails(String depth, num seconds, num extraSeconds) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+    final intl.NumberFormat extraSecondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String extraSecondsString = extraSecondsNumberFormat.format(
+      extraSeconds,
+    );
+
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$secondsString seconds',
+      one: '$secondsString second',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      extraSeconds,
+      locale: localeName,
+      other: '$extraSecondsString seconds',
+      one: '$extraSecondsString second',
+    );
+    return 'Depth $depth · up to $_temp0 per position, plus up to $_temp1 checking standout moves.';
   }
 
   @override
@@ -1114,18 +1029,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get boardConnecting => 'Connecting to board…';
 
   @override
-  String get boardDisconnected => 'Board disconnected';
-
-  @override
   String get boardConnectionError =>
       'Could not connect. Check Bluetooth and the board, then retry.';
 
   @override
   String get boardStartingPosition =>
       'Set up the standard starting position on your board.';
-
-  @override
-  String get boardReady => 'Board ready';
 
   @override
   String get boardGameRestriction =>
@@ -1351,7 +1260,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetSettingsDefaultsScope =>
-      'Resets all settings on this screen. Saved games and sampling data are kept.';
+      'Resets these settings and endgame drill settings. Saved games, resumable drills and sampling data are kept.';
 
   @override
   String get settingsResetError =>
@@ -1362,7 +1271,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetSettingsKeepData =>
-      'Your saved games and sampling data will be kept.';
+      'Saved games, resumable drills and sampling data are kept.';
 
   @override
   String get resetSettingsAction => 'Reset settings';
@@ -1531,7 +1440,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorEraseTool => 'Erase pieces';
 
   @override
-  String get editorEmptySquare => 'Empty square';
+  String get editorEmptySquare => 'Empty';
 
   @override
   String get editorPositionSettings => 'Position settings';
@@ -1603,10 +1512,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get continuationBoardUnsupported =>
       'Continuing from a position currently supports Chessnut boards only.';
-
-  @override
-  String get sessionRecovery =>
-      'Mobile Maia opened Home to avoid reopening a session that may have caused a crash. Your saved games and settings have been kept.';
 
   @override
   String get saveDevDiagnostics => 'Save Dev diagnostics…';
@@ -1693,16 +1598,391 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get recentImportGames => 'Import PGN';
-
-  @override
-  String get pgnFirstGameOnly =>
-      'Only the first game was opened. To import all games, use Recent games → Import PGN.';
-
-  @override
   String get includeAnalysisAnnotations => 'Include analysis';
 
   @override
   String get analysisSaveFailed =>
       'Could not save analysis. The game is unchanged.';
+
+  @override
+  String get scanBoard => 'Scan board';
+
+  @override
+  String get scanCamera => 'Camera';
+
+  @override
+  String get scanTakePhoto => 'Take a photo';
+
+  @override
+  String get scanChoosePhoto => 'Choose a photo';
+
+  @override
+  String get scanReadingBoard => 'Reading the board…';
+
+  @override
+  String get scanReadFailed => 'Could not read the board from this photo.';
+
+  @override
+  String get scanNoBoard => 'No complete board found. Try another photo.';
+
+  @override
+  String get scanImageTooLarge => 'Choose an image smaller than 16 MiB.';
+
+  @override
+  String get scanSourceUnavailable =>
+      'No app is available for this photo source.';
+
+  @override
+  String get editorRotatePosition => 'Rotate position 180°';
+
+  @override
+  String get endgameDrills => 'Endgame drills';
+
+  @override
+  String get drill => 'Drill';
+
+  @override
+  String get drillIncludePawns => 'Include pawns';
+
+  @override
+  String get drillQueen => 'Queen vs. king';
+
+  @override
+  String get drillTwoQueens => 'Two queens vs. king';
+
+  @override
+  String get drillQueenRook => 'Queen and rook vs. king';
+
+  @override
+  String get drillTwoRooks => 'Two rooks vs. king';
+
+  @override
+  String get drillRook => 'Rook vs. king';
+
+  @override
+  String get drillBishops => 'Two bishops vs. king';
+
+  @override
+  String get drillBishopKnight => 'Bishop and knight vs. king';
+
+  @override
+  String get drillTwoPawns => 'Two connected pawns vs. king';
+
+  @override
+  String get drillRookPawn => 'Rook and pawn vs. king';
+
+  @override
+  String get drillRookThreePawns => 'Rook and three connected pawns vs. rook';
+
+  @override
+  String get drillLucena => 'Lucena';
+
+  @override
+  String get drillPhilidor => 'Philidor';
+
+  @override
+  String get drillCheckmateGoal => 'Checkmate Maia';
+
+  @override
+  String get drillWinGoal => 'Win the game';
+
+  @override
+  String get drillDrawGoal => 'Hold the draw';
+
+  @override
+  String drillRatingValue(String rating) {
+    return 'Maia rating · $rating';
+  }
+
+  @override
+  String get drillResume => 'Resume';
+
+  @override
+  String get drillNewPosition => 'New position';
+
+  @override
+  String get drillCheckmate => 'Checkmate';
+
+  @override
+  String get drillCheckmated => 'Checkmated';
+
+  @override
+  String get drillDrawHeld => 'Draw held';
+
+  @override
+  String get drillDraw => 'Draw';
+
+  @override
+  String get drillPositionUnavailable =>
+      'Position unavailable. Your current drill has been kept.';
+
+  @override
+  String get drillSaveGame => 'Save';
+
+  @override
+  String get drillSaved => 'Saved to Recent games';
+
+  @override
+  String get drillStorageError =>
+      'Could not save the drill. Retry before continuing.';
+
+  @override
+  String get drillTimeInvalid =>
+      'Use 1–3600 seconds and an increment of 0–30 seconds.';
+
+  @override
+  String get drillPawnWin => 'Pawn endgames: Win';
+
+  @override
+  String get drillPawnDraw => 'Pawn endgames: Hold a draw';
+
+  @override
+  String get drillMoveToStart => 'Move to start';
+
+  @override
+  String get drillClockSummary =>
+      'Clocks start on your first move · Maia gets 30 s extra';
+
+  @override
+  String get drillLeaveUnsaved =>
+      'The latest moves couldn\'t be saved. Leave anyway?';
+
+  @override
+  String get drillQueenPieces => 'Queen + king with pieces';
+
+  @override
+  String get drillTwoQueensPieces => 'Two queens with pieces';
+
+  @override
+  String get drillReturnToMenu => 'Drill menu';
+
+  @override
+  String get drillTechnique => 'Goal & technique';
+
+  @override
+  String get drillPracticeTips => 'Practice tips';
+
+  @override
+  String get drillPracticeMaster => 'Become a time-scramble endgame master!';
+
+  @override
+  String get drillPracticeRepetition =>
+      'Practice until you can do the patterns blindfolded, in your sleep.';
+
+  @override
+  String get drillPracticePremoves =>
+      'We recommend enabling Multiple premoves in Settings, premoving as much as possible in the drills, and gradually reducing your time to a few seconds.';
+
+  @override
+  String get drillTechniquePawnWin =>
+      'Use your king and opposition to create or escort a passed pawn. Promote, then finish the mate.';
+
+  @override
+  String get drillTechniquePawnDraw =>
+      'Use opposition, key squares and an active king to stop promotion and hold the draw.';
+
+  @override
+  String get drillTechniqueQueen =>
+      'Keep king and queen together, stepping into the square the queen leaves. Drive the king toward a corner, then finish without stalemate.';
+
+  @override
+  String get drillTechniqueQueenPieces =>
+      'Fence off a safe area with the queen. Premove your spare pieces and pawns behind it, block spare bishops’ diagonals, then mate with king and queen.';
+
+  @override
+  String get drillTechniqueTwoQueens =>
+      'Alternate protected queens in a ladder. Connect them before the final checks when needed to avoid stalemate.';
+
+  @override
+  String get drillTechniqueTwoQueensPieces =>
+      'Premove your king, spare pieces and pawns out of the queens’ way. Use a protected queen ladder and connect the queens before the final checks to avoid stalemate.';
+
+  @override
+  String get drillTechniqueTwoPawns =>
+      'Keep the pawns connected and advance them with king support. Force promotion, then finish the mate.';
+
+  @override
+  String get drillTechniqueQueenRook =>
+      'Keep the rook closer to the opposing king, with the queen behind it. Alternate the two pieces in a protected ladder.';
+
+  @override
+  String get drillTechniqueTwoRooks =>
+      'Use a rook ladder and move an attacked rook to safety. With your king involved, practice the rook–king–rook pattern.';
+
+  @override
+  String get drillTechniqueRook =>
+      'Shrink the king’s box and bring your king closer. Use opposition and waiting moves rather than chasing with checks.';
+
+  @override
+  String get drillTechniqueRookPawn =>
+      'Advance a protected king–rook–pawn formation with premoves. After promotion, use the queen-and-rook ladder.';
+
+  @override
+  String get drillTechniqueRookThreePawns =>
+      'Advance connected pawns with king and rook support. Push the pawn opposite the enemy rook and simplify into promotion.';
+
+  @override
+  String get drillTechniqueBishops =>
+      'Use king and bishops together to force the king to an edge, then a corner. Keep an escape move until the final checking sequence.';
+
+  @override
+  String get drillTechniqueBishopKnight =>
+      'Use the knight’s W pattern and coordinate all three pieces to drive the king toward a corner matching your bishop.';
+
+  @override
+  String get drillTechniqueLucena =>
+      'Build a rook bridge to shelter your king from checks. Bring the king clear of the pawn and use the rook as cover to promote.';
+
+  @override
+  String get drillTechniquePhilidor =>
+      'Keep your defending rook on your third rank while the pawn stays back. When it advances, switch to checks from behind.';
+
+  @override
+  String drillMoveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count moves',
+      one: '$count move',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scanPreparingPhoto => 'Preparing photo…';
+
+  @override
+  String get scanLoadingScanner => 'Loading scanner…';
+
+  @override
+  String get scanFindingBoard => 'Finding board…';
+
+  @override
+  String get scanPreparingBoard => 'Preparing board…';
+
+  @override
+  String get scanReadingPieces => 'Reading pieces…';
+
+  @override
+  String scanStageProgress(int current, int total) {
+    return 'Stage $current of $total';
+  }
+
+  @override
+  String scanElapsed(int seconds) {
+    return 'Elapsed: $seconds s';
+  }
+
+  @override
+  String get scanStillProcessing => 'Still processing on your device…';
+
+  @override
+  String get scanFinishingPrevious =>
+      'Finishing the previous scan. Try again shortly.';
+
+  @override
+  String get claimADraw => 'Claim a draw';
+
+  @override
+  String get threefoldRepetition => 'Threefold repetition';
+
+  @override
+  String get fiftyMovesWithoutProgress => 'Fifty moves without progress';
+
+  @override
+  String pgnGameCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count games',
+      one: '$count game',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tenthsOfSeconds => 'Tenths of seconds';
+
+  @override
+  String get whenTimeRemainingLessThanTenSeconds =>
+      'When time remaining < 10 seconds';
+
+  @override
+  String get always => 'Always';
+
+  @override
+  String get never => 'Never';
+
+  @override
+  String get savedPositionRecoveryLimited =>
+      'A saved position could not be restored. Any available game is in Recent games. Analysis, editable variations or drill progress may be lost. You can continue playing.';
+
+  @override
+  String get importPgn => 'Import PGN';
+
+  @override
+  String get menu => 'Menu';
+
+  @override
+  String get copied => 'Copied.';
+
+  @override
+  String get gameOver => 'Game Over';
+
+  @override
+  String get play => 'Play';
+
+  @override
+  String get gameSaveFailed => 'Could not save the latest moves.';
+
+  @override
+  String get boardPermissionSettings =>
+      'In Android app settings, allow Nearby devices or Location, then reconnect your board.';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get openSettingsFailed => 'Could not open Android app settings.';
+
+  @override
+  String get help => 'Help:';
+
+  @override
+  String get stalemate => 'Stalemate';
+
+  @override
+  String get insufficientMaterial => 'Insufficient material';
+
+  @override
+  String get seventyFiveMoveRule => '75-move rule';
+
+  @override
+  String get fivefoldRepetition => 'Fivefold repetition';
+
+  @override
+  String get noAppCanOpenLink => 'No app can open this link.';
+
+  @override
+  String get drillInitialTimeSeconds => 'Initial time (seconds)';
+
+  @override
+  String confirmPgnImport(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Import $count games into Recent games?',
+      one: 'Import $count game into Recent games?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importAction => 'Import';
+
+  @override
+  String get continuePlaying => 'Continue playing';
+
+  @override
+  String get clearAnalysisConfirmation => 'Clear all moves and variations?';
 }

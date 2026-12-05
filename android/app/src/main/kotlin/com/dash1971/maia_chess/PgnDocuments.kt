@@ -11,7 +11,7 @@ import java.io.IOException
 import java.util.concurrent.Executors
 
 /** Uses Android's document picker and temporary URI grants; no storage permission. */
-class PgnDocuments(private val activity: Activity, private val received: () -> Unit) {
+class PgnDocuments(private val activity: Activity) {
     companion object {
         private const val OPEN = 2101
         private const val SAVE = 2102
@@ -21,15 +21,6 @@ class PgnDocuments(private val activity: Activity, private val received: () -> U
     private val io = Executors.newSingleThreadExecutor()
     private var result: MethodChannel.Result? = null
     private var exportText: String? = null
-    private data class PendingPgn(val text: String? = null, val error: String? = null)
-    private val pending = ArrayDeque<PendingPgn>()
-
-    fun takePending(reply: MethodChannel.Result) {
-        val item = pending.removeFirstOrNull()
-        if (item?.error != null) reply.error("pgn_read_failed", item.error, null)
-        else reply.success(item?.text)
-    }
-
     fun open(reply: MethodChannel.Result) = pick(OPEN, null, reply)
     fun save(text: String, reply: MethodChannel.Result) = pick(SAVE, text, reply)
 
@@ -88,32 +79,8 @@ class PgnDocuments(private val activity: Activity, private val received: () -> U
                 if (output.size() + count > MAX_BYTES) throw IOException("PGN exceeds 5 MB")
                 output.write(buffer, 0, count)
             }
-            output.toString("UTF-8").removePrefix("\uFEFF")
+            PgnDocumentText.decode(output.toByteArray())
         } ?: throw IOException("Could not read the selected file")
-    }
-
-    @Suppress("DEPRECATION")
-    fun consumeIntent(intent: Intent?) {
-        if (intent?.action !in setOf(Intent.ACTION_VIEW, Intent.ACTION_SEND)) return
-        val uri = if (intent?.action == Intent.ACTION_VIEW) intent.data
-            else intent?.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
-                ?: intent?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
-        val text = if (uri == null) intent?.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString() else null
-        if (uri == null && text == null) return
-        // Clear the consumed payload so reopening the activity does not import twice.
-        intent?.action = Intent.ACTION_MAIN
-        io.execute {
-            try {
-                val pgn = (uri?.let(::read) ?: text!!).removePrefix("\uFEFF")
-                if (pgn.toByteArray(Charsets.UTF_8).size > MAX_BYTES) throw IOException("PGN exceeds 5 MB")
-                activity.runOnUiThread { pending.addLast(PendingPgn(text = pgn)); received() }
-            } catch (error: Exception) {
-                activity.runOnUiThread {
-                    pending.addLast(PendingPgn(error = error.message ?: error.javaClass.simpleName))
-                    received()
-                }
-            }
-        }
     }
 
     fun share(text: String, reply: MethodChannel.Result, chooserTitle: String = "Share PGN") {
@@ -136,11 +103,7 @@ class PgnDocuments(private val activity: Activity, private val received: () -> U
                     clipData = android.content.ClipData.newRawUri("PGN", uri)
                 }
                 activity.runOnUiThread {
-                    // Sharing must not re-import into this app when it is the
-                    // only receiver: Android may auto-launch a sole target.
-                    val chooser = Intent.createChooser(intent, chooserTitle).apply {
-                        putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(activity.componentName))
-                    }
+                    val chooser = Intent.createChooser(intent, chooserTitle)
                     try { activity.startActivity(chooser); reply.success(null) }
                     catch (error: Exception) { reply.error("share_failed", error.message, null) }
                 }

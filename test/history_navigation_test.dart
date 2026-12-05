@@ -1,3 +1,5 @@
+import 'fixtures/view.dart';
+
 import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter/material.dart';
@@ -68,10 +70,7 @@ void main() {
   testWidgets('navigator keeps large arrows below actions on narrow layouts', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(280, 400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(280, 400));
     await tester.pumpWidget(
       MaterialApp(
         home: MediaQuery(

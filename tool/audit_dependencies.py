@@ -24,7 +24,7 @@ import check_board_style_assets
 
 ROOT = Path(__file__).resolve().parents[1]
 ENDPOINT = 'https://api.osv.dev/v1/query'
-CHESSGROUND_VERSION = '10.1.1'
+CHESSGROUND_VERSION = '11.1.0'
 
 
 def check_vendored_chessground(root, item):
@@ -36,7 +36,7 @@ def check_vendored_chessground(root, item):
     manifest = json.loads((root / 'docs/board-style-assets.json').read_text())
     expected = {
         'renderer_repository': 'https://github.com/lichess-org/flutter-chessground',
-        'renderer_revision': '0bd34fbe720097c4a51172e2c0d8f697637eda01',
+        'renderer_revision': '6acd24eeec642c146a26b414ecb9211008ddf6a2',
         'renderer_tag': 'v' + CHESSGROUND_VERSION,
     }
     if any(manifest.get(key) != value for key, value in expected.items()):
@@ -102,7 +102,14 @@ def inventory(root, maven):
     for p in packages:
         if set(p) != {'ecosystem', 'name', 'version'} or any(not isinstance(v, str) or not v for v in p.values()):
             raise ValueError('Malformed package entry')
-        if any(c in p['version'] for c in ('+', '[', ']', '(', ')', '*')) or p['version'].endswith('-SNAPSHOT'):
+        # Pub uses '+' for fixed SemVer build metadata, not Maven's dynamic
+        # selectors. Preserve the complete locked version in the OSV query.
+        pub_version = re.fullmatch(
+            r'\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?'
+            r'(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?', p['version'])
+        invalid = (not pub_version if p['ecosystem'] == 'Pub' else
+                   any(c in p['version'] for c in ('+', '[', ']', '(', ')', '*')))
+        if invalid or p['version'].endswith('-SNAPSHOT'):
             raise ValueError(f'Unresolved/dynamic version: {p}')
     return [dict(ecosystem=e, name=n, version=v) for e, n, v in sorted({
         (p['ecosystem'], p['name'], p['version']) for p in packages})]

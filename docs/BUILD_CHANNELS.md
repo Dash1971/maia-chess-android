@@ -1,6 +1,6 @@
 # Build channels and promotion status
 
-This checkout is Stable **2.6.0 / code 84**. Channels have separate packages
+This checkout prepares Stable **2.7.0 / code 85**. Published Stable remains **2.6.0 / code 84** until separately qualified and published. Channels have separate packages
 and publication records; use the release links for the actual published versions.
 
 | Channel | Published release | Package / model | Source policy |
@@ -16,6 +16,10 @@ and publication records; use the release links for the actual published versions
 - [F-Droid](https://f-droid.org/packages/com.dash1971.maia_chess/): local official update detection finds code 84 and the published APK passes official binary comparison. The public catalog still lists 2.5.1 / code 83 at 07:20 UTC; upstream build/catalog publication is pending.
 
 See the [qualification and distribution record](release-notes/v2.6.0-verification.md).
+
+## Stable 2.7 promotion
+
+The candidate carries published [Preview beta.9](https://github.com/Dash1971/maia-chess-android-preview/releases/tag/v2.7.0-beta.9), exact app source `c601bafb8cb0b53ab2dab6057b94a92744d41b0b`. [Readiness](stable-2.7-preparation.md) separates preparation checks from all unperformed Stable release gates. No merge, tag, APK or store publication is authorized by preparation.
 
 ## Current source policy
 
@@ -37,8 +41,7 @@ The packages install side by side with separate app data. PGN collection
 transfer now uses matching 5 MiB import/export limits and imports every game
 into Recent games. It transfers games/annotations, not app settings or live
 clock/motor session checkpoints. Recent games import saves every game, including single-game files; Analysis
-Board opens only the first game. Android Open with/shared attachments retain
-their existing routing.
+Board offers a multi-game chooser. The 2.7 candidate removes Android Open with/shared attachment intake; use the in-app PGN pickers.
 
 ## Release instructions
 

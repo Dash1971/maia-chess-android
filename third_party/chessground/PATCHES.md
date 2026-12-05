@@ -1,17 +1,25 @@
-# Mobile Maia's filtered Chessground 10.1.1 package
+# Mobile Maia's filtered Chessground 11.1.0 package
 
 Upstream: https://github.com/lichess-org/flutter-chessground
-Tag v10.1.1, commit 0bd34fbe720097c4a51172e2c0d8f697637eda01.
+Tag v11.1.0, commit 6acd24eeec642c146a26b414ecb9211008ddf6a2.
 
 The `lib/` renderer and included artwork are byte-identical to that commit. The
 manifest in `../../docs/board-style-assets.json` records their upstream Git blobs
-and SHA-256 hashes. No renderer behavior or version has changed.
+and SHA-256 hashes. There are no local renderer behavior patches.
 
-Local changes: `pubspec.yaml` declares only the 16 approved piece directories and
-all board textures; nonessential example, tests, Swift and development files are
+Local changes: `pubspec.yaml` declares only the 16 previously approved piece
+directories and board textures; example, tests, Swift and development files are
 not vendored. Artwork notices/license texts and this explanation are added.
 Unavailable enum values in upstream source are never exposed by Mobile Maia's
-explicit PieceDesign allowlist. They have no corresponding bundled assets.
+explicit PieceDesign allowlist. They have no corresponding bundled assets. This
+includes the newly added Şahî Ivory Brown set, which awaits a separate rights
+review; this library upgrade does not expand the artwork selection.
+
+The 10.1.1 to 11.1.0 upgrade retains all approved artwork and notices unchanged.
+Upstream adds CustomShape, background-only brightness/contrast/hue filtering and
+border styling, and uses dartchess 0.15.0. Mobile Maia uses neutral filter defaults
+and retains its own approved analysis-arrow overlays. See
+`../../docs/CHESS_LIBRARIES_27.md` for source and verification scope.
 
 When updating, repeat the provenance/rights audit, preserve license notices,
 update the recorded hashes, then run `python3 tool/check_board_style_assets.py`

@@ -4,8 +4,8 @@ private fun bytes(vararg values: Int) = values.map { it.toByte() }.toByteArray()
 private fun rejects(block: () -> Unit) { check(runCatching(block).isFailure) }
 
 fun main() {
+    pgnDocumentTextTests()
     testDevTraceStore()
-    sessionRecoveryPolicyTests()
     samplingShareFilesChecks()
     for (flavor in listOf("production", "unknown")) {
         check(BoardChannelPolicy.supports(flavor, "chessnut"))

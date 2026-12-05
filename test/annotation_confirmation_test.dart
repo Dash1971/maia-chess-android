@@ -1,4 +1,4 @@
-import 'package:chess/chess.dart' as chess;
+import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -229,7 +229,7 @@ void main() {
     expect(finalJob.materialCache, provisional.materialCache);
   });
   test(
-    'cancelled provisional worker returns no partial material cache',
+    'canceled provisional worker returns no partial material cache',
     () async {
       final inputCache = {before: 100};
       final job = MoveClassifier.startOffMainIsolate(
@@ -255,7 +255,7 @@ void main() {
     'terminal material is finite and mating move is not a sacrifice award',
     () {
       const fen = '7k/5Q2/6K1/8/8/8/8/8 w - - 0 1';
-      final game = chess.Chess.fromFEN(fen)..move('Qg7#');
+      final game = playSan(dc.Chess.fromSetup(dc.Setup.parseFen(fen)), 'Qg7#');
       expect(MoveClassifier.materialEvaluation(game.fen), -10000);
       final labels = MoveClassifier.classify(
         scores: const [

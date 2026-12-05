@@ -1,3 +1,5 @@
+import 'fixtures/view.dart';
+
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -8,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fixtures/widget_actions.dart';
 
 Widget app(
   Widget home, {
@@ -38,10 +42,7 @@ void main() {
   testWidgets('both format choices fit every locale at large text', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(320, 640));
     for (final locale in AppLocalizations.supportedLocales) {
       final s = await AppLocalizations.delegate.load(locale);
       for (final share in [false, true]) {
@@ -59,17 +60,14 @@ void main() {
             scale: 2,
           ),
         );
-        await tester.tap(find.text('open'));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text('open'));
         expect(find.text(s.samplingReadable), findsOneWidget);
         expect(find.text(s.samplingResearch), findsOneWidget);
         expect(tester.takeException(), isNull);
-        await tester.tap(find.text(s.cancel));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text(s.cancel));
       }
     }
-    await tester.pumpWidget(const SizedBox());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox());
   });
   testWidgets('format defaults to HTML and allows JSONL', (tester) async {
     bool? result;
@@ -87,16 +85,13 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.text('open'));
     expect(
       tester.widget<RadioGroup<bool>>(find.byType(RadioGroup<bool>)).groupValue,
       true,
     );
-    await tester.tap(find.text('Full research data (JSONL)'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Save…'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.text('Full research data (JSONL)'));
+    await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Save…'));
     expect(result, false);
   });
 
@@ -107,10 +102,7 @@ void main() {
       final previousShadows = debugDisableShadows;
       debugDisableShadows = false;
       try {
-        tester.view.physicalSize = const Size(412, 892);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
+        setTestView(tester, const Size(412, 892));
         final font = Platform.environment['MAIA_REPORT_FONT'];
         if (font != null) {
           final loader = FontLoader('Roboto')
@@ -148,7 +140,7 @@ void main() {
         SamplingCapture.instance = capture;
         await tester.runAsync(() => capture.setEnabled(true));
         capture.records = 24;
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           RepaintBoundary(
             key: boundaryKey,
             child: app(
@@ -179,28 +171,24 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
         capture.records = 24; // Illustrative count, not a user's capture.
         await tester.runAsync(() => capture.setEnabled(true));
         await tester.pumpAndSettle();
         await shot('01-settings');
-        await tester.tap(find.byKey(const ValueKey('sampling-actions')));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(
+          find.byKey(const ValueKey('sampling-actions')),
+        );
         await shot('02-actions');
-        await tester.tap(find.text('Save…'));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text('Save…'));
         await shot('03-format');
-        await tester.tap(find.text('Cancel'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('sampling-actions')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Share…'));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text('Cancel'));
+        await tester.tapAndSettle(
+          find.byKey(const ValueKey('sampling-actions')),
+        );
+        await tester.tapAndSettle(find.text('Share…'));
         await shot('04-share-format');
-        await tester.tap(find.text('Cancel'));
-        await tester.pumpAndSettle();
-        await tester.pumpWidget(const SizedBox());
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text('Cancel'));
+        await tester.pumpWidgetAndSettle(const SizedBox());
         await tester.runAsync(capture.flush);
         capture.dispose();
         SamplingCapture.instance = SamplingCapture();

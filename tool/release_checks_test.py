@@ -172,6 +172,36 @@ class UpgradeChecksTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'played main line'):
             check_restored(before, broken)
 
+    def test_native_checkpoint_uses_recorded_path_without_redundant_arrays(self):
+        before = seed_record('1. e4 (1. d4 d5) e5 1-0')
+        after = copy.deepcopy(before)
+        after['data'].pop('positions')
+        after['data'].pop('uciMoves')
+        after['data']['tree'] = {'version': 2,
+                                 'pgn': '1. d4 (1. e4 e5) d5 1-0',
+                                 'playedPath': [1, 0]}
+        check_baseline(before, after)
+        check_restored(before, after)
+        check_restored(after, copy.deepcopy(after))
+        for path in ([0, 0], [1], [1, 0, 0], [False], None):
+            broken = copy.deepcopy(after)
+            broken['data']['tree']['playedPath'] = path
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                check_restored(before, broken)
+        broken = copy.deepcopy(after)
+        broken['data']['pgn'] = '1. d4 (1. e4 e5) d5 1-0'
+        with self.assertRaisesRegex(ValueError, 'played main line'):
+            check_restored(before, broken)
+        broken = copy.deepcopy(after)
+        broken['data']['tree']['pgn'] = broken['data']['tree']['pgn'].replace('1-0', '0-1')
+        with self.assertRaisesRegex(ValueError, 'result'):
+            check_restored(before, broken)
+        for version in (None, 3):
+            broken = copy.deepcopy(after)
+            broken['data']['tree']['version'] = version
+            with self.subTest(version=version), self.assertRaisesRegex(ValueError, 'version'):
+                check_restored(before, broken)
+
     def test_starting_comments_are_preserved_on_their_variation(self):
         before = seed_record('1. e4 ({Alternative idea} 1. d4 d5) e5 1-0')
         after = copy.deepcopy(before)

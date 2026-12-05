@@ -1,0 +1,7 @@
+targets:
+  $default:
+    builders:
+      freezed:
+        generate_for:
+          - lib/src/lichess/model/common/san_move.dart
+          - lib/src/lichess/model/common/uci.dart
