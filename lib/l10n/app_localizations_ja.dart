@@ -25,19 +25,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cancelPremoves => 'プリムーブを取り消す';
 
   @override
-  String get chessnutBoard => 'Chessnut';
-
-  @override
-  String get connectChessnut => 'Chessnutに接続';
-
-  @override
   String get disconnect => '切断';
 
   @override
   String get engineSettings => 'エンジンの設定';
-
-  @override
-  String get gameMenu => '対局メニュー';
 
   @override
   String get gameReady => '対局の準備完了';
@@ -47,9 +38,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get home => 'ホーム';
-
-  @override
-  String get playMaia => 'Maiaと対局';
 
   @override
   String get random => 'ランダム';
@@ -62,9 +50,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings => '設定';
-
-  @override
-  String get startGame => '対局開始';
 
   @override
   String get timeControl => '持時間';
@@ -92,12 +77,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get language => '言語';
-
-  @override
-  String get playMaiaRating => '対局用Maiaのレーティング';
-
-  @override
-  String get minutes => '分';
 
   @override
   String get increment => '追加時間';
@@ -158,17 +137,11 @@ class AppLocalizationsJa extends AppLocalizations {
       '初期設定ではオンです。双方の最初の5手には温度とTop-P 1.0 / 1.0を使い、6手目から設定した値を使います。序盤の幅広い選択肢を保ちつつ、その後は確率の低い手を絞れます。再開や途中局面からの対局でも、その局面の手数に従います。\n\n1.0 / 1.0では最初から最後まで幅広い候補を使うため、このスイッチは不要となり、オフの状態で選択できなくなります。';
 
   @override
-  String get maiaAnalysisRating => '解析用Maiaのレーティング';
-
-  @override
   String get addSecondMaiaEngine => '2つ目のMaiaエンジンを追加';
 
   @override
   String get compareAnotherMaiaRatingInAnalysisAndReview =>
       '解析や棋譜レビューで、異なるレーティングのMaiaを比較します';
-
-  @override
-  String get secondMaiaAnalysisRating => '2つ目のMaiaのレーティング';
 
   @override
   String get gameAnalysisQuality => '対局解析の品質';
@@ -187,13 +160,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get copyDiagnostics => '診断情報をコピー';
 
   @override
-  String get diagnosticsCopied => '診断情報をコピーしました';
-
-  @override
   String get newGame => '新しい対局';
-
-  @override
-  String get resetGame => '対局をリセット';
 
   @override
   String get shareAndExport => '共有とエクスポート';
@@ -244,19 +211,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get continueAction => '続ける';
 
   @override
-  String get startANewGame => '新しい対局を始めますか？';
-
-  @override
-  String get resetGameQuestion => '対局をリセットしますか？';
-
-  @override
   String get yourCompletedGameWillRemainInRecentGames => '終了した対局は「最近の対局」に残ります。';
 
   @override
   String get thisGameWillBePermanentlyErased => 'この対局は完全に削除されます。';
-
-  @override
-  String get startNewGame => '新しい対局を開始';
 
   @override
   String get reset => 'リセット';
@@ -280,9 +238,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get theGameIsADraw => 'ドロー（引き分け）です。';
 
   @override
-  String get theGameHasEnded => '対局終了';
-
-  @override
   String get rematch => '再対局';
 
   @override
@@ -301,16 +256,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get load => '読み込む';
 
   @override
-  String get editBoard => '盤面を編集';
-
-  @override
   String get done => '完了';
-
-  @override
-  String get whitePieces => '白の駒';
-
-  @override
-  String get blackPieces => '黒の駒';
 
   @override
   String get whiteToMove => '白の手番';
@@ -343,10 +289,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get clearBoard => '盤面をクリアする';
 
   @override
-  String get loadFen => 'FENを読み込む';
-
-  @override
-  String get loadPgn => 'PGNを読み込む';
+  String get loadFen => '局面を FEN で読み込み';
 
   @override
   String get openPgnFile => 'PGNファイルを開く';
@@ -361,16 +304,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get endPosition => '最後の局面';
 
   @override
-  String get analysisMenu => '解析メニュー';
-
-  @override
   String get turnEngineOff => 'エンジンをオフ';
 
   @override
   String get turnEngineOn => 'エンジンをオン';
 
   @override
-  String get moves => '指し手';
+  String get moves => '指し手リスト';
 
   @override
   String get computerAnalysis => 'コンピューター解析';
@@ -421,9 +361,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get stopAnalysis => '解析を停止';
 
   @override
-  String get runAnalysisAgain => 'コンピューター解析を再実行';
-
-  @override
   String get runAnalysis => 'コンピューター解析を実行';
 
   @override
@@ -433,9 +370,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pgnCopied => 'PGNをコピーしました。';
 
   @override
-  String get fenCopied => 'FENをコピーしました';
-
-  @override
   String get rawProbabilitiesExplanation =>
       '全合法手で正規化したモデルの生の確率です。温度とTop-Pは適用されません。';
 
@@ -443,10 +377,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get showRawProbabilities => 'モデルの生の確率をすべて表示';
 
   @override
-  String get pasteFen => '6項目すべてを含むFENを貼り付け';
+  String get pasteFen => 'ここにFEN形式の局面をペースト';
 
   @override
-  String get pastePgn => 'PGNの棋譜を貼り付け';
+  String get pastePgn => 'ここにPGN形式の棋譜をペースト';
 
   @override
   String get invalidPosition => '無効な局面です。盤面とFENを確認してください。';
@@ -455,7 +389,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pgnLoadFailed => 'PGNを読み込めませんでした。ファイルや貼り付けた棋譜を確認してください。';
 
   @override
-  String get goToNext => '次へ移動';
+  String get goToNext => '次';
 
   @override
   String tapForNext(String label) {
@@ -464,9 +398,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get notEnoughMoves => '指し手が不足しています';
-
-  @override
-  String get gameAccuracy => '対局の正確度';
 
   @override
   String get accuracy => '正確度';
@@ -597,9 +528,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get phaseEndgame => '終盤';
 
   @override
-  String get pieceKing => 'キング';
-
-  @override
   String get pieceQueen => 'クイーン';
 
   @override
@@ -610,9 +538,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pieceKnight => 'ナイト';
-
-  @override
-  String get piecePawn => 'ポーン';
 
   @override
   String recentPlayerMaia(String rating) {
@@ -661,25 +586,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recentUpdating => '保存した対局を更新中';
 
   @override
-  String get recentCancelSelection => '選択をキャンセル';
-
-  @override
   String get recentClearSelection => '選択を解除';
 
   @override
   String get recentSelectAll => 'すべての対局を選択';
 
   @override
-  String get recentDeleteSelected => '選択した対局を削除';
-
-  @override
   String get recentSelectGames => '対局を選択';
 
   @override
   String get recentDeleteAll => 'すべての対局を削除';
-
-  @override
-  String get recentDeleteOne => '保存した対局を削除';
 
   @override
   String recentSelectedCount(num count) {
@@ -826,9 +742,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get maiaWins => 'Maiaの勝ちです。';
 
   @override
-  String get gameEnded => '対局が終了しました。';
-
-  @override
   String get consideringDraw => 'Maiaが引き分けの提案を検討中…';
 
   @override
@@ -850,9 +763,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chessnutUnavailable => 'Chessnutを利用できません';
 
   @override
-  String get chessnutDisconnected => 'Chessnut未接続';
-
-  @override
   String get reconnect => '再接続';
 
   @override
@@ -865,12 +775,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get checkCheckmateIllegalMoves => 'チェック・チェックメイト・反則手';
 
   @override
-  String get offerDrawQuestion => '引き分けを提案しますか？';
-
-  @override
-  String get resignGameQuestion => '投了しますか？';
-
-  @override
   String get resignEndsImmediately => '対局は直ちに終了します。';
 
   @override
@@ -881,9 +785,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get samplingTitle => '温度とTop-P';
-
-  @override
-  String get samplingDefaultsQuestion => '指し手の多様さを選ぶ';
 
   @override
   String get samplingResearch => '研究用の全データ（JSONL）';
@@ -904,9 +805,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enCroissantProjectSource => 'En Croissantのプロジェクトとソースコード';
 
   @override
-  String get licence => 'ライセンス';
-
-  @override
   String get mobileMaiaSource => 'Mobile Maiaのソースコード';
 
   @override
@@ -922,7 +820,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aboutReviewCredits =>
-      '対局レビューの手の分類と駒の犠牲を検出する手法は、オープンソースのチェスGUI「En Croissant」を基にしています。';
+      '指し手の評価はEn Croissantを基にしています。妙手の判定にはOpen Brilly Finderを使用しています。';
 
   @override
   String get aboutLicence =>
@@ -970,12 +868,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String analysisQualityDetails(
-    String depth,
-    String seconds,
-    String extraSeconds,
-  ) {
-    return '深さ$depth・1局面あたり最大$seconds秒、注目すべき手の確認にさらに最大$extraSeconds秒。';
+  String analysisQualityDetails(String depth, num seconds, num extraSeconds) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+    final intl.NumberFormat extraSecondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String extraSecondsString = extraSecondsNumberFormat.format(
+      extraSeconds,
+    );
+
+    return '深さ$depth・1局面あたり最大$secondsString秒、注目すべき手の確認にさらに最大$extraSecondsString秒。';
   }
 
   @override
@@ -1043,17 +946,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get boardConnecting => 'チェス盤に接続中…';
 
   @override
-  String get boardDisconnected => 'チェス盤との接続が切れました';
-
-  @override
   String get boardConnectionError =>
       '接続できませんでした。Bluetoothとチェス盤を確認して、もう一度お試しください。';
 
   @override
   String get boardStartingPosition => 'チェス盤に標準の初期配置を並べてください。';
-
-  @override
-  String get boardReady => 'チェス盤の準備ができました';
 
   @override
   String get boardGameRestriction => '電子チェス盤での対局は持ち時間無制限です。';
@@ -1267,7 +1164,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get resetSettingsDefaultsScope =>
-      'この画面のすべての設定を初期値に戻します。保存済みの対局と手の選択データは残ります。';
+      'この画面の設定と終盤練習の設定を初期値に戻します。保存した対局、再開できる練習、手の選択データは保持されます。';
 
   @override
   String get settingsResetError => '一部の設定を初期値に戻せませんでした。もう一度お試しください。';
@@ -1276,7 +1173,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get resetSettingsConfirmation => 'すべての設定を初期値に戻しますか？';
 
   @override
-  String get resetSettingsKeepData => '保存済みの対局と手の選択データは残ります。';
+  String get resetSettingsKeepData => '保存した対局、再開できる練習、手の選択データは保持されます。';
 
   @override
   String get resetSettingsAction => '設定を初期値に戻す';
@@ -1440,7 +1337,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get editorEraseTool => '駒を削除';
 
   @override
-  String get editorEmptySquare => '空きマス';
+  String get editorEmptySquare => '空白';
 
   @override
   String get editorPositionSettings => '局面の設定';
@@ -1514,10 +1411,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '指定した局面からの対局は、現在Chessnutのチェス盤のみ対応しています。';
 
   @override
-  String get sessionRecovery =>
-      'クラッシュの原因となった可能性があるセッションを再開せず、ホームを開きました。保存済みの対局と設定は保持されています。';
-
-  @override
   String get saveDevDiagnostics => 'Devの診断情報を保存…';
 
   @override
@@ -1581,15 +1474,368 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get recentImportGames => 'PGN をインポート';
-
-  @override
-  String get pgnFirstGameOnly =>
-      '最初の対局のみを開きました。すべての対局をインポートするには、最近の対局 → PGN をインポートを選んでください。';
-
-  @override
   String get includeAnalysisAnnotations => '解析を含める';
 
   @override
   String get analysisSaveFailed => '解析を保存できませんでした。対局は変更されていません。';
+
+  @override
+  String get scanBoard => '盤面をスキャン';
+
+  @override
+  String get scanCamera => 'カメラ';
+
+  @override
+  String get scanTakePhoto => '写真を撮る';
+
+  @override
+  String get scanChoosePhoto => '画像を選択';
+
+  @override
+  String get scanReadingBoard => '盤面を読み取り中…';
+
+  @override
+  String get scanReadFailed => 'この写真から盤面を読み取れませんでした。';
+
+  @override
+  String get scanNoBoard => '盤面全体が見つかりませんでした。別の写真をお試しください。';
+
+  @override
+  String get scanImageTooLarge => '16 MiB未満の画像を選んでください。';
+
+  @override
+  String get scanSourceUnavailable => 'この写真の取得方法に対応するアプリがありません。';
+
+  @override
+  String get editorRotatePosition => '配置を180°回転';
+
+  @override
+  String get endgameDrills => '終盤練習';
+
+  @override
+  String get drill => '練習';
+
+  @override
+  String get drillIncludePawns => 'ポーンを含める';
+
+  @override
+  String get drillQueen => 'クイーン対キング';
+
+  @override
+  String get drillTwoQueens => 'クイーン2個対キング';
+
+  @override
+  String get drillQueenRook => 'クイーンとルーク対キング';
+
+  @override
+  String get drillTwoRooks => 'ルーク2個対キング';
+
+  @override
+  String get drillRook => 'ルーク対キング';
+
+  @override
+  String get drillBishops => 'ビショップ2個対キング';
+
+  @override
+  String get drillBishopKnight => 'ビショップとナイト対キング';
+
+  @override
+  String get drillTwoPawns => 'つながったポーン2個対キング';
+
+  @override
+  String get drillRookPawn => 'ルークとポーン対キング';
+
+  @override
+  String get drillRookThreePawns => 'ルーク＋つながったポーン3個対ルーク';
+
+  @override
+  String get drillLucena => 'ルセナの形';
+
+  @override
+  String get drillPhilidor => 'フィリドールの形';
+
+  @override
+  String get drillCheckmateGoal => 'Maiaをチェックメイトする';
+
+  @override
+  String get drillWinGoal => '勝ち切る';
+
+  @override
+  String get drillDrawGoal => '引き分けを守る';
+
+  @override
+  String drillRatingValue(String rating) {
+    return 'Maiaのレーティング · $rating';
+  }
+
+  @override
+  String get drillResume => '再開する';
+
+  @override
+  String get drillNewPosition => '新しい局面';
+
+  @override
+  String get drillCheckmate => 'チェックメイト';
+
+  @override
+  String get drillCheckmated => 'チェックメイトされました';
+
+  @override
+  String get drillDrawHeld => '引き分けを守りました';
+
+  @override
+  String get drillDraw => '引き分け';
+
+  @override
+  String get drillPositionUnavailable => '局面を用意できませんでした。現在の練習は保持されています。';
+
+  @override
+  String get drillSaveGame => '保存';
+
+  @override
+  String get drillSaved => '最近の対局に保存しました';
+
+  @override
+  String get drillStorageError => '練習を保存できませんでした。再試行してから続けてください。';
+
+  @override
+  String get drillTimeInvalid => '持ち時間は1～3600秒、追加時間は0～30秒にしてください。';
+
+  @override
+  String get drillPawnWin => 'ポーンの終盤：勝つ';
+
+  @override
+  String get drillPawnDraw => 'ポーンの終盤：引き分けを守る';
+
+  @override
+  String get drillMoveToStart => '一手指すとスタート';
+
+  @override
+  String get drillClockSummary => '最初の一手で両方の時計が動き始めます · Maiaの持ち時間は30秒長くなります';
+
+  @override
+  String get drillLeaveUnsaved => '直近の指し手を保存できませんでした。このまま終了しますか？';
+
+  @override
+  String get drillQueenPieces => 'クイーンとキング＋追加の駒';
+
+  @override
+  String get drillTwoQueensPieces => 'クイーン2個＋追加の駒';
+
+  @override
+  String get drillReturnToMenu => '練習メニュー';
+
+  @override
+  String get drillTechnique => '目標と手筋';
+
+  @override
+  String get drillPracticeTips => '練習のヒント';
+
+  @override
+  String get drillPracticeMaster => '持ち時間が少ない終盤の達人を目指しましょう！';
+
+  @override
+  String get drillPracticeRepetition => '目隠しでも、寝ていてもできるほど、形を繰り返し練習しましょう。';
+
+  @override
+  String get drillPracticePremoves =>
+      '設定で複数のプリムーブを有効にし、練習ではできるだけプリムーブを使い、持ち時間を徐々に数秒まで短くすることをおすすめします。';
+
+  @override
+  String get drillTechniquePawnWin =>
+      'キングとオポジションを使ってパスポーンを作るか支えましょう。昇格したらメイトまで進めます。';
+
+  @override
+  String get drillTechniquePawnDraw =>
+      'オポジション、重要なマス、積極的なキングの動きで昇格を防ぎ、引き分けを守りましょう。';
+
+  @override
+  String get drillTechniqueQueen =>
+      'クイーンが離れたマスにキングを進め、キングとクイーンを協力させます。相手キングを隅へ追い込み、ステイルメイトを避けてメイトしましょう。';
+
+  @override
+  String get drillTechniqueQueenPieces =>
+      'クイーンで安全な区域を作り、余分な駒とポーンをプリムーブでその内側へ移します。余分なビショップの利きを遮ってから、キングとクイーンでメイトしましょう。';
+
+  @override
+  String get drillTechniqueTwoQueens =>
+      'クイーンを守りながら交互に動かし、階段状に追い詰めます。必要なら最後の連続チェック前にクイーン同士が守り合う形にし、ステイルメイトを避けましょう。';
+
+  @override
+  String get drillTechniqueTwoQueensPieces =>
+      'キング、余分な駒とポーンをプリムーブでクイーンの進路からどけます。クイーンを守りながら階段メイトを進め、最後の連続チェック前にクイーン同士が守り合う形にしてステイルメイトを避けましょう。';
+
+  @override
+  String get drillTechniqueTwoPawns =>
+      'ポーンを連結させ、キングで支えながら進めます。昇格を実現してからメイトしましょう。';
+
+  @override
+  String get drillTechniqueQueenRook =>
+      'ルークを相手キングの近くに置き、その後ろからクイーンで支えます。ルークとクイーンを交互に進めて階段メイトを狙いましょう。';
+
+  @override
+  String get drillTechniqueTwoRooks =>
+      'ルーク2個で階段メイトを狙い、攻撃されたルークは安全な側へ移します。キングも参加させ、ルーク・キング・ルークの形を練習しましょう。';
+
+  @override
+  String get drillTechniqueRook =>
+      '相手キングの動ける区域を狭め、自分のキングを近づけます。チェックで追い回さず、オポジションと待ち手を使いましょう。';
+
+  @override
+  String get drillTechniqueRookPawn =>
+      'キング・ルーク・ポーンが守り合う形をプリムーブで進めます。昇格後はクイーンとルークで階段メイトを狙いましょう。';
+
+  @override
+  String get drillTechniqueRookThreePawns =>
+      '連結したポーンをキングとルークで支えて進めます。相手ルークの向かい側のポーンを押し、昇格できる形へ簡略化しましょう。';
+
+  @override
+  String get drillTechniqueBishops =>
+      'キングとビショップで協力し、相手キングを端から隅へ追い込みます。最後の連続チェックまでは逃げ道を残しましょう。';
+
+  @override
+  String get drillTechniqueBishopKnight =>
+      'ナイトのW字移動と3個の駒の協力で、ビショップと同じ色の隅へ相手キングを追い込みましょう。';
+
+  @override
+  String get drillTechniqueLucena =>
+      'ルークで橋を作り、キングをチェックから守ります。キングをポーンの前からどけ、ルークを盾に昇格しましょう。';
+
+  @override
+  String get drillTechniquePhilidor =>
+      '相手ポーンが進むまでは守備側のルークを自分から見た第3ランクに置きます。ポーンが進んだら背後からのチェックに切り替えましょう。';
+
+  @override
+  String drillMoveCount(int count) {
+    return '$count手';
+  }
+
+  @override
+  String get scanPreparingPhoto => '写真を準備中…';
+
+  @override
+  String get scanLoadingScanner => 'スキャナーを読み込み中…';
+
+  @override
+  String get scanFindingBoard => '盤面を検出中…';
+
+  @override
+  String get scanPreparingBoard => '盤面を準備中…';
+
+  @override
+  String get scanReadingPieces => '駒を読み取り中…';
+
+  @override
+  String scanStageProgress(int current, int total) {
+    return 'ステップ $current/$total';
+  }
+
+  @override
+  String scanElapsed(int seconds) {
+    return '経過時間: $seconds秒';
+  }
+
+  @override
+  String get scanStillProcessing => '端末で処理を続けています…';
+
+  @override
+  String get scanFinishingPrevious => '前のスキャンを終了処理中です。少し待ってからもう一度お試しください。';
+
+  @override
+  String get claimADraw => '引き分けを申し立てる';
+
+  @override
+  String get threefoldRepetition => '同形三復';
+
+  @override
+  String get fiftyMovesWithoutProgress => '50 手中駒取りもポーンの手もなし';
+
+  @override
+  String pgnGameCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 局',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tenthsOfSeconds => '0.1秒単位で時間表示';
+
+  @override
+  String get whenTimeRemainingLessThanTenSeconds => '持時間が残り10秒以下の場合';
+
+  @override
+  String get always => '常に有効';
+
+  @override
+  String get never => '無効';
+
+  @override
+  String get savedPositionRecoveryLimited =>
+      '保存した局面を復元できませんでした。保持できた対局は「最近の対局」にあります。解析、編集可能な変化、ドリルの進行状況が失われている場合があります。引き続きプレイできます。';
+
+  @override
+  String get importPgn => 'PGN をインポート';
+
+  @override
+  String get menu => 'メニュー';
+
+  @override
+  String get copied => 'コピーしました。';
+
+  @override
+  String get gameOver => '終局';
+
+  @override
+  String get play => '対局';
+
+  @override
+  String get gameSaveFailed => '直近の指し手を保存できませんでした。';
+
+  @override
+  String get boardPermissionSettings =>
+      'Android のアプリ設定で「付近のデバイス」または「位置情報」を許可してから、ボードに再接続してください。';
+
+  @override
+  String get openSettings => '設定を開く';
+
+  @override
+  String get openSettingsFailed => 'Androidのアプリ設定を開けませんでした。';
+
+  @override
+  String get help => 'ヘルプ：';
+
+  @override
+  String get stalemate => 'ステイルメイト';
+
+  @override
+  String get insufficientMaterial => '戦力不足';
+
+  @override
+  String get seventyFiveMoveRule => '75手ルール';
+
+  @override
+  String get fivefoldRepetition => '5回同一局面';
+
+  @override
+  String get noAppCanOpenLink => 'このリンクを開けるアプリがありません。';
+
+  @override
+  String get drillInitialTimeSeconds => '持ち時間（秒）';
+
+  @override
+  String confirmPgnImport(int count) {
+    return '最近の対局に$count局をインポートしますか？';
+  }
+
+  @override
+  String get importAction => 'インポート';
+
+  @override
+  String get continuePlaying => '対局を続ける';
+
+  @override
+  String get clearAnalysisConfirmation => 'すべての指し手と変化を削除しますか？';
 }

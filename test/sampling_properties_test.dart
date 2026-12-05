@@ -1,6 +1,7 @@
+import 'package:dartchess/dartchess.dart' as dc;
+
 import 'dart:math';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
@@ -20,13 +21,13 @@ void main() {
     final rng = Random(20260910);
     var checked = 0;
     for (final fen in [
-      chess.Chess.DEFAULT_POSITION,
+      dc.kInitialFEN,
       'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1',
       '7k/P7/8/8/8/8/7p/K7 w - - 0 1',
       '7k/P7/8/8/8/8/7p/K7 b - - 0 1',
     ]) {
-      final game = chess.Chess.fromFEN(fen);
-      final legal = game.moves({'asObjects': true}).cast<chess.Move>();
+      final game = dc.Chess.fromSetup(dc.Setup.parseFen(fen));
+      final legal = standardLegalMoves(game);
       for (var trial = 0; trial < 30; trial++) {
         final probabilities = List.generate(
           legal.length,
@@ -80,8 +81,8 @@ void main() {
                 final logits = List<double>.filled(4352, -10000);
                 for (var i = 0; i < legal.length; i++) {
                   logits[MaiaEncoding.moveIndex(
-                        MaiaEncoding.uci(legal[i]),
-                        game.turn == chess.Color.BLACK,
+                        standardUci(game, legal[i]),
+                        game.turn == dc.Side.black,
                       )] =
                       log(probabilities[i]) + offset;
                 }
@@ -94,8 +95,8 @@ void main() {
                   random: QuantileRandom(quantile),
                 );
                 expect(
-                  MaiaEncoding.uci(actual),
-                  MaiaEncoding.uci(legal[expected]),
+                  standardUci(game, actual),
+                  standardUci(game, legal[expected]),
                   reason:
                       '$fen trial=$trial T=$temperature P=$topP q=$quantile offset=$offset',
                 );

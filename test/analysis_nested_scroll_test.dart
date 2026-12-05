@@ -1,17 +1,22 @@
+import 'fixtures/view.dart';
+
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:chessground/chessground.dart' as cg;
+import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
+import 'package:maia_chess/src/lichess/model/common/uci.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/variation_navigation_game.dart';
+import 'fixtures/widget_actions.dart';
 
 void main() {
   final font = Platform.environment['MAIA_REPORT_FONT'];
@@ -55,10 +60,7 @@ void main() {
     EdgeInsets padding = const EdgeInsets.only(top: 24, bottom: 16),
   }) async {
     final game = replay ?? session;
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, size);
     final scores = MaiaScoreController();
     addTearDown(scores.dispose);
     await scores.select(true);
@@ -84,16 +86,14 @@ void main() {
             ),
             home: ReviewPage(
               title: 'Analysis Board',
-              positions: game.positions,
-              uciMoves: game.uciMoves,
-              sanMoves: game.sanMoves,
-              pgn: game.pgn,
+              source: NativeTree.fromPgn(game.pgn),
+              editableMainline: editable,
               initialCurrentFen: game.positions[initialPly],
-              onSessionChanged: editable ? (_, _, _, _) async {} : null,
+
               playerIsWhite: true,
               maiaElo: 1600,
               secondMaiaElo: 2600,
-              onHome: () {},
+              onHome: () => true,
               classifier: ({
                 required scores,
                 required positions,
@@ -161,6 +161,46 @@ void main() {
       image.dispose();
     });
   }
+
+  testWidgets('the deepest supported variation remains readable on a phone', (
+    tester,
+  ) async {
+    final tree = NativeTree.fromPgn('*');
+    var path = UciPath.empty;
+    const cycle = ['g1f3', 'g8f6', 'f3g1', 'f6g8'];
+    for (var depth = 0; depth < 64; depth++) {
+      final position = tree.root.nodeAt(path).position;
+      final move = dc.NormalMove.fromUci(cycle[depth % 4]);
+      tree.addMoveAt(
+        path,
+        standardLegalMoves(position).firstWhere((m) => m != move),
+      );
+      path = tree.addMoveAt(path, move).$1!;
+    }
+    tree.root.branchAt(path)!.comments = [
+      const dc.PgnComment(text: 'Deep line'),
+    ];
+    await mount(
+      tester,
+      const Size(393, 873),
+      replay: AnalysisSession.fromPgn(tree.export()),
+      initialPly: 0,
+    );
+    final comment = find.text('Deep line');
+    await tester.ensureVisible(comment);
+    await tester.pumpAndSettle();
+    final rect = tester.getRect(comment);
+    final window = tester.getRect(
+      find.descendant(
+        of: find.byKey(const ValueKey('analysis-move-list')),
+        matching: find.byType(SingleChildScrollView),
+      ),
+    );
+    expect(rect.left, lessThan(window.right - 100));
+    expect(rect.right, lessThanOrEqualTo(window.right));
+    expect(comment.hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   Finder movesViewport() => find.descendant(
     of: find.byKey(const ValueKey('analysis-move-list')),
@@ -309,13 +349,11 @@ void main() {
         await tester.pumpAndSettle();
         expectEndpoint(tester, end: true);
         await tester.ensureVisible(find.byKey(const ValueKey('graph-tab')));
-        await tester.tap(find.byKey(const ValueKey('graph-tab')));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.byKey(const ValueKey('graph-tab')));
         await tester.longPress(previous);
         await tester.pumpAndSettle();
         await tester.ensureVisible(find.byKey(const ValueKey('moves-tab')));
-        await tester.tap(find.byKey(const ValueKey('moves-tab')));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.byKey(const ValueKey('moves-tab')));
         expectEndpoint(tester, end: false);
         expect(tester.takeException(), isNull);
       },
@@ -425,8 +463,7 @@ void main() {
       await tester.longPress(find.byKey(const ValueKey('next-move-button')));
       await tester.pumpAndSettle();
       final before = moveController(tester).offset;
-      await tester.tap(find.byKey(const ValueKey('graph-tab')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('graph-tab')));
       await tester.drag(
         find.byKey(const ValueKey('analysis-graph-viewport')),
         const Offset(0, -200),
@@ -434,8 +471,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.getRect(headerViewport()).top, header.top);
       expect(headerOffset(tester), 0);
-      await tester.tap(find.byKey(const ValueKey('moves-tab')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byKey(const ValueKey('moves-tab')));
       expect(moveController(tester).offset, closeTo(before, .1));
       expectEndpoint(tester, end: true);
       expect(tester.takeException(), isNull);

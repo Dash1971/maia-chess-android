@@ -1,3 +1,5 @@
+import 'fixtures/view.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -519,9 +521,7 @@ void main() {
         find.byKey(const ValueKey('export-selected-games')),
       );
       final cancel = tester.widget<IconButton>(
-        find.byWidgetPredicate(
-          (w) => w is IconButton && w.tooltip == 'Cancel selection',
-        ),
+        find.byWidgetPredicate((w) => w is IconButton && w.tooltip == 'Cancel'),
       );
       final all = tester.widget<IconButton>(
         find.byKey(const ValueKey('select-all-games')),
@@ -552,10 +552,7 @@ void main() {
     testWidgets(
       '$locale oversized individual game keeps selection and allows retry',
       (tester) async {
-        tester.view.physicalSize = const Size(320, 640);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
+        setTestView(tester, const Size(320, 640));
         final calls = <MethodCall>[];
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(maiaEngineChannel, (call) async {
@@ -622,10 +619,7 @@ void main() {
     testWidgets(
       '$locale selection, export menu and size error fit 320px at 200% text',
       (tester) async {
-        tester.view.physicalSize = const Size(320, 640);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
+        setTestView(tester, const Size(320, 640));
         await tester.pumpWidget(
           page(
             locale: locale,

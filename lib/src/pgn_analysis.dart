@@ -23,9 +23,9 @@ class PgnAnalysisAnnotations {
   static List<String> _withEval(
     List<String>? comments,
     StockfishReview score,
-    String fen,
+    dc.Position position,
   ) {
-    final checkmate = chess.Chess.fromFEN(fen).in_checkmate;
+    final checkmate = position.isCheckmate;
     final value = checkmate
         ? '#0'
         : score.mate != null
@@ -34,7 +34,10 @@ class PgnAnalysisAnnotations {
     return [..._withoutEval(comments), '[%eval $value]'];
   }
 
-  static StockfishReview? _readEval(List<String>? comments, String fen) {
+  static StockfishReview? _readEval(
+    List<String>? comments,
+    dc.Position position,
+  ) {
     final matches = _eval.allMatches((comments ?? const <String>[]).join(' '));
     if (matches.isEmpty) return null;
     final value = matches.last[1]!;
@@ -42,12 +45,11 @@ class PgnAnalysisAnnotations {
       final mate = int.tryParse(value.substring(1));
       if (mate == null) return null;
       if (mate == 0) {
-        final position = chess.Chess.fromFEN(fen);
-        if (!position.in_checkmate) return null;
+        if (!position.isCheckmate) return null;
         return StockfishReview(
           0,
           '',
-          mate: position.turn == chess.Color.WHITE ? -1 : 1,
+          mate: position.turn == dc.Side.white ? -1 : 1,
         );
       }
       return StockfishReview(0, '', mate: mate);
@@ -57,98 +59,86 @@ class PgnAnalysisAnnotations {
     return StockfishReview((pawns * 100).round(), '');
   }
 
-  static String write(
-    String pgn, {
+  /// Validate a detached candidate before changing any original annotation.
+  /// Native identity stays stable for in-flight evaluation/context guards.
+  static void write(
+    NativeTree tree, {
     required List<StockfishReview> scores,
     required List<String> positions,
     required List<String> uciMoves,
     List<ClassifiedMove>? classifications,
   }) {
-    final session = AnalysisSession.fromPgn(pgn);
-    if (!listEquals(
-          session.uciMoves.take(uciMoves.length).toList(),
-          uciMoves,
-        ) ||
+    final nodes = tree.playedNodes.toList();
+    final branches = tree.playedMoves.toList();
+    if (!listEquals(tree.uciMoves.take(uciMoves.length).toList(), uciMoves) ||
         positions.length != uciMoves.length + 1 ||
-        !PgnVariationExporter._samePosition(
-          session.positions.first,
-          positions.first,
-        ) ||
+        !sameChessPosition(nodes.first.position.fen, positions.first) ||
         scores.length != positions.length) {
       throw const FormatException('Analysis does not match the PGN line.');
     }
-    final parsed = dc.PgnGame.parsePgn(
-      pgn,
-      initHeaders: dc.PgnGame.emptyHeaders,
-    );
     final marks = {
       for (final mark in classifications ?? const <ClassifiedMove>[])
         mark.ply: _quality.entries
             .firstWhere((entry) => entry.value == mark.classification)
             .key,
     };
-    final tree = parsed.moves.transform<dc.PgnNodeData, (int, bool)>(
-      (0, true),
-      (context, data, index) {
-        final (parentPly, main) = context;
-        final ply = parentPly + 1;
-        final onMainline = main && index == 0;
-        return (
-          (ply, onMainline),
-          onMainline && ply < scores.length
-              ? dc.PgnNodeData(
-                  san: data.san,
-                  comments: _withEval(
-                    data.comments,
-                    scores[ply],
-                    positions[ply],
-                  ),
-                  startingComments: data.startingComments,
-                  nags: classifications == null
-                      ? data.nags
-                      : [
-                          for (final nag in data.nags ?? const <int>[])
-                            if (!_quality.containsKey(nag)) nag,
-                          if (marks[ply] != null) marks[ply]!,
-                        ],
-                )
-              : data,
-        );
-      },
-    );
-    final output = dc.PgnGame(
-      headers: parsed.headers,
-      moves: tree,
-      comments: _withEval(parsed.comments, scores.first, positions.first),
-    ).makePgn().trim();
-    if (utf8.encode(output).length > AnalysisSession.maxPgnBytes) {
+    final candidate = tree.copy();
+    final path = candidate.readPath(tree.writePath(tree.playedPath))!;
+    candidate.playedPath = path;
+    final edits = candidate.root.branchesOn(path).toList();
+    if (edits.length != branches.length) {
+      throw const FormatException('Analysis does not match the PGN line.');
+    }
+    candidate.comments = _withEval(
+      candidate.comments.map((c) => c.makeComment()).toList(),
+      scores.first,
+      nodes.first.position,
+    ).map(dc.PgnComment.fromPgn).toList();
+    for (var i = 0; i < uciMoves.length; i++) {
+      final branch = edits[i];
+      branch.comments = _withEval(
+        branch.comments?.map((c) => c.makeComment()).toList(),
+        scores[i + 1],
+        nodes[i + 1].position,
+      ).map(dc.PgnComment.fromPgn).toList();
+      if (classifications != null) {
+        branch.nags = [
+          for (final nag in branch.nags ?? const <int>[])
+            if (!_quality.containsKey(nag)) nag,
+          ?marks[i + 1],
+        ];
+      }
+    }
+    if (utf8.encode(candidate.export()).length > AnalysisSession.maxPgnBytes) {
       throw const FormatException('Annotated PGN exceeds 5 MB.');
     }
-    return output;
+    tree.comments = candidate.comments;
+    for (var i = 0; i < uciMoves.length; i++) {
+      branches[i].comments = edits[i].comments;
+      branches[i].nags = edits[i].nags;
+    }
   }
 
-  static SavedPgnAnalysis read(String pgn, {List<String>? uciMoves}) {
-    final session = AnalysisSession.fromPgn(pgn);
-    final parsed = dc.PgnGame.parsePgn(
-      pgn,
-      initHeaders: dc.PgnGame.emptyHeaders,
-    );
-    final count = uciMoves?.length ?? session.uciMoves.length;
+  static SavedPgnAnalysis read(NativeTree tree, {List<String>? uciMoves}) {
+    final nodes = tree.playedNodes.toList();
+    final branches = tree.playedMoves.toList();
+    final count = uciMoves?.length ?? branches.length;
     if (uciMoves != null &&
-        !listEquals(session.uciMoves.take(count).toList(), uciMoves)) {
+        !listEquals(tree.uciMoves.take(count).toList(), uciMoves)) {
       return const SavedPgnAnalysis(null, []);
     }
     final notes = [
-      parsed.comments,
-      for (final move in parsed.moves.mainline().take(count)) move.comments,
+      tree.comments.map((c) => c.makeComment()).toList(),
+      for (final branch in branches.take(count))
+        branch.comments?.map((c) => c.makeComment()).toList(),
     ];
     final scores = [
       for (var i = 0; i < notes.length; i++)
-        _readEval(notes[i], session.positions[i]),
+        _readEval(notes[i], nodes[i].position),
     ];
     final marks = <ClassifiedMove>[];
     var ply = 0;
-    for (final move in parsed.moves.mainline().take(count)) {
+    for (final move in branches.take(count)) {
       ply++;
       final nag = move.nags?.reversed.where(_quality.containsKey).firstOrNull;
       if (nag != null) {
@@ -156,7 +146,7 @@ class PgnAnalysisAnnotations {
           ClassifiedMove(
             ply: ply,
             classification: _quality[nag]!,
-            moverIsWhite: session.positions[ply - 1].split(' ')[1] == 'w',
+            moverIsWhite: nodes[ply - 1].position.turn == dc.Side.white,
           ),
         );
       }
@@ -172,7 +162,7 @@ class PgnAnalysisAnnotations {
       moveScores:
           scores.length > 1 &&
               scores.first == null &&
-              !(parsed.comments.join(' ').contains('[%eval')) &&
+              !(notes.first!.join(' ').contains('[%eval')) &&
               scores.skip(1).every((score) => score != null)
           ? scores.skip(1).cast<StockfishReview>().toList(growable: false)
           : null,
@@ -182,10 +172,7 @@ class PgnAnalysisAnnotations {
   /// Strip evaluation comments and the six quality glyphs; keep prose, clocks,
   /// variations, headers and other positional NAGs. Storage is never changed.
   static String withoutAnalysis(String source) {
-    final parsed = dc.PgnGame.parsePgn(
-      source,
-      initHeaders: dc.PgnGame.emptyHeaders,
-    );
+    final parsed = pg.readPgnGame(source).game;
     final tree = parsed.moves.transform<dc.PgnNodeData, bool>(
       true,
       (_, data, _) => (

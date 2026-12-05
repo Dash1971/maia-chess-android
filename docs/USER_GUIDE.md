@@ -1,14 +1,8 @@
 # Mobile Maia user guide
 
-This guide covers Mobile Maia 2.6. See the [release notes](release-notes/v2.6.0.md)
-for version changes and the [release page](https://github.com/Dash1971/maia-chess-android/releases/latest)
-for published downloads.
+This guide describes the **Stable 2.7 promotion candidate**. Published Stable remains 2.6.0; use the [published release page](https://github.com/Dash1971/maia-chess-android/releases/latest) for downloads. See [2.7 changes](release-notes/v2.7.0.md) and [readiness](stable-2.7-preparation.md).
 
-Recent games and export-menu images are actual, unmodified beta.13 captures
-with no visible Preview branding; see [capture provenance](screenshots/20261125_v0_shared_2_6_provenance.md).
-Other retained screenshots are explicitly identified Stable 2.5 examples of
-unchanged controls, not captures from a Stable 2.6 APK. See their
-[provenance](screenshots/20261027_v1_stable_2_5_provenance.md).
+Current UI images are host renders of the promoted widgets with synthetic data, not Android APK qualification. [Capture provenance](screenshots/20261205_stable_2_7_provenance.md) identifies their source and limits. Older game examples are explicitly dated.
 
 ## Contents
 
@@ -26,26 +20,20 @@ unchanged controls, not captures from a Stable 2.6 APK. See their
 
 ## Choose a game or analysis workflow
 
-<p align="center">
-  <img src="screenshots/20261027_v1_stable_2_5_home.png" width="42%" alt="Stable 2.5 Home with the new Maia 1500 default">
-</p>
+![Stable 2.7 Home](screenshots/20261205_stable_2_7_home.png)
 
-*Stable 2.5.0 Home with its new-install defaults.*
+Home opens on every launch. Choose White, Black or Random, a Maia rating and a time control in the play card, then **Play**. Your setup and Settings are remembered.
 
-The home screen is the starting point for every workflow. Play as White, Black,
-or a random side; choose a preset or custom **Play Maia rating**; then start a game.
-**Analysis Board** opens a free-form position, **Recent games** restores saved
-work, and PGN files can be imported through Recent games or Android's Open
-with action. Analysis Board opens the first game for analysis. Your side, rating,
-clock, custom time values, and advanced settings are remembered locally.
+**Analysis Board** explores a position without saving it. **Recent games** opens saved games and imports PGN collections. **Endgame drills** and **Scan board** have direct Home buttons. Settings is at the lower left; Bluetooth setup is at the lower right. An interrupted game appears in Recent as Incomplete; open it there to resume. Closing the app before any move can leave an empty Incomplete entry.
+
+PGN files enter through **Recent games → Import PGN** or **Analysis Board → Open PGN file** (or paste). Multi-game files offer a chooser for Analysis. Android Open with/Share intake is removed in 2.7.
 
 ## Time controls
 
 The quick controls follow Lichess's order:
 **1+0, 2+1, 3+0, 3+2, 5+0, 5+3, 10+0, 10+5, 15+10, 30+0, 30+20**.
 The first number is minutes per player; the second is seconds added after each
-move. Custom minutes and increment are also available. Training clocks pause while the app is in the
-background, while you review the current game, or after an engine error. Timed
+move. Custom minutes and increment are also available. Clocks pause when the playing screen loses visible foreground focus, including during Analysis, and resume when it returns. Menus, dialogs and promotion do not pause the clock. The first legal move after starting or resuming begins the clock without increment; later moves add increment. A takeback refunds neither time nor increment. Timed
 PGNs use a standard `TimeControl` header and per-move `[%clk ...]` comments to
 millisecond precision; unlimited games do not invent clock data.
 
@@ -82,19 +70,8 @@ silently substituted for a Traditional Chinese system preference.
 
 ## Appearance
 
-<p align="center">
-  <img src="screenshots/20261027_v1_stable_2_5_appearance_settings.png" width="42%" alt="Stable 2.5 Appearance settings with Dark selected and system colors and pure black off">
-</p>
 
-<p align="center">
-  <img src="screenshots/20261027_v1_stable_2_5_appearance_light.png" width="30%" alt="Stable 2.5 Analysis Board in Light mode with Android system colors enabled">
-  <img src="screenshots/20261027_v1_stable_2_5_appearance_dark.png" width="30%" alt="Stable 2.5 Analysis Board in its default green-accented Dark mode">
-  <img src="screenshots/20261027_v1_stable_2_5_appearance_black.png" width="30%" alt="Stable 2.5 Analysis Board with pure-black backgrounds and Android system colors enabled">
-</p>
 
-*Stable 2.5 Analysis Board in Light, default Dark and pure-black Dark modes.
-The Light and pure-black examples use Android system colors. Maia score
-display is off in these examples.*
 
 Open **Settings → Appearance** to choose **Light**, **Dark** or **System
 default**. **Use system colors** follows the Android palette on supported
@@ -105,13 +82,7 @@ light mode. Appearance and chessboard designs are separate choices; see the
 
 ## Board designs and playing aids
 
-<p align="center">
-  <img src="screenshots/20261027_v1_stable_2_5_board_options.png" width="30%" alt="Stable 2.5 Board settings with coordinates, legal-move destinations, highlight, animation and dragged-piece magnification">
-  <img src="screenshots/20261027_v1_stable_2_5_boards.png" width="30%" alt="Stable 2.5 board selector with visual previews of approved boards">
-  <img src="screenshots/20261027_v1_stable_2_5_pieces.png" width="30%" alt="Stable 2.5 piece-set selector with visual previews of approved artwork">
-</p>
 
-*Stable 2.5 board preferences and artwork selectors.*
 
 Open **Settings → Board** to choose from **25 boards and 16 approved piece
 sets**, with a live preview. Adjust **Board coordinates**, **Legal-move
@@ -123,17 +94,19 @@ check, selection, premove or analysis overlays.
 
 ## Advanced play and review settings
 
+![Current game settings](screenshots/20261205_stable_2_7_game-settings.png)
+
+![Current engine settings](screenshots/20261205_stable_2_7_engine-settings.png)
+
+![Current analysis settings](screenshots/20261205_stable_2_7_analysis-settings.png)
+
+These examples enable the optional second Maia and use synthetic sampling data; both options default off.
+
 Settings groups Language, Appearance, Board, Game, Engine, Analysis and Chessnut
 options. **Reset settings to default**, above Copy diagnostics, asks for confirmation and keeps saved
 games and sampling data.
 
-<p align="center">
-  <img src="screenshots/20261027_v1_stable_2_5_engine.png" width="42%" alt="Stable 2.5 Engine settings showing Temperature 1.00 and Top-P 0.95">
-  <img src="screenshots/20261027_v1_stable_2_5_analysis_settings.png" width="42%" alt="Stable 2.5 Analysis settings showing Maia 1500 and optional Maia 2600, score display and Fast review quality">
-</p>
 
-*Stable 2.5 controls. The analysis example enables the optional second engine
-and score display for demonstration.*
 
 **Game** groups premoves, the indented 100 ms premove charge and multiple-premove
 options, human move timing, Game sounds and Touch feedback. **Engine** groups
@@ -243,8 +216,7 @@ legal in the actual position; an illegal move cancels everything that follows.
 Premoves are available only for on-screen games. A separate setting can charge
 exactly 0.1 seconds for each executed premove before applying the normal
 increment. With multiple premoves disabled, only one move can be queued.
-With the time charge disabled, premoves have no fixed deduction. Navigation, takebacks, leaving or restarting the game, and
-game completion all clear the queue.
+With the time charge disabled, premoves have no fixed deduction. Position-changing navigation, takebacks, leaving or restarting the game, and game completion clear the queue. A temporary focus loss retains a queued premove.
 
 ## Navigation, takebacks, resignation, and draw offers
 
@@ -253,7 +225,7 @@ through played positions. Hold Back to jump to the starting position and hold
 Forward to return to the latest position. Historical positions are read-only;
 completed games also show the clock values belonging to the selected ply.
 
-**Takeback** restores the playable board and clock while preserving the
+**Takeback** restores the playable board, without refunding live time or increment, while preserving the
 abandoned continuation as a PGN variation. In sufficiently reduced endgames,
 **Offer draw** asks for confirmation and lets local Stockfish decide whether
 Maia accepts. Accepted offers are saved as draws by agreement.
@@ -315,11 +287,7 @@ adapt to the available space. See [layout details](ADAPTIVE_LAYOUTS_26.md).
 
 ## Analysis Board
 
-<p align="center">
-  <img src="screenshots/20261027_v1_stable_2_5_analysis_score.png" width="42%" alt="Stable 2.5 Analysis Board with two Stockfish lines, Maia 1500 and 2600 probabilities, and fixed score labels in the title">
-</p>
 
-*Stable 2.5 analysis with optional Maia 1500 and 2600 scores enabled.*
 
 Use **Analysis Board** to explore without starting a game. Stockfish supplies
 two evaluated lines and blue best-move arrows. Maia supplies the move a person
@@ -327,13 +295,10 @@ at the configured rating is most likely to play; turn on the second Maia engine
 to compare two ratings and probabilities side by side. The screen can show all
 four lines together. When engines choose the same move, their arrows overlap or
 combine. The board, move tree, selected position, orientation, and engine
-context are restored across restarts.
+context survive only while the Analysis screen remains in memory. Analysis is never saved or restored after process death. Recent game Review saves actual annotation, variation and completed computer-analysis changes to that game; cursor movement and flips do not save. Older standalone Analysis checkpoints are discarded without conversion.
 
 ## Optional Maia score
 
-<p align="center">
-  <img src="screenshots/20261027_v1_stable_2_5_score_help.png" width="42%" alt="Stable 2.5 Maia score help explaining expected points and linking score reliability research">
-</p>
 
 Enable **Settings → Analysis → Show Maia win (score) %** to show a compact
 score beside the Analysis Board or Game Review title.
@@ -366,12 +331,12 @@ dataset supplies offline ECO codes, detailed variation names, and
 transposition-aware matching. Long names remain on one line; an information
 button appears only when the name is truncated, opening the full name without
 pushing the engine panel down. Home returns directly from post-game analysis,
-including after the app resumes or restores its screen. Interactive Stockfish analysis first returns a
+including after the app returns to its live screen. Interactive Stockfish analysis first returns a
 quick result and then refines the same selected position.
 
 ## Why Stockfish 19 Light?
 
-Mobile Maia bundles Stockfish 19 Light through Lichess multistockfish 0.6.1.
+Mobile Maia bundles Stockfish 19 Light through Lichess multistockfish 0.7.1.
 The move from the older Stockfish 16 integration followed a reproducible native
 crash when an engine was stopped and restarted. The package upgrade and
 per-engine handle lifecycle addressed that crash; choosing Light also keeps a
@@ -386,12 +351,7 @@ The Analysis Board actions sheet loads FEN or PGN text, opens a PGN file,
 clears the move tree, opens **Board Editor**, or starts a Maia game from the
 selected position.
 
-<p align="center">
-  <img src="screenshots/20261027_v1_stable_2_5_editor.png" width="42%" alt="Stable 2.5 graphical Board Editor with black and white piece palettes, move and erase tools and bottom actions">
-  <img src="screenshots/20261027_v1_stable_2_5_editor_settings.png" width="42%" alt="Stable 2.5 editor Position settings with side to move, independent castling rights and expandable FEN metadata">
-</p>
 
-*Stable 2.5 Board Editor and Position settings.*
 
 The editor has graphical piece palettes above and below the board. Select a
 piece to place it repeatedly; tap an identical piece to remove it. Use the hand
@@ -402,14 +362,7 @@ loads FEN, restores the starting position, clears the board or continues play.
 The share button offers **Share FEN** and **Copy FEN**. Analysis and Continue
 validate the position; incomplete drafts remain editable.
 
-<p align="center">
-  <img src="screenshots/20261027_v1_stable_2_5_continue_phone.png" width="42%" alt="Stable 2.5 Continue from here dialog with side, Maia 1500, custom phone clock and Use electronic board off">
-  <img src="screenshots/20261027_v1_stable_2_5_continue_board.png" width="42%" alt="Stable 2.5 Continue from here electronic-board connection failure with Retry and Cancel; board games are untimed">
-</p>
 
-*Stable 2.5 captures: a custom phone clock and the emulator’s actual
-connection-unavailable recovery. The second image does not demonstrate a
-successful physical board connection.*
 
 **Continue from here** opens a one-game setup for your side, Play Maia rating
 and phone clock, including custom minutes and increment. Its choices start
@@ -422,9 +375,6 @@ This custom-position continuation workflow remains Chessnut-only. Grand Kingdom 
 
 ## Save and share analysis
 
-<p align="center">
-  <img src="screenshots/20261125_v0_shared_2_6_analysis_export.png" width="42%" alt="Analysis Board export menu with Include analysis checked above Save, Share and Copy PGN">
-</p>
 
 *Include analysis is part of the existing export menu.*
 
@@ -492,24 +442,14 @@ board when it is flipped.
 
 ## Move classifications
 
-Review classifies moves as **Brilliant**, **Good**, **Interesting**,
-**Dubious**, **Mistake**, or **Blunder**, with separate totals for both players.
-Move classifications appear on the board and in the move list. You can
-move pieces from any reviewed position to explore a branch without losing the
-original game.
+Review classifies moves as **Brilliant**, **Good**, **Interesting**, **Dubious**, **Mistake** and **Blunder**. The 2.7 candidate uses pinned Open Brilly Finder **Mute Exchange** evidence for Brilliant; the remaining quality and accuracy meanings are unchanged. Saved awards change only on explicit reanalysis. See [classification behavior and limits](OPEN_BRILLY_FINDER_27.md).
+
+During reanalysis, prior markings remain until replacement classification completes. **Stop** preserves the last completed graph and markings.
 
 ## Recent games and PGN files
 
-<p align="center">
-  <img src="screenshots/20261125_v0_shared_2_6_recent_games.png" width="42%" alt="Recent games with green wins, red losses, amber draws and gray Incomplete results">
-  <img src="screenshots/20261125_v0_shared_2_6_recent_import.png" width="42%" alt="Recent games menu with Import PGN and Select games">
-</p>
 
-*Current 2.6 UI, captured from beta.13 using controlled saved-game fixtures.*
 
-<p align="center">
-  <img src="screenshots/20261125_v0_shared_2_6_recent_export.png" width="42%" alt="Selected Recent games export with Include analysis checked, Save PGN file and Share PGN">
-</p>
 
 To export a collection, choose **Select games** from the menu (or long-press a
 row), select the games, and tap the export icon. **Include analysis** starts
@@ -534,8 +474,7 @@ Because Android can erase private app data on uninstall, use **Save PGN file**
 or **Share PGN** for an independent copy.
 
 Import and export both allow 5 MiB. **Recent games → ⋮ → Import PGN** adds every game
-from the file, including a single game. Analysis Board opens only the first
-game and explains where to import the full collection.
+from the file, including a single game. Analysis Board offers a multi-game chooser without importing the collection.
 Matching PGNs already saved or repeated within the file are skipped, including
 formatting changes made by our exporter; differently
 annotated or identified copies are kept. Longer imports show progress during validation, duplicate checking and saving; quick imports finish without a dialog. Completion reports imported and skipped counts. Interrupted staging is cleaned
@@ -543,13 +482,30 @@ on the next startup. Home-transition autosaving retains the original saved-game 
 [import/export guide](RECENT_GAMES_PGN_EXPORT.md) for the exact rules. PGN transfers games and annotations, not
 app settings or live electronic-board session state.
 
+## Endgame drills
+
+![Endgame drill setup](screenshots/20261205_stable_2_7_drills.png)
+
+Open **Home → Endgame drills**, choose a position family, Maia rating and time, then **Play**. Practice checkmates, pawn endings and defensive positions using the normal playing board, premoves and engine. The goal and tips appear in setup; **Include pawns** is on by default where optional. Timed Maia receives the player's allowance plus 30 seconds.
+
+Resume returns to an unfinished attempt. Retry repeats the setup; New position randomizes it. Use **Save game** explicitly to put a drill in Recent games. Returning from background resumes automatically. See the [drill guide](ENDGAME_DRILLS_27.md).
+
+## Scan a board
+
+Open **Home → Scan board** or the camera button in **Board Editor**, then **Take a photo** or **Choose a photo**. Recognition runs offline. Correct the detected pieces and position settings in the shared editor before Analysis or Continue from here. Scan orientation and manual flip carry into Analysis; placement-only scans retain the editor's side, castling choices, counters and en-passant selection.
+
+The scanner targets printed or onscreen 2D diagrams. It does not promise general photographed-board accuracy. Training sources and licensing limits are [disclosed](BOARD_SCANNER_27.md); Stable inclusion was [accepted on that basis](decisions/2026-11-30-board-scanner-stable.md).
+
+## Startup, saving and draw claims
+
+Ordinary Home/Back exits keep their confirmation but leave without waiting for a successful save. A failed write shows an error and keeps the last successful checkpoint; latest unsaved moves may be lost. Startup puts that checkpoint into Recent. Existing saved games, preferences and supported legacy JSON game branches remain readable; standalone Analysis is intentionally not migrated. Unknown-format files are skipped and preserved rather than blocking normal use.
+
+For phone play, claim a reached threefold or 50-move position through the game menu. Eligibility is rechecked on confirmation. Fivefold and 75-move endings are automatic, with checkmate taking precedence. On an electronic board, reached threefold ends the game after physical move confirmation. Existing Maia draw offers remain separate. The clock keeps running in the claim dialog; the optional 100 ms premove penalty retains the [known timing limit](stable-2.7-preparation.md#deferred-bugs-and-enhancements).
+
 <a id="about-privacy-and-licences"></a>
 
 ## About, privacy, and licenses
 
-<p align="center">
-  <img src="screenshots/20261027_v1_stable_2_5_about.png" width="42%" alt="Stable 2.5.0 About screen with license, source and upstream credits">
-</p>
 
 The app has no accounts, ads, subscriptions, tracking, or network dependency.
 The download is several hundred megabytes because it bundles the

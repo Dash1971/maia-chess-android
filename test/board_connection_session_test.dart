@@ -223,6 +223,24 @@ void main() {
         await _flush();
         expect(homeEvents, isEmpty);
         expect(lateObserver.last.position, {'d1': 'K', 'e8': 'k'});
+        board.emit(
+          const ElectronicBoardEvent(
+            type: 'status',
+            connectionState: ElectronicBoardConnectionState.error,
+            connectionSession: 'current',
+            errorCode: 'permission_denied_permanently',
+          ),
+        );
+        home.activate();
+        await _flush();
+        final restoredStatus = homeEvents.lastWhere(
+          (event) => event.type == 'status',
+        );
+        expect(restoredStatus.errorCode, 'permission_denied_permanently');
+        expect(
+          restoredStatus.connectionState,
+          ElectronicBoardConnectionState.error,
+        );
       },
     );
 
@@ -250,7 +268,7 @@ void main() {
     });
 
     test(
-      'cancelled borrowing restores the previous owner and latest position',
+      'canceled borrowing restores the previous owner and latest position',
       () async {
         final home = lease();
         final homeEvents = observe(home);
@@ -278,7 +296,33 @@ void main() {
       },
     );
 
-    test('sound acknowledgement cannot block LEDs or disconnect', () async {
+    test(
+      'returning child restores source without disconnecting the live board',
+      () async {
+        final source = lease()..activate();
+        board.ready('current');
+        final child = lease()..activate();
+        await child.release(disconnect: true, restorePrevious: true);
+        await _flush();
+        expect(source.isOwner, isTrue);
+        expect(source.ready, isTrue);
+        expect(board.commands, isNot(contains('disconnect')));
+        await source.setLeds(['e4']);
+        expect(board.commands.last, 'led:e4');
+      },
+    );
+    test(
+      'returning child without a surviving source still disconnects',
+      () async {
+        final source = lease()..activate();
+        final child = lease()..activate();
+        await source.release();
+        await child.release(disconnect: true, restorePrevious: true);
+        expect(board.commands, contains('disconnect'));
+      },
+    );
+
+    test('sound acknowledgment cannot block LEDs or disconnect', () async {
       final owner = lease();
       owner.activate();
       final gate = Completer<void>();
@@ -318,7 +362,7 @@ void main() {
     );
 
     test(
-      'cancelled borrowing invalidates the restored owners old queued commands',
+      'canceled borrowing invalidates the restored owners old queued commands',
       () async {
         final home = lease();
         home.activate();

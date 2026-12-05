@@ -1,13 +1,16 @@
 # Mobile Maia
 
+**Stable 2.7 is in promotion review; published Stable remains 2.6.0.**
+[Candidate changes and readiness](docs/stable-2.7-preparation.md) · [2.7 release notes](docs/release-notes/v2.7.0.md).
+
 **By Maia fans, for Maia fans.** Free, open-source Android chess with Maia-3 79M
 and Stockfish running locally. No account, ads, subscriptions or Internet
 connection is needed to play or analyze. Choose a Maia rating from 600 to 2600,
 explore human move probabilities, and review complete games without daily limits.
 
 <p align="center">
-  <img src="docs/screenshots/20261003_v1_stable_2_2_analysis_board.png" width="360" alt="Analysis Board showing colored Stockfish and Maia move arrows, engine lines and human move probabilities">
-  <br><sub>Stockfish and Maia analysis. Screenshot from Stable 2.2.</sub>
+  <img src="docs/screenshots/20261205_stable_2_7_home.png" width="360" alt="Stable 2.7 candidate Home with Play, Analysis Board, Recent games, Endgame drills and Scan board">
+  <br><sub>Stable 2.7 candidate Home. Host-widget render; see screenshot provenance.</sub>
 </p>
 
 ## Download and install
@@ -34,6 +37,8 @@ explains installation and optional offline saving.
 [Credits](#credits-and-attributions) · [Documentation](docs/README.md)
 
 ## Feature guide
+
+The 2.7 candidate adds [endgame drills](docs/USER_GUIDE.md#endgame-drills), [offline board scanning](docs/USER_GUIDE.md#scan-a-board), a multi-game PGN chooser, readable annotations and tappable Stockfish lines. [Startup/save behavior](docs/USER_GUIDE.md#startup-saving-and-draw-claims) changes: launch opens Home and Analysis is memory-only.
 
 - Play Maia with configurable ratings, move variety, human timing, clocks, takebacks and multiple premoves.
 - Compare Maia's human move probabilities with Stockfish's best moves and review complete games with evaluation graphs and move-quality markings.

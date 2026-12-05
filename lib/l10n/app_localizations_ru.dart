@@ -25,19 +25,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cancelPremoves => 'Отменить предварительные ходы';
 
   @override
-  String get chessnutBoard => 'Chessnut';
-
-  @override
-  String get connectChessnut => 'Подключить Chessnut';
-
-  @override
   String get disconnect => 'Отключить';
 
   @override
   String get engineSettings => 'Настройки движка';
-
-  @override
-  String get gameMenu => 'Меню партии';
 
   @override
   String get gameReady => 'Всё готово к партии';
@@ -47,9 +38,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get home => 'Главная';
-
-  @override
-  String get playMaia => 'Играть с Maia';
 
   @override
   String get random => 'Случайный цвет';
@@ -62,9 +50,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settings => 'Настройки';
-
-  @override
-  String get startGame => 'Начать партию';
 
   @override
   String get timeControl => 'Контроль времени';
@@ -82,7 +67,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get seconds => 'секунды';
 
   @override
-  String get yourSide => 'Ваш цвет';
+  String get yourSide => 'Сторона';
 
   @override
   String get you => 'Вы';
@@ -92,12 +77,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get language => 'Язык (Language)';
-
-  @override
-  String get playMaiaRating => 'Рейтинг Maia в игре';
-
-  @override
-  String get minutes => 'Минуты';
 
   @override
   String get increment => 'Добавка';
@@ -162,17 +141,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Включено по умолчанию. На первых пяти ходах каждой стороны используются температура и Top-P 1,0 / 1,0, с шестого — ваши настройки. Это сохраняет широкий выбор дебютов и позволяет исключать маловероятные ходы позже. Учитывается номер хода позиции, в том числе при возобновлении или продолжении партии.\n\nПри 1,0 / 1,0 опция не нужна: переключатель выключен и недоступен, поскольку эти значения уже дают полное разнообразие на протяжении партии.';
 
   @override
-  String get maiaAnalysisRating => 'Рейтинг Maia для анализа';
-
-  @override
   String get addSecondMaiaEngine => 'Добавить второй движок Maia';
 
   @override
   String get compareAnotherMaiaRatingInAnalysisAndReview =>
       'Сравнивайте с другим рейтингом Maia при анализе и разборе';
-
-  @override
-  String get secondMaiaAnalysisRating => 'Второй рейтинг Maia для анализа';
 
   @override
   String get gameAnalysisQuality => 'Качество анализа партии';
@@ -191,13 +164,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get copyDiagnostics => 'Скопировать диагностику';
 
   @override
-  String get diagnosticsCopied => 'Диагностика скопирована';
-
-  @override
   String get newGame => 'Новая игра';
-
-  @override
-  String get resetGame => 'Начать партию заново';
 
   @override
   String get shareAndExport => 'Поделиться и экспортировать';
@@ -249,21 +216,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get continueAction => 'Продолжить';
 
   @override
-  String get startANewGame => 'Начать новую партию?';
-
-  @override
-  String get resetGameQuestion => 'Начать партию заново?';
-
-  @override
   String get yourCompletedGameWillRemainInRecentGames =>
       'Завершённая партия останется в разделе «Недавние игры».';
 
   @override
   String get thisGameWillBePermanentlyErased =>
       'Эта партия будет удалена без возможности восстановления.';
-
-  @override
-  String get startNewGame => 'Начать новую партию';
 
   @override
   String get reset => 'Сбросить';
@@ -287,9 +245,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get theGameIsADraw => 'Игра окончилась вничью.';
 
   @override
-  String get theGameHasEnded => 'Партия завершена';
-
-  @override
   String get rematch => 'Реванш';
 
   @override
@@ -308,16 +263,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get load => 'Загрузить';
 
   @override
-  String get editBoard => 'Изменить позицию';
-
-  @override
   String get done => 'Готово';
-
-  @override
-  String get whitePieces => 'Белые фигуры';
-
-  @override
-  String get blackPieces => 'Чёрные фигуры';
 
   @override
   String get whiteToMove => 'Ход белых';
@@ -350,10 +296,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get clearBoard => 'Очистить доску';
 
   @override
-  String get loadFen => 'Загрузить FEN';
-
-  @override
-  String get loadPgn => 'Загрузить PGN';
+  String get loadFen => 'Загрузить позицию из FEN';
 
   @override
   String get openPgnFile => 'Открыть файл PGN';
@@ -368,16 +311,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get endPosition => 'конечная позиция';
 
   @override
-  String get analysisMenu => 'Меню анализа';
-
-  @override
   String get turnEngineOff => 'Выключить движок';
 
   @override
   String get turnEngineOn => 'Включить движок';
 
   @override
-  String get moves => 'Ходы';
+  String get moves => 'Список ходов';
 
   @override
   String get computerAnalysis => 'Компьютерный анализ';
@@ -426,10 +366,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get graphReadyClassifying => 'График готов · классификация ходов…';
 
   @override
-  String get stopAnalysis => 'Остановить анализ';
-
-  @override
-  String get runAnalysisAgain => 'Повторить компьютерный анализ';
+  String get stopAnalysis => 'Стоп';
 
   @override
   String get runAnalysis => 'Выполнить компьютерный анализ';
@@ -439,10 +376,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Выполните компьютерный анализ, чтобы построить график оценки и узнать точность игры белых и чёрных.';
 
   @override
-  String get pgnCopied => 'PGN скопирован';
-
-  @override
-  String get fenCopied => 'FEN скопирован';
+  String get pgnCopied => 'PGN скопирован.';
 
   @override
   String get rawProbabilitiesExplanation =>
@@ -452,10 +386,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get showRawProbabilities => 'Показать все исходные вероятности модели';
 
   @override
-  String get pasteFen => 'Вставьте полный FEN из шести полей';
+  String get pasteFen => 'Вставьте строку в формате FEN';
 
   @override
-  String get pastePgn => 'Вставьте партию в формате PGN';
+  String get pastePgn => 'Вставьте текст в формате PGN';
 
   @override
   String get invalidPosition => 'Недопустимая позиция. Проверьте доску и FEN.';
@@ -465,7 +399,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось загрузить партию PGN. Проверьте файл или вставленный текст.';
 
   @override
-  String get goToNext => 'Перейти к следующему ходу';
+  String get goToNext => 'Далее';
 
   @override
   String tapForNext(String label) {
@@ -474,9 +408,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notEnoughMoves => 'Недостаточно ходов';
-
-  @override
-  String get gameAccuracy => 'Точность игры';
 
   @override
   String get accuracy => 'Точность';
@@ -655,9 +586,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get phaseEndgame => 'Эндшпиль';
 
   @override
-  String get pieceKing => 'Король';
-
-  @override
   String get pieceQueen => 'Ферзь';
 
   @override
@@ -668,9 +596,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pieceKnight => 'Конь';
-
-  @override
-  String get piecePawn => 'Пешка';
 
   @override
   String recentPlayerMaia(String rating) {
@@ -741,25 +666,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recentUpdating => 'Обновление сохранённых партий';
 
   @override
-  String get recentCancelSelection => 'Отменить выбор';
-
-  @override
   String get recentClearSelection => 'Снять выделение';
 
   @override
   String get recentSelectAll => 'Выбрать все партии';
 
   @override
-  String get recentDeleteSelected => 'Удалить выбранные партии';
-
-  @override
   String get recentSelectGames => 'Выбрать партии';
 
   @override
   String get recentDeleteAll => 'Удалить все партии';
-
-  @override
-  String get recentDeleteOne => 'Удалить сохранённую партию';
 
   @override
   String recentSelectedCount(num count) {
@@ -898,10 +814,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ничья — время истекло, но у соперника недостаточно материала для мата.';
 
   @override
-  String get whiteOutOfTime => 'Белые просрочили время';
+  String get whiteOutOfTime => 'У белых закончилось время';
 
   @override
-  String get blackOutOfTime => 'У черных закончилось время';
+  String get blackOutOfTime => 'У чёрных закончилось время';
 
   @override
   String get makeMaiaLitMove =>
@@ -926,9 +842,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get maiaWins => 'Победа Maia.';
 
   @override
-  String get gameEnded => 'Партия завершена.';
-
-  @override
   String get consideringDraw => 'Maia обдумывает предложение ничьей…';
 
   @override
@@ -950,9 +863,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get chessnutUnavailable => 'Chessnut недоступен';
 
   @override
-  String get chessnutDisconnected => 'Chessnut отключён';
-
-  @override
   String get reconnect => 'Подключить заново';
 
   @override
@@ -963,12 +873,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get checkCheckmateIllegalMoves => 'Шах, мат и невозможные ходы';
-
-  @override
-  String get offerDrawQuestion => 'Предложить ничью?';
-
-  @override
-  String get resignGameQuestion => 'Сдаться?';
 
   @override
   String get resignEndsImmediately => 'Это немедленно завершит партию.';
@@ -982,10 +886,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get samplingTitle => 'Температура и Top-P';
-
-  @override
-  String get samplingDefaultsQuestion =>
-      'Выберите, насколько разнообразной будет игра';
 
   @override
   String get samplingResearch => 'Полные данные для исследования (JSONL)';
@@ -1007,9 +907,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get enCroissantProjectSource => 'Проект En Croissant и исходный код';
 
   @override
-  String get licence => 'Лицензия';
-
-  @override
   String get mobileMaiaSource => 'Исходный код Mobile Maia';
 
   @override
@@ -1026,7 +923,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get aboutReviewCredits =>
-      'Классификация ходов и эвристики распознавания жертв в разборе партии адаптированы из шахматного приложения En Croissant с открытым исходным кодом.';
+      'Оценки ходов основаны на En Croissant. Для определения отличных ходов используется Open Brilly Finder.';
 
   @override
   String get aboutLicence =>
@@ -1074,12 +971,17 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String analysisQualityDetails(
-    String depth,
-    String seconds,
-    String extraSeconds,
-  ) {
-    return 'Глубина $depth · до $seconds с на позицию и ещё до $extraSeconds с на проверку выдающихся ходов.';
+  String analysisQualityDetails(String depth, num seconds, num extraSeconds) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+    final intl.NumberFormat extraSecondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String extraSecondsString = extraSecondsNumberFormat.format(
+      extraSeconds,
+    );
+
+    return 'Глубина $depth · до $secondsString с на позицию и ещё до $extraSecondsString с на проверку выдающихся ходов.';
   }
 
   @override
@@ -1151,18 +1053,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get boardConnecting => 'Подключение к доске…';
 
   @override
-  String get boardDisconnected => 'Доска отключена';
-
-  @override
   String get boardConnectionError =>
       'Не удалось подключиться. Проверьте Bluetooth и доску и повторите попытку.';
 
   @override
   String get boardStartingPosition =>
       'Расставьте фигуры на доске в стандартной начальной позиции.';
-
-  @override
-  String get boardReady => 'Доска готова';
 
   @override
   String get boardGameRestriction =>
@@ -1389,7 +1285,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get resetSettingsDefaultsScope =>
-      'Сбрасывает все настройки на этом экране. Сохранённые партии и данные о выборе ходов сохраняются.';
+      'Сбрасывает эти настройки и настройки эндшпильных упражнений. Сохранённые партии, незавершённые упражнения и данные о выборе ходов сохраняются.';
 
   @override
   String get settingsResetError =>
@@ -1401,7 +1297,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get resetSettingsKeepData =>
-      'Ваши сохранённые партии и данные о выборе ходов сохранятся.';
+      'Сохранённые партии, незавершённые упражнения и данные о выборе ходов сохраняются.';
 
   @override
   String get resetSettingsAction => 'Сбросить настройки';
@@ -1574,7 +1470,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get editorEraseTool => 'Удалять фигуры';
 
   @override
-  String get editorEmptySquare => 'Пустое поле';
+  String get editorEmptySquare => 'Пусто';
 
   @override
   String get editorPositionSettings => 'Настройки позиции';
@@ -1649,10 +1545,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Продолжение игры из заданной позиции пока поддерживается только на досках Chessnut.';
 
   @override
-  String get sessionRecovery =>
-      'Mobile Maia открыл главный экран, чтобы не открывать повторно сеанс, который мог вызвать сбой. Сохранённые партии и настройки не удалены.';
-
-  @override
   String get saveDevDiagnostics => 'Сохранить диагностику Dev…';
 
   @override
@@ -1691,10 +1583,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count партии добавлено в недавние игры.',
-      many: '$count партий добавлено в недавние игры.',
-      few: '$count партии добавлены в недавние игры.',
-      one: '$count партия добавлена в недавние игры.',
+      other: '$count партии добавлено в раздел «Недавние игры».',
+      many: '$count партий добавлено в раздел «Недавние игры».',
+      few: '$count партии добавлены в раздел «Недавние игры».',
+      one: '$count партия добавлена в раздел «Недавние игры».',
     );
     return '$_temp0';
   }
@@ -1744,16 +1636,391 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get recentImportGames => 'Импорт PGN';
-
-  @override
-  String get pgnFirstGameOnly =>
-      'Открыта только первая партия. Чтобы импортировать все партии, выберите Недавние игры → Импорт PGN.';
-
-  @override
   String get includeAnalysisAnnotations => 'Включить анализ';
 
   @override
   String get analysisSaveFailed =>
       'Не удалось сохранить анализ. Партия не изменена.';
+
+  @override
+  String get scanBoard => 'Сканировать доску';
+
+  @override
+  String get scanCamera => 'Камера';
+
+  @override
+  String get scanTakePhoto => 'Сделать фото';
+
+  @override
+  String get scanChoosePhoto => 'Выбрать фото';
+
+  @override
+  String get scanReadingBoard => 'Распознавание доски…';
+
+  @override
+  String get scanReadFailed => 'Не удалось распознать доску на этом фото.';
+
+  @override
+  String get scanNoBoard => 'Полная доска не найдена. Попробуйте другое фото.';
+
+  @override
+  String get scanImageTooLarge => 'Выберите изображение размером менее 16 МиБ.';
+
+  @override
+  String get scanSourceUnavailable =>
+      'Нет приложения для получения фото этим способом.';
+
+  @override
+  String get editorRotatePosition => 'Повернуть позицию на 180°';
+
+  @override
+  String get endgameDrills => 'Тренировка эндшпиля';
+
+  @override
+  String get drill => 'Упражнение';
+
+  @override
+  String get drillIncludePawns => 'С пешками';
+
+  @override
+  String get drillQueen => 'Ферзь против короля';
+
+  @override
+  String get drillTwoQueens => 'Два ферзя против короля';
+
+  @override
+  String get drillQueenRook => 'Ферзь и ладья против короля';
+
+  @override
+  String get drillTwoRooks => 'Две ладьи против короля';
+
+  @override
+  String get drillRook => 'Ладья против короля';
+
+  @override
+  String get drillBishops => 'Два слона против короля';
+
+  @override
+  String get drillBishopKnight => 'Слон и конь против короля';
+
+  @override
+  String get drillTwoPawns => 'Две связанные пешки против короля';
+
+  @override
+  String get drillRookPawn => 'Ладья и пешка против короля';
+
+  @override
+  String get drillRookThreePawns => 'Ладья и три связанные пешки против ладьи';
+
+  @override
+  String get drillLucena => 'Позиция Лусены';
+
+  @override
+  String get drillPhilidor => 'Позиция Филидора';
+
+  @override
+  String get drillCheckmateGoal => 'Поставьте мат Maia';
+
+  @override
+  String get drillWinGoal => 'Выиграйте партию';
+
+  @override
+  String get drillDrawGoal => 'Удержите ничью';
+
+  @override
+  String drillRatingValue(String rating) {
+    return 'Рейтинг Maia · $rating';
+  }
+
+  @override
+  String get drillResume => 'Возобновить';
+
+  @override
+  String get drillNewPosition => 'Новая позиция';
+
+  @override
+  String get drillCheckmate => 'Мат';
+
+  @override
+  String get drillCheckmated => 'Вам поставлен мат';
+
+  @override
+  String get drillDrawHeld => 'Ничья удержана';
+
+  @override
+  String get drillDraw => 'Ничья';
+
+  @override
+  String get drillPositionUnavailable =>
+      'Позиция недоступна. Текущее упражнение сохранено.';
+
+  @override
+  String get drillSaveGame => 'Сохранить';
+
+  @override
+  String get drillSaved => 'Сохранено в разделе «Недавние игры»';
+
+  @override
+  String get drillStorageError =>
+      'Не удалось сохранить упражнение. Повторите попытку перед продолжением.';
+
+  @override
+  String get drillTimeInvalid => 'Укажите 1–3600 секунд и добавку 0–30 секунд.';
+
+  @override
+  String get drillPawnWin => 'Пешечные эндшпили: победа';
+
+  @override
+  String get drillPawnDraw => 'Пешечные эндшпили: удержать ничью';
+
+  @override
+  String get drillMoveToStart => 'Сделайте ход, чтобы начать';
+
+  @override
+  String get drillClockSummary =>
+      'Часы запускаются после вашего первого хода · У Maia на 30 с больше';
+
+  @override
+  String get drillLeaveUnsaved =>
+      'Не удалось сохранить последние ходы. Всё равно выйти?';
+
+  @override
+  String get drillQueenPieces => 'Король и ферзь с другими фигурами';
+
+  @override
+  String get drillTwoQueensPieces => 'Два ферзя с другими фигурами';
+
+  @override
+  String get drillReturnToMenu => 'Меню упражнений';
+
+  @override
+  String get drillTechnique => 'Цель и техника';
+
+  @override
+  String get drillPracticeTips => 'Советы по тренировке';
+
+  @override
+  String get drillPracticeMaster => 'Станьте мастером эндшпиля в цейтноте!';
+
+  @override
+  String get drillPracticeRepetition =>
+      'Повторяйте приёмы, пока не сможете выполнить их вслепую, даже во сне.';
+
+  @override
+  String get drillPracticePremoves =>
+      'Рекомендуем включить несколько предварительных ходов в настройках, использовать их в упражнениях как можно чаще и постепенно сократить время до нескольких секунд.';
+
+  @override
+  String get drillTechniquePawnWin =>
+      'Используйте короля и оппозицию, чтобы создать или провести проходную пешку. Превратите её и поставьте мат.';
+
+  @override
+  String get drillTechniquePawnDraw =>
+      'Используйте оппозицию, ключевые поля и активного короля, чтобы помешать превращению и удержать ничью.';
+
+  @override
+  String get drillTechniqueQueen =>
+      'Держите короля и ферзя рядом, переводя короля на поле, покинутое ферзём. Оттесните короля в угол и поставьте мат, избегая пата.';
+
+  @override
+  String get drillTechniqueQueenPieces =>
+      'Отгородите ферзём безопасную область. Предварительными ходами уберите туда лишние фигуры и пешки, перекройте диагонали лишних слонов и поставьте мат королём и ферзём.';
+
+  @override
+  String get drillTechniqueTwoQueens =>
+      'Поочерёдно двигайте защищённых ферзей лесенкой. При необходимости соедините их перед последними шахами, чтобы избежать пата.';
+
+  @override
+  String get drillTechniqueTwoQueensPieces =>
+      'Предварительными ходами уберите короля, лишние фигуры и пешки с пути ферзей. Используйте защищённую лесенку и соедините ферзей перед последними шахами, чтобы избежать пата.';
+
+  @override
+  String get drillTechniqueTwoPawns =>
+      'Сохраняйте пешки связанными и продвигайте их при поддержке короля. Добейтесь превращения и поставьте мат.';
+
+  @override
+  String get drillTechniqueQueenRook =>
+      'Держите ладью ближе к королю соперника, а ферзя позади. Поочерёдно двигайте фигуры защищённой лесенкой.';
+
+  @override
+  String get drillTechniqueTwoRooks =>
+      'Используйте ладейную лесенку и уводите атакованную ладью в безопасность. При участии короля отрабатывайте схему ладья–король–ладья.';
+
+  @override
+  String get drillTechniqueRook =>
+      'Сокращайте пространство короля соперника и приближайте своего. Используйте оппозицию и выжидательные ходы, а не погоню шахами.';
+
+  @override
+  String get drillTechniqueRookPawn =>
+      'Предварительными ходами продвигайте защищённую связку король–ладья–пешка. После превращения используйте лесенку ферзём и ладьёй.';
+
+  @override
+  String get drillTechniqueRookThreePawns =>
+      'Продвигайте связанные пешки при поддержке короля и ладьи. Двигайте пешку напротив чужой ладьи и упрощайте позицию для превращения.';
+
+  @override
+  String get drillTechniqueBishops =>
+      'Королём и слонами оттесните короля к краю, затем в угол. Оставляйте поле для отступления до заключительных шахов.';
+
+  @override
+  String get drillTechniqueBishopKnight =>
+      'Используйте W-образный маршрут коня и взаимодействие трёх фигур, чтобы загнать короля в угол цвета вашего слона.';
+
+  @override
+  String get drillTechniqueLucena =>
+      'Постройте мост ладьёй для защиты короля от шахов. Уведите короля с пути пешки и прикройте его ладьёй, чтобы превратить пешку.';
+
+  @override
+  String get drillTechniquePhilidor =>
+      'Держите защищающуюся ладью на своей третьей горизонтали, пока пешка не продвинулась. После её продвижения переходите к шахам сзади.';
+
+  @override
+  String drillMoveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count хода',
+      many: '$count ходов',
+      few: '$count хода',
+      one: '$count ход',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scanPreparingPhoto => 'Подготовка фотографии…';
+
+  @override
+  String get scanLoadingScanner => 'Загрузка сканера…';
+
+  @override
+  String get scanFindingBoard => 'Поиск доски…';
+
+  @override
+  String get scanPreparingBoard => 'Подготовка доски…';
+
+  @override
+  String get scanReadingPieces => 'Распознавание фигур…';
+
+  @override
+  String scanStageProgress(int current, int total) {
+    return 'Этап $current из $total';
+  }
+
+  @override
+  String scanElapsed(int seconds) {
+    return 'Прошло: $seconds с';
+  }
+
+  @override
+  String get scanStillProcessing =>
+      'Обработка на вашем устройстве продолжается…';
+
+  @override
+  String get scanFinishingPrevious =>
+      'Предыдущее сканирование ещё завершается. Повторите попытку чуть позже.';
+
+  @override
+  String get claimADraw => 'Потребовать ничью';
+
+  @override
+  String get threefoldRepetition => 'Троекратное повторение позиции';
+
+  @override
+  String get fiftyMovesWithoutProgress => 'Пятьдесят ходов без прогресса';
+
+  @override
+  String pgnGameCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count игр',
+      many: '$count игр',
+      few: '$count игры',
+      one: '$count игра',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tenthsOfSeconds => 'Десятые доли секунд';
+
+  @override
+  String get whenTimeRemainingLessThanTenSeconds =>
+      'Когда остаётся меньше 10 секунд';
+
+  @override
+  String get always => 'Всегда';
+
+  @override
+  String get never => 'Никогда';
+
+  @override
+  String get savedPositionRecoveryLimited =>
+      'Не удалось восстановить сохранённую позицию. Доступные партии находятся в недавних партиях. Анализ, редактируемые варианты или прогресс упражнений могут быть потеряны. Можно продолжать играть.';
+
+  @override
+  String get importPgn => 'Импорт PGN';
+
+  @override
+  String get menu => 'Меню';
+
+  @override
+  String get copied => 'Скопировано.';
+
+  @override
+  String get gameOver => 'Партия окончена';
+
+  @override
+  String get play => 'Игра';
+
+  @override
+  String get gameSaveFailed => 'Не удалось сохранить последние ходы.';
+
+  @override
+  String get boardPermissionSettings =>
+      'В настройках приложения Android разрешите доступ к «Устройствам поблизости» или «Геолокации», затем подключите доску снова.';
+
+  @override
+  String get openSettings => 'Открыть настройки';
+
+  @override
+  String get openSettingsFailed =>
+      'Не удалось открыть настройки приложения Android.';
+
+  @override
+  String get help => 'Помощь:';
+
+  @override
+  String get stalemate => 'Пат';
+
+  @override
+  String get insufficientMaterial => 'Недостаточно материала для мата';
+
+  @override
+  String get seventyFiveMoveRule => 'Правило 75 ходов';
+
+  @override
+  String get fivefoldRepetition => 'Пятикратное повторение';
+
+  @override
+  String get noAppCanOpenLink =>
+      'Нет приложения, которое может открыть эту ссылку.';
+
+  @override
+  String get drillInitialTimeSeconds => 'Начальное время (секунды)';
+
+  @override
+  String confirmPgnImport(int count) {
+    return 'Импортировать $count партий в недавние партии?';
+  }
+
+  @override
+  String get importAction => 'Импортировать';
+
+  @override
+  String get continuePlaying => 'Продолжить игру';
+
+  @override
+  String get clearAnalysisConfirmation => 'Удалить все ходы и варианты?';
 }

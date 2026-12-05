@@ -1,10 +1,12 @@
+import 'package:dartchess/dartchess.dart' as dc;
+
 import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:chess/chess.dart' as chess;
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
@@ -35,7 +37,7 @@ void main() {
     bool history = false,
     Float32List? tokens,
   }) {
-    final p = positions ?? [chess.Chess.DEFAULT_POSITION];
+    final p = positions ?? [dc.kInitialFEN];
     return store.begin(
       gameId: id ?? SamplingCapture.newId(),
       generation: 3,
@@ -157,8 +159,8 @@ void main() {
         gameId: id,
         generation: 0,
         ply: 0,
-        fen: chess.Chess.DEFAULT_POSITION,
-        positions: [chess.Chess.DEFAULT_POSITION],
+        fen: dc.kInitialFEN,
+        positions: [dc.kInitialFEN],
         prefix: [],
         history: false,
         elo: 1600,
@@ -199,10 +201,10 @@ void main() {
       store.dispose();
       store = SamplingCapture(directory: dir, limitGames: 100);
       await store.setEnabled(true);
-      final black = chess.Chess()..move('e4');
+      final black = playSan(dc.Chess.initial, 'e4');
       final histories = [
-        [chess.Chess.DEFAULT_POSITION],
-        [chess.Chess.DEFAULT_POSITION, black.fen],
+        [dc.kInitialFEN],
+        [dc.kInitialFEN, black.fen],
         ['7k/P7/8/8/8/8/8/7K w - - 0 1'],
         ['7k/8/8/8/8/8/p7/7K b - - 0 1'],
       ];
@@ -215,8 +217,10 @@ void main() {
             (1.0, 0.0),
           ]) {
             for (final draw in [0.0, 0.513, 0.999999999999]) {
-              final board = chess.Chess.fromFEN(positions.last);
-              final moves = board.moves({'asObjects': true}).cast<chess.Move>();
+              dc.Position board = dc.Chess.fromSetup(
+                dc.Setup.parseFen(positions.last),
+              );
+              final moves = standardLegalMoves(board);
               final logits = Float32List.fromList(
                 List.generate(4352, (i) => sin(i.toDouble()) * 4),
               );
@@ -241,13 +245,14 @@ void main() {
                 random: b,
                 onSample: ticket.sampling,
               );
-              expect(MaiaEncoding.uci(logged), MaiaEncoding.uci(plain));
+              expect(standardUci(board, logged), standardUci(board, plain));
               expect(a.calls, b.calls);
               expect(b.calls, settings.$1 == 0 ? 0 : 1);
-              board.move(logged);
+              final committedMove = standardUci(board, logged);
+              board = board.play(logged);
               ticket.finish(
                 'committed',
-                move: MaiaEncoding.uci(logged),
+                move: committedMove,
                 committedFen: board.fen,
               );
               await store.flush();
@@ -263,6 +268,93 @@ void main() {
       }
     },
   );
+  test(
+    'frozen pre-migration legal order and draw replay independently',
+    () async {
+      final source = File('test/fixtures/sampling/qf5.json').readAsBytesSync();
+      final model = jsonDecode(utf8.decode(source)) as Map;
+      final frozen = jsonDecode(
+        File('test/fixtures/sampling/legacy-traces.json').readAsStringSync(),
+      ) as Map;
+      expect(
+        sha256.convert(source).toString(),
+        frozen['provenance']['modelFixtureSha256'],
+      );
+      expect(
+        frozen['provenance']['sourceCommit'],
+        'df52ccdc6afa928f773a4990d12b1e9eef7be180',
+      );
+      final raw = ByteData.sublistView(base64Decode(model['logits'] as String));
+      final actualLogits = List<double>.generate(
+        4352,
+        (i) => raw.getFloat32(i * 4, Endian.little),
+      );
+      final history = (model['history'] as List).cast<String>();
+      Map<String, Object?> tensor(List<double> values) {
+        final bytes = ByteData(values.length * 4);
+        for (var i = 0; i < values.length; i++) {
+          bytes.setFloat32(i * 4, values[i], Endian.little);
+        }
+        final data = bytes.buffer.asUint8List();
+        return {
+          'length': values.length,
+          'data': base64Encode(data),
+          'sha256': sha256.convert(data).toString(),
+        };
+      }
+
+      for (final saved in (frozen['cases'] as List).cast<Map>()) {
+        final trace = saved['sampling'] as Map;
+        final before = jsonEncode(trace);
+        final logits = saved['logits'] == 'zero'
+            ? List<double>.filled(4352, 0)
+            : actualLogits;
+        final legal = (trace['legalOrder'] as List).cast<Map>();
+        final scores = legal
+            .map((move) => logits[move['index'] as int])
+            .toList();
+        final peak = scores.reduce(max);
+        final weights = scores.map((v) => exp(v - peak)).toList();
+        final total = weights.reduce((a, b) => a + b);
+        final record = {
+          'fen': frozen['fen'],
+          'side': (frozen['fen'] as String).split(' ')[1],
+          'historyWindow': MaiaEncoding.historyWindow(
+            history,
+            useMoveHistory: true,
+          ),
+          'tokens': tensor(
+            MaiaEncoding.historicalTokens(history, useMoveHistory: true),
+          ),
+          'logits': tensor(logits),
+          'sampling': trace,
+          'rawLegalPolicy': [
+            for (var i = 0; i < legal.length; i++)
+              {'uci': legal[i]['uci'], 'probability': weights[i] / total},
+          ],
+          'outcome': 'committed',
+          'committedMove': trace['selected'],
+          'committedFen': saved['committedFen'],
+        };
+        expect(trace.containsKey('tieBreak'), isFalse);
+        if (saved['logits'] == 'zero') {
+          final canonical = legal.map((move) => move['uci'] as String).toList()
+            ..sort();
+          expect(trace['selected'], legal.first['uci']);
+          expect(trace['selected'], isNot(canonical.first));
+        } else {
+          expect(trace['random']['draw'], 0.513);
+        }
+        // No current sampler/enumerator constructs the stored order or random draw.
+        replay(record);
+        expect(
+          jsonEncode(trace),
+          before,
+          reason: 'frozen capture remains unchanged',
+        );
+      }
+    },
+  );
   test('Qf5 rare tail is captured and independently replayed', () async {
     final fixture = jsonDecode(
       await File('test/fixtures/sampling/qf5.json').readAsString(),
@@ -272,8 +364,8 @@ void main() {
     final logits = Float32List.fromList(
       List.generate(4352, (i) => raw.getFloat32(i * 4, Endian.little)),
     );
-    final board = chess.Chess.fromFEN(fixture['fen']);
-    final moves = board.moves({'asObjects': true}).cast<chess.Move>();
+    dc.Position board = dc.Chess.fromSetup(dc.Setup.parseFen(fixture['fen']));
+    final moves = standardLegalMoves(board);
     Map<String, Object?>? probe;
     MaiaEncoding.sampleLegalMove(
       board,
@@ -303,8 +395,8 @@ void main() {
       random: Draw(draw),
       onSample: ticket.sampling,
     );
-    expect(MaiaEncoding.uci(move), 'h5f5');
-    board.move(move);
+    expect(standardUci(board, move), 'h5f5');
+    board = board.play(move);
     ticket.finish('committed', move: 'h5f5', committedFen: board.fen);
     await store.flush();
     final record = (await readExport(store)).single;
@@ -353,9 +445,7 @@ void main() {
     restarted.dispose();
   });
   test('immutable snapshots and non-finite output preserve bits', () async {
-    final tokens = MaiaEncoding.historicalTokens([
-      chess.Chess.DEFAULT_POSITION,
-    ]);
+    final tokens = MaiaEncoding.historicalTokens([dc.kInitialFEN]);
     final ticket = begin(tokens: tokens);
     tokens.fillRange(0, tokens.length, 42);
     final bytes = ByteData(8)
@@ -384,8 +474,8 @@ void main() {
           gameId: SamplingCapture.newId(),
           generation: 0,
           ply: 0,
-          fen: chess.Chess.DEFAULT_POSITION,
-          positions: [chess.Chess.DEFAULT_POSITION],
+          fen: dc.kInitialFEN,
+          positions: [dc.kInitialFEN],
           prefix: [],
           history: false,
           elo: 1600,
@@ -408,8 +498,8 @@ void main() {
     },
   );
   test('capture overhead measurement (host debug, not a phone benchmark)', () async {
-    final board = chess.Chess();
-    final moves = board.moves({'asObjects': true}).cast<chess.Move>();
+    dc.Position board = dc.Chess.initial;
+    final moves = standardLegalMoves(board);
     final logits = Float32List.fromList(
       List.generate(4352, (i) => sin(i.toDouble())),
     );
@@ -465,8 +555,8 @@ void main() {
         gameId: SamplingCapture.newId(),
         generation: 0,
         ply: 0,
-        fen: chess.Chess.DEFAULT_POSITION,
-        positions: [chess.Chess.DEFAULT_POSITION],
+        fen: dc.kInitialFEN,
+        positions: [dc.kInitialFEN],
         prefix: [],
         history: false,
         elo: 1600,

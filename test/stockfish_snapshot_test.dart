@@ -1,4 +1,4 @@
-import 'package:chess/chess.dart' as chess;
+import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -29,7 +29,7 @@ void main() {
     final engine = FakeStockfish()..searchOutput = [...info, 'bestmove e2e4'];
     final analyzer = StockfishAnalyzer.withFactory(engine.create);
     try {
-      return await analyzer.evaluate(chess.Chess.DEFAULT_POSITION);
+      return await analyzer.evaluate(dc.kInitialFEN);
     } finally {
       await analyzer.close();
       await engine.output.close();
@@ -42,16 +42,10 @@ void main() {
       final engine = StreamFailureEngine();
       final analyzer = StockfishAnalyzer.withFactory(engine.create);
       try {
-        await expectLater(
-          analyzer.evaluate(chess.Chess.DEFAULT_POSITION),
-          throwsStateError,
-        );
+        await expectLater(analyzer.evaluate(dc.kInitialFEN), throwsStateError);
         expect(engine.running, isFalse);
         engine.failStream = false;
-        expect(
-          (await analyzer.evaluate(chess.Chess.DEFAULT_POSITION)).evaluation,
-          42,
-        );
+        expect((await analyzer.evaluate(dc.kInitialFEN)).evaluation, 42);
         expect(engine.starts, 2);
       } finally {
         await analyzer.close();
@@ -67,14 +61,8 @@ void main() {
       () => count++ == 0 ? broken.create() : replacement.create(),
     );
     try {
-      await expectLater(
-        analyzer.evaluate(chess.Chess.DEFAULT_POSITION),
-        throwsStateError,
-      );
-      expect(
-        (await analyzer.evaluate(chess.Chess.DEFAULT_POSITION)).evaluation,
-        42,
-      );
+      await expectLater(analyzer.evaluate(dc.kInitialFEN), throwsStateError);
+      expect((await analyzer.evaluate(dc.kInitialFEN)).evaluation, 42);
     } finally {
       await analyzer.close();
       await broken.output.close();

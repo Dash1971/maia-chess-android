@@ -1,3 +1,4 @@
+import 'fixtures/view.dart';
 // The notifier drives the actual board painter, including legal-move dots.
 // ignore_for_file: invalid_use_of_internal_member
 
@@ -10,6 +11,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fixtures/widget_actions.dart';
 
 void main() {
   setUpAll(OpeningNames.load);
@@ -53,10 +56,7 @@ void main() {
   }
 
   void usePortraitSize(WidgetTester tester) {
-    tester.view.physicalSize = const Size(576, 1280);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(576, 1280));
   }
 
   for (final imported in [false, true]) {
@@ -70,7 +70,7 @@ void main() {
             fen == session.positions[40]
             ? pendingReview.future
             : Future.value(const StockfishReview(0, 'e5b8'));
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           MaterialApp(
             home: imported
                 ? AnalysisBoardPage(
@@ -81,19 +81,16 @@ void main() {
                     maiaEvaluator: (_, _) async => null,
                   )
                 : ReviewPage(
-                    positions: session.positions,
-                    uciMoves: session.uciMoves,
-                    sanMoves: session.sanMoves,
-                    pgn: session.pgn,
+                    source: NativeTree.fromPgn(session.pgn),
                     playerIsWhite: true,
                     initialCurrentFen: session.positions[40],
-                    onHome: () {},
+
+                    onHome: () => true,
                     evaluator: evaluate,
                     maiaEvaluator: (_, _) async => null,
                   ),
           ),
         );
-        await tester.pumpAndSettle();
         expectCleared(tester);
         final controller = board(tester).controller;
 
@@ -109,8 +106,9 @@ void main() {
         // Previously selection survived Black's turn and the dots reappeared
         // at 21...Nd7 without another touch of the queen.
         for (final ply in [41, 42]) {
-          await tester.tap(find.byKey(const ValueKey('next-move-button')));
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(
+            find.byKey(const ValueKey('next-move-button')),
+          );
           expect(controller.fen, session.positions[ply]);
           expect(controller.lastMove?.uci, session.uciMoves[ply - 1]);
           expectCleared(tester);
@@ -120,8 +118,9 @@ void main() {
         await touch(tester, dc.Square.e5);
         expectQueenSelected(tester);
         for (final ply in [41, 40]) {
-          await tester.tap(find.byKey(const ValueKey('previous-move-button')));
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(
+            find.byKey(const ValueKey('previous-move-button')),
+          );
           expect(controller.fen, session.positions[ply]);
           expectCleared(tester);
         }
@@ -134,8 +133,7 @@ void main() {
           matching: find.text('Nd7'),
         );
         await tester.ensureVisible(target);
-        await tester.tap(target);
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(target);
         expect(controller.fen, session.positions[42]);
         expectCleared(tester);
 
@@ -152,8 +150,7 @@ void main() {
         await touch(tester, dc.Square.e2);
         expect(controller.highlightNotifier.selected, dc.Square.e2);
         expect(controller.highlightNotifier.moveDests, isNotEmpty);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pumpAndSettle();
+        await tester.pumpWidgetAndSettle(const SizedBox.shrink());
       },
     );
   }
@@ -162,7 +159,7 @@ void main() {
     tester,
   ) async {
     usePortraitSize(tester);
-    await tester.pumpWidget(
+    await tester.pumpWidgetAndSettle(
       MaterialApp(
         home: AnalysisBoardPage(
           initialSession: AnalysisSession.fromFen(session.positions[40]),
@@ -172,7 +169,6 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
     final state = tester.state(boardFinder);
     await touch(tester, dc.Square.e5);
     await touch(tester, dc.Square.e4);
@@ -188,30 +184,26 @@ void main() {
     expect(board(tester).controller.lastMove?.uci, 'b6c6');
     expect(tester.state(boardFinder), same(state));
     expectCleared(tester);
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
   });
 
   testWidgets(
     'fresh selection works after navigating during a reselected-piece drag',
     (tester) async {
       usePortraitSize(tester);
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: ReviewPage(
-            positions: session.positions,
-            uciMoves: session.uciMoves,
-            sanMoves: session.sanMoves,
-            pgn: session.pgn,
+            source: NativeTree.fromPgn(session.pgn),
             playerIsWhite: true,
             initialCurrentFen: session.positions[40],
-            onHome: () {},
+
+            onHome: () => true,
             evaluator: (_) async => const StockfishReview(0, 'e5b8'),
             maiaEvaluator: (_, _) async => null,
           ),
         ),
       );
-      await tester.pumpAndSettle();
       await touch(tester, dc.Square.e5);
       expectQueenSelected(tester);
       final size = board(tester).size / 8;
@@ -232,10 +224,9 @@ void main() {
       expect(
         board(tester).controller.highlightNotifier.selected,
         dc.Square.b6,
-        reason: 'First fresh tap must select the black queen after cancelling the old drag.',
+        reason: 'First fresh tap must select the black queen after canceling the old drag.',
       );
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
 
@@ -246,34 +237,30 @@ void main() {
     final promotionSession = AnalysisSession.fromPgn(
       '[SetUp "1"]\n[FEN "4k3/P7/8/8/8/8/8/4K3 w - - 0 1"]\n[Result "*"]\n\n1. a8=Q+ Ke7 *',
     );
-    await tester.pumpWidget(
+    await tester.pumpWidgetAndSettle(
       MaterialApp(
         home: ReviewPage(
-          positions: promotionSession.positions,
-          uciMoves: promotionSession.uciMoves,
-          sanMoves: promotionSession.sanMoves,
-          pgn: promotionSession.pgn,
+          source: NativeTree.fromPgn(promotionSession.pgn),
           playerIsWhite: true,
-          onHome: () {},
+
+          onHome: () => true,
           evaluator: (_) async => const StockfishReview(0, 'a7a8q'),
           maiaEvaluator: (_, _) async => null,
         ),
       ),
     );
-    await tester.pumpAndSettle();
     await touch(tester, dc.Square.a7);
     await touch(tester, dc.Square.a8);
     expect(board(tester).controller.pendingPromotion, isNotNull);
-    await tester.tap(find.byKey(const ValueKey('next-move-button')));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.byKey(const ValueKey('next-move-button')));
     expect(board(tester).controller.pendingPromotion, isNull);
     expectCleared(tester);
-    await tester.tap(find.byKey(const ValueKey('previous-move-button')));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('previous-move-button')),
+    );
     await touch(tester, dc.Square.a7);
     await touch(tester, dc.Square.a8);
     expect(board(tester).controller.pendingPromotion, isNotNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
   });
 }

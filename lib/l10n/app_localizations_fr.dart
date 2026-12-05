@@ -25,19 +25,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cancelPremoves => 'Annuler les pré-coups';
 
   @override
-  String get chessnutBoard => 'Chessnut';
-
-  @override
-  String get connectChessnut => 'Connecter Chessnut';
-
-  @override
   String get disconnect => 'Déconnecter';
 
   @override
   String get engineSettings => 'Paramètres du moteur d\'analyse';
-
-  @override
-  String get gameMenu => 'Menu de la partie';
 
   @override
   String get gameReady => 'Partie prête';
@@ -47,9 +38,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get home => 'Accueil';
-
-  @override
-  String get playMaia => 'Jouer contre Maia';
 
   @override
   String get random => 'Couleur aléatoire';
@@ -62,9 +50,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings => 'Paramètres';
-
-  @override
-  String get startGame => 'Commencer la partie';
 
   @override
   String get timeControl => 'Cadence';
@@ -82,7 +67,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get seconds => 'secondes';
 
   @override
-  String get yourSide => 'Votre couleur';
+  String get yourSide => 'Côté';
 
   @override
   String get you => 'Vous';
@@ -92,12 +77,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get language => 'Langue';
-
-  @override
-  String get playMaiaRating => 'Classement de Maia pour jouer';
-
-  @override
-  String get minutes => 'Minutes';
 
   @override
   String get increment => 'Incrément';
@@ -162,18 +141,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Activée par défaut. Utilise température et Top-P 1,0 / 1,0 pendant les cinq premiers coups de chaque camp, puis vos réglages dès le sixième. Cela préserve un large choix d’ouvertures tout en permettant d’écarter ensuite les coups peu probables. Le numéro de coup de la position est respecté, même lors d’une reprise.\n\nInutile à 1,0 / 1,0 : l’interrupteur est désactivé et non sélectionnable, car ces valeurs offrent déjà toute la variété pendant la partie.';
 
   @override
-  String get maiaAnalysisRating => 'Classement de Maia pour l’analyse';
-
-  @override
   String get addSecondMaiaEngine => 'Ajouter un second moteur Maia';
 
   @override
   String get compareAnotherMaiaRatingInAnalysisAndReview =>
       'Comparer un autre classement de Maia lors de l’analyse et de la révision';
-
-  @override
-  String get secondMaiaAnalysisRating =>
-      'Classement du second Maia pour l’analyse';
 
   @override
   String get gameAnalysisQuality => 'Qualité de l’analyse de la partie';
@@ -192,13 +164,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get copyDiagnostics => 'Copier les données de diagnostic';
 
   @override
-  String get diagnosticsCopied => 'Données de diagnostic copiées';
-
-  @override
   String get newGame => 'Nouvelle partie';
-
-  @override
-  String get resetGame => 'Réinitialiser la partie';
 
   @override
   String get shareAndExport => 'Partager et exporter';
@@ -250,21 +216,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get continueAction => 'Continuer';
 
   @override
-  String get startANewGame => 'Commencer une nouvelle partie ?';
-
-  @override
-  String get resetGameQuestion => 'Réinitialiser la partie ?';
-
-  @override
   String get yourCompletedGameWillRemainInRecentGames =>
       'Votre partie terminée restera dans les parties récentes.';
 
   @override
   String get thisGameWillBePermanentlyErased =>
       'Cette partie sera définitivement effacée.';
-
-  @override
-  String get startNewGame => 'Commencer une nouvelle partie';
 
   @override
   String get reset => 'Réinitialiser';
@@ -288,9 +245,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get theGameIsADraw => 'La partie est nulle.';
 
   @override
-  String get theGameHasEnded => 'La partie est terminée';
-
-  @override
   String get rematch => 'Revanche';
 
   @override
@@ -309,16 +263,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get load => 'Charger';
 
   @override
-  String get editBoard => 'Modifier la position';
-
-  @override
   String get done => 'Terminé';
-
-  @override
-  String get whitePieces => 'Pièces blanches';
-
-  @override
-  String get blackPieces => 'Pièces noires';
 
   @override
   String get whiteToMove => 'Trait aux Blancs';
@@ -351,10 +296,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get clearBoard => 'Vider l\'échiquier';
 
   @override
-  String get loadFen => 'Charger une FEN';
-
-  @override
-  String get loadPgn => 'Charger un PGN';
+  String get loadFen => 'Charger une position par FEN';
 
   @override
   String get openPgnFile => 'Ouvrir un fichier PGN';
@@ -369,16 +311,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get endPosition => 'position finale';
 
   @override
-  String get analysisMenu => 'Menu d’analyse';
-
-  @override
   String get turnEngineOff => 'Désactiver le moteur';
 
   @override
   String get turnEngineOn => 'Activer le moteur';
 
   @override
-  String get moves => 'Coups';
+  String get moves => 'Liste des coups';
 
   @override
   String get computerAnalysis => 'Analyse de l\'ordinateur';
@@ -427,10 +366,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Graphique prêt · classification des coups…';
 
   @override
-  String get stopAnalysis => 'Arrêter l’analyse';
-
-  @override
-  String get runAnalysisAgain => 'Relancer l’analyse de l’ordinateur';
+  String get stopAnalysis => 'Arrêter';
 
   @override
   String get runAnalysis => 'Lancer l’analyse de l’ordinateur';
@@ -443,9 +379,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pgnCopied => 'PGN copié.';
 
   @override
-  String get fenCopied => 'FEN copiée';
-
-  @override
   String get rawProbabilitiesExplanation =>
       'Probabilités brutes du modèle, normalisées sur l’ensemble des coups légaux. La température et le Top-P ne sont pas appliqués.';
 
@@ -454,10 +387,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Afficher toutes les probabilités brutes du modèle';
 
   @override
-  String get pasteFen => 'Coller une FEN complète à six champs';
+  String get pasteFen => 'Coller le FEN ici';
 
   @override
-  String get pastePgn => 'Coller une partie au format PGN';
+  String get pastePgn => 'Coller le PGN ici';
 
   @override
   String get invalidPosition =>
@@ -468,7 +401,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de charger la partie PGN. Vérifiez le fichier ou le texte collé.';
 
   @override
-  String get goToNext => 'Passer au suivant';
+  String get goToNext => 'Suivant';
 
   @override
   String tapForNext(String label) {
@@ -477,9 +410,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notEnoughMoves => 'Pas assez de coups';
-
-  @override
-  String get gameAccuracy => 'Précision de la partie';
 
   @override
   String get accuracy => 'Précision';
@@ -646,9 +576,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get phaseEndgame => 'Fin de partie';
 
   @override
-  String get pieceKing => 'Roi';
-
-  @override
   String get pieceQueen => 'Dame';
 
   @override
@@ -659,9 +586,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pieceKnight => 'Cavalier';
-
-  @override
-  String get piecePawn => 'Pion';
 
   @override
   String recentPlayerMaia(String rating) {
@@ -725,25 +649,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recentUpdating => 'Mise à jour des parties enregistrées';
 
   @override
-  String get recentCancelSelection => 'Annuler la sélection';
-
-  @override
   String get recentClearSelection => 'Tout désélectionner';
 
   @override
   String get recentSelectAll => 'Sélectionner toutes les parties';
 
   @override
-  String get recentDeleteSelected => 'Supprimer les parties sélectionnées';
-
-  @override
   String get recentSelectGames => 'Sélectionner des parties';
 
   @override
   String get recentDeleteAll => 'Supprimer toutes les parties';
-
-  @override
-  String get recentDeleteOne => 'Supprimer la partie enregistrée';
 
   @override
   String recentSelectedCount(num count) {
@@ -901,9 +816,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get maiaWins => 'Maia gagne.';
 
   @override
-  String get gameEnded => 'Partie terminée.';
-
-  @override
   String get consideringDraw => 'Maia examine la proposition de nulle…';
 
   @override
@@ -926,9 +838,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chessnutUnavailable => 'Chessnut indisponible';
 
   @override
-  String get chessnutDisconnected => 'Chessnut déconnecté';
-
-  @override
   String get reconnect => 'Reconnecter';
 
   @override
@@ -940,12 +849,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get checkCheckmateIllegalMoves =>
       'Échec, échec et mat et coups illégaux';
-
-  @override
-  String get offerDrawQuestion => 'Proposer la nulle ?';
-
-  @override
-  String get resignGameQuestion => 'Abandonner la partie ?';
 
   @override
   String get resignEndsImmediately =>
@@ -960,10 +863,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get samplingTitle => 'Température et Top-P';
-
-  @override
-  String get samplingDefaultsQuestion =>
-      'Choisissez la variété de jeu souhaitée';
 
   @override
   String get samplingResearch => 'Données de recherche complètes (JSONL)';
@@ -984,9 +883,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enCroissantProjectSource => 'Projet En Croissant et code source';
 
   @override
-  String get licence => 'Licence';
-
-  @override
   String get mobileMaiaSource => 'Code source de Mobile Maia';
 
   @override
@@ -1003,7 +899,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutReviewCredits =>
-      'La classification des coups et les heuristiques de détection des sacrifices de la révision des parties sont adaptées de l’interface d’échecs libre En Croissant.';
+      'La classification des coups repose sur En Croissant. Les excellents coups sont détectés avec Open Brilly Finder.';
 
   @override
   String get aboutLicence =>
@@ -1051,12 +947,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String analysisQualityDetails(
-    String depth,
-    String seconds,
-    String extraSeconds,
-  ) {
-    return 'Profondeur $depth · jusqu’à $seconds s par position, plus jusqu’à $extraSeconds s pour vérifier les coups remarquables.';
+  String analysisQualityDetails(String depth, num seconds, num extraSeconds) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+    final intl.NumberFormat extraSecondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String extraSecondsString = extraSecondsNumberFormat.format(
+      extraSeconds,
+    );
+
+    return 'Profondeur $depth · jusqu’à $secondsString s par position, plus jusqu’à $extraSecondsString s pour vérifier les coups remarquables.';
   }
 
   @override
@@ -1128,25 +1029,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get boardConnecting => 'Connexion à l’échiquier…';
 
   @override
-  String get boardDisconnected => 'Échiquier déconnecté';
-
-  @override
   String get boardConnectionError =>
       'Connexion impossible. Vérifiez le Bluetooth et l’échiquier, puis réessayez.';
 
   @override
   String get boardStartingPosition =>
-      'Placez la position de départ standard sur votre échiquier.';
-
-  @override
-  String get boardReady => 'Échiquier prêt';
+      'Disposez les pièces dans la position de départ standard sur votre échiquier.';
 
   @override
   String get boardGameRestriction =>
       'Les parties sur échiquier électronique sont sans limite de temps.';
 
   @override
-  String get boardConfirmSetup => 'J’ai placé la position de départ';
+  String get boardConfirmSetup =>
+      'J’ai disposé les pièces dans la position de départ';
 
   @override
   String get boardConfirmSetupHelp =>
@@ -1314,12 +1210,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String samplingCertain(String move) {
-    return '$move serait sélectionné à coup sûr (100 %).';
+    return '$move avait 100 % de chances d’être sélectionné.';
   }
 
   @override
   String samplingAlmostCertain(String move) {
-    return '$move avait une probabilité presque certaine d’être sélectionné.';
+    return '$move avait une probabilité de sélection proche de 100 %.';
   }
 
   @override
@@ -1368,7 +1264,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get resetSettingsDefaultsScope =>
-      'Rétablit tous les réglages de cet écran. Les parties et les données de choix de coups enregistrées sont conservées.';
+      'Réinitialise ces paramètres et ceux des exercices de finales. Les parties sauvegardées, les exercices reprenables et les données de choix de coups sont conservés.';
 
   @override
   String get settingsResetError =>
@@ -1380,7 +1276,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get resetSettingsKeepData =>
-      'Vos parties et données de choix de coups enregistrées seront conservées.';
+      'Les parties sauvegardées, les exercices reprenables et les données de choix de coups sont conservés.';
 
   @override
   String get resetSettingsAction => 'Rétablir les réglages';
@@ -1627,15 +1523,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pour le moment, seuls les échiquiers Chessnut permettent de continuer depuis une position.';
 
   @override
-  String get sessionRecovery =>
-      'Mobile Maia a ouvert l’accueil pour éviter de rouvrir une session qui a pu provoquer un plantage. Vos parties enregistrées et vos réglages ont été conservés.';
-
-  @override
   String get saveDevDiagnostics => 'Enregistrer les données de diagnostic Dev…';
 
   @override
   String get devDiagnosticsHelp =>
-      'Dev enregistre sur cet appareil les événements récents de l’application ainsi que les détails des coups et des messages du plateau Grand Kingdom. Les anciennes données sont supprimées automatiquement. Les photos et les adresses Bluetooth ne sont pas enregistrées. Aucun envoi automatique n’est effectué. N’exportez les données que si vous souhaitez les partager.';
+      'Dev enregistre sur cet appareil les événements récents de l’application ainsi que les détails des coups et des messages de l’échiquier Grand Kingdom. Les anciennes données sont supprimées automatiquement. Les photos et les adresses Bluetooth ne sont pas enregistrées. Aucun envoi automatique n’est effectué. N’exportez les données que si vous souhaitez les partager.';
 
   @override
   String get devDiagnosticsExportFailed =>
@@ -1716,16 +1608,391 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get recentImportGames => 'Importer le PGN';
-
-  @override
-  String get pgnFirstGameOnly =>
-      'Seule la première partie a été ouverte. Pour importer toutes les parties, utilisez Parties récentes → Importer le PGN.';
-
-  @override
   String get includeAnalysisAnnotations => 'Inclure l’analyse';
 
   @override
   String get analysisSaveFailed =>
       'Impossible d’enregistrer l’analyse. La partie est inchangée.';
+
+  @override
+  String get scanBoard => 'Scanner l’échiquier';
+
+  @override
+  String get scanCamera => 'Appareil photo';
+
+  @override
+  String get scanTakePhoto => 'Prendre une photo';
+
+  @override
+  String get scanChoosePhoto => 'Sélectionner une image';
+
+  @override
+  String get scanReadingBoard => 'Lecture de l’échiquier…';
+
+  @override
+  String get scanReadFailed =>
+      'Impossible de lire l’échiquier sur cette photo.';
+
+  @override
+  String get scanNoBoard =>
+      'Aucun échiquier complet trouvé. Essayez une autre photo.';
+
+  @override
+  String get scanImageTooLarge => 'Choisissez une image de moins de 16 MiB.';
+
+  @override
+  String get scanSourceUnavailable =>
+      'Aucune application disponible pour cette source de photo.';
+
+  @override
+  String get editorRotatePosition => 'Tourner la position de 180°';
+
+  @override
+  String get endgameDrills => 'Exercices de finales';
+
+  @override
+  String get drill => 'Exercice';
+
+  @override
+  String get drillIncludePawns => 'Inclure des pions';
+
+  @override
+  String get drillQueen => 'Dame contre roi';
+
+  @override
+  String get drillTwoQueens => 'Deux dames contre roi';
+
+  @override
+  String get drillQueenRook => 'Dame et tour contre roi';
+
+  @override
+  String get drillTwoRooks => 'Deux tours contre roi';
+
+  @override
+  String get drillRook => 'Tour contre roi';
+
+  @override
+  String get drillBishops => 'Deux fous contre roi';
+
+  @override
+  String get drillBishopKnight => 'Fou et cavalier contre roi';
+
+  @override
+  String get drillTwoPawns => 'Deux pions liés contre roi';
+
+  @override
+  String get drillRookPawn => 'Tour et pion contre roi';
+
+  @override
+  String get drillRookThreePawns => 'Tour et trois pions liés contre tour';
+
+  @override
+  String get drillLucena => 'Position de Lucena';
+
+  @override
+  String get drillPhilidor => 'Position de Philidor';
+
+  @override
+  String get drillCheckmateGoal => 'Mater Maia';
+
+  @override
+  String get drillWinGoal => 'Gagner la partie';
+
+  @override
+  String get drillDrawGoal => 'Tenir la nulle';
+
+  @override
+  String drillRatingValue(String rating) {
+    return 'Classement de Maia · $rating';
+  }
+
+  @override
+  String get drillResume => 'Reprendre';
+
+  @override
+  String get drillNewPosition => 'Nouvelle position';
+
+  @override
+  String get drillCheckmate => 'Échec et mat';
+
+  @override
+  String get drillCheckmated => 'Vous êtes mat';
+
+  @override
+  String get drillDrawHeld => 'Nulle tenue';
+
+  @override
+  String get drillDraw => 'Partie nulle';
+
+  @override
+  String get drillPositionUnavailable =>
+      'Position indisponible. Votre exercice actuel a été conservé.';
+
+  @override
+  String get drillSaveGame => 'Enregistrer';
+
+  @override
+  String get drillSaved => 'Enregistrée dans les parties récentes';
+
+  @override
+  String get drillStorageError =>
+      'Impossible d’enregistrer l’exercice. Réessayez avant de continuer.';
+
+  @override
+  String get drillTimeInvalid =>
+      'Choisissez 1 à 3600 secondes et un incrément de 0 à 30 secondes.';
+
+  @override
+  String get drillPawnWin => 'Finale de pions : gagner';
+
+  @override
+  String get drillPawnDraw => 'Finale de pions : tenir la nulle';
+
+  @override
+  String get drillMoveToStart => 'Jouez un coup pour commencer';
+
+  @override
+  String get drillClockSummary =>
+      'Les pendules démarrent à votre premier coup · Maia a 30 s de plus';
+
+  @override
+  String get drillLeaveUnsaved =>
+      'Les derniers coups n’ont pas pu être enregistrés. Quitter quand même ?';
+
+  @override
+  String get drillQueenPieces => 'Roi et dame avec d’autres pièces';
+
+  @override
+  String get drillTwoQueensPieces => 'Deux dames avec d’autres pièces';
+
+  @override
+  String get drillReturnToMenu => 'Menu des exercices';
+
+  @override
+  String get drillTechnique => 'Objectif et technique';
+
+  @override
+  String get drillPracticeTips => 'Conseils d’entraînement';
+
+  @override
+  String get drillPracticeMaster =>
+      'Maîtrisez les finales en manque de temps !';
+
+  @override
+  String get drillPracticeRepetition =>
+      'Répétez les schémas jusqu’à pouvoir les réaliser à l’aveugle, même en dormant.';
+
+  @override
+  String get drillPracticePremoves =>
+      'Nous recommandons d’activer les pré-coups multiples dans les paramètres, de les utiliser autant que possible et de réduire progressivement votre temps à quelques secondes.';
+
+  @override
+  String get drillTechniquePawnWin =>
+      'Utilisez le roi et l’opposition pour créer ou escorter un pion passé. Promouvez le pion, puis matez.';
+
+  @override
+  String get drillTechniquePawnDraw =>
+      'Utilisez l’opposition, les cases clés et un roi actif pour empêcher la promotion et tenir la nulle.';
+
+  @override
+  String get drillTechniqueQueen =>
+      'Coordonnez roi et dame en avançant le roi sur la case quittée par la dame. Repoussez le roi dans un coin et matez sans pat.';
+
+  @override
+  String get drillTechniqueQueenPieces =>
+      'Délimitez une zone sûre avec la dame. Déplacez-y vos pièces et pions supplémentaires avec des pré-coups, bloquez les diagonales des fous supplémentaires, puis matez avec roi et dame.';
+
+  @override
+  String get drillTechniqueTwoQueens =>
+      'Alternez les dames protégées en escalier. Reliez-les si nécessaire avant les derniers échecs pour éviter le pat.';
+
+  @override
+  String get drillTechniqueTwoQueensPieces =>
+      'Dégagez le passage des dames en déplaçant votre roi, les pièces et les pions supplémentaires avec des pré-coups. Formez un escalier de dames protégées et reliez les dames avant les derniers échecs pour éviter le pat.';
+
+  @override
+  String get drillTechniqueTwoPawns =>
+      'Gardez les pions liés et avancez avec l’appui du roi. Forcez la promotion, puis matez.';
+
+  @override
+  String get drillTechniqueQueenRook =>
+      'Placez la tour plus près du roi adverse, avec la dame derrière. Alternez les deux pièces dans un escalier protégé.';
+
+  @override
+  String get drillTechniqueTwoRooks =>
+      'Utilisez l’escalier de tours et mettez la tour attaquée à l’abri. Avec le roi, entraînez le schéma tour–roi–tour.';
+
+  @override
+  String get drillTechniqueRook =>
+      'Réduisez l’espace du roi adverse et approchez le vôtre. Utilisez l’opposition et les coups d’attente plutôt que des échecs répétés.';
+
+  @override
+  String get drillTechniqueRookPawn =>
+      'Avancez une formation protégée roi–tour–pion avec des pré-coups. Après promotion, utilisez l’escalier dame-tour.';
+
+  @override
+  String get drillTechniqueRookThreePawns =>
+      'Avancez les pions liés avec l’appui du roi et de la tour. Poussez le pion face à la tour adverse et simplifiez pour promouvoir.';
+
+  @override
+  String get drillTechniqueBishops =>
+      'Coordonnez roi et fous pour repousser le roi vers un bord, puis un coin. Laissez une case de fuite jusqu’à la séquence finale d’échecs.';
+
+  @override
+  String get drillTechniqueBishopKnight =>
+      'Utilisez le parcours en W du cavalier et coordonnez les trois pièces pour conduire le roi vers un coin de la couleur du fou.';
+
+  @override
+  String get drillTechniqueLucena =>
+      'Construisez un pont avec la tour pour abriter le roi des échecs. Écartez le roi du chemin du pion et utilisez la tour pour couvrir la promotion.';
+
+  @override
+  String get drillTechniquePhilidor =>
+      'Gardez la tour défensive sur votre troisième rangée tant que le pion reste en retrait. Lorsqu’il avance, passez aux échecs par derrière.';
+
+  @override
+  String drillMoveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count coups',
+      one: '$count coup',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scanPreparingPhoto => 'Préparation de la photo…';
+
+  @override
+  String get scanLoadingScanner => 'Chargement du scanner…';
+
+  @override
+  String get scanFindingBoard => 'Recherche de l’échiquier…';
+
+  @override
+  String get scanPreparingBoard => 'Préparation de l’échiquier…';
+
+  @override
+  String get scanReadingPieces => 'Lecture des pièces…';
+
+  @override
+  String scanStageProgress(int current, int total) {
+    return 'Étape $current sur $total';
+  }
+
+  @override
+  String scanElapsed(int seconds) {
+    return 'Temps écoulé : $seconds s';
+  }
+
+  @override
+  String get scanStillProcessing =>
+      'Le traitement se poursuit sur votre appareil…';
+
+  @override
+  String get scanFinishingPrevious =>
+      'La numérisation précédente se termine. Réessayez dans un instant.';
+
+  @override
+  String get claimADraw => 'Revendiquer la partie nulle';
+
+  @override
+  String get threefoldRepetition => 'Triple répétition';
+
+  @override
+  String get fiftyMovesWithoutProgress => 'Cinquante coups joués sans progrès';
+
+  @override
+  String pgnGameCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parties',
+      one: '$count partie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tenthsOfSeconds => 'Dixièmes de seconde';
+
+  @override
+  String get whenTimeRemainingLessThanTenSeconds =>
+      'Quand il reste moins de 10 secondes';
+
+  @override
+  String get always => 'Toujours';
+
+  @override
+  String get never => 'Jamais';
+
+  @override
+  String get savedPositionRecoveryLimited =>
+      'Une position enregistrée n’a pas pu être restaurée. Les parties disponibles sont dans les parties récentes. Des analyses, variantes modifiables ou progrès d’exercice peuvent être perdus. Vous pouvez continuer à jouer.';
+
+  @override
+  String get importPgn => 'Importer le PGN';
+
+  @override
+  String get menu => 'Menu';
+
+  @override
+  String get copied => 'Copié.';
+
+  @override
+  String get gameOver => 'Partie terminée';
+
+  @override
+  String get play => 'Jouer';
+
+  @override
+  String get gameSaveFailed => 'Impossible d’enregistrer les derniers coups.';
+
+  @override
+  String get boardPermissionSettings =>
+      'Dans les paramètres de l’application Android, autorisez « Appareils à proximité » ou « Position », puis reconnectez votre échiquier.';
+
+  @override
+  String get openSettings => 'Ouvrir les paramètres';
+
+  @override
+  String get openSettingsFailed =>
+      'Impossible d’ouvrir les paramètres de l’application Android.';
+
+  @override
+  String get help => 'Aide :';
+
+  @override
+  String get stalemate => 'Pat';
+
+  @override
+  String get insufficientMaterial => 'Matériel insuffisant';
+
+  @override
+  String get seventyFiveMoveRule => 'Règle des 75 coups';
+
+  @override
+  String get fivefoldRepetition => 'Quintuple répétition';
+
+  @override
+  String get noAppCanOpenLink => 'Aucune application ne peut ouvrir ce lien.';
+
+  @override
+  String get drillInitialTimeSeconds => 'Temps initial (secondes)';
+
+  @override
+  String confirmPgnImport(int count) {
+    return 'Importer $count parties dans les parties récentes ?';
+  }
+
+  @override
+  String get importAction => 'Importer';
+
+  @override
+  String get continuePlaying => 'Continuer à jouer';
+
+  @override
+  String get clearAnalysisConfirmation =>
+      'Effacer tous les coups et toutes les variantes ?';
 }

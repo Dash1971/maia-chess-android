@@ -31,8 +31,8 @@ haptic failures are non-fatal on unsupported or muted devices.
 
 Pending audio is admitted again immediately before playback, after asset loading.
 Leaving the game, backgrounding, changing feedback settings, browsing history,
-and replacing or cancelling game work invalidate pending events. Returning to
-that screen does not replay them. The delayed game-end event is cancelled even
+and replacing or canceling game work invalidate pending events. Returning to
+that screen does not replay them. The delayed game-end event is canceled even
 when the finished game's clock is already stopped. Shared history controls also
 disable automatic Material and tooltip feedback.
 

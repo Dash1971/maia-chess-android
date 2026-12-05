@@ -1,3 +1,5 @@
+import 'fixtures/view.dart';
+
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -12,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/launch_game.dart';
 import 'review_opening_layout_test.dart' show review;
+import 'fixtures/widget_actions.dart';
 
 Future<void> capture(WidgetTester tester, String name) async {
   final directory = Platform.environment['MAIA_LAYOUT_CAPTURES'];
@@ -34,10 +37,7 @@ Future<void> capture(WidgetTester tester, String name) async {
 }
 
 void size(WidgetTester tester, Size value) {
-  tester.view.physicalSize = value;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
+  setTestView(tester, value);
 }
 
 void main() {
@@ -107,14 +107,14 @@ void main() {
       tester,
     ) async {
       size(tester, dimensions);
-      await tester.pumpWidget(app(const GamePage()));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(app(const GamePage()));
       expect(find.byKey(const ValueKey('adaptive-home')), findsOneWidget);
       for (final label in [
-        'Start game',
+        'Play',
         'Analysis Board',
         'Recent games',
-        'Settings',
+        'Endgame drills',
+        'Scan board',
       ]) {
         final finder = find
             .ancestor(
@@ -133,17 +133,17 @@ void main() {
       }
       expect(tester.takeException(), isNull);
       await capture(tester, 'home-$name');
-      await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('home-settings-button')),
+      );
       expect(find.byKey(const ValueKey('adaptive-settings')), findsOneWidget);
-      await tester.tap(
+      await tester.tapAndSettle(
         find.byKey(
           ValueKey(
             'settings-category-${Icons.sports_esports_outlined.codePoint}',
           ),
         ),
       );
-      await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey('human-timing-setting')),
         findsOneWidget,
@@ -160,12 +160,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(
+      await tester.tapAndSettle(
         find.byKey(
           ValueKey('settings-category-${Icons.bug_report_outlined.codePoint}'),
         ),
       );
-      await tester.pumpAndSettle();
       await capture(tester, 'settings-diagnostics-$name');
       expect(
         find.byKey(const ValueKey('reset-settings-defaults')),
@@ -185,7 +184,7 @@ void main() {
           gameRecord(pgn: '1. e4 *', white: 282000, black: 258000),
         );
         final maia = ControlledMaia();
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           app(
             GamePage(
               maiaEvaluator: maia.call,
@@ -193,7 +192,7 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.openRecentGame();
         final finder = find.byKey(const ValueKey('game-board'));
         final controller = boardOf(tester).controller;
         final rect = tester.getRect(finder);
@@ -219,8 +218,9 @@ void main() {
       tester,
     ) async {
       size(tester, dimensions);
-      await tester.pumpWidget(RepaintBoundary(child: review(twoEngines: true)));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(
+        RepaintBoundary(child: review(twoEngines: true)),
+      );
       final finder = find.byType(cg.Chessboard);
       final controller = tester.widget<cg.Chessboard>(finder).controller;
       expect(tester.getRect(finder).bottom, closeTo(dimensions.height - 8, 1));
@@ -240,8 +240,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.widget<cg.Chessboard>(finder).controller, same(controller));
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     });
   }
 
@@ -264,7 +263,7 @@ void main() {
       }),
     );
     String? opened;
-    await tester.pumpWidget(
+    await tester.pumpWidgetAndSettle(
       app(
         RecentGamesPage(
           loadGames: () async => records,
@@ -275,13 +274,11 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('recent-table-header')), findsOneWidget);
     final first = find.byKey(const ValueKey('recent-game-row-0'));
     expect(tester.getSize(first).height, inInclusiveRange(48, 56));
     await capture(tester, 'recent-portrait');
-    await tester.tap(first);
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(first);
     expect(opened, 'row-0');
     await tester.longPress(first);
     await tester.pumpAndSettle();
@@ -297,7 +294,7 @@ void main() {
     await ActiveSessionStore.save(
       gameRecord(pgn: '1. e4 *', white: 282000, black: 258000),
     );
-    await tester.pumpWidget(
+    await tester.pumpWidgetAndSettle(
       app(
         GamePage(
           maiaEvaluator: ControlledMaia().call,
@@ -306,7 +303,7 @@ void main() {
         padding: const EdgeInsets.only(top: 28, bottom: 48),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.openRecentGame();
     expect(
       tester.getSize(find.byKey(const ValueKey('game-board'))).width,
       greaterThanOrEqualTo(160),
@@ -327,7 +324,7 @@ void main() {
       await ActiveSessionStore.save(
         gameRecord(pgn: '1. e4 *', white: 282000, black: 258000),
       );
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         app(
           GamePage(
             maiaEvaluator: ControlledMaia().call,
@@ -336,7 +333,7 @@ void main() {
           scale: scale,
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.openRecentGame();
       expect(
         tester.getSize(find.byKey(const ValueKey('game-board'))).width,
         greaterThanOrEqualTo(160),

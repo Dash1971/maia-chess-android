@@ -1,4 +1,4 @@
-import 'package:chess/chess.dart' as chess;
+import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,10 +11,9 @@ StockfishReview score(
   int cp, {
   String? move,
 }) {
-  final roots = chess.Chess.fromFEN(fen)
-      .moves({'asObjects': true})
-      .cast<chess.Move>()
-      .map(MaiaEncoding.uci)
+  final position = dc.Chess.fromSetup(dc.Setup.parseFen(fen));
+  final roots = standardLegalMoves(position)
+      .map((move) => standardUci(position, move))
       .toList();
   final best = move ?? roots.first;
   final second = roots.firstWhere((r) => r != best);
@@ -74,11 +73,11 @@ void main() {
       test(
         '${quality.name}: Good verifies entire three-position window, failure=$failure',
         () async {
-          final game = chess.Chess();
+          dc.Position game = dc.Chess.initial;
           final positions = [
             game.fen,
-            (game..move('e4')).fen,
-            (game..move('e5')).fen,
+            (game = game.play(game.parseSan('e4')!)).fen,
+            (game = game.play(game.parseSan('e5')!)).fen,
           ];
           final scores = [
             score(quality, positions[0], 0, move: 'e2e4'),
@@ -134,11 +133,11 @@ void main() {
     test(
       '${quality.name}: actual scope cancellation cannot attach a partial Good window',
       () async {
-        final game = chess.Chess();
+        dc.Position game = dc.Chess.initial;
         final positions = [
           game.fen,
-          (game..move('e4')).fen,
-          (game..move('e5')).fen,
+          (game = game.play(game.parseSan('e4')!)).fen,
+          (game = game.play(game.parseSan('e5')!)).fen,
         ];
         final scores = [
           score(quality, positions[0], 0),
@@ -177,10 +176,10 @@ void main() {
     );
   }
   test('six-search budget excludes ordinary labels and fits mixed two/three-score windows', () {
-    final game = chess.Chess();
+    dc.Position game = dc.Chess.initial;
     final positions = [game.fen];
     for (final move in ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5', 'a6', 'Ba4', 'Nf6']) {
-      game.move(move);
+      game = game.play(game.parseSan(move)!);
       positions.add(game.fen);
     }
     final moves = [

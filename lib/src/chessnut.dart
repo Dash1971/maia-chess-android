@@ -15,6 +15,7 @@ class ElectronicBoardEvent {
     required this.type,
     this.connectionState,
     this.message,
+    this.errorCode,
     this.deviceName,
     this.position,
     this.batteryPercent,
@@ -30,6 +31,7 @@ class ElectronicBoardEvent {
   final String type;
   final ElectronicBoardConnectionState? connectionState;
   final String? message;
+  final String? errorCode;
   final String? deviceName;
   final Map<String, String>? position;
   final int? batteryPercent;
@@ -125,6 +127,9 @@ class ChessnutPlatformTransport implements DiscoverableBoardTransport {
   Stream<ElectronicBoardEvent> get events => _events;
 
   int _connectionGeneration = 0;
+
+  static Future<void> openAppSettings() =>
+      _methods.invokeMethod<void>('openAppSettings');
 
   @override
   Future<void> discoverBoards() {
@@ -399,6 +404,9 @@ class ChessnutEventDecoder {
       connectionSession: connectionSession,
       connectionState: state,
       message: event['message'] is String ? event['message'] as String : null,
+      errorCode: event['errorCode'] is String
+          ? event['errorCode'] as String
+          : null,
       deviceName: event['deviceName'] is String
           ? event['deviceName'] as String
           : null,
@@ -590,15 +598,14 @@ class ChessnutProtocol {
   }
 
   static String? inferLegalMove(
-    chess.Chess game,
+    dc.Position game,
     Map<String, String> observed,
   ) {
     String? match;
-    for (final move in game.moves({'asObjects': true}).cast<chess.Move>()) {
-      final candidate = chess.Chess.fromFEN(game.fen);
-      if (!candidate.move(move)) continue;
+    for (final move in standardLegalMoves(game)) {
+      final candidate = game.playUnchecked(move);
       if (!_samePosition(pieceMapFromFen(candidate.fen), observed)) continue;
-      final uci = MaiaEncoding.uci(move);
+      final uci = standardUci(game, move);
       if (match != null) return null;
       match = uci;
     }
@@ -606,11 +613,11 @@ class ChessnutProtocol {
   }
 
   static bool looksLikeCompleteMoveAttempt(
-    chess.Chess game,
+    dc.Position game,
     Map<String, String> observed,
   ) {
     final before = pieceMapFromFen(game.fen);
-    final whiteToMove = game.turn == chess.Color.WHITE;
+    final whiteToMove = game.turn == dc.Side.white;
     bool movingPiece(String? piece) =>
         piece != null &&
         (whiteToMove

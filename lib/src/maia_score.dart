@@ -191,9 +191,7 @@ class MaiaScoreHelpContent extends StatelessWidget {
         const SizedBox(height: 12),
         TextButton.icon(
           key: const ValueKey('maia-score-research-link'),
-          onPressed: () => maiaEngineChannel.invokeMethod<void>('openUrl', {
-            'url': maiaScoreResearchUrl,
-          }),
+          onPressed: () => _openExternalLink(context, maiaScoreResearchUrl),
           icon: const Icon(Icons.open_in_new),
           label: Text(strings.maiaScoreResearchLink),
         ),

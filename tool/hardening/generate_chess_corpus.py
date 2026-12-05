@@ -40,6 +40,7 @@ for i in range(args.positions):
         row['san'] = board.san(selected)
         board.push(selected)
         row['after'] = board.fen(en_passant='fen')
+        row['afterLegalFen'] = board.fen(en_passant='legal')
     rows.append(row)
 args.output.parent.mkdir(parents=True, exist_ok=True)
 vocabulary = [chess.square_name(a) + chess.square_name(b)

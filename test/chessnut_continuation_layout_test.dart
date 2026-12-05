@@ -1,3 +1,6 @@
+import 'fixtures/widget_actions.dart';
+import 'fixtures/view.dart';
+
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -45,10 +48,7 @@ void main() {
         () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(maiaEngineChannel, null),
       );
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      setTestView(tester, size);
       await ActiveSessionStore.save({
         'type': 'game',
         'recentState': 'incomplete',
@@ -86,6 +86,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await tester.openRecentGame();
       expect(tester.takeException(), isNull);
       expect(
         tester.getSize(find.byType(cg.Chessboard)).shortestSide,
@@ -127,7 +128,7 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
       await tester.pumpAndSettle();
-      final reset = find.widgetWithText(ListTile, 'Reset game');
+      final reset = find.widgetWithText(ListTile, 'Reset');
       await tester.ensureVisible(reset);
       expect(reset.hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);

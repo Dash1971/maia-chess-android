@@ -5,6 +5,8 @@ import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fixtures/widget_actions.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -47,7 +49,7 @@ void main() {
           RecentSession('one', date, data),
           RecentSession('two', date, {...data}),
         ];
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           localized(
             Locale(language),
             RecentGamesPage(
@@ -57,7 +59,6 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
         final strings = AppLocalizations.of(
           tester.element(find.byType(RecentGamesPage)),
         )!;
@@ -70,14 +71,13 @@ void main() {
           expect(label.textAlign, TextAlign.center);
         }
         expect(find.text('2026/09/05'), findsNWidgets(2));
-        await tester.tap(find.byKey(const ValueKey('recent-games-menu')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(strings.recentDeleteAll));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(
+          find.byKey(const ValueKey('recent-games-menu')),
+        );
+        await tester.tapAndSettle(find.text(strings.recentDeleteAll));
         expect(find.text(strings.recentDeleteTitle(2)), findsOneWidget);
         expect(find.text(strings.recentDeleteWarning(2)), findsOneWidget);
-        await tester.tap(find.text(strings.deleteAction));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text(strings.deleteAction));
         expect(find.text(strings.recentDeleteFailed), findsOneWidget);
         expect(
           find.textContaining('canonical filesystem detail'),
@@ -87,12 +87,12 @@ void main() {
         // The singular warning uses its own ICU branch and opens without rewriting data.
         await tester.longPress(find.byKey(const ValueKey('recent-game-one')));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('delete-selected-games')));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(
+          find.byKey(const ValueKey('delete-selected-games')),
+        );
         expect(find.text(strings.recentDeleteTitle(1)), findsOneWidget);
         expect(find.text(strings.recentDeleteWarning(1)), findsOneWidget);
-        await tester.tap(find.text(strings.cancel));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text(strings.cancel));
         expect(data, original);
       },
     );
@@ -106,7 +106,7 @@ void main() {
           return null;
         });
         const pgn = '[White "Player"]\n[Result "*"]\n\n1. e4 *';
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           localized(
             Locale(language),
             Scaffold(
@@ -119,12 +119,10 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
         final strings = AppLocalizations.of(
           tester.element(find.text('test share')),
         )!;
-        await tester.tap(find.text('test share'));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text('test share'));
         expect(calls.single.method, 'sharePgn');
         expect(calls.single.arguments, {
           'pgn': pgn,
@@ -136,10 +134,9 @@ void main() {
     testWidgets('diagnostic fallback $language uses translated instructions', (
       tester,
     ) async {
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         localized(Locale(language), const DiagnosticsErrorScreen()),
       );
-      await tester.pumpAndSettle();
       final strings = AppLocalizations.of(
         tester.element(find.byType(DiagnosticsErrorScreen)),
       )!;

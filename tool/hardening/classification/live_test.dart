@@ -1,10 +1,11 @@
+import 'package:dartchess/dartchess.dart' as dc;
+
 // ignore_for_file: invalid_use_of_visible_for_testing_member
 // Optional native CLI qualification; not part of the routine Flutter suite.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -277,7 +278,8 @@ void main() {
               );
               window[position] = checked!;
             } else if (scores[position].evidence == null &&
-                chess.Chess.fromFEN(positions[position]).game_over) {
+                dc.Chess.fromSetup(dc.Setup.parseFen(positions[position]))
+                    .isGameOver) {
               // A terminal result is exact; there is no engine iteration.
               window[position] = scores[position];
             } else {
@@ -388,7 +390,7 @@ Future<List<String>> referenceAnnotations(
             },
         ],
         'is_sacrifice':
-            !chess.Chess.fromFEN(positions[ply]).game_over &&
+            !dc.Chess.fromSetup(dc.Setup.parseFen(positions[ply])).isGameOver &&
             material[ply - 1] > -material[ply] + 100,
         'move': moves[ply - 1],
       },

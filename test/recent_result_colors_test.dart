@@ -1,3 +1,5 @@
+import 'fixtures/view.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -70,6 +72,29 @@ void main() {
         expect(game.isIncomplete, isFalse);
       });
     }
+
+    test(
+      'every imported result is neutral regardless of saved player side',
+      () {
+        for (final side in [null, true, false]) {
+          for (final result in ['1-0', '0-1', '1/2-1/2', '*']) {
+            final game = record({
+              'importedPgn': true,
+              'importedWhite': 'Player',
+              'importedBlack': 'Maia-3 79M (1600)',
+              'playerIsWhite': side,
+              'recentState': result == '*' ? 'incomplete' : 'completed',
+              'pgn': '[Result "$result"]',
+            });
+            expect(
+              game.outcome,
+              RecentGameOutcome.unknown,
+              reason: 'Imported $result, saved side $side',
+            );
+          }
+        }
+      },
+    );
 
     test(
       'missing/invalid side is neutral for decisive games, draw is known',
@@ -174,6 +199,10 @@ void main() {
           expect(color, isNull);
           continue;
         }
+        if (outcome == RecentGameOutcome.draw) {
+          expect(color!.r, color.g);
+          expect(color.g, color.b);
+        }
         // Include the selected-row fill as well as the normal background.
         for (final background in [
           t.scaffoldBackgroundColor,
@@ -200,6 +229,7 @@ void main() {
         tester,
       ) async {
         final semantics = tester.ensureSemantics();
+        setTestView(tester, const Size(800, 1200));
 
         final games = [
           record({'playerIsWhite': false, 'pgn': '[Result "0-1"]'}, id: 'win'),
@@ -210,6 +240,13 @@ void main() {
           }, id: 'draw'),
           record({'recentState': 'incomplete'}, id: 'incomplete'),
           record({'pgn': '[Result "1-0"]'}, id: 'unknown'),
+          for (final result in ['1-0', '0-1', '1/2-1/2', '*'])
+            record({
+              'importedPgn': true,
+              'playerIsWhite': true,
+              'recentState': result == '*' ? 'incomplete' : 'completed',
+              'pgn': '[Result "$result"]',
+            }, id: 'import-$result'),
         ];
         final before = games
             .map((g) => Map<String, dynamic>.of(g.data))
@@ -231,7 +268,9 @@ void main() {
           );
           expect(
             resultWidget.style?.color,
-            game.isIncomplete
+            game.data['importedPgn'] == true
+                ? Theme.of(context).textTheme.bodyMedium?.color
+                : game.isIncomplete
                 ? Theme.of(context).colorScheme.onSurfaceVariant
                 : game.outcome.colorFor(brightness) ??
                       Theme.of(context).textTheme.bodyMedium?.color,
@@ -270,10 +309,7 @@ void main() {
   testWidgets('narrow translated rows support large text and selection', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(320, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(320, 900));
     await showGames(
       tester,
       [

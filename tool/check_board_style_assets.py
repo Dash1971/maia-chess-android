@@ -62,7 +62,7 @@ def check(apk=None, *, root=ROOT):
                 require(hashlib.sha256(archive.read(entry)).hexdigest() == expected[path], 'APK asset hash mismatch: ' + path)
             for file, digest in manifest['notice_files'].items():
                 notice = 'assets/flutter_assets/third_party/chessground/notices/' + file
-                require(notice in names, 'APK missing licence notice: ' + file)
+                require(notice in names, 'APK missing license notice: ' + file)
                 require(hashlib.sha256(archive.read(notice)).hexdigest() == digest, 'APK notice hash mismatch: ' + file)
             report.update(apk_bytes=Path(apk).stat().st_size,
                           apk_asset_bytes=sum(p.file_size for p in entries.values()),

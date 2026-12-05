@@ -12,6 +12,11 @@ Flutter ARB files are the authoritative translation format, including for human 
 
 An ARB-aware translation editor can be used if it preserves these contracts. Plain ARB editing is sufficient; a spreadsheet or translation service is not required.
 
+For the current source review and Lichess app/website pins, see the
+[2 December 2026 scrub](TRANSLATION_SCRUB_2026_12_02.md). Japanese chess wording
+uses the Japan Shogi Association as the secondary reference where Lichess is
+missing or unnatural.
+
 ## Source of truth and contributor workflow
 
 The source of truth is `lib/l10n/app_{en,de,fr,ru,hi,pt,ja,zh,ko,es}.arb`. The CSV is a review aid, not another translation source. Generated Dart files are checked in so the app's typed localization API is available to all tools.
@@ -30,7 +35,7 @@ CI checks catalog parity, nonempty messages, duplicate JSON keys, placeholder pr
 
 - English is the fallback. The language menu lists languages in their own names so users can recover from an accidental selection.
 - The system setting follows the first supported language in the device preference list. Regional variants share the corresponding base-language catalog, including German (`de-DE`, `de-AT`, `de-CH`), French (`fr-FR`, `fr-CA`), Russian, Hindi (`hi-IN`) and Spanish. Separate regional catalogs are not advertised.
-- Portuguese (`pt`, including `pt-BR` and `pt-PT` device settings) uses the single Brazilian catalog, labelled **Português (Brasil)**. A separate European Portuguese translation is not supplied.
+- Portuguese (`pt`, including `pt-BR` and `pt-PT` device settings) uses the single Brazilian catalog, labeled **Português (Brasil)**. A separate European Portuguese translation is not supplied.
 - Only **Simplified Chinese** is supplied. Traditional Chinese system preferences (`zh-Hant`, or Taiwan/Hong Kong/Macao without explicit `Hans`) are skipped in favor of the next supported preference, or English. Users may explicitly select 简体中文 on any device. Add a separate Traditional catalog before advertising that support.
 - Language changes apply immediately, including open result and About dialogs, and persist independently of game data. Preference writes are serialized; a slow initial read cannot overwrite a newer choice. Unsupported/corrupt preferences are cleared without deleting other settings. Storage failures leave the app usable and show a localized warning.
 - Saved game statuses use stable codes with backward-compatible canonical English legacy fields. Display text is translated when rendered. Switching language must not change a position, clock, engine strength, saved game, or PGN.

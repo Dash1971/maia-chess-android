@@ -1,3 +1,5 @@
+import 'fixtures/view.dart';
+
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -8,6 +10,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
+
+import 'fixtures/widget_actions.dart';
 
 const opening =
     'B21 · Sicilian Defense: Smith-Morra Gambit Accepted, Classical Formation';
@@ -72,14 +76,12 @@ Widget review({
     ),
     home: ReviewPage(
       title: 'Analysis Board',
-      positions: session.positions,
-      sanMoves: session.sanMoves,
-      uciMoves: session.uciMoves,
+      source: NativeTree.fromPgn(fixture.pgn),
       initialCurrentFen: session.positions.last,
       playerIsWhite: true,
-      pgn: fixture.pgn,
       secondMaiaElo: twoEngines ? 2400 : null,
-      onHome: () {},
+
+      onHome: () => true,
       // Deterministic display fixtures; this test does not run chess engines.
       evaluator: (_) async => StockfishReview(
         -30,
@@ -133,20 +135,16 @@ void main() {
           testWidgets(
             '${fixture.name} full opening at $size, scale $scale, two engines $twoEngines',
             (tester) async {
-              tester.view.physicalSize = size;
-              tester.view.devicePixelRatio = 1;
-              addTearDown(tester.view.resetPhysicalSize);
-              addTearDown(tester.view.resetDevicePixelRatio);
+              setTestView(tester, size);
               final semantics = tester.ensureSemantics();
               try {
-                await tester.pumpWidget(
+                await tester.pumpWidgetAndSettle(
                   review(
                     scale: scale,
                     twoEngines: twoEngines,
                     fixture: fixture,
                   ),
                 );
-                await tester.pumpAndSettle();
                 expect(find.text(fixture.label), findsOneWidget);
                 final rich = find.descendant(
                   of: openingFinder,
@@ -162,8 +160,7 @@ void main() {
                 );
                 expect(tester.getSemantics(openingFinder).label, fixture.label);
                 if (paragraph.didExceedMaxLines) {
-                  await tester.tap(openingFinder);
-                  await tester.pumpAndSettle();
+                  await tester.tapAndSettle(openingFinder);
                   final full = find.byKey(
                     const ValueKey('review-opening-full-name'),
                   );
@@ -183,8 +180,7 @@ void main() {
                     last.last.bottom,
                     lessThanOrEqualTo(fullParagraph.size.height + 0.01),
                   );
-                  await tester.tap(find.text('Close'));
-                  await tester.pumpAndSettle();
+                  await tester.tapAndSettle(find.text('Close'));
                   expect(find.byType(AlertDialog), findsNothing);
                 }
                 expect(
@@ -220,8 +216,7 @@ void main() {
                   findsOneWidget,
                 );
                 expect(tester.takeException(), isNull);
-                await tester.pumpWidget(const SizedBox.shrink());
-                await tester.pumpAndSettle();
+                await tester.pumpWidgetAndSettle(const SizedBox.shrink());
               } finally {
                 semantics.dispose();
               }
@@ -237,8 +232,7 @@ void main() {
   ) async {
     final semantics = tester.ensureSemantics();
     try {
-      await tester.pumpWidget(review());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(review());
       expect(find.text(opening), findsOneWidget);
       await tester.longPress(find.byTooltip('Previous move'));
       await tester.pumpAndSettle();
@@ -249,16 +243,14 @@ void main() {
       final branchName = OpeningNames.identify(['d2d4'])!;
       expect(find.text(branchName), findsOneWidget);
       expect(tester.getSemantics(openingFinder).label, branchName);
-      await tester.tap(find.byTooltip('Previous move'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.byTooltip('Previous move'));
       expect(openingFinder, findsNothing);
       await tester.longPress(find.byTooltip('Next move'));
       await tester.pumpAndSettle();
       expect(find.text(opening), findsOneWidget);
       expect(tester.getSemantics(openingFinder).label, opening);
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     } finally {
       semantics.dispose();
     }
@@ -294,7 +286,7 @@ void main() {
         }.entries) {
           tester.view.physicalSize = entry.value.$1;
           final key = GlobalKey();
-          await tester.pumpWidget(
+          await tester.pumpWidgetAndSettle(
             RepaintBoundary(
               key: key,
               child: review(
@@ -304,7 +296,6 @@ void main() {
               ),
             ),
           );
-          await tester.pumpAndSettle();
           final paragraph = tester.renderObject<RenderParagraph>(
             find.descendant(of: openingFinder, matching: find.byType(RichText)),
           );
@@ -330,8 +321,7 @@ void main() {
               .byKey(const ValueKey('review-opening-details'))
               .evaluate()
               .isNotEmpty) {
-            await tester.tap(openingFinder);
-            await tester.pumpAndSettle();
+            await tester.tapAndSettle(openingFinder);
             await tester.runAsync(() async {
               final boundary =
                   key.currentContext!.findRenderObject()!
@@ -344,12 +334,10 @@ void main() {
                   .writeAsBytes(data!.buffer.asUint8List());
               image.dispose();
             });
-            await tester.tap(find.text('Close'));
-            await tester.pumpAndSettle();
+            await tester.tapAndSettle(find.text('Close'));
           }
           expect(tester.takeException(), isNull);
-          await tester.pumpWidget(const SizedBox.shrink());
-          await tester.pumpAndSettle();
+          await tester.pumpWidgetAndSettle(const SizedBox.shrink());
         }
       }
     });

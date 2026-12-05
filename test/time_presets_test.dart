@@ -1,13 +1,18 @@
+import 'fixtures/saved_game.dart';
+import 'fixtures/view.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/launch_game.dart';
+import 'fixtures/widget_actions.dart';
 
 void main() {
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    // Control/increment cases use an explicit immediate-play preference.
+    SharedPreferences.setMockInitialValues({'humanTiming': false});
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(maiaEngineChannel, (_) async => null);
   });
@@ -56,27 +61,21 @@ void main() {
   testWidgets('long dropdown scrolls to 30+20 on a small phone', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(
+    setTestView(tester, const Size(320, 640));
+    await tester.pumpWidgetAndSettle(
       MaterialApp(home: GamePage(maiaEvaluator: ControlledMaia().call)),
     );
-    await tester.pumpAndSettle();
     final control = find.byType(DropdownButtonFormField<TimePreset>);
     await tester.ensureVisible(control);
     await tester.pumpAndSettle();
-    await tester.tap(control);
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(control);
     await tester.scrollUntilVisible(
       find.text('30 + 20'),
       80,
       scrollable: find.byType(Scrollable).last,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('30 + 20').last);
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(find.text('30 + 20').last);
     expect(
       find.byKey(const ValueKey('time-preset-classicalThirtyTwenty')),
       findsOneWidget,
@@ -96,13 +95,10 @@ void main() {
     testWidgets(
       '${preset.label} selects, persists, applies increment and restores',
       (tester) async {
-        tester.view.physicalSize = const Size(800, 1100);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
+        setTestView(tester, const Size(800, 1100));
         final maia = ControlledMaia();
         Future<void> open() async {
-          await tester.pumpWidget(
+          await tester.pumpWidgetAndSettle(
             MaterialApp(
               home: GamePage(
                 maiaEvaluator: maia.call,
@@ -110,20 +106,19 @@ void main() {
               ),
             ),
           );
-          await tester.pumpAndSettle();
         }
 
         await open();
-        await tester.tap(find.byType(DropdownButtonFormField<TimePreset>));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(
+          find.byType(DropdownButtonFormField<TimePreset>),
+        );
         await tester.scrollUntilVisible(
           find.text(preset.label),
           80,
           scrollable: find.byType(Scrollable).last,
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.text(preset.label).last);
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.text(preset.label).last);
         expect(
           (await SharedPreferences.getInstance()).getString(
             maiaTimePresetPreferenceKey,
@@ -136,23 +131,26 @@ void main() {
           find.byKey(ValueKey('time-preset-${preset.name}')),
           findsOneWidget,
         );
-        await tester.tap(find.widgetWithText(FilledButton, 'Start game'));
-        await tester.pumpAndSettle();
-        var saved = (await ActiveSessionStore.load())!;
+        await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Play'));
+        var saved = (await loadActiveSession())!;
         expect(saved['timePreset'], preset.name);
         expect(saved['whiteMillis'], preset.minutes * 60000);
         expect(saved['blackMillis'], preset.minutes * 60000);
         await queueMove(tester, 'e2e4');
-        saved = (await ActiveSessionStore.load())!;
-        expect(saved['uciMoves'], ['e2e4']);
+        saved = (await loadActiveSession())!;
+        expect(savedGameMoves(saved), ['e2e4']);
+        expect(saved['whiteMillis'], preset.minutes * 60000);
+        maia.reply('e7e5');
+        await tester.pumpAndSettle();
         expect(
-          saved['whiteMillis'],
+          (await loadActiveSession())!['blackMillis'],
           preset.minutes * 60000 + preset.increment * 1000,
         );
         await disposeGame(tester);
         await open();
+        await tester.openRecentGame();
         expect(find.text('e4'), findsOneWidget);
-        expect((await ActiveSessionStore.load())!['timePreset'], preset.name);
+        expect((await loadActiveSession())!['timePreset'], preset.name);
         expect(tester.takeException(), isNull);
         await disposeGame(tester);
       },
@@ -161,7 +159,7 @@ void main() {
     testWidgets('${preset.label} is available in Continue from here', (
       tester,
     ) async {
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: AnalysisBoardPage(
             initialSession: AnalysisSession.start(),
@@ -171,30 +169,28 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('analysis-actions-menu')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('analysis-actions-menu')),
+      );
       await tester.ensureVisible(find.text('Continue from here'));
-      await tester.tap(find.text('Continue from here'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text('Continue from here'));
       final control = find.byKey(const ValueKey('continuation-time-control'));
-      await tester.tap(control);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(control);
       await tester.scrollUntilVisible(
         find.text(preset.label),
         80,
         scrollable: find.byType(Scrollable).last,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text(preset.label).last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('continuation-start-game')));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(find.text(preset.label).last);
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('continuation-start-game')),
+      );
       expect(
         tester.widget<GamePage>(find.byType(GamePage)).startingTimePreset,
         preset,
       );
-      final saved = (await ActiveSessionStore.load())!;
+      final saved = (await loadActiveSession())!;
       expect(saved['timePreset'], preset.name);
       expect(saved['blackMillis'], preset.minutes * 60000);
       expect(tester.takeException(), isNull);

@@ -1,0 +1,1346 @@
+[
+  {
+    "kind": "queen",
+    "fen": "8/6k1/8/8/8/K7/8/7q b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "8/1K6/8/8/8/8/Q7/3k4 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "1K6/6k1/8/8/8/8/3q4/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "8/8/3k4/8/8/8/6q1/2K5 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "4k3/8/8/8/8/3Q1K2/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "8/6k1/q7/8/1K6/8/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "5q2/8/8/K5k1/8/8/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "8/8/8/8/8/1K3k2/7q/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "8/8/6K1/8/1k6/8/8/5Q2 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "8/3K4/8/8/8/4qk2/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "5k2/8/8/8/3K4/8/2Q5/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "8/2K1Q3/8/8/8/8/6k1/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "8/8/6k1/8/1K6/5Q2/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "7K/8/8/8/8/q4k2/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "8/8/8/8/3q4/8/2k4K/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "5K2/8/8/1k6/8/8/8/q7 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "7k/8/8/8/1Q6/8/4K3/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "K7/8/8/4k3/8/8/5q2/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "8/3K4/8/8/8/3k4/4q3/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "6K1/8/8/8/5k2/8/5q2/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "8/3k4/4q3/7K/8/8/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "8/3k2q1/8/8/8/1K6/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "k7/8/8/8/8/8/2K5/1Q6 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "8/8/4q1k1/8/8/8/5K2/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "8/8/2q2k2/8/8/8/8/5K2 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "8/8/3K4/8/8/8/4qk2/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "2k5/8/8/8/8/1Q6/5K2/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "K7/4k1q1/8/8/8/8/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "4k3/8/8/8/1Q4K1/8/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "4k3/8/1Q6/8/8/8/1K6/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "8/5k2/8/8/8/4K3/8/q7 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queen",
+    "fen": "8/5K2/8/8/8/8/3k3q/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "8/1Q6/6k1/QK6/8/8/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "1q2q3/8/8/8/7K/8/1k6/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "8/q7/8/7q/8/8/2k3K1/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "qq6/3k4/8/8/8/8/4K3/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "4q3/q3k3/8/8/8/8/3K4/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "8/8/8/1K6/3q1k1q/8/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "8/1q6/8/q3k3/8/8/8/2K5 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "3q4/q5k1/8/8/2K5/8/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "7Q/8/6Q1/8/8/8/6K1/2k5 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "8/8/K7/8/8/5q2/3k4/7q b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "8/6k1/8/8/8/6K1/8/3Q2Q1 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "6K1/1qk5/8/8/8/8/8/q7 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "1Q6/8/5k2/8/8/4Q3/4K3/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "8/6K1/8/8/8/8/1k6/6QQ w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "8/4K3/8/8/q7/8/3k3q/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "8/8/6K1/1k6/7Q/2Q5/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "8/8/4q2q/8/6k1/K7/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "K7/8/6k1/1q5q/8/8/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "3Q4/1K6/8/8/8/7Q/8/1k6 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "8/8/8/3Q3Q/4K3/k7/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "8/8/8/1k3K2/5Q1Q/8/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "8/1k6/8/8/8/6K1/q7/2q5 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "4q3/5qk1/8/8/8/8/8/K7 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "4q3/4k3/5q2/8/8/1K6/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "8/8/8/K3k3/8/8/8/5qq1 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "6K1/8/q7/qk6/8/8/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "8/8/8/k4K2/6Q1/8/8/7Q w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "8/8/2K3k1/1Q6/8/8/7Q/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "8/7Q/8/8/4Q3/1K6/8/6k1 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "q7/6k1/8/8/8/5q2/3K4/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "Q1Q5/8/8/8/8/8/1K6/6k1 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoQueens",
+    "fen": "2k5/8/8/8/7Q/8/3K4/6Q1 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "8/2K5/8/8/7k/8/2Q5/3R4 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "8/6K1/1k6/7q/8/8/8/r7 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "5r2/8/8/8/4q3/7K/3k4/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "8/8/8/2R5/5K2/6Q1/8/k7 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "R7/3K4/8/2Q5/8/8/8/5k2 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "7R/2k5/8/8/8/2K5/8/1Q6 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "4q3/8/8/6k1/5r2/8/8/7K b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "Q7/1K6/8/8/5R2/1k6/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "8/5k2/3R4/8/8/4K3/7Q/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "4r1q1/8/5k2/8/8/8/1K6/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "1r6/8/3q2k1/8/8/8/8/4K3 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "3K4/8/8/8/8/8/1k6/q3r3 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "6R1/3Q4/8/8/5K2/8/k7/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "3R4/8/1k6/5K2/7Q/8/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "1k6/8/8/8/8/8/1K6/1QR5 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "8/8/8/8/1r6/1k3K2/8/6q1 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "8/5QR1/8/8/7k/3K4/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "1R6/4K2Q/8/8/8/k7/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "8/1r4k1/5q2/8/8/8/6K1/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "1k6/8/8/8/Q7/2K3R1/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "8/8/3k4/4r3/8/1q6/6K1/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "6K1/8/8/7q/4r3/8/6k1/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "5r2/8/3K4/8/8/8/1kq5/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "8/5k2/8/8/8/8/7K/1r2q3 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "8/8/8/2k4K/8/4r3/5q2/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "8/8/8/2q5/1k6/1r6/8/7K b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "8/K7/6k1/8/8/8/2qr4/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "6k1/8/4RQ2/8/8/8/5K2/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "5q2/8/8/8/7r/8/6k1/2K5 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "1k6/8/8/4R3/1K6/8/1Q6/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "4Q3/2K2R2/8/8/8/8/8/2k5 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "queenRook",
+    "fen": "8/2Q5/5R2/8/4K3/8/8/k7 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "R7/8/2K5/4R3/6k1/8/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/R5K1/8/8/8/2k5/5R2/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/7K/8/8/r7/8/1k6/3r4 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "4r3/8/8/2r5/5k2/8/K7/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "1k6/8/8/5R2/2K5/8/6R1/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/2K5/8/5R2/8/8/1k6/7R w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/2R2R2/8/4K3/8/8/k7/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/8/8/4R3/1R6/2K4k/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/8/8/1k1r4/8/8/3r4/6K1 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/1K2R3/8/6k1/8/8/8/4R3 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/8/2k5/8/8/3rr3/6K1/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/5r2/8/4r3/5k2/1K6/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/8/8/8/1k1r4/5K2/8/7r b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "3K4/8/r7/8/r7/6k1/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "3RR3/3K4/8/8/8/8/8/k7 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/6k1/2K5/3R4/7R/8/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/8/4R3/8/1k4K1/8/8/3R4 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "4K3/8/3r4/8/r7/8/4k3/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/1r6/2k5/8/6K1/8/3r4/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/8/1k6/8/5r2/3r4/8/K7 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/8/3K4/8/8/R1R5/8/4k3 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/6r1/1r6/1k6/8/8/8/1K6 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "6r1/8/3rk3/8/8/8/4K3/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "1k6/8/8/8/5RK1/8/2R5/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/2k5/8/2r5/8/8/3r4/1K6 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "4k3/8/8/8/R5R1/8/6K1/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/6k1/8/8/7r/5K2/r7/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/8/3r4/4r3/8/8/2k5/7K b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/2k5/3r4/8/8/4K3/1r6/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "5r2/4k3/3r4/8/K7/8/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "8/3R4/7k/8/3K4/8/8/3R4 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "twoRooks",
+    "fen": "3RR3/8/8/8/8/2k5/6K1/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "3k4/8/8/8/2R5/8/6K1/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/8/2K5/8/r7/8/6k1/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "6R1/4k3/8/8/8/6K1/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "3r4/1K6/8/8/5k2/8/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/6k1/2K5/8/8/8/8/7r b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/2K5/8/8/8/3R4/8/k7 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "1r6/1k4K1/8/8/8/8/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/1k6/5K2/8/6r1/8/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/K5k1/8/8/8/7r/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/1r6/7K/8/8/8/5k2/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "2R5/6K1/8/8/8/8/8/7k w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/8/8/8/1r6/8/2k5/7K b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/1K6/4r3/8/8/3k4/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "3k4/8/8/8/8/5K2/4R3/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/8/1K6/R7/8/5k2/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/4R3/8/8/k7/6K1/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/8/8/8/6r1/6k1/8/2K5 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/2k5/8/8/8/r7/4K3/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/2k5/8/8/8/6K1/8/3R4 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "5K2/1k6/8/8/8/8/8/4r3 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "4r3/8/8/8/8/8/6k1/K7 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "2K5/8/8/8/r2k4/8/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/2r5/8/8/8/8/4k3/K7 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "5k2/8/8/8/8/2KR4/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/5k2/6r1/8/8/8/1K6/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/8/8/6k1/8/2r5/8/K7 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/r7/8/1k6/8/5K2/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "7k/8/8/8/4K3/8/6R1/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/8/8/2K4R/8/8/8/k7 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/1K6/8/7R/8/5k2/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/6r1/3K4/8/8/8/4k3/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "rook",
+    "fen": "8/2K3k1/2R5/8/8/8/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/3B4/2KB4/8/8/8/8/7k w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/8/8/8/8/1B4k1/1K6/B7 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "7k/8/8/2B5/2BK4/8/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/8/2bb4/2k5/8/8/8/5K2 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/5k2/8/8/7B/6KB/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "1b6/1k6/2b5/8/8/8/3K4/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/8/8/8/8/bk6/2b3K1/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/8/8/8/8/5B2/1k4KB/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/4K3/8/8/8/8/3kb3/2b5 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/K7/8/5k2/5bb1/8/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "K7/8/4b3/5k2/5b2/8/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/6k1/8/2K5/1BB5/8/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "4b3/3k4/3b4/8/8/8/8/7K b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/8/7B/5BK1/8/8/8/2k5 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/8/8/8/7K/2k5/1bb5/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "K7/8/8/1b6/1k6/b7/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/8/5K2/8/8/5bb1/5k2/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/8/8/2KB4/3B4/7k/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/5b2/4k3/4b3/8/8/8/2K5 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/2K5/8/8/2bb4/2k5/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "6K1/8/8/8/4bk2/4b3/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "1k6/8/8/3B4/1BK5/8/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/8/8/8/2k5/5B2/6KB/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "2k5/8/8/8/5K2/4BB2/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/4bb2/5k2/8/K7/8/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/8/5bk1/5b2/8/8/3K4/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/8/2b5/3kb3/8/8/8/1K6 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "7K/8/8/1b6/1k6/b7/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "5k2/8/8/8/6BB/6K1/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "5k2/8/8/8/8/1K6/1BB5/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/2K5/1BB5/8/8/8/8/1k6 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishops",
+    "fen": "8/3b4/2kb4/8/8/8/8/6K1 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/3k4/8/8/8/6B1/6KN/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "2k5/6K1/6BN/8/8/8/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/8/4K3/3NB3/8/8/4k3/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/5K2/8/8/8/8/4bkn1/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "3k4/8/8/8/8/6KB/7N/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/4NK2/6B1/8/8/8/7k/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/3k4/8/8/8/3N4/3BK3/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/8/8/6N1/5BK1/8/8/k7 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "2k5/8/8/8/8/4BK2/6N1/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/5k2/8/8/8/8/5KN1/4B3 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/3K4/8/8/8/3bk3/5n2/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/5b2/3nk3/8/8/8/2K5/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/8/6K1/5B1N/8/8/8/3k4 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/2N5/1BK5/8/8/8/7k/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/2B5/2KN4/8/8/8/7k/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/6K1/n7/1k6/b7/8/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "5K2/8/8/8/8/3n4/3k4/3b4 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "3K4/8/8/8/1b6/1kn5/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/8/8/2b1n2K/3k4/8/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/8/2b4K/1k6/n7/8/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/B7/NK6/8/8/8/2k5/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "1k6/8/8/8/6N1/6KB/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/8/8/8/8/1k3BK1/6N1/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/8/8/8/1K3n2/5k2/6b1/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "5N2/5BK1/8/8/8/8/8/2k5 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/8/2k5/8/8/1NB5/2K5/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "7k/8/3K4/2BN4/8/8/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/2b5/3k4/3n4/8/7K/8/8 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/4k3/8/8/8/8/5KN1/6B1 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/8/8/k7/5KB1/4N3/8/8 w - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/8/1K6/8/8/5b2/4k3/4n3 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  },
+  {
+    "kind": "bishopKnight",
+    "fen": "8/6K1/8/8/8/2n5/3k4/2b5 b - - 0 1",
+    "result": "win",
+    "verifiedOn": "2026-11-29"
+  }
+]

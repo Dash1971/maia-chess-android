@@ -36,7 +36,7 @@ def vendored_fixture(root, lock):
     shutil.copytree(ROOT / 'third_party/chessground', root / 'third_party/chessground')
     (root / 'docs').mkdir()
     shutil.copyfile(ROOT / 'docs/board-style-assets.json', root / 'docs/board-style-assets.json')
-    lock['packages']['chessground'] = {'source': 'path', 'version': '10.1.1',
+    lock['packages']['chessground'] = {'source': 'path', 'version': '11.1.0',
         'description': {'path': 'third_party/chessground', 'relative': True}}
     (root / 'pubspec.lock').write_text(json.dumps(lock))
 
@@ -111,7 +111,7 @@ class DependencyAuditTest(unittest.TestCase):
             root = Path(temp)
             lock, maven = inventory_fixture(root)
             vendored_fixture(root, lock)
-            package = {'ecosystem': 'Pub', 'name': 'chessground', 'version': '10.1.1'}
+            package = {'ecosystem': 'Pub', 'name': 'chessground', 'version': '11.1.0'}
             self.assertIn(package, inventory(root, maven))
             requests = []
             def request(payload):
@@ -119,7 +119,7 @@ class DependencyAuditTest(unittest.TestCase):
                 return {'vulns': [{'id': 'renderer-advisory'}]}
             self.assertEqual(audit([package], request)['status'], 'blocked')
             self.assertEqual(requests, [{'package': {'name': 'chessground', 'ecosystem': 'Pub'},
-                                         'version': '10.1.1'}])
+                                         'version': '11.1.0'}])
 
     def test_vendored_lock_source_path_and_version_are_exact(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -147,7 +147,7 @@ class DependencyAuditTest(unittest.TestCase):
             vendored_fixture(root, lock)
             pubspec = root / 'third_party/chessground/pubspec.yaml'
             original = pubspec.read_text()
-            for old, new in [('name: chessground', 'name: other'), ('version: 10.1.1', 'version: 10.1.2')]:
+            for old, new in [('name: chessground', 'name: other'), ('version: 11.1.0', 'version: 10.1.2')]:
                 pubspec.write_text(original.replace(old, new))
                 with self.subTest(new=new), self.assertRaisesRegex(ValueError, 'package identity'):
                     inventory(root, maven)

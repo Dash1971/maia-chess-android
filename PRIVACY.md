@@ -26,10 +26,14 @@ the actual APK manifest. Bluetooth hardware is optional for phone-only play.
   retention policy. Exports may contain your players, games and move choices.
 - Copy/save diagnostics is an explicit user action. Review files before putting
   them in a public report. Automatic detailed tracing is a Dev-only feature.
-- Camera/image recognition is not available in current Stable or Preview; the former Preview prototype was withdrawn. A future screenshot/diagram importer is
-  being considered in Preview; its licensing and implementation are not approval
-  to upload photos or add broad media access. See the [Preview roadmap](https://github.com/Dash1971/maia-chess-android-preview#roadmap).
+- The [2.7 scanner](docs/BOARD_SCANNER_27.md) reads selected photos and camera images locally. It uses temporary private files and scoped URI grants, then deletes its copies after use. Images are not uploaded or added to diagnostics. Android supplies the camera and image picker; no camera or broad media/storage permission is added. Scanning is included in the Stable 2.7 promotion candidate; published Stable 2.6 does not include it.
 
 The declared permissions are in
 [`AndroidManifest.xml`](android/app/src/main/AndroidManifest.xml); final APK
 qualification also checks merged/transitive permissions.
+
+Scanner diagnostics store only fixed
+processing stages, elapsed/per-stage durations, and success/failure categories
+in the existing bounded local diagnostic log. They exclude image data, tokens,
+paths/URIs, EXIF, recognized positions and raw scanner errors. They are shared
+only when you explicitly copy diagnostics. See [scanner details](docs/BOARD_SCANNER_27.md#progress-and-local-diagnostics--draft-follow-up).

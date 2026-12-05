@@ -1,6 +1,7 @@
+import 'package:dartchess/dartchess.dart' as dc;
+
 import 'dart:async';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -68,10 +69,7 @@ void main() {
           'bestmove ${black ? 'e7e5' : 'e2e4'}',
         ];
       final analyzer = StockfishAnalyzer.withFactory(engine.create);
-      final fen = chess.Chess.DEFAULT_POSITION.replaceFirst(
-        ' w ',
-        black ? ' b ' : ' w ',
-      );
+      final fen = dc.kInitialFEN.replaceFirst(' w ', black ? ' b ' : ' w ');
       final result = await analyzer.evaluate(fen);
       expect(result.evaluation, black ? -42 : 42);
       expect(
@@ -99,7 +97,7 @@ void main() {
           ..ignoreReady = missingReply;
         final analyzer = StockfishAnalyzer.withFactory(engine.create);
         await expectLater(
-          analyzer.evaluate(chess.Chess.DEFAULT_POSITION),
+          analyzer.evaluate(dc.kInitialFEN),
           throwsA(missingReply ? isA<TimeoutException>() : isA<StateError>()),
         );
         final leaked = engine.output.hasListener;
@@ -112,14 +110,14 @@ void main() {
         engine.ignoreReady = false;
         StockfishReview? recovered;
         try {
-          recovered = await analyzer.evaluate(chess.Chess.DEFAULT_POSITION);
+          recovered = await analyzer.evaluate(dc.kInitialFEN);
         } catch (_) {
           // Checked after cleanup below.
         }
         await analyzer.close();
         await engine.dispose();
         await engine.output.close();
-        expect(leaked, isFalse, reason: 'readiness listener must be cancelled');
+        expect(leaked, isFalse, reason: 'readiness listener must be canceled');
         expect(
           reset,
           isTrue,
@@ -134,13 +132,10 @@ void main() {
     () async {
       final engine = FakeStockfish()..failGo = true;
       final analyzer = StockfishAnalyzer.withFactory(engine.create);
-      await expectLater(
-        analyzer.evaluate(chess.Chess.DEFAULT_POSITION),
-        throwsStateError,
-      );
+      await expectLater(analyzer.evaluate(dc.kInitialFEN), throwsStateError);
       final leaked = engine.output.hasListener;
       engine.failGo = false;
-      final result = await analyzer.evaluate(chess.Chess.DEFAULT_POSITION);
+      final result = await analyzer.evaluate(dc.kInitialFEN);
       final starts = engine.starts;
       await analyzer.close();
       await engine.output.close();
@@ -161,12 +156,12 @@ void main() {
         drainTimeout: const Duration(milliseconds: 10),
       );
       await expectLater(
-        analyzer.evaluate(chess.Chess.DEFAULT_POSITION),
+        analyzer.evaluate(dc.kInitialFEN),
         throwsA(anyOf(isA<TimeoutException>(), isA<StateError>())),
       );
       engine.hang = false;
       engine.failStop = false;
-      await analyzer.evaluate(chess.Chess.DEFAULT_POSITION);
+      await analyzer.evaluate(dc.kInitialFEN);
       final starts = engine.starts;
       await analyzer.close();
       await engine.output.close();

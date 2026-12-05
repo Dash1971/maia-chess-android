@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:dartchess/dartchess.dart' as dc;
 
+import 'fixtures/saved_game.dart';
 import 'fixtures/launch_game.dart';
 
 import 'package:flutter/material.dart';
@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/sampling_replay.dart';
 import 'fixtures/immediate_maia_preferences.dart';
+import 'fixtures/widget_actions.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -57,18 +58,17 @@ void main() {
         .setMockMethodCallHandler(maiaEngineChannel, null);
   });
   Future<void> start(WidgetTester tester) async {
-    final game = chess.Chess()..move('e4');
-    await tester.pumpWidget(
+    final game = playSan(dc.Chess.initial, 'e4');
+    await tester.pumpWidgetAndSettle(
       MaterialApp(
         home: GamePage(
           startingFen: game.fen,
           startingSide: PlayerSide.white,
           startingUseMoveHistory: true,
-          startingPositionHistory: [chess.Chess.DEFAULT_POSITION, game.fen],
+          startingPositionHistory: [dc.kInitialFEN, game.fen],
         ),
       ),
     );
-    await tester.pumpAndSettle();
     for (var i = 0; i < 50 && calls == 0; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
@@ -130,29 +130,25 @@ void main() {
         expectSync(record['outcome'], 'committed');
         expectSync(record['cache'], 'no-play-policy-cache');
         expectSync(record['historyEnabled'], true);
-        expectSync(record['continuationPrefix'], [
-          chess.Chess.DEFAULT_POSITION,
-        ]);
+        expectSync(record['continuationPrefix'], [dc.kInitialFEN]);
         expectSync(record['sampling']['mode'], 'argmax');
         expectSync(record['queueOutcome'], 'inference-returned');
         replay(record);
-        final saved = await ActiveSessionStore.load();
+        final saved = await loadActiveSession();
         expectSync(saved!['samplingGameId'], record['gameId']);
       });
-      final initial = (await ActiveSessionStore.load())!;
+      final initial = (await loadActiveSession())!;
       final id = initial['samplingGameId'];
       final startedAt = initial['samplingStartedAt'];
       expectSync(DateTime.parse(startedAt as String).isUtc, true);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpAndSettle();
-      await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      await tester.pumpAndSettle();
-      final resumed = (await ActiveSessionStore.load())!;
+      await tester.pumpWidgetAndSettle(const SizedBox());
+      await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+      await tester.openRecentGame();
+      final resumed = (await loadActiveSession())!;
       expectSync(resumed['samplingGameId'], id);
       expectSync(resumed['samplingStartedAt'], startedAt);
       expectSync(calls, 1);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox());
     },
   );
   for (final side in ['w', 'b']) {
@@ -164,7 +160,7 @@ void main() {
           await prefs.setBool('maxOpeningVarietyV1', true);
           final fen =
               'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR $side KQkq - 0 $number';
-          await tester.pumpWidget(
+          await tester.pumpWidgetAndSettle(
             MaterialApp(
               home: GamePage(
                 startingFen: fen,
@@ -172,7 +168,6 @@ void main() {
               ),
             ),
           );
-          await tester.pumpAndSettle();
           for (var i = 0; i < 50 && calls == 0; i++) {
             await tester.runAsync(
               () => Future<void>.delayed(const Duration(milliseconds: 20)),
@@ -206,7 +201,7 @@ void main() {
             expectSync(sampling['mode'], number <= 5 ? 'random' : 'argmax');
             replay(record);
           });
-          final saved = (await ActiveSessionStore.load())!;
+          final saved = (await loadActiveSession())!;
           expect(
             saved['maiaSampling'],
             const MaiaPlaySettings(
@@ -215,20 +210,18 @@ void main() {
               maxOpeningVariety: true,
             ).toJson(),
           );
-          await tester.pumpWidget(const SizedBox());
-          await tester.pumpAndSettle();
+          await tester.pumpWidgetAndSettle(const SizedBox());
           await prefs.setDouble('temperatureV2', 0.5);
           await prefs.setDouble('topPV2', 0.95);
           await prefs.setBool('maxOpeningVarietyV1', false);
-          await tester.pumpWidget(const MaterialApp(home: GamePage()));
-          await tester.pumpAndSettle();
+          await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+          await tester.openRecentGame();
           expect(
-            (await ActiveSessionStore.load())!['maiaSampling'],
+            (await loadActiveSession())!['maiaSampling'],
             saved['maiaSampling'],
           );
           expect(calls, 1);
-          await tester.pumpWidget(const SizedBox());
-          await tester.pumpAndSettle();
+          await tester.pumpWidgetAndSettle(const SizedBox());
           await drain(tester);
         },
       );
@@ -257,8 +250,8 @@ void main() {
                 maxOpeningVariety: true,
               ).toJson(),
           });
-          await tester.pumpWidget(const MaterialApp(home: GamePage()));
-          await tester.pumpAndSettle();
+          await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+          await tester.openRecentGame();
           for (var i = 0; i < 50 && calls == 0; i++) {
             await tester.runAsync(
               () => Future<void>.delayed(const Duration(milliseconds: 20)),
@@ -292,8 +285,7 @@ void main() {
             expectSync(sampling['maxOpeningVariety'], savedProfile);
             replay(record);
           });
-          await tester.pumpWidget(const SizedBox());
-          await tester.pumpAndSettle();
+          await tester.pumpWidgetAndSettle(const SizedBox());
           await drain(tester);
         },
       );
@@ -304,7 +296,7 @@ void main() {
     testWidgets(
       'game summary records ${resign ? 'resignation' : 'final human checkmate'}',
       (tester) async {
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           MaterialApp(
             home: GamePage(
               startingFen: '7k/p7/5KQ1/8/8/8/8/8 b - - 0 1',
@@ -312,7 +304,6 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
         for (var i = 0; i < 50 && calls == 0; i++) {
           await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 20)),
@@ -328,8 +319,9 @@ void main() {
         // An already captured game's result remains accurate after opting out.
         await drive(tester, () => capture.setEnabled(false));
         if (resign) {
-          await tester.tap(find.byKey(const ValueKey('quick-resign-button')));
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(
+            find.byKey(const ValueKey('quick-resign-button')),
+          );
           await tester.tap(find.widgetWithText(FilledButton, 'Resign'));
         } else {
           boardOf(tester).onMove!(dc.NormalMove.fromUci('g6g7'));
@@ -341,7 +333,7 @@ void main() {
         await tester.pumpAndSettle();
         await drain(tester);
         await drive(tester, () async {
-          final savedResult = (await ActiveSessionStore.load())!;
+          final savedResult = (await loadActiveSession())!;
           expectSync(savedResult['recentState'], 'completed');
           expectSync(capture.failed, false);
           expectSync(
@@ -355,14 +347,13 @@ void main() {
           final summary = manifest['games'][record['gameId']] as Map;
           expectSync(summary['result'], resign ? '0-1' : '1-0');
           expectSync(summary['playerIsWhite'], true);
-          final saved = (await ActiveSessionStore.load())!;
+          final saved = (await loadActiveSession())!;
           expectSync(summary['elo'], saved['elo']);
           expectSync(summary['startedAt'], saved['samplingStartedAt']);
           expectSync(summary['timeControl'], '-');
         });
         expectSync(calls, 1);
-        await tester.pumpWidget(const SizedBox());
-        await tester.pumpAndSettle();
+        await tester.pumpWidgetAndSettle(const SizedBox());
       },
     );
   }
@@ -370,8 +361,7 @@ void main() {
     'disposing play during inference records stale output, never a committed move',
     (tester) async {
       await start(tester);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox());
       response.complete(Float32List(4352));
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 40)),
@@ -401,31 +391,22 @@ void main() {
           expectSync(record.containsKey('committedMove'), false);
           expectSync(record.containsKey('sampling'), false);
         });
-        await tester.pumpWidget(const SizedBox());
-        await tester.pumpAndSettle();
+        await tester.pumpWidgetAndSettle(const SizedBox());
       },
     );
   }
   testWidgets(
     'takeback and a different branch keep game identity but reject old inference',
     (tester) async {
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: GamePage(
-            startingFen: chess.Chess.DEFAULT_POSITION,
+            startingFen: dc.kInitialFEN,
             startingSide: PlayerSide.white,
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      for (var i = 0; i < 50; i++) {
-        if ((await ActiveSessionStore.load())?['clockPaused'] == false) break;
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)),
-        );
-        await tester.pump();
-      }
-      expectSync((await ActiveSessionStore.load())?['clockPaused'], false);
+      await waitForGameBoard(tester);
       boardOf(tester).onMove!(dc.NormalMove.fromUci('e2e4'));
       await tester.pumpAndSettle();
       for (var i = 0; i < 50 && calls < 1; i++) {
@@ -434,12 +415,12 @@ void main() {
         );
         await tester.pump();
       }
-      expectSync((await ActiveSessionStore.load())!['uciMoves'], ['e2e4']);
+      expectSync(savedGameMoves((await loadActiveSession())!), ['e2e4']);
       expectSync(calls, 1);
-      await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Takeback'));
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('game-actions-menu')),
+      );
+      await tester.tapAndSettle(find.text('Takeback'));
       response.complete(Float32List(4352));
       await tester.pumpAndSettle();
       await drain(tester);
@@ -464,21 +445,17 @@ void main() {
         expectSync(records[0]['gameId'], records[1]['gameId']);
         expectSync(records[0]['requestId'], isNot(records[1]['requestId']));
         expectSync(records[0]['generation'], isNot(records[1]['generation']));
-        final afterD4 = chess.Chess()..move('d4');
-        expectSync(records[1]['positions'], [
-          chess.Chess.DEFAULT_POSITION,
-          afterD4.fen,
-        ]);
+        final afterD4 = playSan(dc.Chess.initial, 'd4');
+        expectSync(records[1]['positions'], [dc.kInitialFEN, afterD4.fen]);
         replay(records[1]);
       });
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox());
     },
   );
 
   test('queue cancellation and timeout preserve request association', () async {
     final scope = MaiaInferenceScope();
-    final fen = chess.Chess.DEFAULT_POSITION;
+    final fen = dc.kInitialFEN;
     CapturedDecision ticket() => capture.begin(
       gameId: SamplingCapture.newId(),
       generation: 0,

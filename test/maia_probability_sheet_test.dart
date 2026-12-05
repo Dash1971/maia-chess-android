@@ -1,9 +1,12 @@
-import 'package:chess/chess.dart' as chess;
+import 'fixtures/view.dart';
+
 import 'package:chessground/chessground.dart' as cg;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
+
+import 'fixtures/widget_actions.dart';
 
 void main() {
   for (final secondary in [false, true]) {
@@ -18,11 +21,8 @@ void main() {
         testWidgets(
           'probabilities are readable and reachable (secondary=$secondary) at $size and scale $scale',
           (tester) async {
-            tester.view.physicalSize = size;
-            tester.view.devicePixelRatio = 1;
-            addTearDown(tester.view.resetPhysicalSize);
-            addTearDown(tester.view.resetDevicePixelRatio);
-            await tester.pumpWidget(
+            setTestView(tester, size);
+            await tester.pumpWidgetAndSettle(
               MaterialApp(
                 builder: (context, child) => MediaQuery(
                   data: MediaQuery.of(context)
@@ -30,12 +30,10 @@ void main() {
                   child: child!,
                 ),
                 home: ReviewPage(
-                  positions: const [chess.Chess.DEFAULT_POSITION],
-                  uciMoves: const [],
-                  sanMoves: const [],
+                  source: NativeTree.fromPgn('*'),
                   playerIsWhite: true,
-                  pgn: '*',
-                  onHome: () {},
+
+                  onHome: () => true,
                   maiaElo: 1600,
                   secondMaiaElo: secondary ? 2400 : null,
                   evaluator: (_) async => const StockfishReview(0, 'e2e4'),
@@ -51,7 +49,6 @@ void main() {
                 ),
               ),
             );
-            await tester.pumpAndSettle();
             expect(tester.takeException(), isNull);
             final before = tester
                 .widget<cg.Chessboard>(find.byType(cg.Chessboard))
@@ -121,8 +118,7 @@ void main() {
             expect(targetRect.width, greaterThanOrEqualTo(48 - 0.01));
             expect(targetRect.height, greaterThanOrEqualTo(24 - 0.01));
             expect(other.hitTestable(), findsOneWidget);
-            await tester.tap(other);
-            await tester.pumpAndSettle();
+            await tester.tapAndSettle(other);
             expect(tester.takeException(), isNull);
             expect(
               find.text('Maia ${secondary ? 2400 : 1600} move probabilities'),
@@ -173,19 +169,14 @@ void main() {
   }
 
   testWidgets('two Maia rows stay compact at normal text size', (tester) async {
-    tester.view.physicalSize = const Size(540, 1200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(
+    setTestView(tester, const Size(540, 1200));
+    await tester.pumpWidgetAndSettle(
       MaterialApp(
         home: ReviewPage(
-          positions: const [chess.Chess.DEFAULT_POSITION],
-          uciMoves: const [],
-          sanMoves: const [],
+          source: NativeTree.fromPgn('*'),
           playerIsWhite: true,
-          pgn: '*',
-          onHome: () {},
+
+          onHome: () => true,
           maiaElo: 1600,
           secondMaiaElo: 2400,
           evaluator: (_) async => const StockfishReview(0, 'e2e4'),
@@ -201,7 +192,6 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
 
     final primary = find.byKey(const ValueKey('maia-engine-line'));
     final secondary = find.byKey(const ValueKey('second-maia-engine-line'));

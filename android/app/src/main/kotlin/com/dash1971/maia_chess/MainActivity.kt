@@ -24,7 +24,7 @@ import java.nio.FloatBuffer
 import java.nio.LongBuffer
 import java.util.concurrent.Executors
 
-private object MaiaEngine {
+internal object MaiaEngine {
     private val MODEL_ASSET = BuildConfig.MAIA_MODEL_ASSET
     private val MODEL_FILE = BuildConfig.MAIA_MODEL_FILE
     private val EXPECTED_MODEL_BYTES = BuildConfig.MAIA_MODEL_BYTES
@@ -65,21 +65,46 @@ private object MaiaEngine {
         return created
     }
 
-    fun modelCacheBytes(context: Context): Long = File(context.cacheDir, MODEL_FILE).length()
+    fun modelCacheBytes(context: Context): Long = File(context.noBackupFilesDir, MODEL_FILE).length()
 
     fun modelCacheValid(context: Context): Boolean = modelCacheBytes(context) == EXPECTED_MODEL_BYTES
 
     fun expectedModelBytes(): Long = EXPECTED_MODEL_BYTES
 
-    private fun cachedModel(context: Context, onPhase: (String) -> Unit): File {
-        val target = File(context.cacheDir, MODEL_FILE)
+    @Synchronized
+    fun cachedModel(context: Context, onPhase: (String) -> Unit): File {
+        val target = File(context.noBackupFilesDir, MODEL_FILE)
+        val legacy = File(context.cacheDir, MODEL_FILE)
         if (target.length() == EXPECTED_MODEL_BYTES) {
+            legacy.delete()
             onPhase("maia-model-cache-hit")
             return target
         }
+        // Move the verified cache copy once; upgrading must not need another
+        // model's worth of free storage on an already nearly full device.
+        if (legacy.length() == EXPECTED_MODEL_BYTES) {
+            onPhase("maia-model-checksum")
+            val digest = MessageDigest.getInstance("SHA-256")
+            legacy.inputStream().use { input ->
+                val buffer = ByteArray(1024 * 1024)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    digest.update(buffer, 0, count)
+                }
+            }
+            val sha256 = digest.digest().joinToString("") { "%02x".format(it) }
+            if (sha256 == EXPECTED_MODEL_SHA256) {
+                if (!legacy.renameTo(target)) {
+                    throw IOException("Could not move the verified Maia model")
+                }
+                onPhase("maia-model-cache-moved")
+                return target
+            }
+        }
 
         onPhase("maia-model-copy")
-        val temporary = File(context.cacheDir, "$MODEL_FILE.tmp")
+        val temporary = File(context.noBackupFilesDir, "$MODEL_FILE.tmp")
         if (temporary.exists() && !temporary.delete()) {
             throw IOException("Could not clear an incomplete Maia model")
         }
@@ -114,6 +139,7 @@ private object MaiaEngine {
                 throw IOException("Could not publish the verified Maia model")
             }
             // Remove older caches only after the SHA-256-verified copy is durable.
+            legacy.delete()
             File(context.cacheDir, "maia3-79m-3454b03a.onnx").delete()
             File(context.cacheDir, "maia3-79m.onnx").delete()
             File(context.cacheDir, "maia3-5m.onnx").delete()
@@ -131,8 +157,10 @@ class MainActivity : FlutterActivity() {
     private var chessnutBridge: ChessnutBridge? = null
     private var soundEffectBridge: SoundEffectBridge? = null
     private var restoredSamplingDocument: String? = null
+    private var restoredBoardScanCapture: String? = null
+    private val boardScanImages by lazy { BoardScanImages(this, restoredBoardScanCapture) }
     private val samplingDocuments by lazy { SamplingDocuments(this, restoredSamplingDocument) }
-    private val documents by lazy { PgnDocuments(this) { methodChannel?.invokeMethod("pgnReceived", null) } }
+    private val documents by lazy { PgnDocuments(this) }
 
     @Volatile
     private var engineAttached = false
@@ -261,6 +289,10 @@ class MainActivity : FlutterActivity() {
         methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName).also {
             it.setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "pickBoardScanImage" -> boardScanImages.pick(call.argument<Boolean>("camera") == true, result)
+                    "recognizeBoardScanImage" -> boardScanImages.recognize(call.argument<String>("token"), result)
+                    "boardScanProgress" -> result.success(boardScanImages.progress(call.argument<String>("token")))
+                    "discardBoardScanImage" -> { boardScanImages.discard(call.argument<String>("token")); result.success(null) }
                     "samplingMetadata" -> result.success(mapOf(
                         "appVersion" to BuildConfig.VERSION_NAME,
                         "versionCode" to BuildConfig.VERSION_CODE,
@@ -277,19 +309,10 @@ class MainActivity : FlutterActivity() {
                         call.argument<String>("shareTitle") ?: "")
                     "dataDirectory" -> result.success(filesDir.absolutePath)
                     "systemDiagnostics" -> result.success(systemDiagnostics())
-                    "previousProcessFailed" -> {
-                        val previous = previousExits(
-                            getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-                        ).maxByOrNull { (it["timestampMs"] as? Long) ?: 0L }
-                        val reason = previous?.get("reason") as? Int
-                        val status = previous?.get("status") as? Int
-                        result.success(SessionRecoveryPolicy.failed(reason, status))
-                    }
                     "devTraceContext", "devTraceReport", "saveDevDiagnostics" -> {
                         val trace = devDiagnostics
                         if (trace == null) result.error("unsupported", "Dev only", null) else trace.handle(call, result)
                     }
-                    "getPendingPgn" -> documents.takePending(result)
                     "openPgnFile" -> documents.open(result)
                     "savePgnFile" -> documents.save(call.argument<String>("pgn") ?: "", result)
                     "sharePgn" -> documents.share(call.argument<String>("pgn") ?: "", result, call.argument<String>("shareTitle") ?: "Share PGN")
@@ -359,25 +382,21 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         restoredSamplingDocument = savedInstanceState?.getString("samplingDocumentSnapshot")
+        restoredBoardScanCapture = savedInstanceState?.getString("boardScanCapture")
         super.onCreate(savedInstanceState)
+        boardScanImages // Initialize cleanup of abandoned private scanner files.
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         samplingDocuments.saveState()?.let { outState.putString("samplingDocumentSnapshot", it) }
+        boardScanImages.saveState()?.let { outState.putString("boardScanCapture", it) }
         super.onSaveInstanceState(outState)
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        documents.consumeIntent(intent)
     }
 
     override fun onStart() {
         super.onStart()
         devDiagnostics?.record("activity.start")
         soundEffectBridge?.resume()
-        documents.consumeIntent(intent)
     }
 
     override fun onStop() {
@@ -387,6 +406,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (boardScanImages.onResult(requestCode, resultCode, data)) return
         if (devDiagnostics?.onResult(requestCode, resultCode, data) == true) return
         if (!samplingDocuments.onResult(requestCode, resultCode, data) && !documents.onResult(requestCode, resultCode, data)) super.onActivityResult(requestCode, resultCode, data)
     }
@@ -412,6 +432,7 @@ class MainActivity : FlutterActivity() {
         devDiagnostics?.close()
         samplingDocuments.close()
         documents.close()
+        boardScanImages.close()
         super.onDestroy()
     }
 

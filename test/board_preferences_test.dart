@@ -1,3 +1,5 @@
+import 'fixtures/view.dart';
+
 // Inspect Chessground's real highlight notifier to verify selection survival.
 // ignore_for_file: invalid_use_of_internal_member
 import 'dart:async';
@@ -10,6 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fixtures/widget_actions.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -146,19 +150,15 @@ void main() {
     );
     final target = find.byKey(const ValueKey('board-drag-target'));
     await tester.ensureVisible(target);
-    await tester.tap(target);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('board-target-square')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(target);
+    await tester.tapAndSettle(
+      find.byKey(const ValueKey('board-target-square')),
+    );
+    await tester.tapAndSettle(find.text('Cancel'));
     expect(controller.value.dragTarget, cg.DragTargetKind.circle);
-    await tester.tap(target);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('board-target-none')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(target);
+    await tester.tapAndSettle(find.byKey(const ValueKey('board-target-none')));
+    await tester.tapAndSettle(find.text('Done'));
     expect(controller.value.dragTarget, cg.DragTargetKind.none);
     expect(controller.value.coordinates, isTrue);
   });
@@ -172,7 +172,7 @@ void main() {
         for (final size in [const Size(320, 640), const Size(640, 320)]) {
           tester.view.devicePixelRatio = 1;
           tester.view.physicalSize = size;
-          await tester.pumpWidget(
+          await tester.pumpWidgetAndSettle(
             BoardPreferencesScope(
               controller: controller,
               child: MaterialApp(
@@ -190,7 +190,6 @@ void main() {
               ),
             ),
           );
-          await tester.pumpAndSettle();
           final last = find.byKey(const ValueKey('board-drag-target'));
           await tester.ensureVisible(last);
           await tester.pumpAndSettle();
@@ -206,34 +205,28 @@ void main() {
   testWidgets(
     'Review preference rebuild retains controller, position, selection and annotations',
     (tester) async {
-      tester.view.physicalSize = const Size(576, 1280);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      setTestView(tester, const Size(576, 1280));
       final prefs = BoardPreferencesController();
       addTearDown(prefs.dispose);
       final session = AnalysisSession.fromPgn(
         File('test/fixtures/analysis-selection.pgn').readAsStringSync(),
       );
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         BoardPreferencesScope(
           controller: prefs,
           child: MaterialApp(
             home: ReviewPage(
-              positions: session.positions,
-              uciMoves: session.uciMoves,
-              sanMoves: session.sanMoves,
-              pgn: session.pgn,
+              source: NativeTree.fromPgn(session.pgn),
               playerIsWhite: true,
               initialCurrentFen: session.positions[40],
-              onHome: () {},
+
+              onHome: () => true,
               evaluator: (_) async => const StockfishReview(0, 'e5b8'),
               maiaEvaluator: (_, _) async => null,
             ),
           ),
         ),
       );
-      await tester.pumpAndSettle();
       final finder = find.byType(cg.Chessboard);
       final before = tester.widget<cg.Chessboard>(finder);
       final state = tester.state(finder);
@@ -260,8 +253,7 @@ void main() {
       expect(after.shapes, before.shapes);
       expect(after.annotations, before.annotations);
       expect(after.controller.animationDuration, Duration.zero);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
 }

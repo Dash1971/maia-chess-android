@@ -1,3 +1,5 @@
+> **Stable 2.7 promotion, December 5, 2026:** this checkout carries published Preview beta.9 behavior for review. Stable 2.6.0 remains the published app. [Candidate status and qualification](stable-2.7-preparation.md). Preview release/draft statements below retain their source chronology; they are not Stable publication claims.
+
 # Saved analysis in PGN
 
 Released in Stable 2.6.0 and Preview beta.13. Mobile Maia saves evaluations and
@@ -5,9 +7,15 @@ move-quality annotations in PGN. This behavior was introduced in [Preview beta.1
 Scope and implementation originated in [Preview #61](https://github.com/Dash1971/maia-chess-android-preview/issues/61)
 and [#267](https://github.com/Dash1971/maia-chess-android-preview/pull/267).
 
+Under [#394 Change E](https://github.com/Dash1971/maia-chess-android-preview/issues/394),
+Preview source saves changed content only from saved-game Review, once when
+leaving or backgrounding that screen. Standalone,
+child and mid-game Analysis stay in memory; explicit PGN export remains available.
+
 Run Computer analysis as usual. Once every position has been evaluated, Mobile
-Maia saves those evaluations in the existing game's PGN. When move classification
-finishes, it saves the move-quality symbols too. Reopening the saved game restores
+Maia adds those evaluations to the in-memory PGN. When move classification
+finishes, it adds the move-quality symbols too. Saved-game Review commits changed
+content when leaving or backgrounding the screen. Reopening the saved game restores
 the graph and markings without another full-game run. The ordinary live engine
 lines still analyze the selected position.
 
@@ -18,6 +26,15 @@ opinions from the analysis that produced them; changing engines or settings does
 not automatically discard them. Stop before evaluation finishes retains the
 previous saved analysis. Stop during classification retains the newly completed
 evaluations without publishing a late classification result.
+
+<a id="brilliant-classification-in-the-27-draft"></a>
+
+## Brilliant classification in Preview 2.7
+
+Published in Preview 2.7.0-beta.1, [Open Brilly Finder](OPEN_BRILLY_FINDER_27.md) changes how new Brilliant awards
+are selected. PGN still uses `$3` for `!!`; no new tags or model scores are saved.
+Existing saved awards remain until reanalysis, which replaces quality symbols on
+that line using the new classifier. Include analysis keeps its existing behavior.
 
 ## Save, share or copy
 
@@ -31,6 +48,22 @@ Uncheck it to remove evaluation tags and the six move-quality symbols from the
 exported copy. Prose comments, clocks, variations and other positional annotations
 remain. This does not erase analysis from the saved game. Collection export strips
 each selected game's analysis before checking the combined 5 MiB limit.
+
+## Graph phase labels — Preview source
+
+Opening, Middlegame and Endgame labels use whole words rotated 90° clockwise,
+matching Lichess's [pinned AcplChart](https://github.com/lichess-org/mobile/blob/d675ab834b246d1fffdb8b4e7ee770738929533d/lib/src/widgets/acpl_chart.dart#L121).
+The renderer is unchanged at the [upstream commit reviewed on December 4](https://github.com/lichess-org/mobile/blob/4249baa8954f0c75cbcbc7909f6e9d8b647d3c0f/lib/src/widgets/acpl_chart.dart#L121).
+Its [fl_chart renderer](https://github.com/imaNNeo/fl_chart/blob/636904db0b00b7e8479e45e09121085352bd5cb6/lib/src/utils/canvas_wrapper.dart#L112)
+lays out one line before rotating; it does not wrap or hide late phase labels.
+
+Lichess lets labels paint into padding outside its plot. Maia retains its
+existing rounded, clipped graph and moves a right-edge label just far enough
+inward to remain visible. This placement adjustment preserves the graph's curve,
+phase detector, markers and tap-to-select mapping. Maia includes the initial
+position in its score array, so its phase indexes are not shifted by Lichess's
+move-only indexing. No new chart dependency or graph redesign is introduced.
+This corrects letter-stacking in short games and is published in Preview beta.8.
 
 ## Portable representation
 
@@ -91,3 +124,32 @@ publication. Installed checks and exact-source qualification are recorded with e
 See [Stable 2.6.0 qualification](https://github.com/Dash1971/maia-chess-android/blob/main/docs/release-notes/v2.6.0-verification.md) and
 [Preview beta.13 qualification](https://github.com/Dash1971/maia-chess-android-preview/blob/main/docs/releases/preview-2.6.0-beta.13.md)
 for installed save/share/copy, restoration, near-limit export and signed-upgrade results.
+
+<a id="stockfish-line-taps--preview-draft"></a>
+<a id="stockfish-line-taps--merged-for-preview-beta7"></a>
+
+## Stockfish line taps — published in Preview beta.7
+
+In the merged 2.7 source, tapping either existing Stockfish row plays only
+the first move of that principal variation through the normal board/variation
+handler. An existing continuation is reused; the whole displayed line is not
+inserted. Imported comments and the original parent analysis remain intact.
+
+The action requires current, legal output with engine assistance enabled. Empty,
+invalid or stale rows cannot play a move; navigation or a source change invalidates
+an old action. The existing two rows, search limits, Maia interactions, layouts
+and hold-arrow navigation remain unchanged. This is the owner's
+[tap-only scope](https://github.com/Dash1971/maia-chess-android-preview/issues/319),
+not new engine settings or a deeper-search feature. It is published in Preview beta.7;
+the Stable app port accompanies the 2.7 app promotion.
+
+<a id="evaluation-graph-phase-labels--draft-update"></a>
+
+## Evaluation graph phase labels — Preview beta.8
+
+The graph follows [Lichess AcplChart](https://github.com/lichess-org/mobile/blob/4249baa8954f0c75cbcbc7909f6e9d8b647d3c0f/lib/src/widgets/acpl_chart.dart#L121)'s clockwise single-line phase labels, so a
+short final phase does not wrap into a vertical column of individual letters.
+Near the right edge, place the whole label left of its phase line. A small dark
+shadow retains contrast across Maia's existing dark/light score fills; phase
+boundaries, graph selection and classification behavior remain unchanged.
+Preview #365 is published in beta.8.

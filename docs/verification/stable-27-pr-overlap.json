@@ -1,0 +1,192 @@
+[
+  {
+    "number": 120,
+    "head": "63654ff04613c05063a3f43e5a15af96673bedde",
+    "base": "e74be48dbb5d26535ebea0b80ebfe4931f061ed4",
+    "changedPaths": 3,
+    "exactPreviewBlobs": [
+      "tool/upgrade_clock_semantics_test.py",
+      "tool/upgrade_pgn_canonical_test.py"
+    ],
+    "patchBytes": 5602
+  },
+  {
+    "number": 119,
+    "head": "23154cb61e1f9b4c39c98b1ad28b72c74f3733ab",
+    "base": "528c8cf4721dd83a7466017a4ffdc368e31d45f4",
+    "changedPaths": 1,
+    "exactPreviewBlobs": [],
+    "patchBytes": 3808
+  },
+  {
+    "number": 118,
+    "head": "c954f9c2c6180d21a0bc607acd54fc0272c58535",
+    "base": "9018f74fed421e70d67e22238add6ffb947495cb",
+    "changedPaths": 6,
+    "exactPreviewBlobs": [],
+    "patchBytes": 21993
+  },
+  {
+    "number": 117,
+    "head": "528c8cf4721dd83a7466017a4ffdc368e31d45f4",
+    "base": "3124f39d205a71fb707c2cbe3afccc91c9fdeb1c",
+    "changedPaths": 1,
+    "exactPreviewBlobs": [],
+    "patchBytes": 10763
+  },
+  {
+    "number": 116,
+    "head": "9018f74fed421e70d67e22238add6ffb947495cb",
+    "base": "a5a16a6e806945622bf8e5cc0296200d211cf875",
+    "changedPaths": 63,
+    "exactPreviewBlobs": [
+      "test/board_input_preferences_test.dart",
+      "test/human_timing_defaults_test.dart",
+      "test/recent_games_failure_test.dart",
+      "test/recent_games_recovery_test.dart",
+      "test/storage_localization_test.dart"
+    ],
+    "patchBytes": 344219
+  },
+  {
+    "number": 115,
+    "head": "3124f39d205a71fb707c2cbe3afccc91c9fdeb1c",
+    "base": "9e3e4480136cb5aec01c28923b1d925ca680ee7b",
+    "changedPaths": 1,
+    "exactPreviewBlobs": [],
+    "patchBytes": 11283
+  },
+  {
+    "number": 114,
+    "head": "6812d9cb1a840bf012964586a467ca2025236ac4",
+    "base": "ee8bdc08a8af24c42f77515060440b4c2b72a76a",
+    "changedPaths": 3,
+    "exactPreviewBlobs": [],
+    "patchBytes": 58846
+  },
+  {
+    "number": 113,
+    "head": "ee8bdc08a8af24c42f77515060440b4c2b72a76a",
+    "base": "48ed353d8eb9239ebeda63d86b60b9d44d7762b8",
+    "changedPaths": 2,
+    "exactPreviewBlobs": [],
+    "patchBytes": 6628
+  },
+  {
+    "number": 112,
+    "head": "0033a03f6c7f5815f040af44e9c523c65afb0d1b",
+    "base": "48ed353d8eb9239ebeda63d86b60b9d44d7762b8",
+    "changedPaths": 5,
+    "exactPreviewBlobs": [],
+    "patchBytes": 397048
+  },
+  {
+    "number": 111,
+    "head": "2bfe3b699bb522d9e07c243577ad1ef3115f71c3",
+    "base": "48ed353d8eb9239ebeda63d86b60b9d44d7762b8",
+    "changedPaths": 62,
+    "exactPreviewBlobs": [
+      "test/language_selection_test.dart",
+      "tool/check_localization.py"
+    ],
+    "patchBytes": 765405
+  },
+  {
+    "number": 110,
+    "head": "48ed353d8eb9239ebeda63d86b60b9d44d7762b8",
+    "base": "e74be48dbb5d26535ebea0b80ebfe4931f061ed4",
+    "changedPaths": 3,
+    "exactPreviewBlobs": [
+      "tool/check_lichess_terminology.py",
+      "tool/lichess_terminology_refresh_test.py"
+    ],
+    "patchBytes": 26106
+  },
+  {
+    "number": 108,
+    "head": "6c0d03a1d4fa2406e8a655e6e72c4c6f532b1e86",
+    "base": "e74be48dbb5d26535ebea0b80ebfe4931f061ed4",
+    "changedPaths": 2,
+    "exactPreviewBlobs": [
+      "test/fixtures/chess_oracle.json",
+      "tool/hardening/generate_chess_corpus.py"
+    ],
+    "patchBytes": 410335
+  },
+  {
+    "number": 107,
+    "head": "a823ff619474717bded67fd4f0e49e995fe8f693",
+    "base": "2b70ad900e82d5ac9afb2edd85908d2d1c099034",
+    "changedPaths": 57,
+    "exactPreviewBlobs": [
+      "docs/BUILD_WORKSPACE.md",
+      "docs/ELECTRONIC_BOARD_CONTINUATION.md",
+      "docs/ELECTRONIC_BOARD_GRAND_KINGDOM_26.md",
+      "docs/SAMPLING_DATA.md",
+      "docs/game-feedback-reference.md",
+      "lib/src/board_styles.dart",
+      "tool/check_board_style_assets.py",
+      "tool/check_localization_test.py",
+      "tool/hardening/classification/README.md",
+      "tool/hardening/classification/RESULTS-2026-10-01-ALL-MODES.md",
+      "tool/hardening/classification/collect.py"
+    ],
+    "patchBytes": 103743
+  },
+  {
+    "number": 106,
+    "head": "7744aac093f9a1a9051cf385954bf69a81d676cf",
+    "base": "a322e58575101243f21ab318787ea9eae0da54ac",
+    "changedPaths": 10,
+    "exactPreviewBlobs": [
+      "docs/CHESS_UPSTREAM_REVIEW.md",
+      "tool/review_chess_upstream.py",
+      "tool/review_chess_upstream_test.py"
+    ],
+    "patchBytes": 46136
+  },
+  {
+    "number": 105,
+    "head": "9e3e4480136cb5aec01c28923b1d925ca680ee7b",
+    "base": "e74be48dbb5d26535ebea0b80ebfe4931f061ed4",
+    "changedPaths": 3,
+    "exactPreviewBlobs": [],
+    "patchBytes": 65602
+  },
+  {
+    "number": 104,
+    "head": "80668b9516914c8317c0e8196ed05e8697e81dd3",
+    "base": "11ec3ff0230f77074b8684fc358e6a8c514c452c",
+    "changedPaths": 1,
+    "exactPreviewBlobs": [],
+    "patchBytes": 1192
+  },
+  {
+    "number": 103,
+    "head": "a322e58575101243f21ab318787ea9eae0da54ac",
+    "base": "e74be48dbb5d26535ebea0b80ebfe4931f061ed4",
+    "changedPaths": 3,
+    "exactPreviewBlobs": [],
+    "patchBytes": 9195
+  },
+  {
+    "number": 102,
+    "head": "11ec3ff0230f77074b8684fc358e6a8c514c452c",
+    "base": "e74be48dbb5d26535ebea0b80ebfe4931f061ed4",
+    "changedPaths": 28,
+    "exactPreviewBlobs": [
+      "test/locale_expansion_test.dart"
+    ],
+    "patchBytes": 555539
+  },
+  {
+    "number": 97,
+    "head": "dce72ef41ec1fc843bbd07572b057a529cd2d5a7",
+    "base": "a317b60dce214571bd25b28b051cb991dcb5289f",
+    "changedPaths": 4,
+    "exactPreviewBlobs": [
+      "tool/prepare_reproducible_stockfish.py"
+    ],
+    "patchBytes": 3254
+  }
+]

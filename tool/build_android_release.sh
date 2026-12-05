@@ -4,6 +4,7 @@ set -eu
 
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 python3 "$repo_root/tool/build_workspace.py" preflight
+"${MAIA_OPERATOR_PYTHON:-python3}" "$repo_root/tool/review_chess_upstream.py"
 flutter_bin=${FLUTTER_BIN:-flutter}
 flutter_path=$(command -v "$flutter_bin")
 dart_bin=${DART_BIN:-$(dirname -- "$flutter_path")/dart}

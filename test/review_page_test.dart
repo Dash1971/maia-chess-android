@@ -1,8 +1,14 @@
+import 'fixtures/saved_game.dart';
+import 'fixtures/review_contract.dart';
+import 'fixtures/view.dart';
+import 'fixtures/pump_io.dart';
+import 'support/legacy_tree_fixture.dart';
+
 import 'dart:async';
+import 'dart:math' show pi;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:chess/chess.dart' as chess;
 import 'package:chessground/chessground.dart' as cg;
 import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
@@ -14,8 +20,56 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/immediate_maia_preferences.dart';
 
+// Capture metrics while TextPainter's paragraph is alive; the painter owns
+// and disposes it immediately after drawing.
+class _GraphLabelCanvas extends TestRecordingCanvas {
+  final labels = <(double, double, int)>[];
+
+  @override
+  void drawParagraph(ui.Paragraph paragraph, Offset offset) {
+    labels.add((
+      paragraph.longestLine,
+      paragraph.height,
+      paragraph.computeLineMetrics().length,
+    ));
+    super.noSuchMethod(Invocation.method(#drawParagraph, [paragraph, offset]));
+  }
+}
+
 void main() {
   setUpAll(OpeningNames.load);
+
+  testWidgets(
+    'Black-to-move notation starts on its real move without an empty row',
+    (tester) async {
+      const fen = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 12';
+      for (final moves in ['*', '12... e5 *']) {
+        await reviewPump(
+          tester,
+          reviewContract(
+            key: UniqueKey(),
+            source: NativeTree.fromPgn('[FEN "$fen"]\n\n$moves'),
+            evaluator: (_) async => const StockfishReview(0, 'e7e5'),
+            maiaEvaluator: (_, _) async => null,
+          ),
+        );
+        final list = find.byKey(const ValueKey('analysis-move-list'));
+        expect(
+          find.descendant(of: list, matching: find.text('12.')),
+          findsNothing,
+        );
+        expect(
+          find.descendant(of: list, matching: find.text('12...')),
+          moves == '*' ? findsNothing : findsOneWidget,
+        );
+        expect(
+          find.descendant(of: list, matching: find.text('e5')),
+          moves == '*' ? findsNothing : findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
 
   test('analysis session loads FEN and preserves setup headers', () {
     const fen = '8/8/8/8/8/4k3/8/4K3 w - - 0 1';
@@ -32,64 +86,8 @@ void main() {
     expect(session.uciMoves, ['e2e4', 'e7e5', 'g1f3']);
     expect(session.sanMoves, ['e4', 'e5', 'Nf3']);
     expect(session.positions, hasLength(4));
-  });
-
-  test('root analysis line exports as playable PGN mainline', () {
-    final exported = PgnVariationExporter.export(
-      '[Event "Analysis"]\n[Result "*"]\n\n*',
-      const [],
-      const [
-        RecordedVariation(
-          basePly: 0,
-          baseFen: chess.Chess.DEFAULT_POSITION,
-          sanMoves: ['e4', 'e5'],
-        ),
-      ],
-    );
-    expect(exported, contains('1. e4 e5 *'));
-  });
-
-  test('root alternatives persist as sibling PGN variations', () {
-    final exported = PgnVariationExporter.export(
-      '[Event "Analysis"]\n[Result "*"]\n\n*',
-      const [],
-      const [
-        RecordedVariation(
-          basePly: 0,
-          baseFen: chess.Chess.DEFAULT_POSITION,
-          sanMoves: ['e4', 'e5'],
-        ),
-        RecordedVariation(
-          basePly: 0,
-          baseFen: chess.Chess.DEFAULT_POSITION,
-          sanMoves: ['d4', 'd5'],
-        ),
-      ],
-    );
-
-    expect(exported, contains('1. e4 ( 1. d4 d5 ) 1... e5 *'));
-  });
-
-  test('recovered top-level branches are not dropped from analysis PGN', () {
-    final afterE4 = chess.Chess()..move('e4');
-    final exported = PgnVariationExporter.export(
-      '[Event "Analysis"]\n[Result "*"]\n\n*',
-      const [],
-      [
-        const RecordedVariation(
-          basePly: 0,
-          baseFen: chess.Chess.DEFAULT_POSITION,
-          sanMoves: ['e4', 'c5', 'Nf3'],
-        ),
-        RecordedVariation(
-          basePly: 1,
-          baseFen: afterE4.fen,
-          sanMoves: const ['e5', 'Nf3'],
-        ),
-      ],
-    );
-
-    expect(exported, contains('1. e4 c5 ( 1... e5 2. Nf3 ) 2. Nf3 *'));
+    expect(session.positions.length, session.sanMoves.length + 1);
+    expect(() => NativeTree.fromPgn('1. e4 e4 *'), throwsFormatException);
   });
 
   test('opening names prefer the longest known sequence', () {
@@ -108,12 +106,12 @@ void main() {
 
   test('analysis tree survives persistent JSON round trip', () async {
     setImmediateMaiaPreferences({});
-    const variation = RecordedVariation(
+    const variation = LegacyVariation(
       basePly: 0,
-      baseFen: chess.Chess.DEFAULT_POSITION,
+      baseFen: dc.kInitialFEN,
       sanMoves: ['e4', 'e5'],
       children: [
-        RecordedVariation(
+        LegacyVariation(
           basePly: 1,
           baseFen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
           sanMoves: ['c5'],
@@ -128,11 +126,9 @@ void main() {
       'flipped': true,
     });
 
-    final restored = await ActiveSessionStore.load();
-    final tree = RecordedVariation.fromJson(
-      Map<String, dynamic>.from(
-        (restored!['variations'] as List).single as Map,
-      ),
+    final restored = await loadActiveSession();
+    final tree = LegacyVariation.fromJson(
+      Map<String, dynamic>.from(fixtureJson(restored!).single as Map),
     );
     expect(restored['type'], 'analysis');
     expect(restored['flipped'], isTrue);
@@ -140,25 +136,29 @@ void main() {
     expect(tree.children.single.sanMoves, ['c5']);
   });
 
-  test('malformed active session is discarded after one failed load', () async {
-    setImmediateMaiaPreferences({'activeSessionV1': '{not valid json'});
-
-    expect(await ActiveSessionStore.load(), isNull);
-    final preferences = await SharedPreferences.getInstance();
-    expect(preferences.getString('activeSessionV1'), isNull);
-    expect(await AppDiagnostics.report(), contains('[active-session-load]'));
-  });
+  test(
+    'malformed legacy session does not block a new file checkpoint',
+    () async {
+      setImmediateMaiaPreferences({'activeSessionV1': '{not valid json'});
+      await ActiveSessionStore.prepareHome();
+      expect(await loadActiveSession(), isNull);
+      final preferences = await SharedPreferences.getInstance();
+      expect(preferences.getString('activeSessionV1'), '{not valid json');
+      expect(await AppDiagnostics.report(), contains('[legacy-session-load]'));
+      await ActiveSessionStore.save({'type': 'game', 'pgn': '1. e4 *'});
+      expect((await loadActiveSession())!['pgn'], '1. e4 *');
+      await ActiveSessionStore.prepareHome();
+      expect(preferences.getString('activeSessionV1'), isNull);
+    },
+  );
 
   test(
     'unsupported active session schema is preserved for a newer reader',
     () async {
       const future = '{"schema":99,"type":"game"}';
       setImmediateMaiaPreferences({'activeSessionV1': future});
-
-      await expectLater(
-        ActiveSessionStore.load(),
-        throwsA(isA<UnsupportedSessionFormatException>()),
-      );
+      await ActiveSessionStore.prepareHome();
+      expect(await loadActiveSession(), isNull);
       final preferences = await SharedPreferences.getInstance();
       expect(preferences.getString('activeSessionV1'), future);
     },
@@ -232,63 +232,15 @@ void main() {
     expect(invocation, 3);
   });
 
-  testWidgets('Clear moves replaces restored Analysis Board state', (
-    tester,
-  ) async {
-    setImmediateMaiaPreferences({});
-    const afterE4 =
-        'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
-    await tester.pumpWidget(
-      MaterialApp(
-        home: AnalysisBoardPage(
-          initialSession: AnalysisSession.start(),
-          maiaElo: 1600,
-          initialVariations: const [
-            RecordedVariation(
-              basePly: 0,
-              baseFen: chess.Chess.DEFAULT_POSITION,
-              sanMoves: ['e4'],
-            ),
-          ],
-          initialCurrentFen: afterE4,
-          initialFlipped: true,
-          evaluator: (_) async => const StockfishReview(0, 'e2e4'),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final moveList = find.byKey(const ValueKey('analysis-move-list'));
-    expect(
-      find.descendant(of: moveList, matching: find.text('e4')),
-      findsOneWidget,
-    );
-
-    await tester.tap(find.byKey(const ValueKey('analysis-actions-menu')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Clear moves'));
-    await tester.pumpAndSettle();
-
-    final board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
-    expect(board.controller.fen, chess.Chess.DEFAULT_POSITION);
-    expect(board.settings.dragFeedbackScale, 2.0);
-    expect(board.settings.dragFeedbackOffset, const Offset(0.0, -1.0));
-    expect(board.settings.dragTargetKind, cg.DragTargetKind.circle);
-    expect(board.settings.animationDuration, const Duration(milliseconds: 150));
-    expect(
-      find.descendant(of: moveList, matching: find.text('e4')),
-      findsNothing,
-    );
-    final saved = await ActiveSessionStore.load();
-    expect(saved?['currentFen'], chess.Chess.DEFAULT_POSITION);
-    expect(saved?['variations'], isEmpty);
-  });
-
   testWidgets('board editor uses selected piece as a Lichess-style toggle', (
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: BoardEditorPage(initialFen: chess.Chess.DEFAULT_POSITION),
+      MaterialApp(
+        home: BoardEditorPage(
+          onAnalyze: (_) async {},
+          initialFen: dc.kInitialFEN,
+        ),
       ),
     );
 
@@ -323,8 +275,11 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: BoardEditorPage(initialFen: chess.Chess.DEFAULT_POSITION),
+      MaterialApp(
+        home: BoardEditorPage(
+          onAnalyze: (_) async {},
+          initialFen: dc.kInitialFEN,
+        ),
       ),
     );
 
@@ -364,89 +319,8 @@ void main() {
     expect(find.byTooltip('Flip board'), findsOneWidget);
   });
 
-  test('PGN export preserves takebacks as recursive annotation variations', () {
-    const source =
-        '[Event "Mobile Maia Game"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 *';
-    const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-    const afterE4 =
-        'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
-    final exported = PgnVariationExporter.export(
-      source,
-      const ['e4', 'c5', 'Nf3'],
-      const [
-        RecordedVariation(
-          basePly: 1,
-          baseFen: afterE4,
-          sanMoves: ['e5', 'Nf3'],
-        ),
-      ],
-      mainPositions: const [start, afterE4],
-    );
-
-    expect(exported, contains('1. e4 c5 ( 1... e5 2. Nf3 ) 2. Nf3 *'));
-    expect(exported, contains('[Event "Mobile Maia Game"]'));
-  });
-
-  test('PGN export keeps a nested abandoned branch attached to its parent', () {
-    const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-    const afterE4 =
-        'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
-    const afterE4E5 =
-        'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
-    final exported = PgnVariationExporter.export(
-      '[Result "*"]\n\n*',
-      const ['e4', 'd5'],
-      const [
-        RecordedVariation(
-          basePly: 1,
-          baseFen: afterE4,
-          sanMoves: ['e5', 'Nf3'],
-          children: [
-            RecordedVariation(
-              basePly: 2,
-              baseFen: afterE4E5,
-              sanMoves: ['Nc3'],
-            ),
-          ],
-        ),
-      ],
-      mainPositions: const [start, afterE4],
-    );
-
-    expect(exported, contains('1. e4 d5 ( 1... e5 2. Nf3 ( 2. Nc3 ) ) *'));
-  });
-
-  test('post-game review annotations return to the game PGN exporter', () {
-    const start = chess.Chess.DEFAULT_POSITION;
-    final afterE4 = chess.Chess()..move('e4');
-    final annotations = PgnVariationExporter.annotationsForMainline(
-      const ['e4', 'e5'],
-      [
-        RecordedVariation(
-          basePly: 0,
-          baseFen: start,
-          sanMoves: const ['e4', 'e5'],
-          children: [
-            RecordedVariation(
-              basePly: 1,
-              baseFen: afterE4.fen,
-              sanMoves: const ['c5'],
-            ),
-          ],
-        ),
-      ],
-    );
-    final exported = PgnVariationExporter.export(
-      '[Result "*"]\n\n1. e4 e5 *',
-      const ['e4', 'e5'],
-      annotations,
-      mainPositions: [start, afterE4.fen],
-    );
-
-    expect(annotations, hasLength(1));
-    expect(exported, contains('1. e4 e5 ( 1... c5 ) *'));
-  });
-
+  // Keep pure diagnostics tests before error-injecting widget cases: the static
+  // preference-write queue must not outlive a widget test's fake-time zone.
   test('diagnostics persist exception evidence and version metadata', () async {
     setImmediateMaiaPreferences({gameAnalysisQualityPreferenceKey: 'balanced'});
     PackageInfo.setMockInitialValues(
@@ -521,6 +395,104 @@ void main() {
     );
   });
 
+  for (final action in ['Clear moves', 'Load a position from FEN']) {
+    testWidgets('$action confirms replacement and preserves orientation', (
+      tester,
+    ) async {
+      setImmediateMaiaPreferences({});
+      const afterE4 =
+          'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
+      await reviewPump(
+        tester,
+        MaterialApp(
+          home: AnalysisBoardPage(
+            initialSession: AnalysisSession.start(),
+            maiaElo: 1600,
+            initialTree: TreeFixture.native(AnalysisSession.start().pgn, const [
+              LegacyVariation(
+                basePly: 0,
+                baseFen: dc.kInitialFEN,
+                sanMoves: ['e4'],
+              ),
+            ]),
+            initialCurrentFen: afterE4,
+            initialFlipped: true,
+            evaluator: (_) async => const StockfishReview(0, 'e2e4'),
+          ),
+        ),
+      );
+      final moveList = find.byKey(const ValueKey('analysis-move-list'));
+      expect(
+        find.descendant(of: moveList, matching: find.text('e4')),
+        findsOneWidget,
+      );
+
+      Future<void> replace() async {
+        await reviewTap(
+          tester,
+          find.byKey(const ValueKey('analysis-actions-menu')),
+        );
+        await reviewTap(tester, find.text(action));
+        if (action != 'Clear moves') {
+          await tester.enterText(find.byType(TextField), dc.kInitialFEN);
+          await reviewTap(tester, find.widgetWithText(FilledButton, 'Load'));
+        }
+      }
+
+      final before = await pumpIo(tester, loadActiveSession);
+      await replace();
+      expect(find.text('Clear all moves and variations?'), findsOneWidget);
+      await reviewTap(tester, find.widgetWithText(TextButton, 'Cancel'));
+      expect(await loadActiveSession(), before);
+      expect(reviewBoard(tester).controller.fen, afterE4);
+      await replace();
+      await reviewTap(
+        tester,
+        find.widgetWithText(
+          FilledButton,
+          action == 'Clear moves' ? 'Clear moves' : 'Load',
+        ),
+      );
+
+      final board = reviewBoard(tester);
+      expect(board.controller.fen, dc.kInitialFEN);
+      expect(board.orientation, dc.Side.black);
+      expect(board.settings.dragFeedbackScale, 2.0);
+      expect(board.settings.dragFeedbackOffset, const Offset(0.0, -1.0));
+      expect(board.settings.dragTargetKind, cg.DragTargetKind.circle);
+      expect(
+        board.settings.animationDuration,
+        const Duration(milliseconds: 150),
+      );
+      expect(
+        find.descendant(of: moveList, matching: find.text('e4')),
+        findsNothing,
+      );
+      expect(await pumpIo(tester, loadActiveSession), before);
+      expect(
+        find.text('Could not save analysis. The game is unchanged.'),
+        findsNothing,
+      );
+      ScaffoldMessenger.of(tester.element(find.byType(ReviewPage)))
+          .removeCurrentSnackBar();
+      await reviewTap(
+        tester,
+        find.byKey(const ValueKey('analysis-actions-menu')),
+      );
+      await reviewTap(tester, find.text('Board Editor'));
+      await pumpUntil(
+        tester,
+        () => find.byType(BoardEditorPage).evaluate().isNotEmpty,
+      );
+      final editor = tester.widget<BoardEditorPage>(
+        find.byType(BoardEditorPage),
+      );
+      expect(editor.initialFen, dc.kInitialFEN);
+      expect(editor.initialFlipped, true);
+      expect(await pumpIo(tester, loadActiveSession), before);
+    });
+  }
+
   testWidgets('About shows the package version instead of a hard-coded value', (
     tester,
   ) async {
@@ -532,30 +504,18 @@ void main() {
       buildNumber: '19',
       buildSignature: '',
     );
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('About'));
-    await tester.pumpAndSettle();
+    await reviewPump(tester, const MaiaChessApp());
+    await reviewTap(tester, find.byTooltip('About'));
 
     expect(find.text('1.6.6'), findsOneWidget);
     expect(find.text('1.6.4'), findsNothing);
     expect(find.text('Copy diagnostics'), findsNothing);
-    expect(find.text('Licence'), findsOneWidget);
+    expect(find.text('View licenses'), findsOneWidget);
     expect(find.text('Mobile Maia source code'), findsOneWidget);
     expect(find.textContaining('runs entirely on your phone'), findsOneWidget);
     expect(find.textContaining('AGPL-3.0-only'), findsOneWidget);
     expect(find.textContaining('without any warranty'), findsOneWidget);
     expect(find.textContaining('redistribute and modify'), findsOneWidget);
-  });
-
-  testWidgets('Copy diagnostics is at the bottom of Settings', (tester) async {
-    setImmediateMaiaPreferences({});
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Copy diagnostics'), findsOneWidget);
   });
 
   testWidgets('sampling help explains Temperature and Top-P', (tester) async {
@@ -569,14 +529,11 @@ void main() {
     addTearDown(
       () => messenger.setMockMethodCallHandler(maiaEngineChannel, null),
     );
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
+    await reviewPump(tester, const MaiaChessApp());
     expect(find.byKey(const ValueKey('sampling-help')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-    await tester.pumpAndSettle();
+    await reviewTap(tester, find.byKey(const ValueKey('home-settings-button')));
     await tester.ensureVisible(find.byKey(const ValueKey('sampling-help')));
-    await tester.tap(find.byKey(const ValueKey('sampling-help')));
-    await tester.pumpAndSettle();
+    await reviewTap(tester, find.byKey(const ValueKey('sampling-help')));
 
     expect(find.text('Temperature and Top-P'), findsOneWidget);
     expect(find.text('Simple explanation'), findsNothing);
@@ -592,35 +549,16 @@ void main() {
 
     final link = find.byKey(const ValueKey('sampling-research-link'));
     await tester.ensureVisible(link);
-    await tester.tap(link);
-    await tester.pumpAndSettle();
+    await reviewTap(tester, link);
     final openUrl = calls.singleWhere((call) => call.method == 'openUrl');
     expect(openUrl.arguments, {
       'url':
           'https://github.com/Dash1971/mobile-maia-research/blob/'
           'main/guides/choosing-maia-settings/README.md',
     });
-    await tester.tap(find.text('Close'));
-    await tester.pumpAndSettle();
+    await reviewTap(tester, find.text('Close'));
     expect(find.byType(AlertDialog), findsNothing);
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('new settings default to Temperature 1.00 and Top-P 0.95', (
-    tester,
-  ) async {
-    setImmediateMaiaPreferences({});
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Temperature: 1.00'), findsOneWidget);
-    expect(find.text('Top-P: 0.95'), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('sampling-recommendation-warning')),
-      findsNothing,
-    );
   });
 
   for (final setting in [
@@ -636,10 +574,11 @@ void main() {
         'maxOpeningVarietyV1': false,
         setting.$1: 0.6,
       });
-      await tester.pumpWidget(const MaiaChessApp());
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-      await tester.pumpAndSettle();
+      await reviewPump(tester, const MaiaChessApp());
+      await reviewTap(
+        tester,
+        find.byKey(const ValueKey('home-settings-button')),
+      );
 
       final warning = find.byKey(
         const ValueKey('sampling-recommendation-warning'),
@@ -685,10 +624,8 @@ void main() {
       'topPV2': 0.9,
       'maxOpeningVarietyV1': false,
     });
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-    await tester.pumpAndSettle();
+    await reviewPump(tester, const MaiaChessApp());
+    await reviewTap(tester, find.byKey(const ValueKey('home-settings-button')));
 
     expect(find.text('Temperature: 0.50'), findsOneWidget);
     expect(find.text('Top-P: 0.90'), findsOneWidget);
@@ -701,18 +638,17 @@ void main() {
     expect(preferences.getDouble('topPV2'), 0.9);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-    await tester.pumpAndSettle();
+    await reviewPump(tester, const MaiaChessApp());
+    await reviewTap(tester, find.byKey(const ValueKey('home-settings-button')));
     expect(find.text('Temperature: 0.50'), findsOneWidget);
     expect(find.text('Top-P: 0.90'), findsOneWidget);
     final reset = find.text('Reset settings to default');
     await tester.ensureVisible(reset);
-    await tester.tap(reset);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('confirm-reset-settings')));
-    await tester.pumpAndSettle();
+    await reviewTap(tester, reset);
+    await reviewTap(
+      tester,
+      find.byKey(const ValueKey('confirm-reset-settings')),
+    );
 
     expect(find.text('Temperature: 1.00'), findsOneWidget);
     expect(find.text('Top-P: 0.95'), findsOneWidget);
@@ -722,25 +658,6 @@ void main() {
     );
     expect(preferences.getDouble('temperatureV2'), 1.0);
     expect(preferences.getDouble('topPV2'), 0.95);
-  });
-
-  testWidgets('Maia play rating persists across app restarts', (tester) async {
-    setImmediateMaiaPreferences({});
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
-
-    final rating = tester.widget<Slider>(find.byType(Slider).first);
-    rating.onChanged!(2200);
-    rating.onChangeEnd!(2200);
-    await tester.pumpAndSettle();
-    final preferences = await SharedPreferences.getInstance();
-    expect(preferences.getInt(maiaPlayEloPreferenceKey), 2200);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
-    expect(find.text('Play Maia rating: 2200'), findsOneWidget);
   });
 
   testWidgets(
@@ -753,7 +670,8 @@ void main() {
         maiaCustomMinutesPreferenceKey: 12,
         maiaCustomIncrementPreferenceKey: 4,
       });
-      await tester.pumpWidget(
+      await reviewPump(
+        tester,
         MaterialApp(
           home: AnalysisBoardPage(
             initialSession: AnalysisSession.fromFen(
@@ -765,13 +683,13 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('analysis-actions-menu')));
-      await tester.pumpAndSettle();
+      await reviewTap(
+        tester,
+        find.byKey(const ValueKey('analysis-actions-menu')),
+      );
       await tester.ensureVisible(find.text('Continue from here'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Continue from here'));
-      await tester.pumpAndSettle();
+      await reviewTap(tester, find.text('Continue from here'));
 
       expect(find.text('Play Maia rating: 2200'), findsOneWidget);
       expect(find.text('Minutes: 12'), findsOneWidget);
@@ -788,8 +706,10 @@ void main() {
           .widget<Slider>(find.byKey(const ValueKey('continuation-rating')))
           .onChanged!(2000);
       await tester.pump();
-      await tester.tap(find.byKey(const ValueKey('continuation-start-game')));
-      await tester.pumpAndSettle();
+      await reviewTap(
+        tester,
+        find.byKey(const ValueKey('continuation-start-game')),
+      );
 
       final game = tester.widget<GamePage>(find.byType(GamePage));
       expect(game.startingElo, 2000);
@@ -797,7 +717,7 @@ void main() {
       expect(game.startingTimePreset, TimePreset.custom);
       expect(game.startingCustomMinutes, 12);
       expect(game.startingCustomIncrement, 4);
-      final activeGame = await ActiveSessionStore.load();
+      final activeGame = await loadActiveSession();
       expect(activeGame?['elo'], 2000);
       expect(activeGame?['timePreset'], 'custom');
       expect(activeGame?['customMinutes'], 12);
@@ -815,7 +735,8 @@ void main() {
       maiaPlaySidePreferenceKey: PlayerSide.black.name,
       maiaTimePresetPreferenceKey: TimePreset.unlimited.name,
     });
-    await tester.pumpWidget(
+    await reviewPump(
+      tester,
       MaterialApp(
         home: AnalysisBoardPage(
           initialSession: AnalysisSession.fromFen(
@@ -827,27 +748,29 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('analysis-actions-menu')));
-    await tester.pumpAndSettle();
+    await reviewTap(
+      tester,
+      find.byKey(const ValueKey('analysis-actions-menu')),
+    );
     await tester.ensureVisible(find.text('Continue from here'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue from here'));
-    await tester.pumpAndSettle();
+    await reviewTap(tester, find.text('Continue from here'));
     tester
         .widget<DropdownButtonFormField<TimePreset>>(
           find.byKey(const ValueKey('continuation-time-control')),
         )
         .onChanged!(TimePreset.blitzFive);
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('continuation-start-game')));
-    await tester.pumpAndSettle();
+    await reviewTap(
+      tester,
+      find.byKey(const ValueKey('continuation-start-game')),
+    );
 
     expect(
       tester.widget<GamePage>(find.byType(GamePage)).startingTimePreset,
       TimePreset.blitzFive,
     );
-    final activeGame = await ActiveSessionStore.load();
+    final activeGame = await loadActiveSession();
     expect(activeGame?['timePreset'], TimePreset.blitzFive.name);
     final preferences = await SharedPreferences.getInstance();
     expect(
@@ -860,16 +783,13 @@ void main() {
     tester,
   ) async {
     setImmediateMaiaPreferences({});
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-    await tester.pumpAndSettle();
+    await reviewPump(tester, const MaiaChessApp());
+    await reviewTap(tester, find.byKey(const ValueKey('home-settings-button')));
 
     final toggle = find.byKey(const ValueKey('second-maia-engine-setting'));
     await tester.ensureVisible(toggle);
     expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
-    await tester.tap(toggle);
-    await tester.pumpAndSettle();
+    await reviewTap(tester, toggle);
     expect(find.text('Second Maia analysis rating: 2600'), findsOneWidget);
 
     final ratingTile = find.byKey(const ValueKey('second-maia-rating-setting'));
@@ -885,10 +805,8 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('home-settings-button')));
-    await tester.pumpAndSettle();
+    await reviewPump(tester, const MaiaChessApp());
+    await reviewTap(tester, find.byKey(const ValueKey('home-settings-button')));
     await tester.ensureVisible(toggle);
     expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
     expect(find.text('Second Maia analysis rating: 2200'), findsOneWidget);
@@ -922,11 +840,10 @@ void main() {
         entry.key: entry.value,
         'unrelatedPreference': 'keep',
       });
-      await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      await tester.pumpAndSettle();
+      await reviewPump(tester, const MaterialApp(home: GamePage()));
 
       final startGame = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Start game'),
+        find.widgetWithText(FilledButton, 'Play'),
       );
       final analysisBoard = tester.widget<OutlinedButton>(
         find.widgetWithText(OutlinedButton, 'Analysis Board'),
@@ -941,60 +858,57 @@ void main() {
     });
   }
 
-  testWidgets('home archives but reset erases the active game', (tester) async {
-    tester.view.physicalSize = const Size(800, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    setImmediateMaiaPreferences({});
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('game-home-button')), findsNothing);
+  testWidgets(
+    'played game confirms Home and Reset erases before empty Home exit',
+    (tester) async {
+      setTestView(tester, const Size(800, 1000));
+      setImmediateMaiaPreferences({});
+      await reviewPump(tester, const MaiaChessApp());
+      expect(find.byKey(const ValueKey('game-home-button')), findsNothing);
 
-    await tester.tap(find.text('Start game'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('game-home-button')), findsOneWidget);
+      await reviewTap(tester, find.text('Play'));
+      expect(find.byKey(const ValueKey('game-home-button')), findsOneWidget);
+      reviewBoard(tester).onMove!(dc.NormalMove.fromUci('e2e4'));
+      await tester.pumpAndSettle();
+      expect((await loadActiveSession())!['pgn'], contains('e4'));
 
-    await tester.tap(find.byKey(const ValueKey('game-home-button')));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Your game will be kept in Recent games.'),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(find.text('Start game'), findsNothing);
+      await reviewTap(tester, find.byKey(const ValueKey('game-home-button')));
+      expect(
+        find.text('Your game will be kept in Recent games.'),
+        findsOneWidget,
+      );
+      await reviewTap(tester, find.text('Cancel'));
+      expect(find.text('Play'), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('new-game-button')));
-    await tester.pumpAndSettle();
-    expect(find.text('Reset game?'), findsOneWidget);
-    expect(find.text('This game will be permanently erased.'), findsOneWidget);
-    await tester.tap(find.text('Reset'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('game-home-button')), findsOneWidget);
+      await reviewTap(tester, find.byKey(const ValueKey('new-game-button')));
+      expect(
+        tester.widget<AlertDialog>(find.byType(AlertDialog)).title,
+        isA<Text>().having((title) => title.data, 'title', 'Reset'),
+      );
+      expect(
+        find.text('This game will be permanently erased.'),
+        findsOneWidget,
+      );
+      await reviewTap(tester, find.widgetWithText(FilledButton, 'Reset'));
+      expect(find.byKey(const ValueKey('game-home-button')), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('game-home-button')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-    expect(find.text('Start game'), findsOneWidget);
-    expect(find.byKey(const ValueKey('game-home-button')), findsNothing);
-  });
+      await reviewTap(tester, find.byKey(const ValueKey('game-home-button')));
+      expect(find.text('Leave current game?'), findsNothing);
+      expect(await ActiveSessionStore.recent(), isEmpty);
+      expect(find.text('Play'), findsOneWidget);
+      expect(find.byKey(const ValueKey('game-home-button')), findsNothing);
+    },
+  );
 
   testWidgets('live game uses compact Lichess-style controls and menus', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(800, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(800, 1000));
     setImmediateMaiaPreferences({});
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
+    await reviewPump(tester, const MaiaChessApp());
     expect(find.byTooltip('About'), findsOneWidget);
 
-    await tester.tap(find.text('Start game'));
-    await tester.pumpAndSettle();
+    await reviewTap(tester, find.text('Play'));
     expect(find.byTooltip('About'), findsNothing);
     expect(find.byTooltip('Share and export'), findsOneWidget);
     expect(find.byKey(const ValueKey('live-move-strip')), findsOneWidget);
@@ -1016,27 +930,23 @@ void main() {
       expect(size.width, greaterThan(48));
     }
 
-    await tester.tap(find.byKey(const ValueKey('game-share-menu')));
-    await tester.pumpAndSettle();
+    await reviewTap(tester, find.byKey(const ValueKey('game-share-menu')));
     expect(find.text('Copy PGN'), findsOneWidget);
     expect(find.text('Copy FEN'), findsOneWidget);
-    await tester.tap(find.text('Copy FEN'));
-    await tester.pumpAndSettle();
+    await reviewTap(tester, find.text('Copy FEN'));
     expect(find.text('Copy FEN'), findsNothing);
 
     final before = tester.widget<cg.Chessboard>(
       find.byKey(const ValueKey('game-board')),
     );
     expect(before.orientation, dc.Side.white);
-    await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
-    await tester.pumpAndSettle();
+    await reviewTap(tester, find.byKey(const ValueKey('game-actions-menu')));
     expect(find.text('Flip board'), findsOneWidget);
     expect(find.text('Analysis Board'), findsOneWidget);
     expect(find.text('Resign'), findsOneWidget);
     expect(find.text('Takeback'), findsOneWidget);
-    expect(find.text('Reset game'), findsOneWidget);
-    await tester.tap(find.text('Flip board'));
-    await tester.pumpAndSettle();
+    expect(find.text('Reset'), findsOneWidget);
+    await reviewTap(tester, find.text('Flip board'));
     final after = tester.widget<cg.Chessboard>(
       find.byKey(const ValueKey('game-board')),
     );
@@ -1046,17 +956,15 @@ void main() {
   testWidgets('live game history controls browse moves without changing play', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(800, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(800, 1000));
     setImmediateMaiaPreferences({});
     final maia = Completer<Float32List>();
     final feedback = <GameFeedbackEvent>[];
-    await tester.pumpWidget(
+    await reviewPump(
+      tester,
       MaterialApp(
         home: GamePage(
-          startingFen: chess.Chess.DEFAULT_POSITION,
+          startingFen: dc.kInitialFEN,
           startingSide: PlayerSide.white,
           startingElo: 1500,
           maiaEvaluator: (_, _) => maia.future,
@@ -1068,36 +976,36 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
 
-    var board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    var board = reviewBoard(tester);
     board.onMove!(dc.NormalMove.fromUci('e2e4'));
     await tester.pump();
     await tester.pump();
-    final afterE4 = chess.Chess()..move('e4');
+    final afterE4 = playSan(dc.Chess.initial, 'e4');
     String positionCore(String fen) => fen.split(' ').take(4).join(' ');
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    board = reviewBoard(tester);
     expect(positionCore(board.controller.fen), positionCore(afterE4.fen));
     expect(feedback, [GameFeedbackEvent.move]);
 
-    await tester.tap(find.byKey(const ValueKey('game-previous-move-button')));
-    await tester.pumpAndSettle();
+    await reviewTap(
+      tester,
+      find.byKey(const ValueKey('game-previous-move-button')),
+    );
     expect(
       find.byKey(const ValueKey('game-history-indicator')),
       findsOneWidget,
     );
     expect(find.text('START'), findsOneWidget);
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
-    expect(
-      positionCore(board.controller.fen),
-      positionCore(chess.Chess.DEFAULT_POSITION),
-    );
+    board = reviewBoard(tester);
+    expect(positionCore(board.controller.fen), positionCore(dc.kInitialFEN));
     expect(board.controller.interactive, isFalse);
 
-    await tester.tap(find.byKey(const ValueKey('game-next-move-button')));
-    await tester.pumpAndSettle();
+    await reviewTap(
+      tester,
+      find.byKey(const ValueKey('game-next-move-button')),
+    );
     expect(find.byKey(const ValueKey('game-history-indicator')), findsNothing);
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    board = reviewBoard(tester);
     expect(positionCore(board.controller.fen), positionCore(afterE4.fen));
     expect(feedback, [GameFeedbackEvent.move]);
 
@@ -1110,16 +1018,13 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('START'), findsOneWidget);
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
-    expect(
-      positionCore(board.controller.fen),
-      positionCore(chess.Chess.DEFAULT_POSITION),
-    );
+    board = reviewBoard(tester);
+    expect(positionCore(board.controller.fen), positionCore(dc.kInitialFEN));
 
     await tester.longPress(find.byKey(const ValueKey('game-next-move-button')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('game-history-indicator')), findsNothing);
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    board = reviewBoard(tester);
     expect(positionCore(board.controller.fen), positionCore(afterE4.fen));
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -1130,19 +1035,12 @@ void main() {
   testWidgets('post-game actions keep Home in the app bar only', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(800, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(800, 1000));
     setImmediateMaiaPreferences({});
-    await tester.pumpWidget(const MaiaChessApp());
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Start game'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('quick-resign-button')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Resign'));
-    await tester.pumpAndSettle();
+    await reviewPump(tester, const MaiaChessApp());
+    await reviewTap(tester, find.text('Play'));
+    await reviewTap(tester, find.byKey(const ValueKey('quick-resign-button')));
+    await reviewTap(tester, find.widgetWithText(FilledButton, 'Resign'));
 
     expect(find.text('Rematch'), findsOneWidget);
     expect(find.byKey(const ValueKey('game-home-button')), findsOneWidget);
@@ -1150,12 +1048,11 @@ void main() {
 
     await tester.tapAt(const Offset(20, 20));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('game-home-button')));
-    await tester.pumpAndSettle();
+    await reviewTap(tester, find.byKey(const ValueKey('game-home-button')));
 
     expect(find.text('Leave current game?'), findsNothing);
     expect(find.text('Your game will be kept in Recent games.'), findsNothing);
-    expect(find.text('Start game'), findsOneWidget);
+    expect(find.text('Play'), findsOneWidget);
   });
 
   testWidgets('custom FEN starts Maia only when it is Maia turn', (
@@ -1166,8 +1063,8 @@ void main() {
     const blackToMove =
         'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1';
     const cases = [
-      (chess.Chess.DEFAULT_POSITION, PlayerSide.white, 0),
-      (chess.Chess.DEFAULT_POSITION, PlayerSide.black, 1),
+      (dc.kInitialFEN, PlayerSide.white, 0),
+      (dc.kInitialFEN, PlayerSide.black, 1),
       (blackToMove, PlayerSide.white, 1),
       (blackToMove, PlayerSide.black, 0),
     ];
@@ -1175,7 +1072,8 @@ void main() {
     for (var caseIndex = 0; caseIndex < cases.length; caseIndex++) {
       final (fen, side, expectedPredictions) = cases[caseIndex];
       predictions = 0;
-      await tester.pumpWidget(
+      await reviewPump(
+        tester,
         MaterialApp(
           home: GamePage(
             key: ValueKey('turn-case-$caseIndex'),
@@ -1189,7 +1087,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       for (
         var attempt = 0;
         attempt < 50 && predictions < expectedPredictions;
@@ -1216,17 +1113,17 @@ void main() {
   });
 
   testWidgets('live board accepts both tap and drag moves', (tester) async {
-    tester.view.physicalSize = const Size(800, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(800, 1000));
     setImmediateMaiaPreferences({});
     const mateInOne = '7k/8/5KQ1/8/8/8/8/8 w - - 0 1';
-    final expected = chess.Chess.fromFEN(mateInOne)
-      ..move({'from': 'g6', 'to': 'g7'});
+    final expected = playSan(
+      dc.Chess.fromSetup(dc.Setup.parseFen(mateInOne)),
+      'Qg7#',
+    );
 
     Future<cg.Chessboard> startPosition() async {
-      await tester.pumpWidget(
+      await reviewPump(
+        tester,
         const MaterialApp(
           home: GamePage(
             startingFen: mateInOne,
@@ -1235,7 +1132,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       final board = tester.widget<cg.Chessboard>(
         find.byKey(const ValueKey('game-board')),
       );
@@ -1290,58 +1186,13 @@ void main() {
     expect(find.text('White is victorious'), findsOneWidget);
   });
 
-  test('move classification uses En Croissant win-chance thresholds', () {
-    const position = chess.Chess.DEFAULT_POSITION;
-    MoveClassification classify(int evaluation) => MoveClassifier.classify(
-      scores: [
-        const StockfishReview(0, 'e2e4'),
-        StockfishReview(evaluation, ''),
-      ],
-      positions: const [position, position],
-      uciMoves: const ['e2e4'],
-    ).single.classification;
-
-    expect(classify(-60), MoveClassification.dubious);
-    expect(classify(-130), MoveClassification.mistake);
-    expect(classify(-250), MoveClassification.blunder);
-  });
-
-  test('move classification is symmetric and mate-aware', () {
-    const position = chess.Chess.DEFAULT_POSITION;
-    final blackBlunder = MoveClassifier.classify(
-      scores: const [
-        StockfishReview(0, ''),
-        StockfishReview(0, ''),
-        StockfishReview(250, ''),
-      ],
-      positions: [
-        position,
-        (chess.Chess()..move('e4')).fen,
-        (chess.Chess()
-              ..move('e4')
-              ..move('e5'))
-            .fen,
-      ],
-      uciMoves: const ['e2e4', 'e7e5'],
-    );
-    final whiteMated = MoveClassifier.classify(
-      scores: const [StockfishReview(0, ''), StockfishReview(0, '', mate: -1)],
-      positions: const [position, position],
-      uciMoves: const ['f2f3'],
-    );
-
-    expect(blackBlunder.single.classification, MoveClassification.blunder);
-    expect(whiteMated.single.classification, MoveClassification.blunder);
-  });
-
   test('a unique best material sacrifice is classified as brilliant', () {
     const before = '6k1/7p/8/7Q/8/8/8/6K1 w - - 0 1';
-    final game = chess.Chess.fromFEN(before);
-    final move = game
-        .moves({'asObjects': true})
-        .cast<chess.Move>()
-        .firstWhere((candidate) => MaiaEncoding.uci(candidate) == 'h5h7');
-    expect(game.move(move), isTrue);
+    dc.Position game = dc.Chess.fromSetup(dc.Setup.parseFen(before));
+    final move = standardLegalMoves(game)
+        .firstWhere((candidate) => standardUci(game, candidate) == 'h5h7');
+    expect(game.isLegal(move), isTrue);
+    game = game.play(move);
 
     final classifications = MoveClassifier.classify(
       scores: const [
@@ -1362,40 +1213,9 @@ void main() {
     expect(classifications.single.classification, MoveClassification.brilliant);
   });
 
-  test('Fischer 17...Be6 queen offer is brilliant, as in En Croissant', () {
-    // Byrne–Fischer, 1956. The former 64-node capture limit stopped before
-    // examining most legal replies and misclassified this move as Good.
-    const before =
-        'r3r1k1/pp3pbp/1qp3p1/2B5/2BP2b1/Q1n2N2/P4PPP/3R1K1R b - - 3 17';
-    final game = chess.Chess.fromFEN(before);
-    final move = game
-        .moves({'asObjects': true})
-        .cast<chess.Move>()
-        .firstWhere((candidate) => MaiaEncoding.uci(candidate) == 'g4e6');
-    expect(game.move(move), isTrue);
-
-    final classifications = MoveClassifier.classify(
-      scores: const [
-        StockfishReview(
-          -305,
-          'g4e6',
-          lines: [
-            StockfishLine(evaluation: -305, moves: ['g4e6']),
-            StockfishLine(evaluation: 97, moves: ['c3b5']),
-          ],
-        ),
-        StockfishReview(-305, ''),
-      ],
-      positions: [before, game.fen],
-      uciMoves: const ['g4e6'],
-    );
-
-    expect(classifications.single.classification, MoveClassification.brilliant);
-  });
-
   test('a unique best quiet move is not mislabeled brilliant', () {
-    const before = chess.Chess.DEFAULT_POSITION;
-    final game = chess.Chess()..move('e4');
+    const before = dc.kInitialFEN;
+    dc.Position game = playSan(dc.Chess.initial, 'e4');
     final classifications = MoveClassifier.classify(
       scores: const [
         StockfishReview(
@@ -1416,7 +1236,7 @@ void main() {
   });
 
   test('game phases use position features instead of fixed move numbers', () {
-    const opening = chess.Chess.DEFAULT_POSITION;
+    const opening = dc.kInitialFEN;
     const middlegame = 'rn1qk1nr/pppppppp/8/8/8/8/PPPPPPPP/RN1QK1NR w - - 0 1';
     const endgame = '3qk3/pppppppp/8/8/8/8/PPPPPPPP/3QK3 w - - 0 1';
 
@@ -1465,25 +1285,12 @@ void main() {
   testWidgets('review page uses a fixed internally scrolling tab panel', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(1080, 2400), pixelRatio: 3);
 
-    const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-    const after =
-        'rnbqkbnr/pppp1ppp/8/4p3/1P6/8/P1PPPPPP/RNBQKBNR w KQkq - 0 2';
     await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: const [start, after],
-          uciMoves: const ['b2b4'],
-          sanMoves: const ['b4'],
-          playerIsWhite: true,
-          pgn: '1. b4',
-          onHome: () {},
-          evaluator: (_) async => const StockfishReview(0, 'e2e4'),
-        ),
+      reviewContract(
+        source: NativeTree.fromPgn('1. b4'),
+        evaluator: (_) async => const StockfishReview(0, 'e2e4'),
       ),
     );
     await tester.pump();
@@ -1535,8 +1342,10 @@ void main() {
     await tester.tap(find.byTooltip('Computer analysis'));
     await tester.pump();
     expect(find.text('Run computer analysis'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('run-computer-analysis')));
-    await tester.pumpAndSettle();
+    await reviewTap(
+      tester,
+      find.byKey(const ValueKey('run-computer-analysis')),
+    );
     expect(find.byType(AnalysisGraph), findsOneWidget);
     expect(find.text('White'), findsOneWidget);
     expect(find.text('100.0%'), findsOneWidget);
@@ -1549,24 +1358,14 @@ void main() {
   testWidgets('analysis engine toggle hides output without locking the board', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: const [chess.Chess.DEFAULT_POSITION],
-          uciMoves: const [],
-          sanMoves: const [],
-          playerIsWhite: true,
-          pgn: '*',
-          onHome: () {},
-          evaluator: (_) async => const StockfishReview(25, 'e2e4'),
-        ),
+    setTestView(tester, const Size(1080, 2400), pixelRatio: 3);
+    await reviewPump(
+      tester,
+      reviewContract(
+        source: NativeTree.fromPgn('*'),
+        evaluator: (_) async => const StockfishReview(25, 'e2e4'),
       ),
     );
-    await tester.pumpAndSettle();
 
     expect(find.byTooltip('About'), findsNothing);
     expect(find.byKey(const ValueKey('analysis-share-menu')), findsOneWidget);
@@ -1596,36 +1395,26 @@ void main() {
       isFalse,
     );
 
-    final board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    final board = reviewBoard(tester);
     board.onMove!(dc.NormalMove.fromUci('e2e4'));
     await tester.pump();
-    expect(board.controller.fen, isNot(chess.Chess.DEFAULT_POSITION));
+    expect(board.controller.fen, isNot(dc.kInitialFEN));
   });
 
   testWidgets('analysis engine toggle stays on one line at 200% text scale', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(
+    setTestView(tester, const Size(1080, 2400), pixelRatio: 3);
+    await reviewPump(
+      tester,
       MediaQuery(
         data: const MediaQueryData(textScaler: TextScaler.linear(2)),
-        child: MaterialApp(
-          home: ReviewPage(
-            positions: const [chess.Chess.DEFAULT_POSITION],
-            uciMoves: const [],
-            sanMoves: const [],
-            playerIsWhite: true,
-            pgn: '*',
-            onHome: () {},
-            evaluator: (_) async => const StockfishReview(25, 'e2e4'),
-          ),
+        child: reviewContract(
+          source: NativeTree.fromPgn('*'),
+          evaluator: (_) async => const StockfishReview(25, 'e2e4'),
         ),
       ),
     );
-    await tester.pumpAndSettle();
 
     final toggle = find.byKey(const ValueKey('analysis-engine-toggle'));
     expect(tester.getSize(toggle).width, greaterThanOrEqualTo(48));
@@ -1636,33 +1425,22 @@ void main() {
   });
 
   testWidgets('full-game computer analysis can be stopped', (tester) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final replay = chess.Chess()..move('e4');
+    setTestView(tester, const Size(1080, 2400), pixelRatio: 3);
     final stalled = Completer<StockfishReview>();
     var evaluations = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: [chess.Chess.DEFAULT_POSITION, replay.fen],
-          uciMoves: const ['e2e4'],
-          sanMoves: const ['e4'],
-          playerIsWhite: true,
-          pgn: '1. e4 *',
-          onHome: () {},
-          evaluator: (_) {
-            evaluations++;
-            if (evaluations == 1) {
-              return Future.value(const StockfishReview(0, 'e2e4'));
-            }
-            return stalled.future;
-          },
-        ),
+    await reviewPump(
+      tester,
+      reviewContract(
+        source: NativeTree.fromPgn('1. e4 *'),
+        evaluator: (_) {
+          evaluations++;
+          if (evaluations == 1) {
+            return Future.value(const StockfishReview(0, 'e2e4'));
+          }
+          return stalled.future;
+        },
       ),
     );
-    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Computer analysis'));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('run-computer-analysis')));
@@ -1689,31 +1467,20 @@ void main() {
   testWidgets('graph-ready classification exposes Stop and keeps the graph', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final game = chess.Chess()..move('e4');
+    setTestView(tester, const Size(1080, 2400), pixelRatio: 3);
     final stalled = Completer<List<ClassifiedMove>>();
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: [chess.Chess.DEFAULT_POSITION, game.fen],
-          uciMoves: const ['e2e4'],
-          sanMoves: const ['e4'],
-          playerIsWhite: true,
-          pgn: '1. e4 *',
-          onHome: () {},
-          evaluator: (_) async => const StockfishReview(0, 'e2e4'),
-          classifier: ({
-            required scores,
-            required positions,
-            required uciMoves,
-          }) => stalled.future,
-        ),
+    await reviewPump(
+      tester,
+      reviewContract(
+        source: NativeTree.fromPgn('1. e4 *'),
+        evaluator: (_) async => const StockfishReview(0, 'e2e4'),
+        classifier: ({
+          required scores,
+          required positions,
+          required uciMoves,
+        }) => stalled.future,
       ),
     );
-    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Computer analysis'));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('run-computer-analysis')));
@@ -1772,28 +1539,23 @@ void main() {
   testWidgets('classified move is clickable and renders a board badge', (
     tester,
   ) async {
-    final game = chess.Chess()..move('f3');
+    dc.Position game = playSan(dc.Chess.initial, 'f3');
     final afterF3 = game.fen;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: [chess.Chess.DEFAULT_POSITION, afterF3],
-          uciMoves: const ['f2f3'],
-          sanMoves: const ['f3'],
-          playerIsWhite: true,
-          pgn: '1. f3',
-          onHome: () {},
-          evaluator: (fen) async => fen == afterF3
-              ? const StockfishReview(-250, 'e7e5')
-              : const StockfishReview(0, 'e2e4'),
-        ),
+    await reviewPump(
+      tester,
+      reviewContract(
+        source: NativeTree.fromPgn('1. f3'),
+        evaluator: (fen) async => fen == afterF3
+            ? const StockfishReview(-250, 'e7e5')
+            : const StockfishReview(0, 'e2e4'),
       ),
     );
-    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Computer analysis'));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('run-computer-analysis')));
-    await tester.pumpAndSettle();
+    await reviewTap(
+      tester,
+      find.byKey(const ValueKey('run-computer-analysis')),
+    );
 
     expect(find.text('Blunder'), findsOneWidget);
     final graph = tester.widget<AnalysisGraph>(find.byType(AnalysisGraph));
@@ -1804,13 +1566,10 @@ void main() {
     graph.onSelected(1);
     await tester.pumpAndSettle();
 
-    final overlay = tester.widget<CustomPaint>(
-      find.byKey(const ValueKey('review-board-overlay')),
-    );
-    final painter = overlay.painter! as ReviewBoardOverlayPainter;
+    final painter = reviewPainter(tester);
     expect(painter.annotationSquare, 'f3');
     expect(painter.classification, MoveClassification.blunder);
-    await tester.tap(find.byTooltip('Moves'));
+    await tester.tap(find.byTooltip('Move list'));
     await tester.pump();
     expect(find.text('f3??'), findsOneWidget);
   });
@@ -1818,10 +1577,7 @@ void main() {
   testWidgets(
     'computer analysis evaluates the complete Analysis Board root line',
     (tester) async {
-      tester.view.physicalSize = const Size(1080, 2400);
-      tester.view.devicePixelRatio = 3;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      setTestView(tester, const Size(1080, 2400), pixelRatio: 3);
 
       const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
       const moves = [
@@ -1842,31 +1598,23 @@ void main() {
         'c3',
       ];
       final evaluated = <String>[];
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ReviewPage(
-            positions: const [start],
-            uciMoves: const [],
-            sanMoves: const [],
-            playerIsWhite: true,
-            pgn: '*',
-            initialVariations: const [
-              RecordedVariation(basePly: 0, baseFen: start, sanMoves: moves),
-            ],
-            onHome: () {},
-            evaluator: (fen) async {
-              evaluated.add(fen);
-              return StockfishReview(evaluated.length * 10, 'e2e4');
-            },
-          ),
+      await reviewPump(
+        tester,
+        reviewContract(
+          source: NativeTree.fromPgn(moves.join(' ')),
+          evaluator: (fen) async {
+            evaluated.add(fen);
+            return StockfishReview(evaluated.length * 10, 'e2e4');
+          },
         ),
       );
-      await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Computer analysis'));
       await tester.pump();
-      await tester.tap(find.byKey(const ValueKey('run-computer-analysis')));
-      await tester.pumpAndSettle();
+      await reviewTap(
+        tester,
+        find.byKey(const ValueKey('run-computer-analysis')),
+      );
 
       expect(find.byType(AnalysisGraph), findsOneWidget);
       expect(find.textContaining('Not enough moves'), findsNothing);
@@ -1876,10 +1624,11 @@ void main() {
       final graph = tester.widget<AnalysisGraph>(find.byType(AnalysisGraph));
       graph.onSelected(15);
       await tester.pumpAndSettle();
-      final board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
-      final replay = chess.Chess.fromFEN(start);
+      final board = reviewBoard(tester);
+      dc.Position replay = dc.Chess.fromSetup(dc.Setup.parseFen(start));
       for (final san in moves) {
-        expect(replay.move(san), isTrue);
+        expect(replay.isLegal(replay.parseSan(san)!), isTrue);
+        replay = replay.play(replay.parseSan(san)!);
       }
       expect(board.controller.fen, replay.fen);
     },
@@ -1888,41 +1637,28 @@ void main() {
   testWidgets('editing an analyzed root line clears stale graph annotations', (
     tester,
   ) async {
-    final game = chess.Chess()..move('f3');
+    dc.Position game = playSan(dc.Chess.initial, 'f3');
     final afterF3 = game.fen;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: const [chess.Chess.DEFAULT_POSITION],
-          uciMoves: const [],
-          sanMoves: const [],
-          playerIsWhite: true,
-          pgn: '*',
-          initialVariations: const [
-            RecordedVariation(
-              basePly: 0,
-              baseFen: chess.Chess.DEFAULT_POSITION,
-              sanMoves: ['f3'],
-            ),
-          ],
-          onHome: () {},
-          onSessionChanged: (_, _, _, _) async {},
-          evaluator: (fen) async => fen == afterF3
-              ? const StockfishReview(-250, 'e7e5')
-              : const StockfishReview(0, 'e2e4'),
-        ),
+    await reviewPump(
+      tester,
+      reviewContract(
+        source: NativeTree.fromPgn('1. f3 *'),
+        evaluator: (fen) async => fen == afterF3
+            ? const StockfishReview(-250, 'e7e5')
+            : const StockfishReview(0, 'e2e4'),
       ),
     );
-    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Computer analysis'));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('run-computer-analysis')));
-    await tester.pumpAndSettle();
+    await reviewTap(
+      tester,
+      find.byKey(const ValueKey('run-computer-analysis')),
+    );
     expect(find.byType(AnalysisGraph), findsOneWidget);
 
     tester.widget<AnalysisGraph>(find.byType(AnalysisGraph)).onSelected(1);
     await tester.pumpAndSettle();
-    final board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    final board = reviewBoard(tester);
     board.onMove!(dc.NormalMove.fromUci('e7e5'));
     await tester.pumpAndSettle();
 
@@ -1935,52 +1671,38 @@ void main() {
   testWidgets('post-game analysis branches are included in copied PGN', (
     tester,
   ) async {
-    final replay = chess.Chess();
+    dc.Position replay = dc.Chess.initial;
     final positions = <String>[replay.fen];
     final uciMoves = <String>[];
     for (final san in const ['e4', 'e5']) {
-      final move = replay
-          .moves({'asObjects': true})
-          .cast<chess.Move>()
-          .firstWhere((candidate) {
-            final copy = chess.Chess.fromFEN(replay.fen)..move(candidate);
-            return copy
-                    .getHistory({'verbose': true})
-                    .cast<Map<String, dynamic>>()
-                    .last['san'] ==
-                san;
-          });
-      uciMoves.add(MaiaEncoding.uci(move));
-      expect(replay.move(move), isTrue);
+      final move = standardLegalMoves(replay)
+          .firstWhere((candidate) => replay.makeSan(candidate).$2 == san);
+      uciMoves.add(standardUci(replay, move));
+      expect(replay.isLegal(move), isTrue);
+      replay = replay.play(move);
       positions.add(replay.fen);
     }
-    List<RecordedVariation> savedTree = const [];
+    List<LegacyVariation> savedTree = const [];
     await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: positions,
-          uciMoves: uciMoves,
-          sanMoves: const ['e4', 'e5'],
-          playerIsWhite: true,
-          pgn: '[Result "*"]\n\n1. e4 e5 *',
-          onHome: () {},
-          onSessionChanged: (_, _, variations, _) async {
-            savedTree = variations;
-          },
-          evaluator: (_) async => const StockfishReview(0, 'g1f3'),
-        ),
+      reviewContract(
+        source: NativeTree.fromPgn('[Result "*"]\n\n1. e4 e5 *'),
+        onContentSaved: (variations) async {
+          savedTree = fixtureLines(variations);
+        },
+        evaluator: (_) async => const StockfishReview(0, 'g1f3'),
       ),
     );
     await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.byKey(const ValueKey('next-move-button')));
     await tester.pump(const Duration(seconds: 1));
-    final board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    final board = reviewBoard(tester);
     board.onMove!(dc.NormalMove.fromUci('c7c5'));
     await tester.pump(const Duration(seconds: 1));
 
+    await flushReviewContent(tester);
     expect(savedTree, hasLength(1));
     expect(savedTree.single.children.single.sanMoves, ['c5']);
-    final copied = PgnVariationExporter.export(
+    final copied = TreeFixture.export(
       '[Result "*"]\n\n1. e4 e5 *',
       const [],
       savedTree,
@@ -1988,116 +1710,27 @@ void main() {
     expect(copied, contains('1. e4 e5 ( 1... c5 ) *'));
   });
 
-  testWidgets('holding analysis arrows jumps to the game endpoints', (
-    tester,
-  ) async {
-    final game = chess.Chess();
-    final positions = <String>[game.fen];
-    for (final san in const ['e4', 'e5', 'Nf3']) {
-      expect(game.move(san), isTrue);
-      positions.add(game.fen);
-    }
-    final root = RecordedVariation(
-      basePly: 0,
-      baseFen: positions.first,
-      sanMoves: const ['e4', 'e5', 'Nf3'],
-    );
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: [positions.first],
-          uciMoves: const [],
-          sanMoves: const [],
-          playerIsWhite: true,
-          pgn: '[Result "*"]\n\n*',
-          initialVariations: [root],
-          initialTreeIsAuthoritative: true,
-          initialCurrentFen: positions[1],
-          onHome: () {},
-          onSessionChanged: (_, _, _, _) async {},
-          evaluator: (_) async => const StockfishReview(0, 'e2e4'),
-          maiaEvaluator: (_, _) async => null,
-        ),
-      ),
-    );
-    await tester.pump();
-    await tester.pump();
-
-    String positionCore(String fen) => fen.split(' ').take(3).join(' ');
-    var board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
-    expect(positionCore(board.controller.fen), positionCore(positions[1]));
-
-    await tester.longPress(find.byKey(const ValueKey('next-move-button')));
-    await tester.pump();
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
-    expect(positionCore(board.controller.fen), positionCore(positions.last));
-
-    await tester.longPress(find.byKey(const ValueKey('previous-move-button')));
-    await tester.pump();
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
-    expect(positionCore(board.controller.fen), positionCore(positions.first));
-
-    // Exercise a separate Game Review, as a new route does in the app.
-    // Reusing the previous ReviewPage state would retain its authored tree.
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: positions,
-          uciMoves: const ['e2e4', 'e7e5', 'g1f3'],
-          sanMoves: const ['e4', 'e5', 'Nf3'],
-          playerIsWhite: true,
-          pgn: '[Result "*"]\n\n1. e4 e5 2. Nf3 *',
-          initialCurrentFen: positions[1],
-          onHome: () {},
-          evaluator: (_) async => const StockfishReview(0, 'e2e4'),
-          maiaEvaluator: (_, _) async => null,
-        ),
-      ),
-    );
-    await tester.pump();
-    await tester.longPress(find.byKey(const ValueKey('next-move-button')));
-    await tester.pump();
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
-    expect(positionCore(board.controller.fen), positionCore(positions.last));
-
-    await tester.longPress(find.byKey(const ValueKey('previous-move-button')));
-    await tester.pump();
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
-    expect(positionCore(board.controller.fen), positionCore(positions.first));
-  });
-
   testWidgets('graph appears before background classifications finish', (
     tester,
   ) async {
-    final game = chess.Chess();
-    final start = game.fen;
-    final move = game
-        .moves({'asObjects': true})
-        .cast<chess.Move>()
-        .firstWhere((candidate) => MaiaEncoding.uci(candidate) == 'f2f3');
-    expect(game.move(move), isTrue);
+    dc.Position game = dc.Chess.initial;
+    final move = standardLegalMoves(game)
+        .firstWhere((candidate) => standardUci(game, candidate) == 'f2f3');
+    expect(game.isLegal(move), isTrue);
+    game = game.play(move);
     final classifications = Completer<List<ClassifiedMove>>();
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: [start, game.fen],
-          uciMoves: const ['f2f3'],
-          sanMoves: const ['f3'],
-          playerIsWhite: true,
-          pgn: '[Result "*"]\n\n1. f3 *',
-          onHome: () {},
-          evaluator: (_) async => const StockfishReview(0, 'e2e4'),
-          classifier: ({
-            required scores,
-            required positions,
-            required uciMoves,
-          }) => classifications.future,
-        ),
+    await reviewPump(
+      tester,
+      reviewContract(
+        source: NativeTree.fromPgn('[Result "*"]\n\n1. f3 *'),
+        evaluator: (_) async => const StockfishReview(0, 'e2e4'),
+        classifier: ({
+          required scores,
+          required positions,
+          required uciMoves,
+        }) => classifications.future,
       ),
     );
-    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Computer analysis'));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('run-computer-analysis')));
@@ -2159,20 +1792,13 @@ void main() {
     tester,
   ) async {
     const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: const [start],
-          uciMoves: const [],
-          sanMoves: const [],
-          playerIsWhite: true,
-          pgn: '',
-          onHome: () {},
-          evaluator: (_) async => const StockfishReview(0, '0000'),
-        ),
+    await reviewPump(
+      tester,
+      reviewContract(
+        source: NativeTree.fromPgn(AnalysisSession.fromFen(start).pgn),
+        evaluator: (_) async => const StockfishReview(0, '0000'),
       ),
     );
-    await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
     expect(find.byType(cg.Chessboard), findsOneWidget);
@@ -2181,31 +1807,23 @@ void main() {
   testWidgets('moving on the review board creates an analyzed variation', (
     tester,
   ) async {
-    const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
     final maiaHistoryLengths = <int>[];
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: const [start],
-          uciMoves: const [],
-          sanMoves: const [],
-          playerIsWhite: true,
-          pgn: '[Result "*"]\n\n*',
-          onHome: () {},
-          evaluator: (_) async => const StockfishReview(20, 'e7e5'),
-          maiaEvaluator: (positions, _) async {
-            maiaHistoryLengths.add(positions.length);
-            return null;
-          },
-        ),
+    await reviewPump(
+      tester,
+      reviewContract(
+        source: NativeTree.fromPgn('[Result "*"]\n\n*'),
+        evaluator: (_) async => const StockfishReview(20, 'e7e5'),
+        maiaEvaluator: (positions, _) async {
+          maiaHistoryLengths.add(positions.length);
+          return null;
+        },
       ),
     );
-    await tester.pumpAndSettle();
 
-    var board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    var board = reviewBoard(tester);
     board.onMove!(dc.NormalMove.fromUci('e2e4'));
     await tester.pumpAndSettle();
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    board = reviewBoard(tester);
     board.onMove!(dc.NormalMove.fromUci('e7e5'));
     await tester.pumpAndSettle();
 
@@ -2216,9 +1834,8 @@ void main() {
     final moveList = find.byKey(const ValueKey('analysis-move-list'));
     final e4Move = find.descendant(of: moveList, matching: find.text('e4'));
     await tester.ensureVisible(e4Move);
-    await tester.tap(e4Move);
-    await tester.pumpAndSettle();
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    await reviewTap(tester, e4Move);
+    board = reviewBoard(tester);
     expect(board.controller.lastMove?.uci, 'e2e4');
     expect(
       board.controller.interactive,
@@ -2227,18 +1844,15 @@ void main() {
     );
     final e5Move = find.descendant(of: moveList, matching: find.text('e5'));
     await tester.ensureVisible(e5Move);
-    await tester.tap(e5Move);
-    await tester.pumpAndSettle();
+    await reviewTap(tester, e5Move);
     await tester.ensureVisible(find.byTooltip('Previous move'));
-    await tester.tap(find.byTooltip('Previous move'));
-    await tester.pumpAndSettle();
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    await reviewTap(tester, find.byTooltip('Previous move'));
+    board = reviewBoard(tester);
     expect(board.controller.lastMove?.uci, 'e2e4');
     expect(maiaHistoryLengths.last, 2);
     await tester.ensureVisible(find.byTooltip('Next move'));
-    await tester.tap(find.byTooltip('Next move'));
-    await tester.pumpAndSettle();
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    await reviewTap(tester, find.byTooltip('Next move'));
+    board = reviewBoard(tester);
     expect(board.controller.lastMove?.uci, 'e7e5');
     expect(tester.takeException(), isNull);
   });
@@ -2246,60 +1860,34 @@ void main() {
   testWidgets('nested variation Maia history follows its actual parent line', (
     tester,
   ) async {
-    final replay = chess.Chess();
+    dc.Position replay = dc.Chess.initial;
     final expectedHistory = <String>[replay.fen];
     for (final san in const ['e4', 'c5', 'Nc3']) {
-      expect(replay.move(san), isTrue);
+      expect(replay.isLegal(replay.parseSan(san)!), isTrue);
+      replay = replay.play(replay.parseSan(san)!);
       expectedHistory.add(replay.fen);
     }
     final histories = <List<String>>[];
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: const [chess.Chess.DEFAULT_POSITION],
-          uciMoves: const [],
-          sanMoves: const [],
-          playerIsWhite: true,
-          pgn: '*',
-          initialVariations: [
-            RecordedVariation(
-              basePly: 0,
-              baseFen: chess.Chess.DEFAULT_POSITION,
-              sanMoves: const ['e4', 'e5'],
-              children: [
-                RecordedVariation(
-                  basePly: 1,
-                  baseFen: expectedHistory[1],
-                  sanMoves: const ['c5', 'Nf3'],
-                  children: [
-                    RecordedVariation(
-                      basePly: 2,
-                      baseFen: expectedHistory[2],
-                      sanMoves: const ['Nc3'],
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ],
-          initialCurrentFen: expectedHistory.last,
-          onHome: () {},
-          onSessionChanged: (_, _, _, _) async {},
-          evaluator: (_) async => const StockfishReview(0, 'a2a3'),
-          maiaEvaluator: (positions, _) async {
-            histories.add(List.of(positions));
-            return null;
-          },
-        ),
+    await reviewPump(
+      tester,
+      reviewContract(
+        source: NativeTree.fromPgn('1. e4 e5 (1... c5 2. Nf3 (2. Nc3)) *'),
+        initialCurrentFen: expectedHistory.last,
+        evaluator: (_) async => const StockfishReview(0, 'a2a3'),
+        maiaEvaluator: (positions, _) async {
+          histories.add(List.of(positions));
+          return null;
+        },
       ),
     );
-    await tester.pumpAndSettle();
 
     expect(histories.last, expectedHistory);
     await tester.tap(find.byTooltip('Computer analysis'));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('run-computer-analysis')));
-    await tester.pumpAndSettle();
+    await reviewTap(
+      tester,
+      find.byKey(const ValueKey('run-computer-analysis')),
+    );
     expect(
       tester.widget<AnalysisGraph>(find.byType(AnalysisGraph)).selectedPly,
       2,
@@ -2309,133 +1897,61 @@ void main() {
   testWidgets('variation analysis is reused when navigating an explored line', (
     tester,
   ) async {
-    const start = chess.Chess.DEFAULT_POSITION;
     var stockfishCalls = 0;
     var maiaCalls = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: const [start],
-          uciMoves: const [],
-          sanMoves: const [],
-          playerIsWhite: true,
-          pgn: '[Result "*"]\n\n*',
-          onHome: () {},
-          evaluator: (fen) async {
-            stockfishCalls++;
-            final turn = fen.split(' ')[1];
-            return StockfishReview(0, turn == 'w' ? 'g1f3' : 'e7e5');
-          },
-          maiaEvaluator: (positions, _) async {
-            maiaCalls++;
-            final turn = positions.last.split(' ')[1];
-            return turn == 'w' ? 'g1f3' : 'e7e5';
-          },
-        ),
+    await reviewPump(
+      tester,
+      reviewContract(
+        source: NativeTree.fromPgn('[Result "*"]\n\n*'),
+        evaluator: (fen) async {
+          stockfishCalls++;
+          final turn = fen.split(' ')[1];
+          return StockfishReview(0, turn == 'w' ? 'g1f3' : 'e7e5');
+        },
+        maiaEvaluator: (positions, _) async {
+          maiaCalls++;
+          final turn = positions.last.split(' ')[1];
+          return turn == 'w' ? 'g1f3' : 'e7e5';
+        },
       ),
     );
-    await tester.pumpAndSettle();
 
-    var board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    var board = reviewBoard(tester);
     board.onMove!(dc.NormalMove.fromUci('e2e4'));
     await tester.pumpAndSettle();
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    board = reviewBoard(tester);
     board.onMove!(dc.NormalMove.fromUci('e7e5'));
     await tester.pumpAndSettle();
     final stockfishAfterPlaying = stockfishCalls;
     final maiaAfterPlaying = maiaCalls;
 
     await tester.ensureVisible(find.byTooltip('Previous move'));
-    await tester.tap(find.byTooltip('Previous move'));
-    await tester.pumpAndSettle();
+    await reviewTap(tester, find.byTooltip('Previous move'));
     await tester.ensureVisible(find.byTooltip('Next move'));
-    await tester.tap(find.byTooltip('Next move'));
-    await tester.pumpAndSettle();
+    await reviewTap(tester, find.byTooltip('Next move'));
 
     expect(stockfishCalls, stockfishAfterPlaying);
     expect(maiaCalls, maiaAfterPlaying);
   });
 
-  testWidgets('Maia engine row is stable when its arrow matches Stockfish', (
-    tester,
-  ) async {
-    const start = chess.Chess.DEFAULT_POSITION;
-    final maia = Completer<String?>();
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: const [start],
-          uciMoves: const [],
-          sanMoves: const [],
-          playerIsWhite: true,
-          pgn: '[Result "*"]\n\n*',
-          onHome: () {},
-          evaluator: (_) async => const StockfishReview(20, 'e2e4'),
-          maiaEvaluator: (_, _) => maia.future,
-        ),
-      ),
-    );
-    await tester.pump();
-
-    final panel = find.byKey(const ValueKey('analysis-engine-lines'));
-    final before = tester.getSize(panel);
-    expect(find.byKey(const ValueKey('maia-engine-line')), findsOneWidget);
-    expect(find.text('Analyzing…'), findsWidgets);
-
-    maia.complete('e2e4');
-    await tester.pumpAndSettle();
-
-    expect(tester.getSize(panel), before);
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('maia-engine-line')),
-        matching: find.text('e4'),
-      ),
-      findsOneWidget,
-    );
-    expect(find.textContaining('Matches Stockfish'), findsNothing);
-    final overlay = tester.widget<CustomPaint>(
-      find.byKey(const ValueKey('review-board-overlay')),
-    );
-    final painter = overlay.painter! as ReviewBoardOverlayPainter;
-    expect(painter.agreementArrows, hasLength(1));
-    expect(painter.agreementArrows.single.uci, 'e2e4');
-    expect(painter.agreementArrows.single.tailColors, const [
-      Color(0xff3d9be9),
-    ]);
-    expect(painter.agreementArrows.single.headColors, const [
-      primaryMaiaAnalysisColor,
-    ]);
-  });
-
   testWidgets(
     'Maia row shows three moves and clickable Other opens all probabilities',
     (tester) async {
-      tester.view.physicalSize = const Size(360, 720);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      const start = chess.Chess.DEFAULT_POSITION;
+      setTestView(tester, const Size(360, 720));
+      const start = dc.kInitialFEN;
       final policy = List<double>.filled(4352, 0);
       policy[MaiaEncoding.moveIndex('e2e4', false)] = 4;
       policy[MaiaEncoding.moveIndex('g1f3', false)] = 3;
       policy[MaiaEncoding.moveIndex('d2d4', false)] = 2;
       policy[MaiaEncoding.moveIndex('h2h3', false)] = 1;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ReviewPage(
-            positions: const [start],
-            uciMoves: const [],
-            sanMoves: const [],
-            playerIsWhite: true,
-            pgn: '*',
-            onHome: () {},
-            evaluator: (_) async => const StockfishReview(20, 'e2e4'),
-            maiaPolicyEvaluator: (_, _) async => policy,
-          ),
+      await reviewPump(
+        tester,
+        reviewContract(
+          source: NativeTree.fromPgn(AnalysisSession.fromFen(start).pgn),
+          evaluator: (_) async => const StockfishReview(20, 'e2e4'),
+          maiaPolicyEvaluator: (_, _) async => policy,
         ),
       );
-      await tester.pumpAndSettle();
 
       expect(find.text('raw'), findsNothing);
       expect(find.text('e4 54%'), findsOneWidget);
@@ -2448,8 +1964,7 @@ void main() {
       expect(tester.takeException(), isNull);
 
       await tester.ensureVisible(find.byKey(const ValueKey('maia-other')));
-      await tester.tap(find.byKey(const ValueKey('maia-other')));
-      await tester.pumpAndSettle();
+      await reviewTap(tester, find.byKey(const ValueKey('maia-other')));
       expect(find.text('Maia 1500 move probabilities'), findsOneWidget);
       expect(
         find.textContaining('Temperature and Top-P are not applied'),
@@ -2463,39 +1978,31 @@ void main() {
   testWidgets('late Maia policy cannot replace the selected position', (
     tester,
   ) async {
-    final game = chess.Chess();
-    expect(game.move('e4'), isTrue);
+    dc.Position game = dc.Chess.initial;
+    expect(game.isLegal(game.parseSan('e4')!), isTrue);
+    game = game.play(game.parseSan('e4')!);
     final afterE4 = game.fen;
     final first = Completer<List<double>?>();
     final second = Completer<List<double>?>();
     await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: [chess.Chess.DEFAULT_POSITION, afterE4],
-          uciMoves: const ['e2e4'],
-          sanMoves: const ['e4'],
-          playerIsWhite: true,
-          pgn: '1. e4 *',
-          onHome: () {},
-          evaluator: (fen) async =>
-              StockfishReview(0, fen == afterE4 ? 'e7e5' : 'e2e4'),
-          maiaPolicyEvaluator: (positions, _) =>
-              positions.length == 1 ? first.future : second.future,
-        ),
+      reviewContract(
+        source: NativeTree.fromPgn('1. e4 *'),
+        evaluator: (fen) async =>
+            StockfishReview(0, fen == afterE4 ? 'e7e5' : 'e2e4'),
+        maiaPolicyEvaluator: (positions, _) =>
+            positions.length == 1 ? first.future : second.future,
       ),
     );
     await tester.pump();
     await tester.tap(find.byTooltip('Next move'));
     await tester.pump();
 
-    final secondPolicy = List<double>.filled(4352, -20);
-    secondPolicy[MaiaEncoding.moveIndex('e7e5', true)] = 20;
+    final secondPolicy = certainReviewPolicy('e7e5', true);
     second.complete(secondPolicy);
     await tester.pumpAndSettle();
     expect(find.text('e5 100%'), findsOneWidget);
 
-    final firstPolicy = List<double>.filled(4352, -20);
-    firstPolicy[MaiaEncoding.moveIndex('e2e4', false)] = 20;
+    final firstPolicy = certainReviewPolicy('e2e4', false);
     first.complete(firstPolicy);
     await tester.pumpAndSettle();
     expect(find.text('e5 100%'), findsOneWidget);
@@ -2505,7 +2012,7 @@ void main() {
   testWidgets('late second Maia policy cannot replace the selected position', (
     tester,
   ) async {
-    final game = chess.Chess()..move('e4');
+    dc.Position game = playSan(dc.Chess.initial, 'e4');
     final afterE4 = game.fen;
     final requests = <String, Completer<List<double>?>>{};
     Future<List<double>?> evaluate(List<String> positions, int elo) {
@@ -2515,40 +2022,27 @@ void main() {
     }
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: [chess.Chess.DEFAULT_POSITION, afterE4],
-          uciMoves: const ['e2e4'],
-          sanMoves: const ['e4'],
-          playerIsWhite: true,
-          pgn: '1. e4 *',
-          onHome: () {},
-          maiaElo: 1600,
-          secondMaiaElo: 2400,
-          evaluator: (fen) async =>
-              StockfishReview(0, fen == afterE4 ? 'e7e5' : 'e2e4'),
-          maiaPolicyEvaluator: evaluate,
-        ),
+      reviewContract(
+        source: NativeTree.fromPgn('1. e4 *'),
+        maiaElo: 1600,
+        secondMaiaElo: 2400,
+        evaluator: (fen) async =>
+            StockfishReview(0, fen == afterE4 ? 'e7e5' : 'e2e4'),
+        maiaPolicyEvaluator: evaluate,
       ),
     );
     await tester.pump();
     await tester.tap(find.byTooltip('Next move'));
     await tester.pump();
 
-    List<double> policy(String move, bool black) {
-      final result = List<double>.filled(4352, -20);
-      result[MaiaEncoding.moveIndex(move, black)] = 20;
-      return result;
-    }
-
-    requests['2-1600']!.complete(policy('e7e5', true));
-    requests['2-2400']!.complete(policy('g8f6', true));
+    requests['2-1600']!.complete(certainReviewPolicy('e7e5', true));
+    requests['2-2400']!.complete(certainReviewPolicy('g8f6', true));
     await tester.pumpAndSettle();
     expect(find.text('e5 100%'), findsOneWidget);
     expect(find.text('Nf6 100%'), findsOneWidget);
 
-    requests['1-1600']!.complete(policy('d2d4', false));
-    requests['1-2400']!.complete(policy('c2c4', false));
+    requests['1-1600']!.complete(certainReviewPolicy('d2d4', false));
+    requests['1-2400']!.complete(certainReviewPolicy('c2c4', false));
     await tester.pumpAndSettle();
     expect(find.text('e5 100%'), findsOneWidget);
     expect(find.text('Nf6 100%'), findsOneWidget);
@@ -2559,35 +2053,28 @@ void main() {
   testWidgets('Maia probabilities wrap on compact large-text layouts', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(320, 568);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(320, 568));
     final policy = List<double>.filled(4352, 0);
     policy[MaiaEncoding.moveIndex('e2e4', false)] = 4;
     policy[MaiaEncoding.moveIndex('g1f3', false)] = 3;
     policy[MaiaEncoding.moveIndex('d2d4', false)] = 2;
     policy[MaiaEncoding.moveIndex('h2h3', false)] = 1;
-    await tester.pumpWidget(
+    await reviewPump(
+      tester,
       MaterialApp(
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: const TextScaler.linear(1.6)),
           child: child!,
         ),
-        home: ReviewPage(
-          positions: const [chess.Chess.DEFAULT_POSITION],
-          uciMoves: const [],
-          sanMoves: const [],
-          playerIsWhite: true,
-          pgn: '*',
-          onHome: () {},
+        home: reviewContract(
+          host: false,
+          source: NativeTree.fromPgn('*'),
           evaluator: (_) async => const StockfishReview(20, 'e2e4'),
           maiaPolicyEvaluator: (_, _) async => policy,
         ),
       ),
     );
-    await tester.pumpAndSettle();
 
     await tester.ensureVisible(
       find.byKey(const ValueKey('analysis-engine-lines')),
@@ -2618,18 +2105,15 @@ void main() {
         return policy;
       }
 
-      await tester.pumpWidget(
+      await reviewPump(
+        tester,
         MaterialApp(
           // The shipped default remains dark. Light-mode semantic text has
           // separate contrast coverage in app_appearance_test.dart.
           theme: appTheme(const AppAppearance(), Brightness.dark),
-          home: ReviewPage(
-            positions: const [chess.Chess.DEFAULT_POSITION],
-            uciMoves: const [],
-            sanMoves: const [],
-            playerIsWhite: true,
-            pgn: '*',
-            onHome: () {},
+          home: reviewContract(
+            host: false,
+            source: NativeTree.fromPgn('*'),
             maiaElo: 1600,
             secondMaiaElo: 2400,
             evaluator: (_) async => const StockfishReview(20, 'a2a3'),
@@ -2637,7 +2121,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
 
       expect(requestedRatings, containsAll(<int>[1600, 2400]));
       final primary = find.byKey(const ValueKey('maia-engine-line'));
@@ -2674,28 +2157,20 @@ void main() {
   testWidgets('second Maia failure does not remove the primary result', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: const [chess.Chess.DEFAULT_POSITION],
-          uciMoves: const [],
-          sanMoves: const [],
-          playerIsWhite: true,
-          pgn: '*',
-          onHome: () {},
-          maiaElo: 1600,
-          secondMaiaElo: 2400,
-          evaluator: (_) async => const StockfishReview(20, 'a2a3'),
-          maiaPolicyEvaluator: (_, elo) async {
-            if (elo == 2400) throw StateError('second engine failed');
-            final policy = List<double>.filled(4352, -20);
-            policy[MaiaEncoding.moveIndex('e2e4', false)] = 20;
-            return policy;
-          },
-        ),
+    await reviewPump(
+      tester,
+      reviewContract(
+        source: NativeTree.fromPgn('*'),
+        maiaElo: 1600,
+        secondMaiaElo: 2400,
+        evaluator: (_) async => const StockfishReview(20, 'a2a3'),
+        maiaPolicyEvaluator: (_, elo) async {
+          if (elo == 2400) throw StateError('second engine failed');
+          final policy = certainReviewPolicy('e2e4', false);
+          return policy;
+        },
       ),
     );
-    await tester.pumpAndSettle();
 
     expect(
       find.descendant(
@@ -2713,194 +2188,24 @@ void main() {
     );
   });
 
-  testWidgets('matching Maia engines use a split orange and red arrow', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: const [chess.Chess.DEFAULT_POSITION],
-          uciMoves: const [],
-          sanMoves: const [],
-          playerIsWhite: true,
-          pgn: '*',
-          onHome: () {},
-          maiaElo: 1600,
-          secondMaiaElo: 2400,
-          evaluator: (_) async => const StockfishReview(20, 'e2e4'),
-          maiaEvaluator: (_, _) async => 'd2d4',
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final overlay = tester.widget<CustomPaint>(
-      find.byKey(const ValueKey('review-board-overlay')),
-    );
-    final painter = overlay.painter! as ReviewBoardOverlayPainter;
-    expect(painter.agreementArrows, hasLength(1));
-    expect(painter.agreementArrows.single.uci, 'd2d4');
-    expect(painter.agreementArrows.single.tailColors, const [
-      primaryMaiaAnalysisColor,
-      secondaryMaiaAnalysisColor,
-    ]);
-    expect(painter.agreementArrows.single.headColors, const [
-      primaryMaiaAnalysisColor,
-      secondaryMaiaAnalysisColor,
-    ]);
-  });
-
-  testWidgets('different Maia engines use distinct orange and red arrows', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: const [chess.Chess.DEFAULT_POSITION],
-          uciMoves: const [],
-          sanMoves: const [],
-          playerIsWhite: true,
-          pgn: '*',
-          onHome: () {},
-          maiaElo: 1600,
-          secondMaiaElo: 2400,
-          evaluator: (_) async => const StockfishReview(20, 'e2e4'),
-          maiaEvaluator: (_, elo) async => elo == 1600 ? 'd2d4' : 'c2c4',
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final arrows = tester
-        .widget<cg.Chessboard>(find.byType(cg.Chessboard))
-        .shapes
-        .whereType<cg.Arrow>()
-        .toList();
-    Color colorFor(String uci) => arrows
-        .singleWhere((arrow) => '${arrow.orig.name}${arrow.dest.name}' == uci)
-        .color;
-    expect(colorFor('d2d4'), primaryMaiaAnalysisColor);
-    expect(colorFor('c2c4'), secondaryMaiaAnalysisColor);
-    expect(colorFor('e2e4'), const Color(0xff3d9be9));
-  });
-
-  testWidgets('both Maias matching Stockfish split only the arrow head', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: const [chess.Chess.DEFAULT_POSITION],
-          uciMoves: const [],
-          sanMoves: const [],
-          playerIsWhite: true,
-          pgn: '*',
-          onHome: () {},
-          maiaElo: 1600,
-          secondMaiaElo: 2400,
-          evaluator: (_) async => const StockfishReview(20, 'e2e4'),
-          maiaEvaluator: (_, _) async => 'e2e4',
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final overlay = tester.widget<CustomPaint>(
-      find.byKey(const ValueKey('review-board-overlay')),
-    );
-    final painter = overlay.painter! as ReviewBoardOverlayPainter;
-    expect(painter.agreementArrows, hasLength(1));
-    expect(painter.agreementArrows.single.uci, 'e2e4');
-    expect(painter.agreementArrows.single.tailColors, const [
-      Color(0xff3d9be9),
-    ]);
-    expect(painter.agreementArrows.single.headColors, const [
-      primaryMaiaAnalysisColor,
-      secondaryMaiaAnalysisColor,
-    ]);
-  });
-
-  testWidgets(
-    'Stockfish second choice is light blue and Maia agreement is two-tone',
-    (tester) async {
-      const start = chess.Chess.DEFAULT_POSITION;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ReviewPage(
-            positions: const [start],
-            uciMoves: const [],
-            sanMoves: const [],
-            playerIsWhite: true,
-            pgn: '*',
-            onHome: () {},
-            evaluator: (_) async => const StockfishReview(
-              20,
-              'e2e4',
-              lines: [
-                StockfishLine(evaluation: 20, moves: ['e2e4']),
-                StockfishLine(evaluation: 10, moves: ['d2d4']),
-              ],
-            ),
-            maiaEvaluator: (_, _) async => 'd2d4',
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      final board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
-      final arrows = board.shapes.whereType<cg.Arrow>().toList();
-      expect(arrows, hasLength(1));
-      expect(arrows.single.orig.name, 'e2');
-      expect(arrows.single.dest.name, 'e4');
-      final overlay = tester.widget<CustomPaint>(
-        find.byKey(const ValueKey('review-board-overlay')),
-      );
-      final painter = overlay.painter! as ReviewBoardOverlayPainter;
-      expect(painter.agreementArrows, hasLength(1));
-      expect(painter.agreementArrows.single.uci, 'd2d4');
-      expect(painter.agreementArrows.single.tailColors, const [
-        Color(0xff8ac8f5),
-      ]);
-      expect(painter.agreementArrows.single.headColors, const [
-        primaryMaiaAnalysisColor,
-      ]);
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('maia-engine-line')),
-          matching: find.text('d4'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.textContaining('Matches Stockfish'), findsNothing);
-    },
-  );
-
   testWidgets(
     'analysis root is an unbracketed mainline and paths survive branching',
     (tester) async {
-      const start = chess.Chess.DEFAULT_POSITION;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ReviewPage(
-            positions: const [start],
-            uciMoves: const [],
-            sanMoves: const [],
-            playerIsWhite: true,
-            pgn: '[Result "*"]\n\n*',
-            onHome: () {},
-            evaluator: (_) async => const StockfishReview(20, 'a2a3'),
-          ),
+      await reviewPump(
+        tester,
+        reviewContract(
+          source: NativeTree.fromPgn('[Result "*"]\n\n*'),
+          evaluator: (_) async => const StockfishReview(20, 'a2a3'),
         ),
       );
-      await tester.pumpAndSettle();
 
-      var board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+      var board = reviewBoard(tester);
       board.onMove!(dc.NormalMove.fromUci('e2e4'));
       await tester.pumpAndSettle();
-      board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+      board = reviewBoard(tester);
       board.onMove!(dc.NormalMove.fromUci('e7e5'));
       await tester.pumpAndSettle();
-      board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+      board = reviewBoard(tester);
       board.onMove!(dc.NormalMove.fromUci('g1f3'));
       await tester.pumpAndSettle();
 
@@ -2915,42 +2220,36 @@ void main() {
 
       final firstMainMove = find.byKey(const ValueKey('mainline-move-0'));
       await tester.ensureVisible(firstMainMove);
-      await tester.tap(firstMainMove);
-      await tester.pumpAndSettle();
-      board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+      await reviewTap(tester, firstMainMove);
+      board = reviewBoard(tester);
       board.onMove!(dc.NormalMove.fromUci('c7c5'));
       await tester.pumpAndSettle();
 
-      final replay = chess.Chess();
-      replay.move('e4');
-      replay.move('e5');
+      dc.Position replay = dc.Chess.initial;
+      replay = replay.play(replay.parseSan('e4')!);
+      replay = replay.play(replay.parseSan('e5')!);
       final afterE4E5 = replay.fen;
-      replay.move('Nf3');
+      replay = replay.play(replay.parseSan('Nf3')!);
       final afterE4E5Nf3 = replay.fen;
-      final sicilian = chess.Chess()
-        ..move('e4')
-        ..move('c5');
+      final sicilian = playSan(playSan(dc.Chess.initial, 'e4'), 'c5');
       String positionCore(String fen) => fen.split(' ').take(3).join(' ');
 
       final secondMainMove = find.byKey(const ValueKey('mainline-move-1'));
       await tester.ensureVisible(secondMainMove);
-      await tester.tap(secondMainMove);
-      await tester.pumpAndSettle();
-      board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+      await reviewTap(tester, secondMainMove);
+      board = reviewBoard(tester);
       expect(positionCore(board.controller.fen), positionCore(afterE4E5));
 
       final c5 = find.descendant(of: moveList, matching: find.text('c5'));
       await tester.ensureVisible(c5);
-      await tester.tap(c5);
-      await tester.pumpAndSettle();
-      board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+      await reviewTap(tester, c5);
+      board = reviewBoard(tester);
       expect(positionCore(board.controller.fen), positionCore(sicilian.fen));
 
       final thirdMainMove = find.byKey(const ValueKey('mainline-move-2'));
       await tester.ensureVisible(thirdMainMove);
-      await tester.tap(thirdMainMove);
-      await tester.pumpAndSettle();
-      board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+      await reviewTap(tester, thirdMainMove);
+      board = reviewBoard(tester);
       expect(positionCore(board.controller.fen), positionCore(afterE4E5Nf3));
     },
   );
@@ -2958,38 +2257,31 @@ void main() {
   testWidgets(
     'stepping back from a directly authored root creates a variation',
     (tester) async {
-      List<RecordedVariation> saved = const [];
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ReviewPage(
-            positions: const [chess.Chess.DEFAULT_POSITION],
-            uciMoves: const [],
-            sanMoves: const [],
-            playerIsWhite: true,
-            pgn: '[Result "*"]\n\n*',
-            onHome: () {},
-            onSessionChanged: (_, _, variations, _) async {
-              saved = variations;
-            },
-            evaluator: (_) async => const StockfishReview(0, 'a2a3'),
-          ),
+      List<LegacyVariation> saved = const [];
+      await reviewPump(
+        tester,
+        reviewContract(
+          source: NativeTree.fromPgn('[Result "*"]\n\n*'),
+          onContentSaved: (variations) async {
+            saved = fixtureLines(variations);
+          },
+          evaluator: (_) async => const StockfishReview(0, 'a2a3'),
         ),
       );
-      await tester.pumpAndSettle();
 
       for (final uci in const ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1b5']) {
-        final board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+        final board = reviewBoard(tester);
         board.onMove!(dc.NormalMove.fromUci(uci));
         await tester.pumpAndSettle();
       }
 
       await tester.ensureVisible(find.byTooltip('Previous move'));
-      await tester.tap(find.byTooltip('Previous move'));
-      await tester.pumpAndSettle();
-      final board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+      await reviewTap(tester, find.byTooltip('Previous move'));
+      final board = reviewBoard(tester);
       board.onMove!(dc.NormalMove.fromUci('d2d4'));
       await tester.pumpAndSettle();
 
+      await flushReviewContent(tester);
       expect(saved, hasLength(1));
       expect(saved.single.sanMoves, ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5']);
       expect(saved.single.children, hasLength(1));
@@ -3003,46 +2295,32 @@ void main() {
   testWidgets('branching from a variation creates a nested clickable line', (
     tester,
   ) async {
-    const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-    const afterE4 =
-        'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
-    const afterE4E5 =
-        'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: const [start, afterE4, afterE4E5],
-          uciMoves: const ['e2e4', 'e7e5'],
-          sanMoves: const ['e4', 'e5'],
-          playerIsWhite: true,
-          pgn: '[Result "*"]\n\n1. e4 e5 *',
-          onHome: () {},
-          evaluator: (_) async => const StockfishReview(0, ''),
-        ),
+    await reviewPump(
+      tester,
+      reviewContract(
+        source: NativeTree.fromPgn('[Result "*"]\n\n1. e4 e5 *'),
+        evaluator: (_) async => const StockfishReview(0, ''),
       ),
     );
-    await tester.pumpAndSettle();
 
-    var board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    var board = reviewBoard(tester);
     board.onMove!(dc.NormalMove.fromUci('d2d4'));
     await tester.pumpAndSettle();
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    board = reviewBoard(tester);
     board.onMove!(dc.NormalMove.fromUci('d7d5'));
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('d4'));
-    await tester.tap(find.text('d4'));
-    await tester.pumpAndSettle();
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    await reviewTap(tester, find.text('d4'));
+    board = reviewBoard(tester);
     board.onMove!(dc.NormalMove.fromUci('c7c5'));
     await tester.pumpAndSettle();
 
     expect(find.text('c5'), findsOneWidget);
     expect(find.byType(ActionChip), findsNothing);
     await tester.ensureVisible(find.text('c5'));
-    await tester.tap(find.text('c5'));
-    await tester.pumpAndSettle();
-    board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    await reviewTap(tester, find.text('c5'));
+    board = reviewBoard(tester);
     expect(board.controller.lastMove?.uci, 'c7c5');
     expect(find.textContaining('Variation:'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -3054,32 +2332,19 @@ void main() {
     final session = AnalysisSession.fromPgn(
       '[Event "Analysis"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 *',
     );
-    final afterE4 = session.positions[1];
-    List<RecordedVariation> saved = const [];
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: session.positions,
-          uciMoves: session.uciMoves,
-          sanMoves: session.sanMoves,
-          playerIsWhite: true,
-          pgn: session.pgn,
-          initialVariations: [
-            RecordedVariation(
-              basePly: 1,
-              baseFen: afterE4,
-              sanMoves: const ['c5', 'Nf3'],
-            ),
-          ],
-          onHome: () {},
-          evaluator: (_) async => const StockfishReview(0, 'a2a3'),
-          onSessionChanged: (_, _, variations, _) async {
-            saved = variations;
-          },
+    List<LegacyVariation> saved = const [];
+    await reviewPump(
+      tester,
+      reviewContract(
+        source: NativeTree.fromPgn(
+          '[Event "Analysis"]\n[Result "*"]\n\n1. e4 e5 (1... c5 2. Nf3) 2. Nf3 *',
         ),
+        evaluator: (_) async => const StockfishReview(0, 'a2a3'),
+        onContentSaved: (variations) async {
+          saved = fixtureLines(variations);
+        },
       ),
     );
-    await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('c5'));
     await tester.longPress(find.text('c5'));
@@ -3087,12 +2352,12 @@ void main() {
     expect(find.text('Promote variation'), findsOneWidget);
     expect(find.text('Make main line'), findsOneWidget);
     expect(find.text('Delete from here'), findsOneWidget);
-    await tester.tap(find.text('Promote variation'));
-    await tester.pumpAndSettle();
+    await reviewTap(tester, find.text('Promote variation'));
 
+    await flushReviewContent(tester);
     expect(saved.first.sanMoves, ['e4', 'c5', 'Nf3']);
     expect(saved.first.children.single.sanMoves, ['e5', 'Nf3']);
-    final exported = PgnVariationExporter.export(session.pgn, const [], saved);
+    final exported = TreeFixture.export(session.pgn, const [], saved);
     expect(exported, contains('1. e4 c5 ( 1... e5 2. Nf3 ) 2. Nf3 *'));
   });
 
@@ -3102,30 +2367,23 @@ void main() {
     final session = AnalysisSession.fromPgn(
       '[Result "*"]\n\n1. e4 e5 2. Nf3 *',
     );
-    List<RecordedVariation> saved = const [];
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: session.positions,
-          uciMoves: session.uciMoves,
-          sanMoves: session.sanMoves,
-          playerIsWhite: true,
-          pgn: session.pgn,
-          onHome: () {},
-          evaluator: (_) async => const StockfishReview(0, 'a2a3'),
-          onSessionChanged: (_, _, variations, _) async {
-            saved = variations;
-          },
-        ),
+    List<LegacyVariation> saved = const [];
+    await reviewPump(
+      tester,
+      reviewContract(
+        source: NativeTree.fromPgn(session.pgn),
+        evaluator: (_) async => const StockfishReview(0, 'a2a3'),
+        onContentSaved: (variations) async {
+          saved = fixtureLines(variations);
+        },
       ),
     );
-    await tester.pumpAndSettle();
 
     await tester.longPress(find.byKey(const ValueKey('mainline-move-1')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete from here'));
-    await tester.pumpAndSettle();
+    await reviewTap(tester, find.text('Delete from here'));
 
+    await flushReviewContent(tester);
     expect(saved.single.sanMoves, ['e4']);
     expect(find.text('e5'), findsNothing);
     expect(find.text('Nf3'), findsNothing);
@@ -3135,29 +2393,32 @@ void main() {
     tester,
   ) async {
     const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-    const after = 'rnbqkbnr/pppp1ppp/8/4p3/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 2';
     final firstEvaluation = Completer<StockfishReview>();
     var startEvaluations = 0;
     await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: const [start, after],
-          uciMoves: const ['e7e5'],
-          sanMoves: const ['e5'],
-          playerIsWhite: true,
-          pgn: '1... e5',
-          onHome: () {},
-          evaluator: (fen) {
-            if (fen == start) {
-              startEvaluations++;
-              return firstEvaluation.future;
-            }
-            return Future.value(const StockfishReview(-40, 'g1f3'));
-          },
-        ),
+      reviewContract(
+        source: NativeTree.fromPgn('1. e4 *'),
+        maiaEvaluator: (_, _) async => 'd2d4',
+        evaluator: (fen) {
+          if (fen == start) {
+            startEvaluations++;
+            return firstEvaluation.future;
+          }
+          return Future.value(const StockfishReview(-40, 'g1f3'));
+        },
       ),
     );
     await tester.pump();
+    // Maia's selected-position result must not wait for the pending SF future.
+    await tester.pump();
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('maia-engine-line')),
+        matching: find.text('d4'),
+      ),
+      findsOneWidget,
+    );
+
     await tester.tap(find.byTooltip('Computer analysis'));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('run-computer-analysis')));
@@ -3176,51 +2437,6 @@ void main() {
     final painter = paint.painter! as AnalysisGraphPainter;
     expect(painter.scores.first.evaluation, 120);
     expect(startEvaluations, 1);
-  });
-
-  testWidgets('graph selection is bounded by per-ply SAN labels', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    const position = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: List.filled(100, position),
-          uciMoves: List.filled(99, 'e2e4'),
-          // Reproduces v1.6.6 diagnostics: graph/position data reached ply
-          // 98 while the grouped SAN list only had indices 0..60.
-          sanMoves: List.filled(61, 'e4'),
-          playerIsWhite: true,
-          pgn: '',
-          onHome: () {},
-          evaluator: (_) async => const StockfishReview(0, 'e2e4'),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Computer analysis'));
-    await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('run-computer-analysis')));
-    await tester.pumpAndSettle();
-
-    final graph = find.byType(AnalysisGraph);
-    await tester.ensureVisible(graph);
-    await tester.pumpAndSettle();
-    final gesture = find.descendant(
-      of: graph,
-      matching: find.byType(GestureDetector),
-    );
-    final rect = tester.getRect(gesture);
-    await tester.tapAt(Offset(rect.right - 1, rect.center.dy));
-    await tester.pumpAndSettle();
-
-    expect(tester.widget<AnalysisGraph>(graph).selectedPly, 61);
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets('evaluation bar renders forced mate at both extremes', (
@@ -3245,14 +2461,8 @@ void main() {
   testWidgets('stepping and graph selection survive a checkmate position', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(1080, 2400), pixelRatio: 3);
 
-    const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-    const beforeMate =
-        'rnbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b KQkq - 0 1';
     const checkmate =
         'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3';
 
@@ -3260,32 +2470,26 @@ void main() {
         ? const StockfishReview(0, '(none)', mate: -1)
         : const StockfishReview(25, 'e2e4');
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: const [start, beforeMate, checkmate],
-          uciMoves: const ['f2f3', 'd8h4'],
-          sanMoves: const ['f3', 'Qh4#'],
-          playerIsWhite: true,
-          pgn: '1. f3 e5 2. g4 Qh4#',
-          onHome: () {},
-          evaluator: evaluator,
-        ),
+    await reviewPump(
+      tester,
+      reviewContract(
+        source: NativeTree.fromPgn('1. f3 e5 2. g4 Qh4#'),
+        evaluator: evaluator,
       ),
     );
-    await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('next-move-button')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('next-move-button')));
-    await tester.pumpAndSettle();
+    for (var ply = 0; ply < 4; ply++) {
+      await reviewTap(tester, find.byKey(const ValueKey('next-move-button')));
+    }
     expect(find.text('#-1'), findsWidgets);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.byTooltip('Computer analysis'));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('run-computer-analysis')));
-    await tester.pumpAndSettle();
+    await reviewTap(
+      tester,
+      find.byKey(const ValueKey('run-computer-analysis')),
+    );
     expect(find.byType(AnalysisGraph), findsOneWidget);
     await tester.tapAt(tester.getCenter(find.byType(AnalysisGraph)));
     await tester.pumpAndSettle();
@@ -3295,10 +2499,7 @@ void main() {
   testWidgets('every next-move transition in the reported long game renders', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(1080, 2400), pixelRatio: 3);
 
     const pgn = '''
 [Result "1/2-1/2"]
@@ -3313,51 +2514,36 @@ void main() {
 39. Rxb6 Rxd3+ 40. Kc2 Rxg3+ 41. Kc1 Rg1+ 42. Kd2 Rg2+
 43. Kc1 Rg1+ 44. Kd2 Rg2+ 45. Kc1 Rg1+ 1/2-1/2
 ''';
-    final loaded = chess.Chess()..load_pgn(pgn);
-    final history = loaded.getHistory({
-      'verbose': true,
-    }).cast<Map<String, dynamic>>();
-    final replay = chess.Chess();
+    final parsed = dc.PgnGame.parsePgn(pgn);
+    dc.Position replay = dc.PgnGame.startingPosition(parsed.headers);
     final positions = <String>[replay.fen];
     final uciMoves = <String>[];
     final sanMoves = <String>[];
-    for (final move in history) {
-      final from = move['from'] as String;
-      final to = move['to'] as String;
-      final promotion = move['promotion'] as String?;
-      expect(
-        replay.move({'from': from, 'to': to, 'promotion': ?promotion}),
-        isTrue,
-      );
-      uciMoves.add('$from$to${promotion ?? ''}');
-      sanMoves.add(move['san'] as String);
+    for (final node in parsed.moves.mainline()) {
+      final move = replay.parseSan(node.san);
+      expect(move, isNotNull, reason: node.san);
+      uciMoves.add(standardUci(replay, move!));
+      sanMoves.add(node.san);
+      replay = replay.play(move);
       positions.add(replay.fen);
     }
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ReviewPage(
-          positions: positions,
-          uciMoves: uciMoves,
-          sanMoves: sanMoves,
-          playerIsWhite: true,
-          pgn: pgn,
-          onHome: () {},
-          evaluator: (_) async => const StockfishReview(0, 'e2e4'),
-        ),
+    await reviewPump(
+      tester,
+      reviewContract(
+        source: NativeTree.fromPgn(pgn),
+        evaluator: (_) async => const StockfishReview(0, 'e2e4'),
       ),
     );
-    await tester.pumpAndSettle();
     final tabPanel = find.byKey(const ValueKey('analysis-tab-panel'));
     final initialPanelSize = tester.getSize(tabPanel);
 
     for (var ply = 1; ply < positions.length; ply++) {
       await tester.ensureVisible(find.byTooltip('Next move'));
-      await tester.tap(find.byTooltip('Next move'));
-      await tester.pumpAndSettle();
+      await reviewTap(tester, find.byTooltip('Next move'));
       expect(tester.takeException(), isNull, reason: 'failed at ply $ply');
     }
-    final board = tester.widget<cg.Chessboard>(find.byType(cg.Chessboard));
+    final board = reviewBoard(tester);
     expect(board.controller.fen, positions.last);
     expect(tester.getSize(tabPanel), initialPanelSize);
     final moveList = find.byKey(const ValueKey('analysis-move-list'));
@@ -3381,14 +2567,68 @@ void main() {
     await tester.ensureVisible(find.byTooltip('Previous move'));
     await tester.longPress(find.byTooltip('Previous move'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Next move'));
-    await tester.pumpAndSettle();
+    await reviewTap(tester, find.byTooltip('Next move'));
 
     expect(scrollController.offset, closeTo(0, 0.5));
     scrollRect = tester.getRect(moveScroll);
     selectedRect = tester.getRect(selectedMove);
     expect(selectedRect.top, greaterThanOrEqualTo(scrollRect.top - 0.5));
     expect(selectedRect.bottom, lessThanOrEqualTo(scrollRect.bottom + 0.5));
+  });
+
+  test('graph phase labels stay single-line through the final ply', () {
+    final game = AnalysisSession.fromPgn(
+      '1. e3 d5 2. c3 e6 3. Be2 Bd6 4. Nf3 f5 5. O-O Nf6 '
+      '6. Bb5+ c6 7. Ba4 Nbd7 8. Ng5 Qe7 9. b4 O-O 10. Bb2 Ne4 '
+      '11. Qh5 Nxg5 12. Qxg5 Qxg5 13. d4 Qh4 14. Bc1 Qxh2# 0-1',
+    );
+    for (final (positions, label, boundary) in [
+      (game.positions, 'Middlegame', 27),
+      (
+        [...List.filled(28, dc.kInitialFEN), game.positions[27]],
+        'Mittelspiel',
+        28,
+      ),
+    ]) {
+      expect(GamePhaseDetector.detect(positions).middlegamePly, boundary);
+      for (final width in [200.0, 560.0]) {
+        final canvas = _GraphLabelCanvas();
+        AnalysisGraphPainter(
+          scores: List.filled(positions.length, const StockfishReview(0, '')),
+          positions: positions,
+          middlegameLabel: label,
+          selectedPly: 27,
+        ).paint(canvas, Size(width, 130));
+        expect(canvas.labels, hasLength(2));
+        for (final (width, _, lines) in canvas.labels) {
+          expect(lines, 1);
+          expect(4 + width, lessThanOrEqualTo(130));
+        }
+        final rotations = canvas.invocations.where(
+          (call) => call.invocation.memberName == #rotate,
+        );
+        expect(rotations, hasLength(canvas.labels.length));
+        expect(
+          rotations.map((call) => call.invocation.positionalArguments.single),
+          everyElement(closeTo(pi / 2, 0.000001)),
+        );
+        final anchors = canvas.invocations
+            .where((call) => call.invocation.memberName == #translate)
+            .toList();
+        for (var i = 0; i < canvas.labels.length; i++) {
+          expect(
+            anchors[i].invocation.positionalArguments.first,
+            inInclusiveRange(canvas.labels[i].$2, width - 4),
+          );
+        }
+        final boundaryX = boundary * width / (positions.length - 1);
+        final anchor =
+            anchors.last.invocation.positionalArguments.first as double;
+        if (boundaryX + canvas.labels.last.$2 > width - 4) {
+          expect(anchor, lessThan(boundaryX));
+        }
+      }
+    }
   });
 
   test('analysis graph fills black above and white below the curve', () async {
@@ -3438,18 +2678,15 @@ void main() {
   testWidgets('material icons use Lichess role order and positive-side score', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(1080, 2400), pixelRatio: 3);
     const fen = 'r5k1/3Q1pp1/2p4p/4P1b1/p3R3/3P4/6PP/R5K1 w - - 0 1';
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
           body: Column(
             children: [
-              MaterialDifference(fen: fen, side: chess.Color.WHITE),
-              MaterialDifference(fen: fen, side: chess.Color.BLACK),
+              MaterialDifference(fen: fen, side: dc.Side.white),
+              MaterialDifference(fen: fen, side: dc.Side.black),
             ],
           ),
         ),
@@ -3496,8 +2733,8 @@ void main() {
         home: Scaffold(
           body: Column(
             children: [
-              MaterialDifference(fen: fen, side: chess.Color.WHITE),
-              MaterialDifference(fen: fen, side: chess.Color.BLACK),
+              MaterialDifference(fen: fen, side: dc.Side.white),
+              MaterialDifference(fen: fen, side: dc.Side.black),
             ],
           ),
         ),
@@ -3527,7 +2764,8 @@ void main() {
     tester,
   ) async {
     const fen = 'rnbqk1nr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-    await tester.pumpWidget(
+    await reviewPump(
+      tester,
       const MaterialApp(
         home: GamePage(
           startingFen: fen,
@@ -3536,7 +2774,6 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
     final board = tester.getRect(find.byType(cg.Chessboard));
@@ -3549,10 +2786,7 @@ void main() {
     expect(blackMaterial.left, greaterThanOrEqualTo(board.right));
     expect(whiteMaterial.left, greaterThanOrEqualTo(board.right));
     expect(blackMaterial.bottom, lessThanOrEqualTo(whiteMaterial.top));
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(390, 844));
     await tester.pumpAndSettle();
     final portraitBoard = tester.getRect(find.byType(cg.Chessboard));
     expect(

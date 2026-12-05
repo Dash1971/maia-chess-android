@@ -17,37 +17,27 @@ class OpeningNames {
 
   static String? identifyPositions(Iterable<String> positions) {
     for (final fen in positions.toList(growable: false).reversed) {
-      final fields = fen.split(RegExp(r'\s+'));
-      if (fields.length < 4) continue;
-      var epd = fields.take(4).join(' ');
-      if (fields[3] != '-') {
-        try {
-          // The bundled Lichess EPDs include only legally capturable en-passant
-          // targets. chess FENs also include targets after ordinary double pushes.
-          epd = dc.Chess.fromSetup(dc.Setup.parseFen(fen)).fen
-              .split(' ')
-              .take(4)
-              .join(' ');
-        } catch (_) {
-          continue;
-        }
+      final ({String eco, String name})? opening;
+      try {
+        // Position.fen uses dartchess's legal EP mode; the copied Lichess
+        // helper only removes counters from that already canonical notation.
+        final position = dc.Chess.fromSetup(dc.Setup.parseFen(fen));
+        opening = _byEpd[fenToEpd(position.fen)];
+      } catch (_) {
+        continue;
       }
-      final opening = _byEpd[epd];
       if (opening != null) return '${opening.eco} · ${opening.name}';
     }
     return null;
   }
 
   static String? identify(List<String> moves) {
-    final game = chess.Chess();
+    dc.Position game = dc.Chess.initial;
     final positions = <String>[game.fen];
     for (final uci in moves) {
-      final candidate = game
-          .moves({'asObjects': true})
-          .cast<chess.Move>()
-          .where((move) => MaiaEncoding.uci(move) == uci)
-          .firstOrNull;
-      if (candidate == null || !game.move(candidate)) break;
+      final move = dc.Move.parse(uci);
+      if (move == null || !game.isLegal(move)) break;
+      game = game.playUnchecked(move);
       positions.add(game.fen);
     }
     return identifyPositions(positions);

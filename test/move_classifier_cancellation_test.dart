@@ -1,4 +1,4 @@
-import 'package:chess/chess.dart' as chess;
+import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
@@ -7,8 +7,9 @@ void main() {
       '2rq1b1r/p1k5/b1np1p2/Pp1BPppp/2p1nPPP/BPPP1Q2/3N4/R3KR2 w - - 4 23';
 
   MoveClassificationJob heavyJob() {
-    final game = chess.Chess.fromFEN(fen);
-    expect(game.move('Bxc6'), isTrue);
+    dc.Position game = dc.Chess.fromSetup(dc.Setup.parseFen(fen));
+    expect(game.isLegal(game.parseSan('Bxc6')!), isTrue);
+    game = game.play(game.parseSan('Bxc6')!);
     return MoveClassifier.startOffMainIsolate(
       scores: const [
         StockfishReview(
@@ -67,10 +68,7 @@ void main() {
   test('cancel after completed work preserves the completed result', () async {
     final job = MoveClassifier.startOffMainIsolate(
       scores: const [StockfishReview(0, ''), StockfishReview(-300, '')],
-      positions: const [
-        chess.Chess.DEFAULT_POSITION,
-        chess.Chess.DEFAULT_POSITION,
-      ],
+      positions: const [dc.kInitialFEN, dc.kInitialFEN],
       uciMoves: const ['f2f3'],
     );
     final result = await job.result;
@@ -80,7 +78,7 @@ void main() {
   });
 
   test('short worker finish/cancel races always release the isolate', () async {
-    final game = chess.Chess()..move('e4');
+    dc.Position game = playSan(dc.Chess.initial, 'e4');
     for (var attempt = 0; attempt < 8; attempt++) {
       final job = MoveClassifier.startOffMainIsolate(
         scores: const [
@@ -94,7 +92,7 @@ void main() {
           ),
           StockfishReview(0, 'e7e5'),
         ],
-        positions: [chess.Chess.DEFAULT_POSITION, game.fen],
+        positions: [dc.kInitialFEN, game.fen],
         uciMoves: const ['e2e4'],
       );
       final outcome = job.result.then<Object>(

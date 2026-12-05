@@ -1,7 +1,8 @@
+import 'package:dartchess/dartchess.dart' as dc;
+
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
@@ -35,26 +36,41 @@ void main() {
           row['tokenOnes'],
           reason: fen,
         );
-        final game = chess.Chess.fromFEN(fen);
-        final legal = game.moves({'asObjects': true}).cast<chess.Move>();
+        dc.Position game = dc.Chess.fromSetup(dc.Setup.parseFen(fen));
+        final legal = standardLegalMoves(game);
         expect(
-          legal.map(MaiaEncoding.uci).toList()..sort(),
+          legal.map((move) => standardUci(game, move)).toList()..sort(),
           row['legal'],
           reason: fen,
         );
-        expect(game.in_checkmate, row['checkmate'], reason: fen);
-        expect(game.in_stalemate, row['stalemate'], reason: fen);
+        expect(game.isCheckmate, row['checkmate'], reason: fen);
+        expect(game.isStalemate, row['stalemate'], reason: fen);
         if (row['move'] == null) continue;
         final move = legal.singleWhere(
-          (move) => MaiaEncoding.uci(move) == row['move'],
+          (move) => standardUci(game, move) == row['move'],
         );
         final before = game.fen;
-        expect(game.move(move), isTrue);
-        expect(game.fen, row['after'], reason: fen);
+        expect(game.isLegal(move), isTrue);
+        final (after, san) = game.makeSan(move);
+        expect(san, row['san'], reason: fen);
+        game = after;
+        expect(game.fen, row['afterLegalFen'], reason: fen);
+        // Expected values come directly from python-chess. Passing an expected
+        // FEN through dartchess would conceal an incorrect EP normalization.
+        expect(
+          game.epSquareOf(dc.EnPassantMode.always)?.name ?? '-',
+          (row['after'] as String).split(' ')[3],
+          reason: 'raw EP after $fen',
+        );
+        expect(
+          game.epSquareOf(dc.EnPassantMode.legal)?.name ?? '-',
+          (row['afterLegalFen'] as String).split(' ')[3],
+          reason: 'legal EP after $fen',
+        );
         final observed = ChessnutProtocol.pieceMapFromFen(game.fen);
         expect(
           ChessnutProtocol.inferLegalMove(
-            chess.Chess.fromFEN(before),
+            dc.Chess.fromSetup(dc.Setup.parseFen(before)),
             observed,
           ),
           row['move'],

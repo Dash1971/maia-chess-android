@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'settings_organization_test.dart' show settingsApp, openSettings, key;
+import 'fixtures/widget_actions.dart';
 
 void main() {
   for (final (name, seed, enabled) in <(String, Map<String, Object>, bool)>[
@@ -22,8 +23,7 @@ void main() {
         tester.widget<SwitchListTile>(key('human-timing-setting')).value,
         enabled,
       );
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     });
   }
 
@@ -36,18 +36,15 @@ void main() {
     final toggle = key('human-timing-setting');
     expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
     await tester.ensureVisible(toggle);
-    await tester.tap(toggle);
-    await tester.pumpAndSettle();
+    await tester.tapAndSettle(toggle);
     expect(
       (await SharedPreferences.getInstance()).getBool('humanTiming'),
       isFalse,
     );
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     await tester.pumpWidget(settingsApp());
     await openSettings(tester);
     expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
+    await tester.pumpWidgetAndSettle(const SizedBox.shrink());
   });
 }

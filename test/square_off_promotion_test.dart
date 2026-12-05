@@ -1,7 +1,12 @@
+import 'fixtures/widget_actions.dart';
+import 'fixtures/saved_game.dart';
+import 'fixtures/view.dart';
+
+import 'package:dartchess/dartchess.dart' as dc;
+
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:chessground/chessground.dart' as cg;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +15,7 @@ import 'package:maia_chess/l10n/app_localizations.dart';
 
 import 'board_connection_widget_test.dart' show DiscoveryBoard;
 import 'fixtures/immediate_maia_preferences.dart';
+import 'fixtures/home_board_setup.dart';
 
 class PromotionBoard extends DiscoveryBoard {
   Completer<void>? movementGate, confirmationGate;
@@ -73,7 +79,7 @@ void main() {
         .setMockMethodCallHandler(maiaEngineChannel, null);
   });
   Future<Map<String, dynamic>> saved() async =>
-      (await ActiveSessionStore.load())!;
+      (await loadActiveSession())!;
   Future<void> dispose(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
@@ -88,10 +94,7 @@ void main() {
     double scale = 1,
     bool failPromotion = false,
   }) async {
-    tester.view.physicalSize = const Size(1000, 1600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    setTestView(tester, const Size(1000, 1600));
     final replies = whiteMaia
         ? (capture
               ? ['a2a4', 'a4b5', 'b5b6', 'b6b7', 'b7a8$piece']
@@ -119,24 +122,17 @@ void main() {
         home: GamePage(
           electronicBoardTransport: board,
           maiaEvaluator: (positions, _) async {
-            final game = chess.Chess.fromFEN(positions.last);
+            final game = dc.Chess.fromSetup(dc.Setup.parseFen(positions.last));
             final move = replies.isNotEmpty
                 ? replies.removeAt(0)
-                : MaiaEncoding.uci(
-                    game.moves({'asObjects': true}).cast<chess.Move>().first,
-                  );
+                : standardUci(game, standardLegalMoves(game).first);
             expect(
-              game
-                  .moves({'asObjects': true})
-                  .cast<chess.Move>()
-                  .map(MaiaEncoding.uci),
+              standardLegalMoves(game)
+                  .map((candidate) => standardUci(game, candidate)),
               contains(move),
             );
             final policy = Float32List(4352)..fillRange(0, 4352, -1000);
-            policy[MaiaEncoding.moveIndex(
-                  move,
-                  game.turn == chess.Color.BLACK,
-                )] =
+            policy[MaiaEncoding.moveIndex(move, game.turn == dc.Side.black)] =
                 1000;
             return policy;
           },
@@ -151,10 +147,11 @@ void main() {
       await tester.tap(find.text(translations.black).first);
       await tester.pumpAndSettle();
     }
+    await openHomeBoardSetup(tester);
     await tester.ensureVisible(
-      find.byKey(const ValueKey('home-chessnut-toggle')),
+      find.byKey(const ValueKey('chessnut-connect-button')),
     );
-    await tester.tap(find.byKey(const ValueKey('home-chessnut-toggle')));
+    await tester.tap(find.byKey(const ValueKey('chessnut-connect-button')));
     await tester.pumpAndSettle();
     board.status(BoardKind.squareOff);
     await tester.pumpAndSettle();
@@ -163,7 +160,8 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('board-confirm-setup')));
     await tester.pumpAndSettle();
-    final start = find.widgetWithText(FilledButton, translations.startGame);
+    await closeHomeBoardSetup(tester);
+    final start = find.widgetWithText(FilledButton, translations.play);
     await tester.ensureVisible(start.first);
     await tester.tap(start.first);
     await tester.pumpAndSettle();
@@ -192,7 +190,7 @@ void main() {
             find.byKey(const ValueKey('board-promotion-position')),
           )
           .fen,
-      ((await saved())['positions'] as List).last,
+      savedGamePositions(await saved()).last,
     );
     expect(
       tester
@@ -230,7 +228,7 @@ void main() {
         final pending = before['pendingPhysicalMaiaMove'] as String;
         expect(pending.length, 5);
         expect(board.motorMoves.last, pending.substring(0, 4));
-        expect(before['uciMoves'].last, pending);
+        expect(savedGameMoves(before).last, pending);
         if (board.movementGate case final gate?) {
           expect(
             tester
@@ -246,12 +244,10 @@ void main() {
         final writes = board.motorMoves.length,
             acks = board.acknowledgements.length;
         board.bytes(BoardKind.squareOff, 'OK'.codeUnits);
-        final current = chess.Chess.fromFEN(
-          (before['positions'] as List).last as String,
+        final current = dc.Chess.fromSetup(
+          dc.Setup.parseFen(savedGamePositions(before).last),
         );
-        final human = MaiaEncoding.uci(
-          current.moves({'asObjects': true}).cast<chess.Move>().first,
-        );
+        final human = standardUci(current, standardLegalMoves(current).first);
         board.bytes(BoardKind.squareOff, human.substring(0, 4).codeUnits);
         board.controller.add(
           ElectronicBoardEvent(
@@ -263,7 +259,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect((await saved())['pendingPhysicalMaiaMove'], pending);
-        expect((await saved())['uciMoves'], before['uciMoves']);
+        expect(savedGameMoves(await saved()), savedGameMoves(before));
         expect(board.acknowledgements.length, acks);
         if (piece == 'n') {
           await tester.tap(
@@ -289,15 +285,15 @@ void main() {
           isFalse,
         );
         expect((await saved())['pendingPhysicalMaiaMove'], isNull);
-        expect((await saved())['uciMoves'], before['uciMoves']);
+        expect(savedGameMoves(await saved()), savedGameMoves(before));
         expect(board.motorMoves.length, writes);
         expect(board.confirmations, hasLength(1));
         board.bytes(BoardKind.squareOff, human.substring(0, 4).codeUnits);
         await tester.pumpAndSettle();
         expect(board.acknowledgements.length, acks + 1);
         expect(
-          (await saved())['uciMoves'].length,
-          (before['uciMoves'] as List).length + 2,
+          savedGameMoves(await saved()).length,
+          savedGameMoves(before).length + 2,
         );
         await dispose(tester);
       });
@@ -371,7 +367,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('chessnut-play-in-app')));
       await tester.pumpAndSettle();
       expect((await saved())['pendingPhysicalMaiaMove'], isNull);
-      expect((await saved())['uciMoves'], before['uciMoves']);
+      expect(savedGameMoves(await saved()), savedGameMoves(before));
       expect(board.motorMoves.length, writes);
       await dispose(tester);
     },
@@ -392,6 +388,7 @@ void main() {
         MaterialApp(home: GamePage(electronicBoardTransport: board)),
       );
       await tester.pumpAndSettle();
+      await tester.openRecentGame();
       expect(
         find.byKey(const ValueKey('game-conclusion-dialog')),
         findsNothing,
@@ -428,7 +425,7 @@ void main() {
       expect(find.byKey(const ValueKey('board-confirm-motor')), findsNothing);
       await tester.tap(find.byKey(const ValueKey('chessnut-play-in-app')));
       await tester.pumpAndSettle();
-      expect((await saved())['uciMoves'], before['uciMoves']);
+      expect(savedGameMoves(await saved()), savedGameMoves(before));
       expect(board.motorMoves.length, writes);
       await dispose(tester);
     },
@@ -448,7 +445,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('chessnut-play-in-app')));
       await tester.pumpAndSettle();
       expect((await saved())['pendingPhysicalMaiaMove'], isNull);
-      expect((await saved())['uciMoves'], before['uciMoves']);
+      expect(savedGameMoves(await saved()), savedGameMoves(before));
       expect(board.motorMoves.length, writes);
       await dispose(tester);
     },
@@ -464,7 +461,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('board-promotion-phone')));
       await tester.pumpAndSettle();
       expect((await saved())['pendingPhysicalMaiaMove'], isNull);
-      expect((await saved())['uciMoves'], before['uciMoves']);
+      expect(savedGameMoves(await saved()), savedGameMoves(before));
       expect(board.motorMoves.length, writes);
       expect(board.confirmations, isEmpty);
       await dispose(tester);
@@ -481,6 +478,7 @@ void main() {
         MaterialApp(home: GamePage(electronicBoardTransport: board)),
       );
       await tester.pumpAndSettle();
+      await tester.openRecentGame();
       expect(
         (await saved())['pendingPhysicalMaiaMove'],
         before['pendingPhysicalMaiaMove'],
@@ -488,7 +486,7 @@ void main() {
       expect(board.motorMoves.length, writes);
       await tester.tap(find.byKey(const ValueKey('chessnut-play-in-app')));
       await tester.pumpAndSettle();
-      expect((await saved())['uciMoves'], before['uciMoves']);
+      expect(savedGameMoves(await saved()), savedGameMoves(before));
       expect(board.motorMoves.length, writes);
       await dispose(tester);
     },

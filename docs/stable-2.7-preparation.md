@@ -1,0 +1,169 @@
+# Stable 2.7 promotion readiness
+
+Preparation snapshot, **December 5, 2026**. Candidate **2.7.0 / code 85** on
+`codex/stable-2.7-promotion`, based on Stable main
+`892c638ce36a8bcf3e2000704876315cf1db6ece`. Published Stable remains
+**2.6.0 / code 84**. **Do not merge, tag or publish this preparation.**
+
+This is a readiness report, not a qualification receipt. The authoritative
+[Stable release procedure](RELEASING.md) remains the release gate.
+
+## Selected Preview source
+
+- Starting publication: [Preview v2.7.0-beta.9](https://github.com/Dash1971/maia-chess-android-preview/releases/tag/v2.7.0-beta.9), exact APK/app source
+  `c601bafb8cb0b53ab2dab6057b94a92744d41b0b`.
+- Inspected subsequent main commits: `93e3c84a` merges release PR #408;
+  `763aaae3` records publication, behavior and cleanup; `249c7fb3` merges #409.
+  No subsequent runtime, native, dependency or app-test changes are present.
+- Select **the published source**, rather than introducing publication-status
+  commits as app changes. Later publication receipts are linked as evidence.
+  No unmerged Preview feature branch is selected.
+- Carry runtime, native sources, bundled classifier/scanner, dependency lock,
+  renderer and canonical tests together. The application delta is the reviewed
+  2.7 promotion, not a series of parallel Stable feature fixes.
+- [Published Preview qualification](https://github.com/Dash1971/maia-chess-android-preview/blob/249c7fb3/docs/releases/preview-2.7.0-beta.9.md)
+  records Linux reproduction, real 79M native checks, signed beta.8 upgrade,
+  saved-game fixtures and installed feature flows. It is historical context;
+  it does **not** qualify this differently packaged Stable source.
+
+## Stable boundaries
+
+Retain unflavored `com.dash1971.maia_chess`, Mobile Maia name, blue launcher,
+existing signing configuration/certificate, universal armeabi-v7a/arm64-v8a/x86_64,
+and exact 79M model hash
+`3454b03ae78baa64a87b345fdb1a457265d912caec531039b074f07eda0d8010`.
+No Preview/Dev flavor, 5M shortcut or development signer is adopted. Android
+Gradle identity/signing/model configuration and launcher resources remain those
+of Stable main. Native inference qualification permits only Stable packaging
+and requires the full 79M numerical references.
+
+Preserve the canonical Linux wrapper, committed-source/Fastlane gate, reviewed
+Gradle pin, dependency/OSV audit, F-Droid recipe/scanners/independent reproduction,
+exact-source qualification, established signer, signed-upgrade/native checks,
+public-download verification and mandatory Zapstore follow-up. The current CI
+Gradle cache and bounded HTTP429 retries from merged Stable #121 are retained.
+No F-Droid canonical recipe, store submission or repository permission changes
+are made by preparation.
+
+Grand Kingdom remains supported with **passed user acceptance**, standard setup,
+assisted promotion, session motor guards and phone recovery. Chessnut Air/Go
+are tested; Pro remains supported with further hardware testing welcome.
+Pegasus stays withdrawn. Automatic detailed diagnostics remain Dev-only.
+
+## Behavior and documentation
+
+The [decision register](LICHESS_DIFFERENCES.md) is required reading. Preserve
+D01 holds/endpoint reveal, fixed analysis panes, dual Maia, sampling/expected-score
+semantics, filtered artwork, offline behavior and current hardware policy.
+Carry the explicit later decisions, including D61 best-effort ordinary exits,
+D62 Lichess focus handling, D63/D67 memory-only Analysis, D64 played-line protection,
+D65 unknown-format preservation, D66 resource limits and D68 PGN decoding.
+The scanner's [Stable inclusion decision](decisions/2026-11-30-board-scanner-stable.md)
+accepts its disclosed training basis; an earlier experimental label or missing
+physical benchmark is not a newly invented approval gate.
+
+[Fresh dependency/upstream review](dependency-review-2.7.0.md), README/user guide, feature/storage/architecture references, upstream inventory,
+credits/privacy/model notices, release notes, Fastlane code-85 changelog and
+Zapstore Markdown describe the same candidate. Download URLs continue to point
+to the actually published Stable release. Existing public anchors and Stable's
+localization/continuation paths are preserved. Preview qualification and original
+proposal measurements remain dated evidence, not current Stable acceptance.
+
+[Screenshot provenance](screenshots/20261205_stable_2_7_provenance.md) identifies
+current host-widget captures and their synthetic-data limits. Host renders do
+not establish Android APK, engine, physical-board or camera acceptance.
+
+## Open Stable PR overlap audit
+
+All **19** open Stable PRs were inspected on December 5, including their head/base,
+description and changed paths, against the selected Preview source. None was
+merged, closed, rebased or replayed as a patch series. Proposed disposition:
+
+| Stable PR | Overlap and promotion treatment |
+| --- | --- |
+| [#97](https://github.com/Dash1971/maia-chess-android/pull/97) | Stockfish output-race package upgrade and exact NNUE guard are already in beta.9. Carry Preview lock/notices/guard; supersede duplicate draft after promotion review. |
+| [#102](https://github.com/Dash1971/maia-chess-android/pull/102) | Ten-language scrub is followed by newer Preview terminology work. Carry latest catalogs/generated code/references, adjusting Stable documentation paths; do not replay older ARBs over them. |
+| [#103](https://github.com/Dash1971/maia-chess-android/pull/103) | Carry the completed Preview provenance inventory, not its earlier empty bootstrap inventory. Adopt the additive Stable release-sync rules without replacing Stable gates. |
+| [#104](https://github.com/Dash1971/maia-chess-android/pull/104) | Superseded Korean guidance correction is represented in the newer terminology guide. Preserve its historical meaning; no replay. |
+| [#105](https://github.com/Dash1971/maia-chess-android/pull/105) | Carry the current register through D68 and its later supersessions, not the older D01–D58 draft. Make it required reading in Stable AGENTS/index. |
+| [#106](https://github.com/Dash1971/maia-chess-android/pull/106) | Adopt exact shared chess-review tools plus additive Stable wrapper/CI/qualification wiring. Retain newer main's cache/retry mechanics. No dependency-gate weakening. |
+| [#107](https://github.com/Dash1971/maia-chess-android/pull/107) | Preview already carries US English app/native/test changes. Apply current feature docs; retain public legacy-spelling anchors and dated source quotations. Stable-only process prose is reviewed separately. |
+| [#108](https://github.com/Dash1971/maia-chess-android/pull/108) | Independent legal-EP fixture/generator are in beta.9 and carried together. No second oracle or duplicated test family. |
+| [#110](https://github.com/Dash1971/maia-chess-android/pull/110) | Offline mapped terminology-refresh tool/tests are already in beta.9; carry the shared helper exactly. Stable keeps its localization layout. |
+| [#111](https://github.com/Dash1971/maia-chess-android/pull/111) | Newer Preview catalogs, pruned APIs and dated coverage CSV supersede this Stable app draft. Keep snapshot status; no new per-release CSV obligation. |
+| [#112](https://github.com/Dash1971/maia-chess-android/pull/112) | Shared clipboard helper is already in Preview's current PGN/editor/Review paths. Carry current call sites; do not restore old tree paths. |
+| [#113](https://github.com/Dash1971/maia-chess-android/pull/113) | Unused Maia review helper is already absent in beta.9. No replay. |
+| [#114](https://github.com/Dash1971/maia-chess-android/pull/114) | Unused classifier forwarding API is already absent; current benchmark uses the surviving worker API. No replay. |
+| [#115](https://github.com/Dash1971/maia-chess-android/pull/115) | D59 e-board threefold decision is in the current register and implementation. Do not overwrite newer wording with the historical standalone decision patch. |
+| [#116](https://github.com/Dash1971/maia-chess-android/pull/116) | Preview has later canonical test consolidation and native tree/clock/controller coverage. Carry it as a whole; avoid reintroducing tests of retired Stable implementation. |
+| [#117](https://github.com/Dash1971/maia-chess-android/pull/117) | D15 complete-only classification replacement and D60 saved-clock decisions are already carried; current startup is additionally superseded by Home-first policy. |
+| [#118](https://github.com/Dash1971/maia-chess-android/pull/118) | Preview's current board/PGN fixtures and canonical survivors supersede the Stable 2.6-specific consolidation. Do not replay old exporter assertions against removed code. |
+| [#119](https://github.com/Dash1971/maia-chess-android/pull/119) | D61 has an explicit December 5 supersession. Carry current best-effort ordinary Home/Back policy; do not reintroduce the earlier Home save-success gate. |
+| [#120](https://github.com/Dash1971/maia-chess-android/pull/120) | Adopt canonical PGN/clock comparison with the promoted native recorded-path/result semantics. Preserve Stable's legacy-data checks and update the existing verifier for Home → Recent reopening. |
+
+App/localization/refactoring/test drafts above can be superseded once this PR is
+accepted. Tooling drafts #103/#106/#108/#110/#120 remain independently open until
+the owner decides their disposition; no merge state is implied by inclusion here.
+The preparation report will record the new Preview verification/documentation
+companion and its independent CI/merge state before handoff.
+
+## Genuine release blockers
+
+No new app defect has been demonstrated by preparation checks. The following are
+real **publication blockers**, not permission to waive gates:
+
+1. Promotion review and approval to merge are outstanding. The source is not frozen.
+2. Fresh exact-source Stable CI/security/Maven advisory evidence and final upstream
+   inventory review must pass on the eventual frozen commit.
+3. Canonical GitHub Linux APK and independent canonical F-Droid Linux build/scans
+   must pass and match byte for byte; packaging/model/permissions/ABI/alignment
+   checks must pass before the established host signs that artifact.
+4. Real full-79M native tests, changed-feature/flow checks and signed **Stable 2.6 →
+   2.7** upgrade/data preservation remain unperformed. Preview-to-Stable installs
+   have different app IDs and cannot establish that compatibility. The updated
+   verifier's unit checks do not constitute installed upgrade qualification.
+5. Combined qualification, public GitHub download, Zapstore media/listing/advertised
+   download and F-Droid detection/request/build/catalog checks await a separately
+   authorized publication. Cleanup follows actual operations under the release guide.
+
+Before the first tooling run passed, Stable's dependency-audit allowlist still
+expected Chessground 10.1.1; preparation updates that exact pin to the reviewed
+11.1.0 source and retains asset/source/license corruption regressions. Broken
+cross-channel documentation links were also repaired. Original failures are
+retained in task evidence, never reassigned to later source.
+
+## Deferred bugs and enhancements
+
+These remain visible and separate from release qualification:
+
+- [#405](https://github.com/Dash1971/maia-chess-android-preview/issues/405): owner-reviewed minor items, explicitly no showstopper. Resumed first moves without increment and running root clocks after takeback match the cited Lichess flow; no upstream change is invented. Empty Incomplete entries, a no-op Make main line action on protected Review and premove-penalty claim-dialog timing remain disclosed. Engine-off stopping analysis is expected; Run remains available.
+- [#406](https://github.com/Dash1971/maia-chess-android-preview/issues/406): movetext-only imported results can display Completed instead of the result. Bounded bug, explicitly deferred by #394.
+- [#407](https://github.com/Dash1971/maia-chess-android-preview/issues/407): semicolon explanations survive raw import but can be lost during serializer-based edited save/export. **Known content-preservation limitation**, explicitly deferred by #394; ordinary brace-comment coverage is not a pass for this case.
+- [#367](https://github.com/Dash1971/maia-chess-android-preview/issues/367): existing Chessnut king-first castling false-alert report; source path identified, hardware trace/automated reproduction still pending. Not claimed fixed or physically reaccepted.
+- [#395](https://github.com/Dash1971/maia-chess-android-preview/issues/395): Stockfish history-aware requests/cache identity remain a separate enhancement; repetition-aware evaluation is limited, without changing gameplay adjudication.
+- [#320](https://github.com/Dash1971/maia-chess-android-preview/issues/320): remove the temporary PGN framing adapter only after a released upstream API passes existing cases. [#77](https://github.com/Dash1971/maia-chess-android-preview/issues/77) owns explicit legacy-reader retirement decisions.
+- [#410](https://github.com/Dash1971/maia-chess-android-preview/issues/410) reimported native-game result colors, Opening Trainer, hints, book labels, RTL languages, GPU/style work and broader engine settings are future enhancements. No implementation is included here.
+- D52 retains ARM32 for 2.7. D53 excludes mistake practice; D54 declines extra visibility controls. The #324 reduction targets and plugin refactors do not become release gates without a concrete defect/approved scope change.
+
+Physical camera/OEM behavior, broad photo accuracy, Pixel latency/peak memory and
+native-speaker certification remain measurement limits. Do not relabel unperformed
+checks as passed or reopen Grand Kingdom's completed user acceptance.
+
+## Preparation verification and storage
+
+- Analyzer: passed on promoted app source.
+- Full canonical Flutter host suite: **3,072 passed, one existing skip**.
+- Stable Python verification suite: **223 passed**; Preview companion suite: **167 passed**.
+- Localization/terminology: **543 messages in ten catalogs**; artwork, Gradle pin, Fastlane source and Zapstore conversion checks pass.
+- Expanded existing corpora: **3,000 chess positions** and **512 variation trees, four round trips each**, pass.
+- Stable identity/Home/appearance capture checks: **85 passed**. Host rendering environment failures remain separate diagnostics.
+- Final PR CI, source-bound review and checked cleanup receipts are recorded below.
+- No release APK build, signing, tag or store publication is performed in this task.
+
+Mac starting free space: approximately **37 GiB**. Budget: at most **3 GiB** for
+host tests, pinned operator environment and captures, plus **10 GiB reserve**.
+Reuse the existing shared Flutter 3.47.8 installation and caches.
+One checked task-owned scratch directory holds disposable output; compact
+evidence is separate. No emulator, signing material, SDK copy or full model archive
+is created. Final checked cleanup must remove task-owned intermediates/scratch,
+retain diagnostic hashes/results and record before/after space before handoff.

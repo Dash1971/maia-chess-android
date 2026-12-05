@@ -1,14 +1,17 @@
+import 'support/legacy_tree_fixture.dart';
+
 import 'dart:math';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
+import 'fixtures/saved_game.dart';
 import 'fixtures/launch_game.dart';
 import 'fixtures/immediate_maia_preferences.dart';
+import 'fixtures/widget_actions.dart';
 
 void main() {
   setUp(() {
@@ -29,14 +32,14 @@ void main() {
     'legacy game variation survives equivalent en-passant FEN notation',
     (tester) async {
       final session = AnalysisSession.fromPgn('1. e4 e5 1-0');
-      final legacyFen = dc.Chess.fromSetup(
-        dc.Setup.parseFen(session.positions[1]),
-      ).fen;
+      final fields = session.positions[1].split(' ');
+      fields[3] = 'e3';
+      final legacyFen = fields.join(' ');
       expect(legacyFen, isNot(session.positions[1]));
       await ActiveSessionStore.save({
         ...gameRecord(pgn: session.pgn, result: '1-0'),
         'variations': [
-          RecordedVariation(
+          LegacyVariation(
             basePly: 1,
             baseFen: legacyFen,
             sanMoves: const ['c5', 'Nf3'],
@@ -48,12 +51,12 @@ void main() {
           ).toJson(),
         ],
       });
-      await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      await tester.pumpAndSettle();
-      final saved = (await ActiveSessionStore.load())!;
+      await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+      await tester.openRecentGame();
+      final saved = (await loadActiveSession())!;
       final pgn = saved['pgn'] as String;
       expect(pgn, contains('Keep Sicilian note'));
-      final root = PgnVariationExporter.parseTree(pgn).single;
+      final root = TreeFixture.parseTree(pgn).single;
       expect(root.sanMoves, ['e4', 'e5']);
       expect(root.children.single.sanMoves, ['c5', 'Nf3']);
       await disposeGame(tester);
@@ -64,13 +67,15 @@ void main() {
     'takeback nests a legacy continuation under its abandoned parent',
     (tester) async {
       final session = AnalysisSession.fromPgn('1. e4 e5 2. d4 d5 *');
+      final fields = session.positions[3].split(' ');
+      fields[3] = 'd3';
+      final legacyFen = fields.join(' ');
       await ActiveSessionStore.save({
         ...gameRecord(pgn: session.pgn),
         'variations': [
-          RecordedVariation(
+          LegacyVariation(
             basePly: 3,
-            baseFen: dc.Chess.fromSetup(dc.Setup.parseFen(session.positions[3]))
-                .fen,
+            baseFen: legacyFen,
             sanMoves: const ['c5'],
             annotations: const [
               {
@@ -80,16 +85,16 @@ void main() {
           ).toJson(),
         ],
       });
-      await tester.pumpWidget(const MaterialApp(home: GamePage()));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Takeback'));
-      await tester.pumpAndSettle();
-      final saved = (await ActiveSessionStore.load())!;
-      final lines = (saved['variations'] as List)
+      await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+      await tester.openRecentGame();
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('game-actions-menu')),
+      );
+      await tester.tapAndSettle(find.text('Takeback'));
+      final saved = (await loadActiveSession())!;
+      final lines = fixtureJson(saved)
           .map(
-            (value) => RecordedVariation.fromJson(
+            (value) => LegacyVariation.fromJson(
               Map<String, dynamic>.from(value as Map),
             ),
           )
@@ -116,61 +121,55 @@ void main() {
         'd6',
       );
       final withoutCapture = fen.replaceFirst(' d6 ', ' - ');
-      final exported = PgnVariationExporter.export(
-        session.pgn,
-        session.sanMoves,
-        [
-          RecordedVariation(
-            basePly: 4,
-            baseFen: withoutCapture,
-            sanMoves: const ['Nc3'],
-            annotations: const [
-              {
-                'comments': ['Different legal position'],
-              },
-            ],
-          ),
-        ],
-        mainPositions: session.positions,
-        preserveEmptyMainline: true,
-      );
-      expect(exported, isNot(contains('Different legal position')));
-    },
-  );
-
-  test(
-    'invalid orphan variation positions do not break a valid game export',
-    () {
-      final session = AnalysisSession.fromPgn('1. e4 e5 *');
-      for (final invalid in ['invalid', '8/8/8/8/8/8/8/8 b - - 0 1']) {
-        final exported = PgnVariationExporter.export(
+      expect(
+        () => TreeFixture.export(
           session.pgn,
           session.sanMoves,
           [
-            RecordedVariation(
-              basePly: 1,
-              baseFen: invalid,
-              sanMoves: const ['c5'],
+            LegacyVariation(
+              basePly: 4,
+              baseFen: withoutCapture,
+              sanMoves: const ['Nc3'],
+              annotations: const [
+                {
+                  'comments': ['Different legal position'],
+                },
+              ],
             ),
           ],
           mainPositions: session.positions,
-        );
-        expect(AnalysisSession.fromPgn(exported).uciMoves, session.uciMoves);
-        expect(exported, isNot(contains('c5')));
-      }
+          preserveEmptyMainline: true,
+        ),
+        throwsFormatException,
+      );
     },
   );
+
+  test('invalid orphan positions fail conversion instead of silently losing saved data', () {
+    final session = AnalysisSession.fromPgn('1. e4 e5 *');
+    for (final invalid in ['invalid', '8/8/8/8/8/8/8/8 b - - 0 1']) {
+      expect(
+        () => TreeFixture.export(session.pgn, session.sanMoves, [
+          LegacyVariation(basePly: 1, baseFen: invalid, sanMoves: const ['c5']),
+        ], mainPositions: session.positions),
+        throwsFormatException,
+      );
+    }
+  });
 
   for (final seed in [20260910, 20260911, 20260912]) {
     testWidgets(
       'release trace $seed: moves, repeated takebacks, stale replies and reopen',
       (tester) async {
         final random = Random(seed);
-        final expected = chess.Chess();
+        dc.Position expected = dc.Chess.initial;
+        final expectedHistory = <dc.Position>[expected];
         final uci = <String>[];
         final clocks = <List<int>>[
           [300000, 300000],
         ];
+        final liveClocks = [300000, 300000];
+        var clockActive = false;
         var maia = ControlledMaia();
         await ActiveSessionStore.save(
           gameRecord(
@@ -182,7 +181,7 @@ void main() {
         );
 
         Future<void> open() async {
-          await tester.pumpWidget(
+          await tester.pumpWidgetAndSettle(
             MaterialApp(
               home: GamePage(
                 maiaEvaluator: maia.call,
@@ -190,36 +189,35 @@ void main() {
               ),
             ),
           );
-          await tester.pumpAndSettle();
+          await tester.openRecentGame();
+          clockActive = false;
         }
 
         String chooseMove() {
-          final legal = expected.moves({'asObjects': true}).cast<chess.Move>();
-          return MaiaEncoding.uci(legal[random.nextInt(legal.length)]);
+          final legal = standardLegalMoves(expected);
+          return standardUci(expected, legal[random.nextInt(legal.length)]);
         }
 
         void recordMove(String move) {
-          final color = expected.turn == chess.Color.WHITE ? 0 : 1;
-          expect(
-            expected.move({
-              'from': move.substring(0, 2),
-              'to': move.substring(2, 4),
-              if (move.length == 5) 'promotion': move[4],
-            }),
-            isTrue,
-          );
+          final color = expected.turn == dc.Side.white ? 0 : 1;
+          expect(expected.isLegal(dc.NormalMove.fromUci(move)), isTrue);
+          expected = expected.play(dc.NormalMove.fromUci(move));
+          expectedHistory.add(expected);
           uci.add(move);
-          final snapshot = List<int>.of(clocks.last);
-          snapshot[color] += 2000;
-          clocks.add(snapshot);
+          // Live undo keeps elapsed/increments; historical snapshots stay
+          // separate. The first move after reopening Recent is free.
+          if (clockActive) liveClocks[color] += 2000;
+          clockActive = true;
+          clocks.add(List<int>.of(liveClocks));
         }
 
         Future<void> verify() async {
-          final saved = (await ActiveSessionStore.load())!;
+          final saved = (await loadActiveSession())!;
           final pgn = saved['pgn'] as String;
-          expect(saved['uciMoves'], uci);
+          expect(savedGameMoves(saved), uci);
           expect(AnalysisSession.fromPgn(pgn).uciMoves, uci);
           expect(saved['clockHistory'], clocks);
+          expect([saved['whiteMillis'], saved['blackMillis']], liveClocks);
           expect(pgn, contains('Keep opening note'));
           expect(
             dc.PgnGame.parsePgn(pgn).headers['Event'],
@@ -234,7 +232,7 @@ void main() {
             dc.Chess.fromSetup(dc.Setup.parseFen(expected.fen)).fen,
           );
           // Validate all exported branches, not only the played main line.
-          PgnVariationExporter.parseTree(pgn);
+          TreeFixture.parseTree(pgn);
           final leaves = <String>{};
           void visit(dc.PgnNode<dc.PgnNodeData> node, List<String> path) {
             if (node.children.isEmpty) {
@@ -254,24 +252,32 @@ void main() {
         }
 
         Future<void> takeBack(int count) async {
-          await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
-          await tester.pumpAndSettle();
-          await tester.tap(find.text('Takeback'));
-          await tester.pumpAndSettle();
+          await tester.tapAndSettle(
+            find.byKey(const ValueKey('game-actions-menu')),
+          );
+          await tester.tapAndSettle(find.text('Takeback'));
           for (var i = 0; i < count; i++) {
-            expected.undo();
+            expectedHistory.removeLast();
+            expected = expectedHistory.last;
             uci.removeLast();
             clocks.removeLast();
           }
         }
 
         await open();
-        for (var turn = 0; turn < 40 && !expected.game_over; turn++) {
+        for (var turn = 0; turn < 40 && !expected.isGameOver; turn++) {
           final human = chooseMove();
           boardOf(tester).onMove!(dc.NormalMove.fromUci(human));
           recordMove(human);
           await tester.pumpAndSettle();
-          if (expected.game_over) break;
+          if (expected.isGameOver) break;
+          final actual = (await loadActiveSession())!;
+          expect(
+            maia.requests,
+            isNotEmpty,
+            reason:
+                'turn=$turn human=$human expected=$uci actual=${savedGameMoves(actual)} paused=${actual['clockPaused']} result=${actual['forcedResult']} status=${actual['statusCode']} board=${boardOf(tester).controller.fen}',
+          );
           final reply = chooseMove();
           if (turn % 7 == 2) {
             // Undo while inference is pending, then deliver the old result.
@@ -282,20 +288,20 @@ void main() {
             maia.reply(reply);
             recordMove(reply);
             await tester.pumpAndSettle();
-            if (expected.game_over) break;
+            if (expected.isGameOver) break;
             if (turn % 3 == 0) await takeBack(2);
           }
           await verify();
           if (turn % 4 == 0) {
-            final before = (await ActiveSessionStore.load())!['pgn'];
-            await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
-            await tester.pumpAndSettle();
-            await tester.tap(find.text('Analysis Board'));
-            await tester.pumpAndSettle();
+            final before = (await loadActiveSession())!['pgn'];
+            await tester.tapAndSettle(
+              find.byKey(const ValueKey('game-actions-menu')),
+            );
+            await tester.tapAndSettle(find.text('Analysis Board'));
             Navigator.of(tester.element(find.byType(ReviewPage))).pop();
             await tester.pumpAndSettle();
             expect(
-              (await ActiveSessionStore.load())!['pgn'],
+              (await loadActiveSession())!['pgn'],
               before,
               reason:
                   'Review visit must preserve the complete PGN at turn $turn',
@@ -311,6 +317,9 @@ void main() {
             tester.binding.handleAppLifecycleStateChanged(
               AppLifecycleState.resumed,
             );
+            // Paused bindings suppress the earlier SizedBox disposal frame.
+            await tester.pump();
+            expect(find.byType(GamePage), findsNothing);
             maia = ControlledMaia();
             await open();
             // Loading must not append a clock snapshot or replay a takeback.

@@ -1,3 +1,4 @@
+import 'fixtures/saved_game.dart';
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -64,7 +65,7 @@ void main() {
 
     expect(find.text('Black is victorious'), findsOneWidget);
     expect(find.text('The game is a draw'), findsNothing);
-    final saved = await ActiveSessionStore.load();
+    final saved = await loadActiveSession();
     expect(saved!['pgn'], contains('Rxe1#'));
     expect(saved['pgn'], contains('[Result "0-1"]'));
   });

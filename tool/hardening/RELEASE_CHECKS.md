@@ -1,8 +1,10 @@
 # Repeatable release verification
 
-Start with [the authoritative release procedure](../../docs/RELEASING.md) for
-publication order, F-Droid status, signing and the combined evidence gate. This
-document provides the detailed test commands used by that procedure.
+For the release sequence, required Preview upstream review and documentation
+pass, use [Stable release procedure](../../docs/RELEASING.md).
+This guide describes full Preview/Stable qualification tools. Dev publication
+uses the lightweight [Dev procedure](https://github.com/Dash1971/maia-chess-android-preview/blob/main/docs/RELEASING.md#dev), which requires
+neither a second matching build nor a published-download check.
 
 Follow [build storage and cleanup](../../docs/BUILD_WORKSPACE.md) before creating
 builds, toolchains or emulators and after publication or an abandoned build.
@@ -27,70 +29,17 @@ Android build-tools 36.0.0 and platform-tools. Set `ANDROID_HOME` and `JAVA_HOME
 for the machine running the checks. `--sdk-root` and `--build-tools-version`
 can override SDK discovery explicitly. Python 3.10 or newer is recommended.
 
-The release wrapper applies the guarded pinned-Flutter asset-variant-order
+The release wrapper applies the guarded Flutter 3.47.8 asset-variant-order
 backport documented in `REPRODUCIBLE_BUILDS.md`. A different Flutter revision or
 unexpected upstream source must fail before the build begins.
-
-## Fail-closed source and listing preflight
-
-Before a release-version PR can pass CI,
-`python3 tool/check_release_source.py --ref HEAD` requires a nonempty,
-version-matched Fastlane changelog named for the
-`pubspec.yaml` versionCode (at most 500 characters). It also rejects tracked
-ZIP/APK/AAB/JAR/AAR and other archive files anywhere in the source tree,
-including research and documentation directories. It requires a nonempty
-Fastlane title, short description, and full description within their 50, 80,
-and 4000 character limits, plus a tracked screenshot. The same committed-tree
-guard runs at the start of the manual release Android job; the local build
-wrapper checks both HEAD and the working tree. Do not bypass it by deleting
-the check
-or reclassifying an archive without a reviewed explanation.
-
-`--ref <commit-or-tag>` resolves the revision once and reads only its Git tree.
-A changelog added on `main` or in a dirty working tree cannot satisfy a check of
-an older tag. Use the frozen full SHA before building, and inspect the final
-tag again before publication:
-
-```sh
-python3 tool/check_release_source.py --ref "$release_sha"
-# After qualification and publication, using this candidate's release_tag:
-test "$(git rev-parse "${release_tag}^{commit}")" = "$release_sha"
-python3 tool/check_release_source.py --ref "$release_tag"
-```
-
-Use the version/tag for the actual candidate; never create a tag merely to
-satisfy this check before qualification. The check verifies
-presence and limits, not whether text and screenshots accurately reflect the
-release: that still requires reviewing the listing against the app.
-
-This targeted guard is **not** F-Droid's source scanner. Before signing,
-tagging, or publishing, derive the exact build block F-Droid's automatic
-updater would inherit from canonical fdroiddata metadata. On the frozen
-candidate source, run that unmodified block through the pinned official
-F-Droid buildserver's source scan and unsigned build. Stop if either fails or
-the recipe needs a local-only correction. Retain the metadata diff, commands,
-logs, source SHA, and pass result. Repeat after any release-source change.
-See [the canonical-metadata rule](../../docs/RELEASING.md#2-test-and-independently-reproduce-the-apk).
-After publication, separately verify the public developer APK against
-the F-Droid unsigned build and allowed signer.
-
-Before the final merge/tag, audit the entire tracked release tree, including
-research and generated documentation, for personal paths, identifiers,
-credentials, and other publication-unsafe content. Resolve any public-history
-exposure through a separately approved remediation; a follow-up commit is not
-proof that old objects became inaccessible. Reconcile the candidate's shipped
-features against the README, GitHub release body, and Fastlane changelog.
-Distinguish tests of the exact Stable APK from Preview-device evidence. Record
-the review and remaining limits before publication, not in a post-release
-documentation cleanup.
 
 ```sh
 /absolute/task/bulk/release-test-venv/bin/python -m unittest discover -s tool -p '*_test.py'
 ```
 
-The default target is the stable package `com.dash1971.maia_chess`. Both APKs
-in an upgrade test must have that package ID: Preview-to-stable installation is
-not an in-place upgrade and cannot establish stable-app data compatibility.
+The default target is the unflavored Stable app, `com.dash1971.maia_chess`. Both APKs
+in an upgrade test must have the same package ID: Preview-to-stable installation
+is not an in-place upgrade and cannot establish stable-app data compatibility.
 
 ## Run regressions and build
 
@@ -156,8 +105,7 @@ variation fix, for example:
 
 ```sh
 python3 tool/verify_release_apk.py /path/to/corrected.apk \
-  --compare /path/to/previous.apk \
-  --package com.dash1971.maia_chess \
+  --compare /path/to/beta17.apk \
   --allow-change lib/arm64-v8a/libapp.so \
   --output release-checks/code-change.json
 ```
@@ -230,33 +178,12 @@ all preservation comparisons still run afterward. Persistent unreadable data,
 an unchanged timestamp, or an invalid envelope fails the check. Tool unit tests
 cover both recovery and failure, using a fake clock without real sleeps.
 
+For a Home-first baseline, add `--baseline-home-first`; Stable 2.6 leaves that flag off. The candidate always reopens through Home → Recent. An unrelated unopened archive must stay byte-identical; the selected game can undergo its approved conversion. Unit/driver checks do not replace the real signed upgrade.
+
 Repeat with `--fixture tool/hardening/fixtures/incomplete_game.pgn` and a new
 output directory to check the included unfinished-game case as well.
 `--fixture tool/hardening/fixtures/checkmate.pgn` checks natural result restoration,
 including conversion of a forced-result marker to the board's natural result.
-
-For the stable **2.0-to-2.1** boundary, also pass `--legacy-game-format`.
-Stable 2.0 live-game checkpoints store the played main line in `pgn` and
-takeback branches in separate `variations` records. The option seeds that
-metadata and checks every branch SAN, base FEN, comment and NAG before the
-candidate is installed. It does not treat a baseline that already dropped
-the fixture as a successful preservation test. Use
-`--fixture tool/hardening/fixtures/stable_incomplete_game.pgn` for the unfinished
-case: its notes live on a branch, as supported by 2.0's game checkpoint format.
-Legacy mode rejects fixtures with main-line notes/NAGs that 2.0 live games do
-not retain. The default completed and checkmate fixtures also support this mode.
-
-Version 2.1 can add `[%clk ...]` comments from existing clock history. The
-checker accepts only additional main-line clock comments matching the exact
-saved milliseconds, while requiring existing comments/NAGs and all saved clock
-values to survive. It rejects wrong clock values, clock tags on the wrong move
-or a variation, and missing annotations. `validated_new_clock_annotations`
-records the count. `tool/stable_upgrade_test.py` covers these migration rules,
-nested variations, a black-to-move starting FEN, and deliberately lost metadata.
-Legacy mode also permits clearing a redundant forced-result marker only when
-python-chess independently confirms the same automatic terminal result on the
-board and in the PGN. A nonterminal board or changed winner fails. The report
-records this transition as `natural_result_normalized`.
 
 Use a new or empty output directory for each run. `result.json`, before/after
 records, restart data, logcat and a screenshot are retained; diagnostic capture
@@ -265,42 +192,26 @@ deleted automatically. The stopped test app and synthetic records remain on
 the emulator for inspection. This checks code/data compatibility; it does not
 validate the production signing key or actual phone/Bluetooth behavior.
 
-<a id="stable-25-feature-qualification"></a>
-
-## Changed-feature Stable qualification
-
-After explicit build authorization, run the new integration suites on the
-candidate Stable source/APK as well as `integration_test/review_android_test.dart`:
-
-- `integration_test/board_preferences_android_test.dart`: real preference storage,
-  restart-style reload and touch behavior.
-- `integration_test/board_editor_android_test.dart`: real touch, dragging and FEN
-  clipboard behavior.
-- `integration_test/maia_score_android_test.dart`: the real 79M outcome head,
-  independently conditioned ratings, UI and persistence.
-- `integration_test/continuation_board_android_test.dart`: exact-position setup,
-  ownership handoff and real inference, with a simulated transport. This does
-  not replace physical Chessnut acceptance.
-
-Use the unflavored Stable build (no `--flavor preview`/`dev`), retain the source
-SHA and logs, and separately verify the actual signed Stable APK and upgrade
-from the previous published Stable APK. Check appearance/system-color fallback and
-pure-black panels on that APK. Prior Preview tests do not qualify Stable.
-These feature checks supplement the existing release gates above.
-
 ## CI and artifact retention
 
-Every PR runs the host suite, localization checks, verification-tool unit tests
-and the dependency advisory job described in [release-guide section 0](../../docs/RELEASING.md#0-review-upstream-dependencies-and-security).
-The final manual release run must pass `test`, `dependencies` and `android`;
-a skipped Android job on a normal PR is not release qualification. The latter
+Every PR runs the host suite and verification-tool unit tests. The latter
 deliberately feed the checkers corrupted/changed artifacts, missing notes,
 altered clocks, duplicate lines and unsuitable emulator properties so a broken
 checker cannot silently report success for those cases.
 
-Use the exact-source workflow dispatch and source-SHA verification in
-[release-guide section 1](../../docs/RELEASING.md#1-prepare-and-freeze-the-source).
-The Android job refuses a checkout that differs from the supplied full SHA.
+The existing **Checks** workflow has a `build_android` input. Bind every release
+build to the exact intended source commit:
+
+```sh
+release_sha=$(git rev-parse YOUR_BRANCH)
+gh workflow run checks.yml --ref YOUR_BRANCH \
+  -f build_android=true \
+  -f expected_source_sha="$release_sha"
+```
+
+Confirm the completed run's `headSha` equals `release_sha`. The Android job
+also refuses to build when the checked-out commit differs from the supplied
+full SHA.
 
 That job builds the unsigned APK, runs packaging verification, and uploads the
 build log/JSON diagnostics even after failure. Successful runs also retain the

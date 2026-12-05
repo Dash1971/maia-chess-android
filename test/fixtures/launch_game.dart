@@ -7,12 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
-class TestClock extends Stopwatch {
-  TestClock(this.milliseconds);
-  int milliseconds;
-  @override
-  int get elapsedMilliseconds => milliseconds;
-}
+import 'pump_io.dart';
+
+export 'clock.dart' show TestClock;
 
 class ControlledMaia {
   final requests = <(String, Completer<Float32List>)>[];
@@ -58,7 +55,14 @@ Future<void> tapSquare(WidgetTester tester, String name) async {
   await flush(tester);
 }
 
+Future<void> waitForGameBoard(WidgetTester tester) => pumpUntil(
+  tester,
+  () => find.byKey(const ValueKey('game-board')).evaluate().isNotEmpty,
+  reason: 'Saved game did not finish restoring before board input',
+);
+
 Future<void> queueMove(WidgetTester tester, String uci) async {
+  await waitForGameBoard(tester);
   await tapSquare(tester, uci.substring(0, 2));
   await tapSquare(tester, uci.substring(2, 4));
 }

@@ -1,6 +1,7 @@
+import 'package:dartchess/dartchess.dart' as dc;
+
 import 'dart:async';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:maia_chess/main.dart';
 
 /// A controllable transport; no Bluetooth adapter or physical board is used.
@@ -14,7 +15,7 @@ class SimulatedElectronicBoard implements ElectronicBoardTransport {
   Completer<void>? connectGate;
   Completer<void>? disconnectGate;
   Completer<void>? writeGate;
-  String connectFen = chess.Chess.DEFAULT_POSITION;
+  String connectFen = dc.kInitialFEN;
 
   @override
   Stream<ElectronicBoardEvent> get events => controller.stream;

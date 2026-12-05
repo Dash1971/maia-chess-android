@@ -1,6 +1,7 @@
+import 'package:dartchess/dartchess.dart' as dc;
+
 import 'dart:async';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -71,12 +72,12 @@ void main() {
         ]) {
           final session = Object();
           final first = await analyzer.evaluate(
-            chess.Chess.DEFAULT_POSITION,
+            dc.kInitialFEN,
             analysisSession: session,
             gameAnalysisQuality: quality,
           );
           final second = await analyzer.evaluate(
-            chess.Chess.DEFAULT_POSITION,
+            dc.kInitialFEN,
             analysisSession: session,
             gameAnalysisQuality: quality,
           );
@@ -102,14 +103,14 @@ void main() {
     final analyzer = StockfishAnalyzer.withFactory(engine.create);
     try {
       final batch = analyzer.evaluate(
-        chess.Chess.DEFAULT_POSITION,
+        dc.kInitialFEN,
         background: true,
         analysisSession: Object(),
       );
       await until(
         () => engine.commands.where((c) => c.startsWith('go ')).length == 1,
       );
-      final foreground = analyzer.evaluate(chess.Chess.DEFAULT_POSITION);
+      final foreground = analyzer.evaluate(dc.kInitialFEN);
       await until(
         () => engine.commands.where((c) => c.startsWith('go ')).length == 2,
       );
@@ -146,7 +147,7 @@ void main() {
         final scope = MaiaInferenceScope();
         try {
           final cancelled = expectLater(
-            analyzer.evaluate(chess.Chess.DEFAULT_POSITION, scope: scope),
+            analyzer.evaluate(dc.kInitialFEN, scope: scope),
             throwsA(isA<AnalysisCancelled>()),
           );
           await until(() => engine.commands.any((c) => c.startsWith('go ')));
@@ -156,10 +157,7 @@ void main() {
           expect(engine.running, isTrue);
           expect(engine.quits, 0);
           engine.manual = false;
-          expect(
-            (await analyzer.evaluate(chess.Chess.DEFAULT_POSITION)).evaluation,
-            42,
-          );
+          expect((await analyzer.evaluate(dc.kInitialFEN)).evaluation, 42);
           expect(engine.starts, 1);
           expect(engine.quits, 0);
         } finally {
@@ -170,7 +168,7 @@ void main() {
     );
   }
   test(
-    'cancelling while reset readiness is pending never starts a stale search',
+    'canceling while reset readiness is pending never starts a stale search',
     () async {
       final engine = SessionEngine()..holdReset = true;
       final analyzer = StockfishAnalyzer.withFactory(engine.create);
@@ -178,7 +176,7 @@ void main() {
       try {
         final cancelled = expectLater(
           analyzer.evaluate(
-            chess.Chess.DEFAULT_POSITION,
+            dc.kInitialFEN,
             analysisSession: Object(),
             scope: scope,
           ),
@@ -192,7 +190,7 @@ void main() {
         engine.holdReset = false;
         expect(
           (await analyzer.evaluate(
-            chess.Chess.DEFAULT_POSITION,
+            dc.kInitialFEN,
             analysisSession: Object(),
           )).evaluation,
           42,
@@ -214,7 +212,7 @@ void main() {
       );
       try {
         final result = analyzer.evaluate(
-          chess.Chess.DEFAULT_POSITION,
+          dc.kInitialFEN,
           analysisSession: Object(),
         );
         await until(() => engine.commands.contains('ucinewgame'));
@@ -240,18 +238,12 @@ void main() {
       );
       try {
         await expectLater(
-          analyzer.evaluate(
-            chess.Chess.DEFAULT_POSITION,
-            analysisSession: Object(),
-          ),
+          analyzer.evaluate(dc.kInitialFEN, analysisSession: Object()),
           throwsA(isA<TimeoutException>()),
         );
         expect(engine.running, isFalse);
         engine.holdReset = false;
-        await analyzer.evaluate(
-          chess.Chess.DEFAULT_POSITION,
-          analysisSession: Object(),
-        );
+        await analyzer.evaluate(dc.kInitialFEN, analysisSession: Object());
         expect(engine.starts, 2);
       } finally {
         await analyzer.close();

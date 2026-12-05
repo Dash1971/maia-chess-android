@@ -27,6 +27,52 @@ void main() {
     }
   });
 
+  for (final (code, games, duplicates) in [
+    (
+      'pt',
+      ['partidas importadas', 'partida importada', 'partidas importadas'],
+      ['duplicatas ignoradas', 'duplicata ignorada', 'duplicatas ignoradas'],
+    ),
+    (
+      'hi',
+      ['खेल आयात हुए', 'खेल आयात हुआ', 'खेल आयात हुए'],
+      ['डुप्लिकेट छोड़े गए', 'डुप्लिकेट छोड़ा गया', 'डुप्लिकेट छोड़े गए'],
+    ),
+  ]) {
+    test('$code import counts handle zero added games and no duplicates', () async {
+      final strings = await AppLocalizations.delegate.load(Locale(code));
+      for (var count = 0; count <= 2; count++) {
+        // An all-duplicate import adds zero games; a new collection skips none.
+        expect(
+          strings.pgnCollectionImportSummary(count, 0),
+          '$count ${games[count]} · 0 ${duplicates[0]}',
+        );
+        expect(
+          strings.pgnCollectionImportSummary(0, count),
+          '0 ${games[0]} · $count ${duplicates[count]}',
+        );
+      }
+      expect(
+        strings.pgnCollectionImported(0),
+        code == 'pt'
+            ? '0 partidas adicionadas às partidas recentes.'
+            : 'हाल के खेलों में 0 खेल जोड़े गए।',
+      );
+      expect(
+        strings.pgnCollectionImported(1),
+        code == 'pt'
+            ? '1 partida adicionada às partidas recentes.'
+            : 'हाल के खेलों में 1 खेल जोड़ा गया।',
+      );
+      expect(
+        strings.pgnCollectionImported(2),
+        code == 'pt'
+            ? '2 partidas adicionadas às partidas recentes.'
+            : 'हाल के खेलों में 2 खेल जोड़े गए।',
+      );
+    });
+  }
+
   test(
     'Russian counts select one, few and many across teen boundaries',
     () async {

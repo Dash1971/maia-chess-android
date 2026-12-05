@@ -16,7 +16,10 @@ void main() {
         MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: BoardEditorPage(initialFen: dc.Chess.initial.fen),
+          home: BoardEditorPage(
+            onAnalyze: (_) async {},
+            initialFen: dc.Chess.initial.fen,
+          ),
         ),
       );
       await tester.pumpAndSettle();

@@ -1,0 +1,548 @@
+{
+  "fen": "r1b3k1/pppp1pp1/3n3B/4q2Q/3b4/3B4/PPP2PPP/RN3K2 w - - 1 15",
+  "cases": [
+    {
+      "name": "qf5-fixed-draw",
+      "logits": "qf5",
+      "sampling": {
+        "temperature": 1.0,
+        "topP": 1.0,
+        "effectiveTemperature": 1.0,
+        "effectiveTopP": 1.0,
+        "mode": "random",
+        "selected": "h6g5",
+        "legalOrder": [
+          {
+            "uci": "h6g7",
+            "index": 3062
+          },
+          {
+            "uci": "h6g5",
+            "index": 3046
+          },
+          {
+            "uci": "h6f4",
+            "index": 3037
+          },
+          {
+            "uci": "h6e3",
+            "index": 3028
+          },
+          {
+            "uci": "h6d2",
+            "index": 3019
+          },
+          {
+            "uci": "h6c1",
+            "index": 3010
+          },
+          {
+            "uci": "h5g6",
+            "index": 2542
+          },
+          {
+            "uci": "h5f7",
+            "index": 2549
+          },
+          {
+            "uci": "h5h4",
+            "index": 2527
+          },
+          {
+            "uci": "h5h3",
+            "index": 2519
+          },
+          {
+            "uci": "h5g4",
+            "index": 2526
+          },
+          {
+            "uci": "h5f3",
+            "index": 2517
+          },
+          {
+            "uci": "h5e2",
+            "index": 2508
+          },
+          {
+            "uci": "h5d1",
+            "index": 2499
+          },
+          {
+            "uci": "h5g5",
+            "index": 2534
+          },
+          {
+            "uci": "h5f5",
+            "index": 2533
+          },
+          {
+            "uci": "h5e5",
+            "index": 2532
+          },
+          {
+            "uci": "d3c4",
+            "index": 1242
+          },
+          {
+            "uci": "d3b5",
+            "index": 1249
+          },
+          {
+            "uci": "d3a6",
+            "index": 1256
+          },
+          {
+            "uci": "d3e4",
+            "index": 1244
+          },
+          {
+            "uci": "d3f5",
+            "index": 1253
+          },
+          {
+            "uci": "d3g6",
+            "index": 1262
+          },
+          {
+            "uci": "d3h7",
+            "index": 1271
+          },
+          {
+            "uci": "d3e2",
+            "index": 1228
+          },
+          {
+            "uci": "a2a3",
+            "index": 528
+          },
+          {
+            "uci": "a2a4",
+            "index": 536
+          },
+          {
+            "uci": "b2b3",
+            "index": 593
+          },
+          {
+            "uci": "b2b4",
+            "index": 601
+          },
+          {
+            "uci": "c2c3",
+            "index": 658
+          },
+          {
+            "uci": "c2c4",
+            "index": 666
+          },
+          {
+            "uci": "f2f3",
+            "index": 853
+          },
+          {
+            "uci": "f2f4",
+            "index": 861
+          },
+          {
+            "uci": "g2g3",
+            "index": 918
+          },
+          {
+            "uci": "g2g4",
+            "index": 926
+          },
+          {
+            "uci": "h2h3",
+            "index": 983
+          },
+          {
+            "uci": "h2h4",
+            "index": 991
+          },
+          {
+            "uci": "b1a3",
+            "index": 80
+          },
+          {
+            "uci": "b1c3",
+            "index": 82
+          },
+          {
+            "uci": "b1d2",
+            "index": 75
+          },
+          {
+            "uci": "f1g1",
+            "index": 326
+          }
+        ],
+        "random": {
+          "draw": 0.513,
+          "target": 1.7833583814615142,
+          "total": 3.4763321276052905,
+          "lower": 1.0,
+          "upper": 1.9769375043974415,
+          "nucleusCount": 41,
+          "weightedOrder": [
+            {
+              "uci": "h5e5",
+              "weight": 1.0
+            },
+            {
+              "uci": "h6g5",
+              "weight": 0.9769375043974416
+            },
+            {
+              "uci": "h5g4",
+              "weight": 0.6453062666164356
+            },
+            {
+              "uci": "h5h4",
+              "weight": 0.3026705614076123
+            },
+            {
+              "uci": "d3h7",
+              "weight": 0.17371329914354788
+            },
+            {
+              "uci": "h5h3",
+              "weight": 0.09169355301258997
+            },
+            {
+              "uci": "h6g7",
+              "weight": 0.06508957933698202
+            },
+            {
+              "uci": "c2c3",
+              "weight": 0.03571584147917656
+            },
+            {
+              "uci": "h6e3",
+              "weight": 0.030216050597611007
+            },
+            {
+              "uci": "h6c1",
+              "weight": 0.027489000253948268
+            },
+            {
+              "uci": "b1d2",
+              "weight": 0.02725178276946292
+            },
+            {
+              "uci": "b1c3",
+              "weight": 0.025534699682130166
+            },
+            {
+              "uci": "h6f4",
+              "weight": 0.025517123743401374
+            },
+            {
+              "uci": "h6d2",
+              "weight": 0.016231152224203356
+            },
+            {
+              "uci": "h5f3",
+              "weight": 0.008877828045464782
+            },
+            {
+              "uci": "h5g5",
+              "weight": 0.0081947295545709
+            },
+            {
+              "uci": "h5d1",
+              "weight": 0.0039011570663004883
+            },
+            {
+              "uci": "f2f4",
+              "weight": 0.0031625722138846307
+            },
+            {
+              "uci": "d3f5",
+              "weight": 0.001698226229405858
+            },
+            {
+              "uci": "h5f5",
+              "weight": 0.0013970613488336508
+            },
+            {
+              "uci": "d3e2",
+              "weight": 0.0008877256287434598
+            },
+            {
+              "uci": "h5g6",
+              "weight": 0.0007827780810418769
+            },
+            {
+              "uci": "h5e2",
+              "weight": 0.000750720548506554
+            },
+            {
+              "uci": "g2g4",
+              "weight": 0.0007074400884915041
+            },
+            {
+              "uci": "h5f7",
+              "weight": 0.0005114447918753415
+            },
+            {
+              "uci": "b1a3",
+              "weight": 0.00047456026137467875
+            },
+            {
+              "uci": "g2g3",
+              "weight": 0.0004132549958699647
+            },
+            {
+              "uci": "d3g6",
+              "weight": 0.0003593213345365197
+            },
+            {
+              "uci": "d3c4",
+              "weight": 0.00031153423806177757
+            },
+            {
+              "uci": "h2h3",
+              "weight": 0.00013829680819122558
+            },
+            {
+              "uci": "h2h4",
+              "weight": 9.05065659773916e-05
+            },
+            {
+              "uci": "f2f3",
+              "weight": 5.706795022425808e-05
+            },
+            {
+              "uci": "f1g1",
+              "weight": 5.655649112072886e-05
+            },
+            {
+              "uci": "d3e4",
+              "weight": 4.797406680484383e-05
+            },
+            {
+              "uci": "c2c4",
+              "weight": 4.7455458903514695e-05
+            },
+            {
+              "uci": "a2a3",
+              "weight": 3.9042311052293396e-05
+            },
+            {
+              "uci": "a2a4",
+              "weight": 3.2366471885178944e-05
+            },
+            {
+              "uci": "b2b3",
+              "weight": 1.7212177069060444e-05
+            },
+            {
+              "uci": "b2b4",
+              "weight": 3.482744604284763e-06
+            },
+            {
+              "uci": "d3a6",
+              "weight": 3.2430970044007106e-06
+            },
+            {
+              "uci": "d3b5",
+              "weight": 2.154370949542096e-06
+            }
+          ]
+        }
+      },
+      "committedFen": "r1b3k1/pppp1pp1/3n4/4q1BQ/3b4/3B4/PPP2PPP/RN3K2 b - - 2 15"
+    },
+    {
+      "name": "legacy-first-argmax",
+      "logits": "zero",
+      "sampling": {
+        "temperature": 0.0,
+        "topP": 1.0,
+        "effectiveTemperature": 0.0,
+        "effectiveTopP": 1.0,
+        "mode": "argmax",
+        "selected": "h6g7",
+        "legalOrder": [
+          {
+            "uci": "h6g7",
+            "index": 3062
+          },
+          {
+            "uci": "h6g5",
+            "index": 3046
+          },
+          {
+            "uci": "h6f4",
+            "index": 3037
+          },
+          {
+            "uci": "h6e3",
+            "index": 3028
+          },
+          {
+            "uci": "h6d2",
+            "index": 3019
+          },
+          {
+            "uci": "h6c1",
+            "index": 3010
+          },
+          {
+            "uci": "h5g6",
+            "index": 2542
+          },
+          {
+            "uci": "h5f7",
+            "index": 2549
+          },
+          {
+            "uci": "h5h4",
+            "index": 2527
+          },
+          {
+            "uci": "h5h3",
+            "index": 2519
+          },
+          {
+            "uci": "h5g4",
+            "index": 2526
+          },
+          {
+            "uci": "h5f3",
+            "index": 2517
+          },
+          {
+            "uci": "h5e2",
+            "index": 2508
+          },
+          {
+            "uci": "h5d1",
+            "index": 2499
+          },
+          {
+            "uci": "h5g5",
+            "index": 2534
+          },
+          {
+            "uci": "h5f5",
+            "index": 2533
+          },
+          {
+            "uci": "h5e5",
+            "index": 2532
+          },
+          {
+            "uci": "d3c4",
+            "index": 1242
+          },
+          {
+            "uci": "d3b5",
+            "index": 1249
+          },
+          {
+            "uci": "d3a6",
+            "index": 1256
+          },
+          {
+            "uci": "d3e4",
+            "index": 1244
+          },
+          {
+            "uci": "d3f5",
+            "index": 1253
+          },
+          {
+            "uci": "d3g6",
+            "index": 1262
+          },
+          {
+            "uci": "d3h7",
+            "index": 1271
+          },
+          {
+            "uci": "d3e2",
+            "index": 1228
+          },
+          {
+            "uci": "a2a3",
+            "index": 528
+          },
+          {
+            "uci": "a2a4",
+            "index": 536
+          },
+          {
+            "uci": "b2b3",
+            "index": 593
+          },
+          {
+            "uci": "b2b4",
+            "index": 601
+          },
+          {
+            "uci": "c2c3",
+            "index": 658
+          },
+          {
+            "uci": "c2c4",
+            "index": 666
+          },
+          {
+            "uci": "f2f3",
+            "index": 853
+          },
+          {
+            "uci": "f2f4",
+            "index": 861
+          },
+          {
+            "uci": "g2g3",
+            "index": 918
+          },
+          {
+            "uci": "g2g4",
+            "index": 926
+          },
+          {
+            "uci": "h2h3",
+            "index": 983
+          },
+          {
+            "uci": "h2h4",
+            "index": 991
+          },
+          {
+            "uci": "b1a3",
+            "index": 80
+          },
+          {
+            "uci": "b1c3",
+            "index": 82
+          },
+          {
+            "uci": "b1d2",
+            "index": 75
+          },
+          {
+            "uci": "f1g1",
+            "index": 326
+          }
+        ],
+        "random": null
+      },
+      "committedFen": "r1b3k1/pppp1pB1/3n4/4q2Q/3b4/3B4/PPP2PPP/RN3K2 b - - 0 15"
+    }
+  ],
+  "provenance": {
+    "sourceCommit": "df52ccdc6afa928f773a4990d12b1e9eef7be180",
+    "sourcePath": "lib/src/maia.dart",
+    "sourceSha256": "84aab6ddc4abe7b431d1aaa0de0bf2041ba4397c84ae04022bc1159226b3db90",
+    "exactExtractedMethodsSha256": "5c37b3c3d19c46ce1cb1c4349001eab917666b9d0adde78f265205aeb88399c4",
+    "legacyPackage": "chess 0.8.1",
+    "existingModelFixture": "test/fixtures/sampling/qf5.json",
+    "modelFixtureSha256": "801199d973d65d16fea9f3bef58fc9f64c9407501b712360138de86d28cfdd76",
+    "fixedRandomDraw": 0.513
+  }
+}

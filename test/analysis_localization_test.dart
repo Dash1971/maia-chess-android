@@ -1,13 +1,17 @@
-import 'package:chess/chess.dart' as chess;
+import 'fixtures/view.dart';
+
+import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:maia_chess/main.dart';
 
+import 'fixtures/widget_actions.dart';
+
 void main() {
   for (final locale in ['ja', 'zh', 'ko', 'es', 'de', 'fr', 'ru', 'hi', 'pt']) {
     testWidgets('board editor is localized at 200% in $locale', (tester) async {
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           locale: Locale(locale),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -17,17 +21,16 @@ void main() {
                 .copyWith(textScaler: const TextScaler.linear(2)),
             child: child!,
           ),
-          home: const BoardEditorPage(initialFen: chess.Chess.DEFAULT_POSITION),
+          home: BoardEditorPage(
+            onAnalyze: (_) async {},
+            initialFen: dc.kInitialFEN,
+          ),
         ),
       );
-      await tester.pumpAndSettle();
       final context = tester.element(find.byType(BoardEditorPage));
       final strings = AppLocalizations.of(context)!;
       expect(find.text(strings.boardEditor), findsOneWidget);
-      expect(
-        find.byTooltip(strings.editorWhiteKing),
-        findsOneWidget,
-      );
+      expect(find.byTooltip(strings.editorWhiteKing), findsOneWidget);
       expect(find.byKey(const ValueKey('editor-move-white')), findsOneWidget);
       expect(find.text('Edit Board'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -35,11 +38,8 @@ void main() {
     testWidgets('classification labels fit compact 200% text in $locale', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(360, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(
+      setTestView(tester, const Size(360, 800));
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           locale: Locale(locale),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -65,7 +65,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
       final context = tester.element(find.byType(MoveClassificationSummary));
       final strings = AppLocalizations.of(context)!;
       expect(find.text(strings.classificationBrilliant), findsOneWidget);

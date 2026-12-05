@@ -1,0 +1,114 @@
+{
+  "checked_at": "2026-12-02T17:21:58.019853+00:00",
+  "mobile_baseline": "d675ab834b246d1fffdb8b4e7ee770738929533d",
+  "mobile_current": "f480b38928103f3ba6d5679e34cf544093e42963",
+  "scope": "Every source backing the current imported inventory, plus supporting clock/controller references; this is not a whole-application or transitive-dependency audit. Controller implementation remains separate work.",
+  "mobile_files": [
+    {
+      "path": "lib/src/model/common/chess.dart",
+      "baseline_sha256": "06f32c7926b818989fed7b624ae5b38fdef75b91475ae11a9d5c67014ad346eb",
+      "current_sha256": "06f32c7926b818989fed7b624ae5b38fdef75b91475ae11a9d5c67014ad346eb",
+      "same_bytes": true,
+      "current_blob_sha": "9f8f70f8c02c32ba13f23bc5dd66ecd1d918533c"
+    },
+    {
+      "path": "lib/src/model/common/node.dart",
+      "baseline_sha256": "5a07319c3efa9de2cc23195eb2cca17c0d87d9d34a912fe9b5c832b58e976b76",
+      "current_sha256": "5a07319c3efa9de2cc23195eb2cca17c0d87d9d34a912fe9b5c832b58e976b76",
+      "same_bytes": true,
+      "current_blob_sha": "4f069206c5c879e9a25bc414f9991e976690decf"
+    },
+    {
+      "path": "lib/src/model/common/uci.dart",
+      "baseline_sha256": "3bae315c7f6829de013bba209d157871cc6fb47c294c11cb07b1e505849772da",
+      "current_sha256": "3bae315c7f6829de013bba209d157871cc6fb47c294c11cb07b1e505849772da",
+      "same_bytes": true,
+      "current_blob_sha": "14c33bdedece4a438ca0c8f467b5ffbedef2fb04"
+    },
+    {
+      "path": "lib/src/widgets/clock.dart",
+      "baseline_sha256": "f6e99d9880240aae635da18eedf7c4f9aa5baa8f7930af3e41bc2346328711ca",
+      "current_sha256": "f6e99d9880240aae635da18eedf7c4f9aa5baa8f7930af3e41bc2346328711ca",
+      "same_bytes": true,
+      "current_blob_sha": "829c6b4bf29479550483f0db2699a06312229f56"
+    },
+    {
+      "path": "lib/src/widgets/pgn.dart",
+      "baseline_sha256": "61fe06bac99a0859a8702d21c74f0080cc861d0b3f4cc6038f3bf3962184cb09",
+      "current_sha256": "61fe06bac99a0859a8702d21c74f0080cc861d0b3f4cc6038f3bf3962184cb09",
+      "same_bytes": true,
+      "current_blob_sha": "2a0a303a316ad5e0e5561fa823986855411b5a85"
+    },
+    {
+      "path": "lib/src/model/common/local_game_clock.dart",
+      "baseline_sha256": "8585139f05b6abbf8306b959f5a8ef74bd06d3a47f8db2a243db12945bd001b1",
+      "current_sha256": "8585139f05b6abbf8306b959f5a8ef74bd06d3a47f8db2a243db12945bd001b1",
+      "same_bytes": true,
+      "current_blob_sha": "487d33e5bbbb569e36d7d6cd0c3c2a41d3179331"
+    },
+    {
+      "path": "lib/src/model/offline_computer/offline_computer_game_controller.dart",
+      "baseline_sha256": "3119b3267491912b1a02a58b2f6e3c58dfe34804c7dc4e8e1ce0085c55aecfe5",
+      "current_sha256": "3119b3267491912b1a02a58b2f6e3c58dfe34804c7dc4e8e1ce0085c55aecfe5",
+      "same_bytes": true,
+      "current_blob_sha": "8ebdbf6c92d58ea1a9fc836b1b2d84edb56c5b83"
+    },
+    {
+      "path": "lib/src/view/offline_computer/offline_computer_game_screen.dart",
+      "baseline_sha256": "b740dff114373c29e223db35a5bb87cf260467870c74a4d3b4351da041d398df",
+      "current_sha256": "b740dff114373c29e223db35a5bb87cf260467870c74a4d3b4351da041d398df",
+      "same_bytes": true,
+      "current_blob_sha": "ebc81983aa251e0841c1b7ec84f652f4eba79c4f"
+    },
+    {
+      "path": "LICENSE",
+      "baseline_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "current_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "same_bytes": true,
+      "current_blob_sha": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7"
+    },
+    {
+      "path": "lib/src/constants.dart",
+      "baseline_sha256": "bf39386b4d054d3a407edfe17b990ee18a072c259c7f878084b40363cc29d04e",
+      "current_sha256": "b414df959874bd1931b2890aa4779b7158c2a1ae3b027ba54b6638d80b650331",
+      "same_bytes": false,
+      "current_blob_sha": "76fecd31e33d635b3a3abab9350f84d48e3244aa"
+    },
+    {
+      "path": "lib/src/utils/screen.dart",
+      "baseline_sha256": "d813ef04e56fb70b1b6ab57b257c5a0d2c3654265c7ff5feffd0e2024fb78562",
+      "current_sha256": "d813ef04e56fb70b1b6ab57b257c5a0d2c3654265c7ff5feffd0e2024fb78562",
+      "same_bytes": true,
+      "current_blob_sha": "d38c7e85c4811c23fe13021e47362141a7081b39"
+    },
+    {
+      "path": "lib/src/model/account/account_pref_types.dart",
+      "baseline_sha256": "d4bba1dfcb06413a734a9591d23aefe80da94cc81ebf376446103ceca3369036",
+      "current_sha256": "d4bba1dfcb06413a734a9591d23aefe80da94cc81ebf376446103ceca3369036",
+      "same_bytes": true,
+      "current_blob_sha": "ce287333fed81323bb0d392251d6a842af5bda9a"
+    },
+    {
+      "path": "pubspec.yaml",
+      "baseline_sha256": "aaafc68e3f847bc26d131d98f8fad3c9b0f72540d557fe24b135cb10dca80e90",
+      "current_sha256": "1d6f5d044292030aad51686e1a78cfd147329142be93babe2161541c239c80ff",
+      "same_bytes": false,
+      "current_blob_sha": "7d4cf0f11b4bcd5eb9318124f4e26f23275fe24e"
+    }
+  ],
+  "dartchess_parser": {
+    "current_and_pin": "a95e0bc430e81e352bd368eb105838278f313515",
+    "path": "lib/src/pgn.dart",
+    "blob_sha": "df6c389836f4947b89248d43c06461edba504cac",
+    "sha256": "7e4fe80dbea08768dd4960f3dc8047f0359d058700cb79fada6a4d78c9b05102",
+    "bytes": 30764,
+    "disposition": "pin equals resolved current dartchess main; no delta"
+  },
+  "disposition": {
+    "unchanged_imported_source": "No upstream code delta to apply; keep the recorded pins and local adaptations.",
+    "constants": "Only websocket host documentation/default changed. Clock scale and short-screen constants are unchanged. Mobile Maia remains offline.",
+    "pubspec": "Upstream version, flutter_local_notifications and multistockfish changed. Notifications are not imported; Maia already resolves multistockfish 0.7.1 versus upstream 0.7.0. Selected copied-code dependencies are unchanged.",
+    "generated": "Native Freezed output is generated locally from the adapted inputs, not copied upstream output. Exact-source regeneration must be verified separately.",
+    "stable": "Current Stable has not promoted this app inventory. Its shared provenance groundwork remains paired; 2.7 promotion requires its own inventory and qualification."
+  }
+}

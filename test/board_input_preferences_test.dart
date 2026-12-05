@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
+import 'fixtures/widget_actions.dart';
+
 void main() {
   for (final disabled in [false, true]) {
     testWidgets(
@@ -28,7 +30,7 @@ void main() {
             dc.Square.e2: {dc.Square.e3, dc.Square.e4},
           }),
         );
-        await tester.pumpWidget(
+        await tester.pumpWidgetAndSettle(
           BoardPreferencesScope(
             controller: prefs,
             child: MaterialApp(
@@ -48,7 +50,6 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
         Offset point(dc.Square square) =>
             tester.getTopLeft(find.byType(cg.Chessboard)) +
             Offset((square.file + .5) * 35, (7 - square.rank + .5) * 35);
@@ -110,11 +111,9 @@ void main() {
               w.piece.promoted &&
               w.piece.role == dc.Role.queen,
         );
-        await tester.tap(queen);
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(queen);
         expect(moves.single.uci, 'a7a8q');
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pumpAndSettle();
+        await tester.pumpWidgetAndSettle(const SizedBox.shrink());
         controller.dispose();
         prefs.dispose();
       },

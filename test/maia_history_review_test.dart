@@ -2,18 +2,29 @@ import 'dart:async';
 
 import 'package:chessground/chessground.dart' as cg;
 import 'package:dartchess/dartchess.dart' as dc;
-import 'package:chess/chess.dart' as chess;
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
+import 'fixtures/widget_actions.dart';
+
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(maiaEngineChannel, (_) async => null);
+  });
+  tearDown(
+    () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(maiaEngineChannel, null),
+  );
   testWidgets(
     'both engines receive only selected history and reject old mode results',
     (tester) async {
-      final game = chess.Chess();
+      dc.Position game = dc.Chess.initial;
       final prefix = [game.fen];
-      game.move('e4');
+      game = game.play(game.parseSan('e4')!);
       final fen = game.fen;
       final requests =
           <
@@ -25,24 +36,22 @@ void main() {
         return reply.future;
       }
 
+      final source = NativeTree.fromPgn(AnalysisSession.fromFen(fen).pgn);
       Widget page(bool mode) => MaterialApp(
         home: ReviewPage(
-          positions: [fen],
+          source: source,
           historyPrefix: prefix,
           useMoveHistory: mode,
-          uciMoves: const [],
-          sanMoves: const [],
           playerIsWhite: true,
-          pgn: '*',
           maiaElo: 600,
           secondMaiaElo: 700,
-          onHome: () {},
+
+          onHome: () => true,
           evaluator: (_) async => const StockfishReview(0, 'e7e5'),
           maiaPolicyEvaluator: evaluate,
         ),
       );
-      await tester.pumpWidget(page(false));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(page(false));
       expect(requests.map((r) => r.elo), [600, 700]);
       expect(
         requests.every(
@@ -50,8 +59,7 @@ void main() {
         ),
         isTrue,
       );
-      await tester.pumpWidget(page(true));
-      await tester.pumpAndSettle();
+      await tester.pumpWidgetAndSettle(page(true));
       expect(requests, hasLength(4));
       List<double> policy(String move) {
         final result = List<double>.filled(4352, -10);
@@ -89,20 +97,14 @@ void main() {
     (tester) async {
       final histories = <List<String>>[];
       final transposedReplies = <Completer<String?>>[];
-      List<String>? continued;
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         MaterialApp(
           home: ReviewPage(
-            positions: const [chess.Chess.DEFAULT_POSITION],
-            uciMoves: const [],
-            sanMoves: const [],
+            source: NativeTree.fromPgn('*'),
             playerIsWhite: true,
-            pgn: '*',
             useMoveHistory: true,
-            onHome: () {},
-            onPlayFromHistory: (fen, positions) async {
-              continued = positions;
-            },
+
+            onHome: () => true,
             evaluator: (_) async => const StockfishReview(0, ''),
             maiaEvaluator: (positions, _) async {
               histories.add(List.of(positions));
@@ -111,17 +113,15 @@ void main() {
                 transposedReplies.add(reply);
                 return reply.future;
               }
-              final game = chess.Chess.fromFEN(positions.last);
-              final move = game
-                  .moves({'asObjects': true})
-                  .cast<chess.Move>()
-                  .first;
-              return MaiaEncoding.uci(move);
+              dc.Position game = dc.Chess.fromSetup(
+                dc.Setup.parseFen(positions.last),
+              );
+              final move = standardLegalMoves(game).first;
+              return standardUci(game, move);
             },
           ),
         ),
       );
-      await tester.pumpAndSettle();
       Future<void> move(String uci) async {
         tester.widget<cg.Chessboard>(find.byType(cg.Chessboard)).onMove!(
           dc.NormalMove.fromUci(uci),
@@ -135,8 +135,7 @@ void main() {
       final first = List<String>.of(histories.last);
       for (var i = 0; i < 4; i++) {
         await tester.ensureVisible(find.byTooltip('Previous move'));
-        await tester.tap(find.byTooltip('Previous move'));
-        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.byTooltip('Previous move'));
       }
       for (final uci in ['b1c3', 'b8c6', 'c3b1', 'c6b8']) {
         await move(uci);
@@ -163,11 +162,14 @@ void main() {
       expect(find.descendant(of: row, matching: find.text('d4')), findsNothing);
       // The completed first branch must never leak into the selected second one.
       expect(second, isNot(contains(first[1])));
-      await tester.tap(find.byTooltip('Analysis menu'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Continue from here'));
-      await tester.pumpAndSettle();
-      expect(continued, second);
+      await tester.tapAndSettle(find.byTooltip('Menu'));
+      await tester.tapAndSettle(find.text('Continue from here'));
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('continuation-start-game')),
+      );
+      final continuation = tester.widget<GamePage>(find.byType(GamePage));
+      expect(continuation.startingPositionHistory, second);
+      expect(continuation.startingUseMoveHistory, isTrue);
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );

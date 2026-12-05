@@ -1,4 +1,4 @@
-import 'package:chess/chess.dart' as chess;
+import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
@@ -24,7 +24,7 @@ void main() {
   });
   test('off and malformed move counters never enable opening override', () {
     const off = MaiaPlaySettings(temperature: 0.0, topP: 0.0);
-    expect(off.forFen(chess.Chess.DEFAULT_POSITION).temperature, 0.0);
+    expect(off.forFen(dc.kInitialFEN).temperature, 0.0);
     const on = MaiaPlaySettings(
       temperature: 0.5,
       topP: 0.9,
@@ -35,16 +35,18 @@ void main() {
     }
   });
   test('takeback across boundary derives phase from actual chess position', () {
-    final game = chess.Chess.fromFEN(position('b', 5));
+    dc.Position game = dc.Chess.fromSetup(dc.Setup.parseFen(position('b', 5)));
     const settings = MaiaPlaySettings(
       temperature: 0.0,
       topP: 0.0,
       maxOpeningVariety: true,
     );
     expect(settings.forFen(game.fen).opening, true);
-    expect(game.move('e5'), true);
+    final before = game;
+    expect(game.isLegal(game.parseSan('e5')!), true);
+    game = game.play(game.parseSan('e5')!);
     expect(settings.forFen(game.fen).opening, false);
-    game.undo();
+    game = before;
     expect(settings.forFen(game.fen).opening, true);
     expect(settings.temperature, 0.0);
   });
@@ -77,7 +79,7 @@ void main() {
           fallbackTopP: 0.95,
         );
         expect(legacy.maxOpeningVariety, false);
-        expect(legacy.forFen(chess.Chess.DEFAULT_POSITION).temperature, 0.5);
+        expect(legacy.forFen(dc.kInitialFEN).temperature, 0.5);
         expect(legacy.topP, 0.95);
       }
     },

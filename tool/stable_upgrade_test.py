@@ -20,8 +20,7 @@ class StableUpgradeTest(unittest.TestCase):
         after = copy.deepcopy(before)
         after['data']['forcedResult'] = None
         self.assertTrue(check_restored(before, after, True)['natural_result_normalized'])
-        with self.assertRaisesRegex(ValueError, 'forcedResult'):
-            check_restored(before, after)
+        self.assertTrue(check_restored(before, after)['natural_result_normalized'])
         after['data']['forcedResult'] = '1-0'
         with self.assertRaisesRegex(ValueError, 'forcedResult'):
             check_restored(before, after, True)

@@ -1,6 +1,8 @@
+import 'fixtures/saved_game.dart';
+import 'support/legacy_tree_fixture.dart';
+
 import 'dart:async';
 
-import 'package:chess/chess.dart' as chess;
 import 'package:chessground/chessground.dart' as cg;
 import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
@@ -9,6 +11,7 @@ import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/variation_navigation_game.dart';
+import 'fixtures/widget_actions.dart';
 
 final _moves = find.byKey(const ValueKey('analysis-move-list'));
 final _back = find.byKey(const ValueKey('previous-move-button'));
@@ -16,10 +19,11 @@ final _next = find.byKey(const ValueKey('next-move-button'));
 
 String _canonical(String fen) => dc.Chess.fromSetup(dc.Setup.parseFen(fen)).fen;
 
-String _fen(RecordedVariation line, int index) {
-  final board = chess.Chess.fromFEN(line.baseFen);
+String _fen(LegacyVariation line, int index) {
+  dc.Position board = dc.Chess.fromSetup(dc.Setup.parseFen(line.baseFen));
   for (final san in line.sanMoves.take(index)) {
-    expect(board.move(san), isTrue);
+    expect(board.isLegal(board.parseSan(san)!), isTrue);
+    board = board.play(board.parseSan(san)!);
   }
   return board.fen;
 }
@@ -51,19 +55,18 @@ void _expectSelection(WidgetTester tester, Finder move, String fen) {
 
 Future<void> _tap(WidgetTester tester, Finder target) async {
   await tester.ensureVisible(target);
-  await tester.tap(target);
-  await tester.pumpAndSettle();
+  await tester.tapAndSettle(target);
 }
 
 Future<void> _open(
   WidgetTester tester,
   AnalysisSession session,
   String fen, {
-  bool persistent = true,
+  bool analysisBoard = true,
 }) async {
-  await tester.pumpWidget(
+  await tester.pumpWidgetAndSettle(
     MaterialApp(
-      home: persistent
+      home: analysisBoard
           ? AnalysisBoardPage(
               initialSession: session,
               initialCurrentFen: fen,
@@ -72,36 +75,36 @@ Future<void> _open(
               maiaEvaluator: (_, _) async => null,
             )
           : ReviewPage(
-              positions: session.positions,
-              sanMoves: session.sanMoves,
-              uciMoves: session.uciMoves,
-              pgn: session.pgn,
+              source: NativeTree.fromPgn(session.pgn),
+              editableMainline: false,
               playerIsWhite: true,
-              initialVariations: PgnVariationExporter.parseTree(session.pgn)
-                  .single
-                  .children,
               initialCurrentFen: fen,
-              onHome: () {},
+
+              onHome: () => true,
               evaluator: (_) async => const StockfishReview(0, ''),
               maiaEvaluator: (_, _) async => null,
             ),
     ),
   );
-  await tester.pumpAndSettle();
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  for (final persistent in [true, false]) {
+  for (final analysisBoard in [true, false]) {
     testWidgets(
-      'move 16 Back returns to highlighted main line (saved=$persistent)',
+      'move 16 Back returns to highlighted main line (Analysis Board=$analysisBoard)',
       (tester) async {
         final session = AnalysisSession.fromPgn(variationNavigationPgn);
-        final root = PgnVariationExporter.parseTree(session.pgn).single;
+        final root = TreeFixture.parseTree(session.pgn).single;
         final line = root.children.singleWhere((v) => v.basePly == 30);
-        await _open(tester, session, _fen(line, 2), persistent: persistent);
+        await _open(
+          tester,
+          session,
+          _fen(line, 2),
+          analysisBoard: analysisBoard,
+        );
         _expectSelection(tester, _move('Qf6'), _fen(line, 2));
         await _tap(tester, _back);
         _expectSelection(tester, _move('Qc3'), _fen(line, 1));
@@ -134,20 +137,7 @@ void main() {
           session.positions[31],
         );
 
-        if (persistent) {
-          final saved = (await ActiveSessionStore.load())!;
-          final tree = (saved['variations'] as List)
-              .map(
-                (v) => RecordedVariation.fromJson(
-                  Map<String, dynamic>.from(v as Map),
-                ),
-              )
-              .toList();
-          expect(
-            PgnVariationExporter.export(session.pgn, const [], tree),
-            PgnVariationExporter.export(session.pgn, const [], [root]),
-          );
-        }
+        expect(await loadActiveSession(), isNull);
       },
     );
   }
@@ -156,7 +146,7 @@ void main() {
     tester,
   ) async {
     final session = AnalysisSession.fromPgn(variationNavigationPgn);
-    final root = PgnVariationExporter.parseTree(session.pgn).single;
+    final root = TreeFixture.parseTree(session.pgn).single;
     final parent = root.children.singleWhere((v) => v.basePly == 16);
     final nested = parent.children.single;
     await _open(tester, session, _fen(nested, 1));
@@ -183,7 +173,7 @@ void main() {
     'root alternative exits at the start and Forward follows main line',
     (tester) async {
       final session = AnalysisSession.fromPgn('1. e4 (1. d4 d5) e5 *');
-      final lines = PgnVariationExporter.parseTree(session.pgn);
+      final lines = TreeFixture.parseTree(session.pgn);
       await _open(tester, session, _fen(lines[1], 1));
       await _tap(tester, _back);
       expect(tester.widget<InkResponse>(_back).onTap, isNull);
@@ -210,7 +200,7 @@ void main() {
 
 42... e5 43. e4 (43. d4 d5) Nc6 *
 ''');
-    final root = PgnVariationExporter.parseTree(session.pgn).single;
+    final root = TreeFixture.parseTree(session.pgn).single;
     final branch = root.children.single;
     await _open(tester, session, _fen(branch, 1));
     await _tap(tester, _back);
@@ -228,59 +218,6 @@ void main() {
       find.byKey(const ValueKey('mainline-move-1')),
       session.positions[2],
     );
-  });
-
-  testWidgets('returned main-line selection survives save and reopen', (
-    tester,
-  ) async {
-    final session = AnalysisSession.fromPgn(variationNavigationPgn);
-    final root = PgnVariationExporter.parseTree(session.pgn).single;
-    final branch = root.children.singleWhere((v) => v.basePly == 30);
-    await _open(tester, session, _fen(branch, 1));
-    await _tap(tester, _back);
-    await _tap(tester, find.byTooltip('Flip board'));
-    final saved = (await ActiveSessionStore.load())!;
-    final tree = (saved['variations'] as List)
-        .map(
-          (v) =>
-              RecordedVariation.fromJson(Map<String, dynamic>.from(v as Map)),
-        )
-        .toList();
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
-    await tester.pumpWidget(
-      MaterialApp(
-        home: AnalysisBoardPage(
-          initialSession: AnalysisSession.fromJson(
-            Map<String, dynamic>.from(saved['session'] as Map),
-          ),
-          initialVariations: tree,
-          initialTreeIsAuthoritative: true,
-          initialCurrentFen: saved['currentFen'] as String,
-          initialFlipped: saved['flipped'] as bool,
-          maiaElo: 1600,
-          evaluator: (_) async => const StockfishReview(0, ''),
-          maiaEvaluator: (_, _) async => null,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    _expectSelection(
-      tester,
-      find.byKey(const ValueKey('mainline-move-29')),
-      session.positions[30],
-    );
-    expect(
-      tester.widget<cg.Chessboard>(find.byType(cg.Chessboard)).orientation,
-      dc.Side.black,
-    );
-    await _tap(tester, _next);
-    _expectSelection(
-      tester,
-      find.byKey(const ValueKey('mainline-move-30')),
-      session.positions[31],
-    );
-    expect(tree.single.toJson(), root.toJson());
   });
 
   testWidgets(
@@ -331,7 +268,7 @@ void main() {
       final session = AnalysisSession.fromPgn(
         '1. e4 {Main note} e5 (1... c5 {Branch note} 2. Nf3) 2. Nc3 *',
       );
-      final root = PgnVariationExporter.parseTree(session.pgn).single;
+      final root = TreeFixture.parseTree(session.pgn).single;
       final branch = root.children.single;
       await _open(tester, session, _fen(branch, 2));
       for (var attempt = 0; attempt < 40; attempt++) {
@@ -350,12 +287,7 @@ void main() {
           session.positions[2],
         );
       }
-      final saved = (await ActiveSessionStore.load())!;
-      final tree = (saved['variations'] as List).single as Map;
-      expect(
-        RecordedVariation.fromJson(Map<String, dynamic>.from(tree)).toJson(),
-        root.toJson(),
-      );
+      expect(await loadActiveSession(), isNull);
     },
   );
 
@@ -363,7 +295,7 @@ void main() {
     'late analysis from an exited branch cannot replace parent results',
     (tester) async {
       final session = AnalysisSession.fromPgn('1. e4 e5 (1... c5 2. Nf3) *');
-      final root = PgnVariationExporter.parseTree(session.pgn).single;
+      final root = TreeFixture.parseTree(session.pgn).single;
       final branch = root.children.single;
       final delayed = Completer<StockfishReview>();
       await tester.pumpWidget(
@@ -395,16 +327,16 @@ void main() {
     },
   );
 
-  for (final persistent in [true, false]) {
+  for (final analysisBoard in [true, false]) {
     testWidgets(
-      'rapid taps advance each ply without waiting for a frame (saved=$persistent)',
+      'rapid taps advance each ply without waiting for a frame (Analysis Board=$analysisBoard)',
       (tester) async {
         final session = AnalysisSession.fromPgn(variationNavigationPgn);
         await _open(
           tester,
           session,
           session.positions.first,
-          persistent: persistent,
+          analysisBoard: analysisBoard,
         );
         for (var ply = 1; ply <= 24; ply++) {
           await tester.tap(_next);
@@ -440,23 +372,23 @@ void main() {
     );
   }
 
-  for (final persistent in [true, false]) {
+  for (final analysisBoard in [true, false]) {
     for (final nested in [true, false]) {
       for (final control in [_back, _next]) {
         testWidgets(
-          'hold ${control == _back ? "Left" : "Right"} returns ${nested ? "nested" : "top-level"} branch to main line (saved=$persistent)',
+          'hold ${control == _back ? "Left" : "Right"} returns ${nested ? "nested" : "top-level"} branch to main line (Analysis Board=$analysisBoard)',
           (tester) async {
             final session = AnalysisSession.fromPgn(
               '1. e4 e5 (1... c5 2. Nf3 (2. Nc3 Nc6) d6) 2. Bc4 Nf6 *',
             );
-            final root = PgnVariationExporter.parseTree(session.pgn).single;
+            final root = TreeFixture.parseTree(session.pgn).single;
             final parent = root.children.single;
             final branch = nested ? parent.children.single : parent;
             await _open(
               tester,
               session,
               _fen(branch, branch.sanMoves.length),
-              persistent: persistent,
+              analysisBoard: analysisBoard,
             );
             expect(
               tester.widget<InkResponse>(_next).onTap,
@@ -500,15 +432,7 @@ void main() {
               _canonical(session.positions.first),
             );
             expect(tester.widget<InkResponse>(_back).onTap, isNull);
-            if (persistent) {
-              final saved = (await ActiveSessionStore.load())!;
-              final tree = (saved['variations'] as List).single as Map;
-              expect(
-                RecordedVariation.fromJson(Map<String, dynamic>.from(tree))
-                    .toJson(),
-                root.toJson(),
-              );
-            }
+            expect(await loadActiveSession(), isNull);
           },
         );
       }
@@ -519,7 +443,7 @@ void main() {
     'hold exits a root alternative even when it is longer than the main line',
     (tester) async {
       final session = AnalysisSession.fromPgn('1. e4 (1. d4 d5 2. c4 e6) *');
-      final alternative = PgnVariationExporter.parseTree(session.pgn)[1];
+      final alternative = TreeFixture.parseTree(session.pgn)[1];
       await _open(tester, session, _fen(alternative, 4));
       await tester.longPress(_next);
       await tester.pumpAndSettle();
@@ -542,10 +466,7 @@ void main() {
       final session = AnalysisSession.fromPgn(
         '1. e4 e5 2. Nf3 (2. Bc4 Nc6) Nc6 *',
       );
-      final branch = PgnVariationExporter.parseTree(session.pgn)
-          .single
-          .children
-          .single;
+      final branch = TreeFixture.parseTree(session.pgn).single.children.single;
       await _open(tester, session, _fen(branch, 1));
       await tester.longPress(_back);
       await tester.pumpAndSettle();
@@ -563,10 +484,7 @@ void main() {
       final session = AnalysisSession.fromPgn(
         '1. e4 e5 (1... c5 2. Nf3) 2. Nc3 *',
       );
-      final branch = PgnVariationExporter.parseTree(session.pgn)
-          .single
-          .children
-          .single;
+      final branch = TreeFixture.parseTree(session.pgn).single.children.single;
       final pending = <Completer<StockfishReview>>[];
       await tester.pumpWidget(
         MaterialApp(
@@ -625,7 +543,12 @@ void main() {
     'holding Right from a continuation beyond the game stops at the final main-line position',
     (tester) async {
       final session = AnalysisSession.fromPgn('1. e4 e5 2. Nf3 *');
-      await _open(tester, session, session.positions.last, persistent: false);
+      await _open(
+        tester,
+        session,
+        session.positions.last,
+        analysisBoard: false,
+      );
       tester.widget<cg.Chessboard>(find.byType(cg.Chessboard)).onMove!(
         dc.NormalMove.fromUci('b8c6'),
       );
@@ -645,11 +568,11 @@ void main() {
     },
   );
 
-  for (final persistent in [true, false]) {
+  for (final analysisBoard in [true, false]) {
     for (final whiteBranch in [true, false]) {
       for (final longVariation in [false, true]) {
         testWidgets(
-          'Hold Right advances one main-line move independent of variation length (saved=$persistent, white=$whiteBranch, long=$longVariation)',
+          'Hold Right advances one main-line move independent of variation length (Analysis Board=$analysisBoard, white=$whiteBranch, long=$longVariation)',
           (tester) async {
             final moves = whiteBranch
                 ? (longVariation ? 'Bc4 Bc5 3. d3 d6' : 'Bc4')
@@ -658,16 +581,13 @@ void main() {
                 ? '1. e4 e5 2. Nf3 (2. $moves) Nc6 3. Bb5 a6 *'
                 : '1. e4 e5 (1... $moves) 2. Nf3 Nc6 3. Bb5 a6 *';
             final session = AnalysisSession.fromPgn(pgn);
-            final branch = PgnVariationExporter.parseTree(pgn)
-                .single
-                .children
-                .single;
+            final branch = TreeFixture.parseTree(pgn).single.children.single;
             final destination = branch.basePly + 1;
             await _open(
               tester,
               session,
               _fen(branch, branch.sanMoves.length),
-              persistent: persistent,
+              analysisBoard: analysisBoard,
             );
             await tester.longPress(_next);
             await tester.pumpAndSettle();

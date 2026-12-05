@@ -1,3 +1,5 @@
+import 'fixtures/view.dart';
+
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -10,6 +12,7 @@ import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/launch_game.dart';
+import 'fixtures/widget_actions.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -45,10 +48,7 @@ void main() {
         () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(maiaEngineChannel, null),
       );
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      setTestView(tester, size);
       await ActiveSessionStore.save(
         gameRecord(
           pgn: '1. e4 *',
@@ -61,7 +61,7 @@ void main() {
       );
       final maia = ControlledMaia();
       final capture = GlobalKey();
-      await tester.pumpWidget(
+      await tester.pumpWidgetAndSettle(
         RepaintBoundary(
           key: capture,
           child: MaterialApp(
@@ -91,7 +91,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.openRecentGame();
       expect(tester.takeException(), isNull);
       expect(
         tester.getSize(find.byType(cg.Chessboard)).shortestSide,
@@ -124,8 +124,7 @@ void main() {
           image.dispose();
         });
       }
-      await tester.tap(cancel);
-      await tester.pumpAndSettle();
+      await tester.tapAndSettle(cancel);
       expect(find.byKey(const ValueKey('premove-queue')), findsNothing);
       expect(tester.getSize(find.byType(cg.Chessboard)), sizeBefore);
       expect(tester.takeException(), isNull);

@@ -35,6 +35,37 @@ def wait_snapshot(read, predicate, *, timeout=30, interval=1, invalid_limit=3,
                        'Do not relax app-test timeouts or accept missing evidence.')
 
 
+def open_recent_game(read, select, title, *, timeout=30, **wait_args):
+    """Follow Home -> Recent -> one observed saved-game row, never fixed coordinates."""
+    def has_label(root, label):
+        try:
+            visible_label(root, label)
+            return True
+        except ValueError:
+            return False
+
+    root = wait_snapshot(read, lambda r: has_label(r, 'Analysis Board') and
+                         has_label(r, 'Recent games'), timeout=timeout, **wait_args)
+    select(visible_label(root, 'Recent games'))
+
+    def row(root):
+        hits = []
+        for node in root.iter('node'):
+            label = node.get('text') or node.get('content-desc') or ''
+            if title in label.splitlines():
+                try:
+                    hits.append(visible_label(root, label))
+                except ValueError:
+                    pass
+        return hits
+
+    root = wait_snapshot(read, lambda r: bool(row(r)), timeout=timeout, **wait_args)
+    hits = row(root)
+    if len(hits) != 1:
+        raise ValueError('Saved-game row is ambiguous; inspect the current UI.')
+    select(hits[0])
+
+
 def text_field(root):
     fields = []
     for node in root.iter('node'):
@@ -103,43 +134,6 @@ def receive_share(read, select, *, package, label, receipt, timeout=30, **wait_a
         return root
     select(visible_label(root, label))
     return wait_snapshot(read, received, timeout=timeout, **wait_args)
-
-
-def normal_background_stop(read_preferences, has_checkpoint, is_running,
-                           background, stop, *, timeout=60,
-                           clock=time.monotonic, sleep=time.sleep):
-    """Wait for normal lifecycle completion; never write/clear recovery preferences.
-
-    The adapter returns None only after an explicit missing-file check. A fresh
-    unlaunched installation is accepted only with no checkpoint and no app PID.
-    Malformed XML, missing prefs for an existing session, blocked restoration
-    and a timeout remain failures, and must never cause a forced stop.
-    """
-    if timeout <= 0:
-        raise ValueError('Use a positive lifecycle deadline.')
-    background()
-    deadline = clock() + timeout
-    while clock() < deadline:
-        raw = read_preferences()
-        if raw is None:
-            if has_checkpoint() or is_running():
-                raise ValueError('Missing preferences on an existing/running session.')
-            stop()
-            return 'fresh-unlaunched'
-        try:
-            root = ET.fromstring(raw)
-        except ET.ParseError as error:
-            raise ValueError('Unreadable preferences; retain diagnostics.') from error
-        if root.tag != 'map':
-            raise ValueError('Unexpected preferences document.')
-        prefs = {n.get('name'): n.get('value', n.text) for n in root}
-        if prefs.get('flutter.sessionRestoreBlockedV1') == 'true':
-            raise ValueError('Restoration is blocked; do not disable the guard.')
-        if 'flutter.sessionRestorePendingV1' not in prefs:
-            stop()
-            return 'normal-background'
-        sleep(min(.25, max(0, deadline - clock())))
-    raise TimeoutError('Normal background did not finish restoration; retain diagnostics.')
 
 
 def persisted_snapshot(active, archives, identity, *, phase):

@@ -5,10 +5,10 @@ import ai.onnxruntime.OrtEnvironment
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
-import java.io.FileOutputStream
 import java.nio.FloatBuffer
 import java.nio.LongBuffer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,11 +18,23 @@ class MaiaInferenceTest {
     @Test
     fun packagedModelReturnsPolicyVector() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val model = File(context.cacheDir, "instrumentation-${BuildConfig.MAIA_MODEL_FILE}")
-        context.assets.open(BuildConfig.MAIA_MODEL_ASSET).use { input ->
-            FileOutputStream(model).use { output -> input.copyTo(output) }
-        }
+        val durable = MaiaEngine.cachedModel(context) {}
+        assertEquals(context.noBackupFilesDir, durable.parentFile)
+        val legacy = File(context.cacheDir, BuildConfig.MAIA_MODEL_FILE)
+        // Recreate the pre-update location with a rename, never a second copy.
+        assertTrue(durable.renameTo(legacy))
+        val phases = mutableListOf<String>()
+        val model = MaiaEngine.cachedModel(context) { phases.add(it) }
+        assertEquals(durable, model)
+        assertFalse(legacy.exists())
+        assertFalse(phases.contains("maia-model-copy"))
         assertEquals(BuildConfig.MAIA_MODEL_BYTES, model.length())
+        assertEquals(BuildConfig.MAIA_MODEL_BYTES, MaiaEngine.modelCacheBytes(context))
+        assertTrue(MaiaEngine.modelCacheValid(context))
+        // Reuse no longer depends on an entry in Android's evictable cache.
+        phases.clear()
+        assertEquals(model, MaiaEngine.cachedModel(context) { phases.add(it) })
+        assertEquals(listOf("maia-model-cache-hit"), phases)
 
         val environment = OrtEnvironment.getEnvironment()
         environment.createSession(model.absolutePath).use { session ->
@@ -53,10 +65,7 @@ class MaiaInferenceTest {
     @Test
     fun packagedModelUsesRequestedElo() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val model = File(context.cacheDir, "instrumentation-${BuildConfig.MAIA_MODEL_FILE}")
-        context.assets.open(BuildConfig.MAIA_MODEL_ASSET).use { input ->
-            FileOutputStream(model).use { output -> input.copyTo(output) }
-        }
+        val model = MaiaEngine.cachedModel(context) {}
         val environment = OrtEnvironment.getEnvironment()
         environment.createSession(model.absolutePath).use { session ->
             fun logitsAt(eloValue: Long): FloatArray {
