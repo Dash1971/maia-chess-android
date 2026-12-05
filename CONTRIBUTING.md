@@ -12,6 +12,10 @@ use [private reporting](SECURITY.md), not public bug reports.
 
 ## Set up and run
 
+To build an installable Stable APK for your own phone, follow
+[Build your own Stable APK](docs/BUILD_YOUR_OWN_APK.md). The instructions below
+are for development and debug runs.
+
 Use the Flutter version/revision in the checked-out `.fvmrc` and CI, JDK 17,
 Android SDK 36, Python 3 and Git LFS. Reuse existing SDKs/caches. Before model
 downloads or Android builds, follow [workspace and disk preflight](docs/BUILD_WORKSPACE.md).

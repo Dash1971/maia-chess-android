@@ -2,6 +2,10 @@
 
 Start with the [README](../README.md), [user guide](USER_GUIDE.md), [privacy](../PRIVACY.md) and [download verification](VERIFY_DOWNLOAD.md).
 
+## Build your own APK
+
+- [Step-by-step Stable build and installation guide](BUILD_YOUR_OWN_APK.md), including your own signing key. This is separate from the maintainer release and publishing process.
+
 <a id="stable-27-promotion"></a>
 
 ## Stable 2.7
