@@ -102,7 +102,14 @@ def inventory(root, maven):
     for p in packages:
         if set(p) != {'ecosystem', 'name', 'version'} or any(not isinstance(v, str) or not v for v in p.values()):
             raise ValueError('Malformed package entry')
-        if any(c in p['version'] for c in ('+', '[', ']', '(', ')', '*')) or p['version'].endswith('-SNAPSHOT'):
+        # Pub uses '+' for fixed SemVer build metadata, not Maven's dynamic
+        # selectors. Preserve the complete locked version in the OSV query.
+        pub_version = re.fullmatch(
+            r'\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?'
+            r'(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?', p['version'])
+        invalid = (not pub_version if p['ecosystem'] == 'Pub' else
+                   any(c in p['version'] for c in ('+', '[', ']', '(', ')', '*')))
+        if invalid or p['version'].endswith('-SNAPSHOT'):
             raise ValueError(f'Unresolved/dynamic version: {p}')
     return [dict(ecosystem=e, name=n, version=v) for e, n, v in sorted({
         (p['ecosystem'], p['name'], p['version']) for p in packages})]
