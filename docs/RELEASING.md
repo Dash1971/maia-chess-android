@@ -244,7 +244,8 @@ handwritten success reports as a substitute for actual checks.
 
 Create a draft release targeted at the qualified SHA. Upload the signed APK as
 `Mobile-Maia-v<version>.apk`, `SHA256SUMS.txt` listing the APK and evidence hashes,
-sanitized qualification evidence, the full candidate recipe, and release notes.
+sanitized qualification evidence and the full candidate recipe. Put the release
+notes in the release page body, not an extra `release-notes.md` attachment.
 Use the same checksum asset name as [Verify your download](VERIFY_DOWNLOAD.md).
 Compare GitHub's uploaded asset digest
 against the verified signed APK. Inspect the draft's source target and contents.
@@ -254,7 +255,11 @@ public, so the updater does not encounter a tag with no developer APK. Verify th
 actual tag resolves to the qualified SHA and rerun the source check on that tag.
 Download the public Binaries URL independently; verify its hash, allowed signer,
 and F-Droid's `common.verify_apks` comparison against the independent unsigned
-APK. Retain that post-publication report on the release too. If a post-publication
+APK. Attach the post-publication reports as `distribution-verification.zip` with
+`distribution-SHA256SUMS.txt`. The completed Stable release has six uploaded
+assets plus GitHub's two automatic source archives: eight assets total. Retain
+all required evidence in these bundles rather than adding duplicate attachments.
+If a post-publication
 check fails, report it immediately; never silently replace the published APK.
 
 Run the official `fdroid checkupdates --allow-dirty --auto <appid>` locally
