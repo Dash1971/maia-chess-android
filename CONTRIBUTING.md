@@ -39,6 +39,15 @@ games before using a development build with the same Android package.
 
 ## Checks
 
+README and guide-only Markdown changes use [documentation-only CI](docs/SHARED_BUILD_PROCESS.md#documentation-only-ci).
+You can check their local links without installing Flutter:
+
+```sh
+python3 -m unittest discover -s tool -p documentation_links_test.py
+```
+
+Code, tooling, app inputs and manual release runs retain the full checks below.
+
 ```sh
 flutter gen-l10n
 python3 tool/check_localization.py

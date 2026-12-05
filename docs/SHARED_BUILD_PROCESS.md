@@ -26,6 +26,8 @@ or publish another channel.
 
 The following operator files are shared verbatim:
 
+- `tool/ci_changes.py`
+- `tool/ci_changes_test.py`
 - `tool/review_chess_upstream.py`
 - `tool/review_chess_upstream_test.py`
 - `docs/CHESS_UPSTREAM_REVIEW.md`
@@ -82,3 +84,27 @@ channel identities and fail-closed packaging checks when synchronizing tooling.
 ## CI dependency rate limits
 
 Gradle-resolving CI jobs restore the existing pinned setup-java action’s Gradle cache, keyed by Android build scripts/wrapper and the Pub lockfile. Cache reuse does not change dependency versions, source guards or independent reproduction. The shared `tool/run_ci_gradle.py` retries only a failed Gradle dependency-resolution section containing HTTP429, at most three identical commands with30/60-second delays. Successful commands and compile/source/security failures are not retried. Per-attempt logs and exit status remain release/audit evidence. No mirror, lock refresh, signing change or app promotion is added. The cold-cache first run still depends on upstream availability.
+
+## Documentation-only CI
+
+PRs and main pushes that change only `README.md`, `CONTRIBUTING.md`,
+`SECURITY.md`, `PRIVACY.md`, `REPRODUCIBLE_BUILDS.md`, `MODEL_PROVENANCE.md`
+or Markdown beneath `docs/` run the existing documentation-link checks and the
+CI routing tests, without installing Flutter or resolving Android dependencies.
+`AGENTS.md`, images, store metadata, app assets, tooling, workflows and unknown
+paths retain full checks. In particular, `THIRD_PARTY_NOTICES.md` is bundled in
+the APK and is not treated as documentation-only. Any allowlisted document or
+directory referenced by the app manifest also retains full checks.
+
+The shared classifier reads the complete Git diff, including deletions and both
+sides of renames. Symlinks/executable files, empty or unavailable comparisons,
+unexpected merge parents and malformed events cannot enable the fast path.
+PRs compare the validated merge commit to its base; multi-commit pushes fetch a
+missing comparison commit when necessary. Manual workflows always run full
+checks, including each channel's existing release jobs when requested.
+
+The existing `test` status remains an always-run gate: documentation failures,
+classification-job failures and required app-test failures/cancellations cannot
+turn into a green check merely because another job was skipped. Stable retains
+its separate dependency audit for every non-documentation run. No release or
+publication gate is removed, and Android APK builds remain manual-only.

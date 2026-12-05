@@ -22,7 +22,41 @@ on:
 permissions:
   contents: read
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      docs_only: ${{ steps.classify.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - name: Classify the complete Git change
+        id: classify
+        run: python3 tool/ci_changes.py classify
+  documentation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check documentation links and docs-only routing
+        run: |
+          python3 -m unittest discover -s tool -p documentation_links_test.py
+          python3 -m unittest discover -s tool -p ci_changes_test.py
   test:
+    if: always()
+    needs: [changes, documentation, app-tests]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Require all applicable checks
+        env:
+          DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
+          CLASSIFICATION_RESULT: ${{ needs.changes.result }}
+          DOCUMENTATION_RESULT: ${{ needs.documentation.result }}
+          APP_TESTS_RESULT: ${{ needs.app-tests.result }}
+        run: python3 tool/ci_changes.py gate
+  app-tests:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -69,6 +103,8 @@ jobs:
           "$RUNNER_TEMP/release-checks-venv/bin/python" tool/release_test_preflight.py --check-dependencies
           "$RUNNER_TEMP/release-checks-venv/bin/python" -m unittest discover -s tool -p '*_test.py'
   dependencies:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
