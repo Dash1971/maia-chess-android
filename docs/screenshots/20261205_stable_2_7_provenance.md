@@ -8,7 +8,7 @@ Settings examples deliberately enable the optional second Maia and contain 24 sy
 
 The first capture batch's adaptive fixture lacked the cached Cupertino font path and failed setup; only that fixture was rerun with the correct font link. The first Home render still showed Preview branding and was rejected; the source label and About name were then adapted to Stable and the canonical Home/appearance checks rerun. Failed captures are diagnostic history, not selected store media. No application timeouts or test assertions were weakened.
 
-All old Fastlane gallery images are replaced by the six captures below. Historical 2.5/2.6 screenshots and provenance remain in docs/history-linked records; they are not current 2.7 Settings/Home media. README uses the new Home image. The gallery has no synthetic scanner elapsed-time demonstration.
+All old Fastlane gallery images are replaced by the six captures below. Historical screenshots and provenance remain in docs/history-linked records; they are not current 2.7 Settings/Home media. At the owner's request, README pairs the new Home image with the existing portrait Byrne–Fischer Analysis Board screenshot from Stable 2.2, explicitly dated in its caption. That older game example is reused unchanged; it is not a 2.7 capture or current Settings image. The gallery has no synthetic scanner elapsed-time demonstration.
 
 | Store slot | Image | Description | SHA-256 |
 | --- | --- | --- | --- |
