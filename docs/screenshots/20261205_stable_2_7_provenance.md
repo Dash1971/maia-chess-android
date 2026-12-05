@@ -1,5 +1,7 @@
 # Stable 2.7 UI capture provenance — December 5, 2026
 
+> **Gallery replaced after publication:** the owner selected product screens instead of Settings. [Current store gallery and capture provenance](20261205_stable_2_7_store_gallery.md). The six-slot table below records the initial release-tag gallery and remains historical.
+
 These are **unmodified host-widget renders of the Stable promotion candidate**, not Android APK screenshots or installed release qualification. No pixel editing, simulated status bar or rebranding of a Preview image is used. Stable Home/About text is applied in source before capture. Shared widgets otherwise come from published Preview beta.9 source `c601bafb8cb0b53ab2dab6057b94a92744d41b0b`; the final promotion commit owns the exact capture inputs.
 
 Existing opt-in capture hooks are reused: `home_layout_review_test.dart`, `settings_organization_test.dart`, `endgame_drill_render_test.dart` and `adaptive_layout_test.dart`. Flutter 3.47.8 and its cached Roboto/Material fonts plus the locked Cupertino/Lichess fonts render the actual production widgets. English, dark theme, normal text scale, phone portrait (390×844 or 412×892 at 2×), and landscape (844×390) are used. Each selected image was decoded and visually inspected for labels, branding, legibility, missing artwork and debug overlays.
