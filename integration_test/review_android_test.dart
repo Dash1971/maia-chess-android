@@ -88,7 +88,7 @@ void main() {
     (tester) async {
       // Fail closed for unknown flavors: release qualification must never
       // accidentally run only the cheaper Dev smoke check.
-      expect(appFlavor, anyOf(null, '', 'stable'));
+      expect(appFlavor, anyOf(isNull, '', 'stable'));
       final references = useDevModel
           ? maia3ReferenceCases.take(1)
           : maia3ReferenceCases;
@@ -547,6 +547,13 @@ void main() {
       );
       await tester.tap(find.text('Play in app'));
       await tester.pumpAndSettle();
+      await waitFor(
+        tester,
+        () => tester
+            .widget<cg.Chessboard>(find.byType(cg.Chessboard))
+            .controller
+            .interactive,
+      );
       final screenBoard = tester.widget<cg.Chessboard>(
         find.byType(cg.Chessboard),
       );
@@ -588,7 +595,12 @@ void main() {
       await openRecent(tester, before.id);
       await waitFor(
         tester,
-        () => find.byType(cg.Chessboard).evaluate().isNotEmpty,
+        () =>
+            find.byType(cg.Chessboard).evaluate().isNotEmpty &&
+            tester
+                .widget<cg.Chessboard>(find.byType(cg.Chessboard))
+                .controller
+                .interactive,
       );
       expect(
         find.byKey(const ValueKey('chessnut-status-banner')),

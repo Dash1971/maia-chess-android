@@ -7,7 +7,8 @@ explore human move probabilities, and review complete games without daily limits
 
 <p align="center">
   <img src="docs/screenshots/20261205_stable_2_7_home.png" width="360" alt="Stable 2.7 Home with Play, Analysis Board, Recent games, Endgame drills and Scan board">
-  <br><sub>Stable 2.7 Home. Host-widget render; see screenshot provenance.</sub>
+  <img src="docs/screenshots/20261003_v1_stable_2_2_analysis_board.png" width="360" alt="Portrait Analysis Board from Byrne–Fischer, 1956, with Stockfish and Maia lines and move arrows">
+  <br><sub>Stable 2.7 Home (left; host-widget render). Analysis Board from Byrne–Fischer, 1956 (right; screenshot from Stable 2.2).</sub>
 </p>
 
 ## Download and install
