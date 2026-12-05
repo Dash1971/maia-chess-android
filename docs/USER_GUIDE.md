@@ -267,7 +267,7 @@ not yet supported.
 
 ## Grand Kingdom electronic-board play
 
-Enable **Electronic board** on Home, connect the Grand Kingdom and confirm that
+Open Bluetooth setup on Home, choose **Connect board**, connect the Grand Kingdom and confirm that
 the physical pieces are in the standard starting position. Games are untimed.
 For a Maia promotion, replace the piece on the board and confirm in the app.
 
