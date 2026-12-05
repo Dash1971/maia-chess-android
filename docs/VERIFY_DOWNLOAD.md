@@ -1,7 +1,7 @@
 # Verify your download
 
 Download the APK and `SHA256SUMS.txt` from the same official GitHub release.
-Stable 2.6.0 and current Preview releases use that combined checksum list.
+Stable 2.7.0 and current Preview releases use that combined checksum list.
 Put both files in the same folder. On Linux with GNU coreutils, run:
 
 ```sh

@@ -13,6 +13,8 @@ explore human move probabilities, and review complete games without daily limits
 
 ## Download and install
 
+[Stable 2.7.0 release notes](https://github.com/Dash1971/maia-chess-android/releases/tag/v2.7.0) · [Qualification and distribution](docs/release-notes/v2.7.0-verification.md).
+
 [<img src="https://f-droid.org/badge/get-it-on.svg" alt="Get it on F-Droid" height="80">](https://f-droid.org/packages/com.dash1971.maia_chess/)
 
 - [F-Droid](https://f-droid.org/packages/com.dash1971.maia_chess/) — updates follow its separate reproducible-build process.

@@ -1,4 +1,4 @@
-> **Stable 2.7 promotion, December 5, 2026:** this checkout carries published Preview beta.9 behavior for review. Stable 2.6.0 remains the published app. [Candidate status and qualification](stable-2.7-preparation.md). Preview release/draft statements below retain their source chronology; they are not Stable publication claims.
+> **Stable 2.7.0 released, December 5, 2026:** [download and release notes](https://github.com/Dash1971/maia-chess-android/releases/tag/v2.7.0) · [qualification and distribution](release-notes/v2.7.0-verification.md). The current feature behavior below ships in Stable 2.7. Dated Preview development and verification records retain their original sources, outcomes and limits.
 
 # Saved-game history and compatibility contract
 

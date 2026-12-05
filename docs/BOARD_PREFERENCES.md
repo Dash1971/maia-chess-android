@@ -47,8 +47,7 @@ supports both destinations and its default gesture is king onto rook. Recorded
 moves and the Maia model boundary continue to use standard king-destination UCI
 and O-O/O-O-O SAN. This is an input-boundary correction, not a saved-game
 migration or a reason to keep the two rules libraries; [#316](https://github.com/Dash1971/maia-chess-android-preview/issues/316)
-tracks their removal. The correction is published in Preview beta.7, absent from beta.6 and
-Stable 2.6.
+tracks their removal. The correction is included in Stable 2.7 and was first published in Preview beta.7; it is absent from beta.6 and Stable 2.6.
 
 ## Board and piece designs
 

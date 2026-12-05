@@ -1,5 +1,9 @@
 # Stable 2.7 promotion readiness
 
+> **Published outcome, December 5, 2026:** Stable 2.7.0 / code 85 is released from `c9888f94378178f9b03c4708252b6065c010cbb8`. See [qualification and actual distribution](release-notes/v2.7.0-verification.md). The earlier preparation and unperformed-gate statements below are historical snapshots; they do not describe the final release state.
+
+## Historical preparation snapshot
+
 Preparation snapshot, **December 5, 2026**. Candidate **2.7.0 / code 85** on
 `codex/stable-2.7-promotion`, based on Stable main
 `892c638ce36a8bcf3e2000704876315cf1db6ece`. Published Stable remains

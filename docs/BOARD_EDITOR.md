@@ -1,4 +1,4 @@
-> **Stable 2.7 promotion, December 5, 2026:** this checkout carries published Preview beta.9 behavior for review. Stable 2.6.0 remains the published app. [Candidate status and qualification](stable-2.7-preparation.md). Preview release/draft statements below retain their source chronology; they are not Stable publication claims.
+> **Stable 2.7.0 released, December 5, 2026:** [download and release notes](https://github.com/Dash1971/maia-chess-android/releases/tag/v2.7.0) · [qualification and distribution](release-notes/v2.7.0-verification.md). The current feature behavior below ships in Stable 2.7. Dated Preview development and verification records retain their original sources, outcomes and limits.
 
 # Board editor
 
@@ -6,7 +6,7 @@
 
 **Status:** shipped in Stable 2.5.0 and later, and in Preview. This page describes the feature; dated qualification remains in the release records.
 
-Stable 2.6 retains the existing editor without camera or screenshot recognition. Preview includes the offline scanner described below. The original Preview work is recorded in
+Stable 2.7 and current Preview include the offline scanner described below. Earlier Stable 2.6 has the manual editor without scanning. The original Preview work is recorded in
 [Preview #189](https://github.com/Dash1971/maia-chess-android-preview/issues/189).
 
 The interaction/layout reference is Lichess mobile v0.30.1, commit
@@ -15,7 +15,7 @@ The interaction/layout reference is Lichess mobile v0.30.1, commit
 `lib/src/model/board_editor/board_editor_controller.dart`. The requester's three
 reference images are attached to issue [#189](https://github.com/Dash1971/maia-chess-android-preview/issues/189). The original renderer was the filtered Chessground 10.1.1 supplied by [#190](https://github.com/Dash1971/maia-chess-android-preview/issues/190).
 
-Preview beta.7 uses Chessground 11.1.0 with the approved artwork filtering.
+Stable 2.7 and current Preview use Chessground 11.1.0 with the approved artwork filtering.
 
 The portrait editor puts black and white graphical palettes above/below the board
 and swaps their order on flip. Each has hand/move, six pieces and erase. Selected
@@ -69,7 +69,7 @@ Preview evidence applies only to its recorded artifacts.
 
 ## Image scanning status
 
-The former Preview camera/image prototype was withdrawn in 2.6.0-beta.3. The manual editor and FEN import remain available. [Preview 2.7 beta.1](BOARD_SCANNER_27.md) adds Open Board Scanner with Home and Lichess-style Board Editor camera entry points after installed Android qualification. The scanner is [planned for Stable 2.7](decisions/2026-11-30-board-scanner-stable.md); see the [roadmap](stable-2.7-preparation.md#deferred-bugs-and-enhancements) and [historical prototype](BOARD_IMAGE_IMPORT.md).
+The former Preview camera/image prototype was withdrawn in 2.6.0-beta.3. The manual editor and FEN import remain available. [Preview 2.7 beta.1](BOARD_SCANNER_27.md) adds Open Board Scanner with Home and Lichess-style Board Editor camera entry points after installed Android qualification. The scanner is included in Stable 2.7 on its [accepted disclosed basis](decisions/2026-11-30-board-scanner-stable.md); see the [roadmap](stable-2.7-preparation.md#deferred-bugs-and-enhancements) and [historical prototype](BOARD_IMAGE_IMPORT.md).
 
 
 The [scanner reference audit](BOARD_SCANNER_LICHESS_AUDIT.md) records the
@@ -105,11 +105,10 @@ position starts its own move history; it cannot inherit a sequence invalidated
 by manual editing. The source analysis does not receive child moves or PGN
 annotations. Its checkpoint is restored on return, with save failures reported.
 Leaving the entire route stack for Home cannot resurrect an older checkpoint.
-The existing recovery checkpoint still represents the last active analysis;
-the navigation stack and unconfirmed editor drafts remain in memory, as before.
+Analysis, the navigation stack and unconfirmed editor drafts remain in memory. Closing Analysis discards them; saved-game Review retains its source game. See [startup and storage](session-storage.md).
 Continue from here and electronic-board handoffs retain their existing behavior.
 
-This behavior is published in Preview beta.7. Stable promotion remains separate.
+This behavior is included in Stable 2.7 and was first published in Preview beta.7.
 
 
 In Preview beta.7, full-FEN loading rejects effective retained

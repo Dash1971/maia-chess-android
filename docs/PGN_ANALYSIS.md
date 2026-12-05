@@ -1,4 +1,4 @@
-> **Stable 2.7 promotion, December 5, 2026:** this checkout carries published Preview beta.9 behavior for review. Stable 2.6.0 remains the published app. [Candidate status and qualification](stable-2.7-preparation.md). Preview release/draft statements below retain their source chronology; they are not Stable publication claims.
+> **Stable 2.7.0 released, December 5, 2026:** [download and release notes](https://github.com/Dash1971/maia-chess-android/releases/tag/v2.7.0) · [qualification and distribution](release-notes/v2.7.0-verification.md). The current feature behavior below ships in Stable 2.7. Dated Preview development and verification records retain their original sources, outcomes and limits.
 
 # Saved analysis in PGN
 
@@ -8,7 +8,7 @@ Scope and implementation originated in [Preview #61](https://github.com/Dash1971
 and [#267](https://github.com/Dash1971/maia-chess-android-preview/pull/267).
 
 Under [#394 Change E](https://github.com/Dash1971/maia-chess-android-preview/issues/394),
-Preview source saves changed content only from saved-game Review, once when
+Stable 2.7 and current Preview save changed content only from saved-game Review, once when
 leaving or backgrounding that screen. Standalone,
 child and mid-game Analysis stay in memory; explicit PGN export remains available.
 
@@ -29,7 +29,9 @@ evaluations without publishing a late classification result.
 
 <a id="brilliant-classification-in-the-27-draft"></a>
 
-## Brilliant classification in Preview 2.7
+<a id="brilliant-classification-in-preview-27"></a>
+
+## Brilliant classification in 2.7
 
 Published in Preview 2.7.0-beta.1, [Open Brilly Finder](OPEN_BRILLY_FINDER_27.md) changes how new Brilliant awards
 are selected. PGN still uses `$3` for `!!`; no new tags or model scores are saved.
@@ -49,7 +51,9 @@ exported copy. Prose comments, clocks, variations and other positional annotatio
 remain. This does not erase analysis from the saved game. Collection export strips
 each selected game's analysis before checking the combined 5 MiB limit.
 
-## Graph phase labels — Preview source
+<a id="graph-phase-labels--preview-source"></a>
+
+## Graph phase labels
 
 Opening, Middlegame and Endgame labels use whole words rotated 90° clockwise,
 matching Lichess's [pinned AcplChart](https://github.com/lichess-org/mobile/blob/d675ab834b246d1fffdb8b4e7ee770738929533d/lib/src/widgets/acpl_chart.dart#L121).
@@ -141,7 +145,7 @@ an old action. The existing two rows, search limits, Maia interactions, layouts
 and hold-arrow navigation remain unchanged. This is the owner's
 [tap-only scope](https://github.com/Dash1971/maia-chess-android-preview/issues/319),
 not new engine settings or a deeper-search feature. It is published in Preview beta.7;
-the Stable app port accompanies the 2.7 app promotion.
+the same behavior is included in Stable 2.7.
 
 <a id="evaluation-graph-phase-labels--draft-update"></a>
 
