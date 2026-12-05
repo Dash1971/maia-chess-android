@@ -76,8 +76,7 @@ not establish Android APK, engine, physical-board or camera acceptance.
 ## Open Stable PR overlap audit
 
 All **19** open Stable PRs were inspected on December 5, including their head/base,
-description and changed paths, against the selected Preview source. None was
-merged, closed, rebased or replayed as a patch series. Proposed disposition:
+description and changed paths, against the selected Preview source. None was merged, rebased or replayed as a patch series. At the owner's subsequent request to clean up PRs, 14 superseded app/documentation/test PRs were closed; five current-Stable tooling PRs remain open. Branches and history are retained. Disposition:
 
 | Stable PR | Overlap and promotion treatment |
 | --- | --- |
@@ -101,11 +100,18 @@ merged, closed, rebased or replayed as a patch series. Proposed disposition:
 | [#119](https://github.com/Dash1971/maia-chess-android/pull/119) | D61 has an explicit December 5 supersession. Carry current best-effort ordinary Home/Back policy; do not reintroduce the earlier Home save-success gate. |
 | [#120](https://github.com/Dash1971/maia-chess-android/pull/120) | Adopt canonical PGN/clock comparison with the promoted native recorded-path/result semantics. Preserve Stable's legacy-data checks and update the existing verifier for Home → Recent reopening. |
 
-App/localization/refactoring/test drafts above can be superseded once this PR is
-accepted. Tooling drafts #103/#106/#108/#110/#120 remain independently open until
-the owner decides their disposition; no merge state is implied by inclusion here.
-The preparation report will record the new Preview verification/documentation
-companion and its independent CI/merge state before handoff.
+Closed as superseded: #97, #102, #104, #105, #107, #111-#119.
+Retained open: #103, #106, #108, #110 and #120. Their PR descriptions link the promotion and explain why they remain useful for current Stable. No merges were performed. Before any later merge, update each against current Stable, rerun its checks and account for overlap in this promotion.
+The shared verification/documentation companion is
+[Preview #412](https://github.com/Dash1971/maia-chess-android-preview/pull/412),
+head `98c2384e05f9f1449a985666a958df5de6a472f2`. It is **draft and unmerged**,
+separate from this [Stable promotion #122](https://github.com/Dash1971/maia-chess-android/pull/122),
+also draft/unmerged. All 15 declared shared operator files are byte-identical.
+The remaining Stable-only audit/source/qualification/signing helpers have no
+Preview counterpart because they enforce Stable's distinct distribution gates.
+Common upgrade semantics/UI helpers are aligned; Stable retains its existing
+optional legacy-variation fixture checks. No source change applies to Preview
+for Stable's renderer allowlist pin or unflavored packaging regression.
 
 ## Genuine release blockers
 
@@ -167,3 +173,68 @@ One checked task-owned scratch directory holds disposable output; compact
 evidence is separate. No emulator, signing material, SDK copy or full model archive
 is created. Final checked cleanup must remove task-owned intermediates/scratch,
 retain diagnostic hashes/results and record before/after space before handoff.
+
+## Source comparison and CI receipts
+
+Every application Dart blob matches the selected published Preview source except
+the Stable name/source URL substitutions in `lib/main.dart` and `lib/src/play.dart`.
+The complete dependency lock and vendored renderer match Preview. Stable Gradle
+identity/signing/model configuration, blue launcher, 79M pointer/verification,
+F-Droid review copy and Zapstore publication procedure match Stable main.
+The native-reference entry point is deliberately adapted to accept only Stable
+packaging while retaining full 79M numerical checks.
+
+The inherited generated Freezed files retain three whitespace-only lines exactly
+as shipped in Preview. All other changed-file whitespace checks pass; these
+generator-output lines are not a new runtime/source modification.
+
+Tracked source line counts, including comments/blanks and all test/helper costs:
+
+| Category | Stable base | Promotion | Delta |
+| --- | ---: | ---: | ---: |
+| Application Dart | 24,482 | 32,913 | +8,431 |
+| Copied/adapted Lichess Dart, including generated | 0 | 1,540 | +1,540 |
+| Generated localization Dart | 19,920 | 22,957 | +3,037 |
+| Vendored renderer Dart | 7,134 | 7,367 | +233 |
+| Dart tests and fixtures | 35,636 | 52,801 | +17,165 |
+| Native source and tests | 2,615 | 3,696 | +1,081 |
+| Tooling source | 7,288 | 9,146 | +1,858 |
+
+This is a feature promotion, **not a net source-reduction or APK-size claim**.
+Models/assets/docs/locks are excluded from these source-line categories.
+The maintained-Markdown review inventory covers 151 paths, preserving original
+dated records and public anchors. New current guidance is linked from the index.
+
+The source-bound chess review at preparation commit
+`27a3d467a921fb5aabebf380b1970d2a62c6cc9a` is **REVIEWED**: Chessground 11.1.0
+and dartchess 0.15.0 are current. The final metadata follow-up changes none of
+its four hashed source inputs; publication still requires a fresh receipt for
+the eventual frozen full SHA. See [dependency review](dependency-review-2.7.0.md).
+
+- Stable preparation [initial CI](https://github.com/Dash1971/maia-chess-android/actions/runs/47485885991)
+  checks the initial PR source. Final head checks and their exact source belong
+  in [PR #122](https://github.com/Dash1971/maia-chess-android/pull/122); an earlier
+  run is never reassigned to a later commit.
+- Preview companion [CI](https://github.com/Dash1971/maia-chess-android-preview/actions/runs/47486053481)
+  independently checks its own head. Neither PR is merged. These ordinary PR
+  jobs do not perform signed upgrade or release APK qualification.
+
+## Tooling PRs in simple language
+
+| PR | What it does | Proposed timing, after review and approval |
+| --- | --- | --- |
+| #103 | Records where copied Lichess code comes from. | Before the final 2.7 review. |
+| #106 | Checks for newer chess libraries before a build. | After #103, before building 2.7. |
+| #108 | Improves the independent en passant test. | Before final 2.7 tests. |
+| #110 | Helps prepare Lichess translation updates for review. | After review; it need not hold up 2.7. |
+| #120 | Avoids false upgrade failures when PGN formatting changes but the game and clocks stay the same. | Before 2.7 upgrade checks. |
+
+All remain unmerged. The timing above is a plan, not permission to merge.
+
+## Current CI limitation
+
+The initial Stable dependency job exhausted its three bounded attempts on Maven HTTP 429 while resolving Kotlin build dependencies. OSV did not run in that attempt, so there is no clean advisory result from it. The original failure/artifact is retained. A fresh final-head run is required; persistent rate limiting remains a release-readiness blocker. Do not change repositories, package pins or retry guards merely to obtain a green result.
+
+## Preparation cleanup
+
+Task-owned host-test and PDF intermediates are removed with the checked cleanup command before handoff. The final cleanup receipt and final-head CI status are linked from PR #122. The review PDF is a requested deliverable retained separately from disposable output; it is not added to app source or a release package.
