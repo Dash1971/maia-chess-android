@@ -1,6 +1,6 @@
 # Stable 2.7.1 dependency and upstream review — preparation
 
-Reviewed December 7, 2026 (UTC), before source freeze. Retain the qualified
+Reviewed December 7, 2026 (JST), before source freeze. Retain the qualified
 Flutter 3.47.8 / Dart 3.13.7, Gradle 9.9.2, AGP 9.1.0, Kotlin 2.4.20,
 Android API/build-tools 36 and ONNX Runtime Android 1.24.3 pins.
 

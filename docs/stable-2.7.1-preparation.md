@@ -25,8 +25,11 @@ preparation. No feature redesign requires replacing these captures.
 ## Acceptance and remaining gates
 
 The combined private Preview artifact passed emulator changed-feature acceptance;
-the final German wording fix passed host tests. Public beta.10 exact-source
-qualification is separate. Phone testing and owner approval remain pending.
+the final German wording fix passed host tests. [Public Preview beta.10](https://github.com/Dash1971/maia-chess-android-preview/releases/tag/v2.7.0-beta.10)
+is published after exact-source CI, matching Linux builds, signature reconstruction,
+16 real-79M ARM64 native tests, actual signed upgrade and changed-feature checks.
+Public download and all-host cleanup are verified. Phone testing and owner approval
+remain pending; Preview qualification does not replace Stable qualification.
 
 Before Stable publication, refresh the carried dependency review, run Stable's
 exact-source CI/security audit, canonical F-Droid recipe/scans and matching Linux
