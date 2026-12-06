@@ -812,7 +812,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aboutReviewCredits =>
-      '着法评级基于 En Croissant，妙着判定使用 Open Brilly Finder。';
+      '着法评级基于 En Croissant，妙着判定使用 Open Brilly Finder（AGPL-3.0-only）。';
 
   @override
   String get aboutLicence =>
@@ -1806,4 +1806,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get clearAnalysisConfirmation => '清除所有着法和变着？';
+
+  @override
+  String get aboutLichessCredits =>
+      '界面焦点处理、棋钟和棋谱树使用了改编自 Lichess Mobile 的代码（GPL-3.0）。';
+
+  @override
+  String get aboutScannerCredits =>
+      '离线棋盘识别使用 Open Board Scanner 的代码和模型（AGPL-3.0-only）。模型和训练数据来源说明见“查看许可”。';
 }

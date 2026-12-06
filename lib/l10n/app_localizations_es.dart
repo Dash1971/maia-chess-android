@@ -904,7 +904,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aboutReviewCredits =>
-      'La clasificación de jugadas se basa en En Croissant. Las jugadas brillantes usan Open Brilly Finder.';
+      'La clasificación de jugadas se basa en En Croissant. Las jugadas brillantes usan Open Brilly Finder (AGPL-3.0-only).';
 
   @override
   String get aboutLicence =>
@@ -2007,4 +2007,12 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get clearAnalysisConfirmation =>
       '¿Borrar todos los movimientos y variantes?';
+
+  @override
+  String get aboutLichessCredits =>
+      'Incluye código adaptado de Lichess Mobile para el foco de la pantalla, los relojes y el árbol de jugadas (GPL-3.0).';
+
+  @override
+  String get aboutScannerCredits =>
+      'El reconocimiento de tableros sin conexión usa código y modelos de Open Board Scanner (AGPL-3.0-only). La información sobre los modelos y los datos de entrenamiento está en Ver licencias.';
 }

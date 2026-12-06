@@ -899,7 +899,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutReviewCredits =>
-      'La classification des coups repose sur En Croissant. Les excellents coups sont détectés avec Open Brilly Finder.';
+      'La classification des coups repose sur En Croissant. Les excellents coups sont détectés avec Open Brilly Finder (AGPL-3.0-only).';
 
   @override
   String get aboutLicence =>
@@ -1995,4 +1995,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get clearAnalysisConfirmation =>
       'Effacer tous les coups et toutes les variantes ?';
+
+  @override
+  String get aboutLichessCredits =>
+      'Contient du code adapté de Lichess Mobile pour le focus de l’écran, les pendules et l’arbre des coups (GPL-3.0).';
+
+  @override
+  String get aboutScannerCredits =>
+      'La reconnaissance hors ligne utilise le code et les modèles d’Open Board Scanner (AGPL-3.0-only). Les informations sur les modèles et les sources d’entraînement figurent dans Afficher les licences.';
 }

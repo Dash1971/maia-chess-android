@@ -1,0 +1,40 @@
+# Stable 2.7.1 preparation
+
+Draft promotion from merged Preview #416–#419, carried in Preview beta.10.
+Stable version 2.7.1 / code 86 retains its blue icon, package, 79M model and
+established signer. Stable 2.7.0 remains published. Issue #420 is deferred.
+
+## Scope
+
+- Scanner acquisition uses official image_picker with bounded images and
+  one-shot Android lost-photo recovery. An active game or Settings wins the
+  startup race; existing editor handoffs and model pins remain.
+- Newly imported movetext-only results display correctly. Stored original PGNs,
+  duplicate identity and ordinary game results retain their behavior.
+- Stockfish receives the selected line's root FEN and moves, retaining repetition
+  history and separate cache identity for transposed positions.
+- About credits and bundled license entries are updated in all ten languages.
+
+The six selected [store screenshots](screenshots/20261205_stable_2_7_store_gallery.md)
+are already on Stable main, including the real Brilliant, premoves, drill and
+scanner captures. They were added after the 2.7.0 tag. Keeping them in the 2.7.1
+release source lets F-Droid import this gallery through its normal release
+process. All six PNGs were decoded, visually inspected and hashed again during
+preparation. No feature redesign requires replacing these captures.
+
+## Acceptance and remaining gates
+
+The combined private Preview artifact passed emulator changed-feature acceptance;
+the final German wording fix passed host tests. Public beta.10 exact-source
+qualification is separate. Phone testing and owner approval remain pending.
+
+Before Stable publication, refresh the carried dependency review, run Stable's
+exact-source CI/security audit, canonical F-Droid recipe/scans and matching Linux
+reproduction, signing/reconstruction, ARM64/native and actual Stable 2.7.0 upgrade
+checks. Follow the authoritative release procedure, including public-download,
+Zapstore, F-Droid detection/status and immediate all-host cleanup. No Stable build
+or publication is claimed by this draft.
+
+No shared build, CI or cleanup mechanics change. The scanner JVM fixture runner
+and asset regression updates are carried with their app feature; channel gates
+and Stable-only release tools remain intact.

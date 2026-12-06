@@ -244,7 +244,7 @@
   "aboutPoweredBy": "Maia-3 पर आधारित, इंसानों की तरह खेलने वाला शतरंज इंजन जिसे University of Toronto Computational Social Science Lab ने विकसित किया है।",
   "aboutOffline": "Maia-3 पूरी तरह आपके फ़ोन पर चलता है। किसी खाते या नेटवर्क कनेक्शन की ज़रूरत नहीं है।",
   "aboutBoardCredits": "बोर्ड इंटरफ़ेस, मूल भूरी थीम और Cburnett मोहरे Lichess Flutter Chessground से लिए गए हैं। स्थानीय Stockfish समर्थन Lichess multistockfish का उपयोग करता है।",
-  "aboutReviewCredits": "चालों का वर्गीकरण En Croissant पर आधारित है। अद्भुत चालों की पहचान के लिए Open Brilly Finder का उपयोग होता है।",
+  "aboutReviewCredits": "चालों का वर्गीकरण En Croissant पर आधारित है। अद्भुत चालों की पहचान के लिए Open Brilly Finder (AGPL-3.0-only) का उपयोग होता है।",
   "aboutLicence": "Mobile Maia, AGPL-3.0-only के तहत वितरित मुक्त सॉफ़्टवेयर है, जिसकी कोई वारंटी नहीं है। आप इस लाइसेंस की शर्तों के तहत इसे दोबारा वितरित और संशोधित कर सकते हैं। पूरा स्रोत कोड परियोजना की रिपॉज़िटरी में उपलब्ध है।",
   "aboutIndependent": "यह समुदाय का स्वतंत्र ऐप है। यह Maia-3, University of Toronto, Lichess या En Croissant का आधिकारिक ऐप नहीं है।",
   "samplingRecommendationWarning": "ओपनिंग में अधिकतम विविधता बंद होने पर Maia की ओपनिंग के विकल्प अधिक सीमित हो सकते हैं।",
@@ -542,5 +542,7 @@
   "confirmPgnImport": "हाल के खेलों में {count} खेल आयात करें?",
   "importAction": "आयात करें",
   "continuePlaying": "खेलना जारी रखें",
-  "clearAnalysisConfirmation": "सभी चालें और विविधताएँ साफ़ करें?"
+  "clearAnalysisConfirmation": "सभी चालें और विविधताएँ साफ़ करें?",
+  "aboutLichessCredits": "स्क्रीन फ़ोकस, शतरंज की घड़ियों और चालों के पेड़ के लिए Lichess Mobile का अनुकूलित कोड शामिल है (GPL-3.0)।",
+  "aboutScannerCredits": "ऑफ़लाइन बिसात पहचान में Open Board Scanner का कोड और मॉडल उपयोग होते हैं (AGPL-3.0-only)। मॉडल और प्रशिक्षण डेटा के स्रोतों की जानकारी लाइसेंस देखें में उपलब्ध है।"
 }

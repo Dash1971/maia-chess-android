@@ -13,6 +13,11 @@ explore human move probabilities, and review complete games without daily limits
 
 ## Download and install
 
+Stable **2.7.1** is being prepared from Preview beta.10: camera-photo recovery,
+imported-game results, repetition-aware Stockfish analysis and clearer About
+credits. Stable 2.7.0 remains published pending phone testing and release
+qualification. [Preparation](docs/stable-2.7.1-preparation.md).
+
 [Stable 2.7.0 release notes](https://github.com/Dash1971/maia-chess-android/releases/tag/v2.7.0) · [Qualification and distribution](docs/release-notes/v2.7.0-verification.md).
 
 [<img src="https://f-droid.org/badge/get-it-on.svg" alt="Get it on F-Droid" height="80">](https://f-droid.org/packages/com.dash1971.maia_chess/)

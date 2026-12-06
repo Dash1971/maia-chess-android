@@ -312,13 +312,18 @@ class _ReviewPageState extends State<ReviewPage>
     }
   }
 
-  Future<StockfishReview> _evaluateSelected(String fen) {
+  StockfishHistory get _selectedStockfishHistory =>
+      StockfishHistory(_tree, _selectedPath);
+
+  Future<StockfishReview> _evaluateSelected(StockfishHistory history) {
+    final fen = history.fen;
     if (!_foreground || !_engineEnabled) throw const AnalysisCancelled();
     return widget.evaluator?.call(fen) ??
-        _stockfish.evaluate(fen, scope: _stockfishScope);
+        _stockfish.evaluate(fen, scope: _stockfishScope, history: history);
   }
 
-  void _refineSelected(String fen) {
+  void _refineSelected(StockfishHistory history) {
+    final fen = history.fen;
     if (widget.evaluator != null) return;
     final source = _stockfishContext;
     _refinementTimer?.cancel();
@@ -326,7 +331,8 @@ class _ReviewPageState extends State<ReviewPage>
       if (!mounted ||
           !_foreground ||
           !_engineEnabled ||
-          _currentFen != fen ||
+          _selectedStockfishHistory.positionCommand !=
+              history.positionCommand ||
           source != _stockfishContext) {
         return;
       }
@@ -335,17 +341,19 @@ class _ReviewPageState extends State<ReviewPage>
           fen,
           scope: _stockfishScope,
           background: true,
+          history: history,
         );
         if (!mounted ||
             !_foreground ||
             !_engineEnabled ||
-            _currentFen != fen ||
+            _selectedStockfishHistory.positionCommand !=
+                history.positionCommand ||
             source != _stockfishContext) {
           return;
         }
         setState(() {
           _variationReview = score;
-          _variationReviewCache[fen] = score;
+          _variationReviewCache[history.positionCommand] = score;
         });
       } on AnalysisCancelled {
         /* Navigation takes priority. */
@@ -603,27 +611,28 @@ class _ReviewPageState extends State<ReviewPage>
     return moves.isEmpty ? null : MaiaPositionAnalysis(moves, outcome: outcome);
   }
 
-  Future<StockfishReview> _stockfishForVariation(String fen) {
-    final cached = _variationReviewCache[fen];
+  Future<StockfishReview> _stockfishForVariation(StockfishHistory history) {
+    final key = history.positionCommand;
+    final cached = _variationReviewCache[key];
     if (cached != null) return Future.value(cached);
-    final pending = _pendingVariationReviews[fen];
+    final pending = _pendingVariationReviews[key];
     if (pending != null) return pending;
     final evaluate = _evaluateSelected;
     final source = _stockfishContext;
     late Future<StockfishReview> operation;
-    operation = evaluate(fen)
+    operation = evaluate(history)
         .then((review) {
           if (mounted && source == _stockfishContext) {
-            _variationReviewCache[fen] = review;
+            _variationReviewCache[key] = review;
           }
           return review;
         })
         .whenComplete(() {
-          if (identical(_pendingVariationReviews[fen], operation)) {
-            _pendingVariationReviews.remove(fen);
+          if (identical(_pendingVariationReviews[key], operation)) {
+            _pendingVariationReviews.remove(key);
           }
         });
-    _pendingVariationReviews[fen] = operation;
+    _pendingVariationReviews[key] = operation;
     return operation;
   }
 
@@ -783,12 +792,14 @@ class _ReviewPageState extends State<ReviewPage>
     if (!_engineEnabled || !_foreground) return;
     final source = _stockfishContext;
     final fen = _currentFen;
+    final stockfishHistory = _selectedStockfishHistory;
     final history = _variationHistory();
     final historyKey = _variationHistoryKey(history);
     final primaryKey = '${widget.maiaElo}\n$historyKey';
     final secondElo = widget.secondMaiaElo;
     final secondKey = secondElo == null ? null : '$secondElo\n$historyKey';
-    final cachedReview = _variationReviewCache[fen];
+    final cachedReview =
+        _variationReviewCache[stockfishHistory.positionCommand];
     final cachedMaia = _variationMaiaCache[primaryKey];
     final cachedSecondMaia = secondKey == null
         ? null
@@ -812,21 +823,33 @@ class _ReviewPageState extends State<ReviewPage>
       ]),
     );
     try {
-      final review = cachedReview ?? await _stockfishForVariation(fen);
-      if (!mounted || source != _stockfishContext || fen != _currentFen) return;
+      final review =
+          cachedReview ?? await _stockfishForVariation(stockfishHistory);
+      if (!mounted ||
+          source != _stockfishContext ||
+          stockfishHistory.positionCommand !=
+              _selectedStockfishHistory.positionCommand) {
+        return;
+      }
       setState(() => _variationReview = review);
-      _refineSelected(fen);
+      _refineSelected(stockfishHistory);
     } on AnalysisCancelled {
       return;
     } catch (error, stackTrace) {
-      if (mounted && source == _stockfishContext && fen == _currentFen) {
+      if (mounted &&
+          source == _stockfishContext &&
+          stockfishHistory.positionCommand ==
+              _selectedStockfishHistory.positionCommand) {
         setState(() => _variationError = _ReviewAnalysisStatus.failed);
       }
       unawaited(
         AppDiagnostics.record('stockfish-variation', error, stackTrace),
       );
     } finally {
-      if (mounted && source == _stockfishContext && fen == _currentFen) {
+      if (mounted &&
+          source == _stockfishContext &&
+          stockfishHistory.positionCommand ==
+              _selectedStockfishHistory.positionCommand) {
         setState(() => _variationLoading = false);
       }
     }
@@ -1087,14 +1110,15 @@ class _ReviewPageState extends State<ReviewPage>
       // Let init/resume start its normal selected-position request first.
       await Future<void>.value();
       if (!current()) return;
+      final rootHistory = StockfishHistory(_tree, UciPath.empty);
       StockfishReview? cached;
       if (widget.evaluator != null) {
         try {
-          await _pendingVariationReviews[line.positions.first];
+          await _pendingVariationReviews[rootHistory.positionCommand];
         } catch (_) {
           // Batch evaluation below owns its independent retry/error handling.
         }
-        cached = _variationReviewCache[line.positions.first];
+        cached = _variationReviewCache[rootHistory.positionCommand];
       }
       if (!current()) return;
       final initial =
@@ -1102,6 +1126,7 @@ class _ReviewPageState extends State<ReviewPage>
           await (widget.evaluator?.call(line.positions.first) ??
               _stockfish.evaluate(
                 line.positions.first,
+                history: rootHistory,
                 scope: _batchScope,
                 background: true,
                 gameAnalysisQuality: widget.gameAnalysisQuality,
@@ -1183,10 +1208,12 @@ class _ReviewPageState extends State<ReviewPage>
     final positions = line.positions;
     final quality = widget.gameAnalysisQuality;
     final analysisSession = Object();
-    final evaluate =
-        widget.evaluator ??
-        (String fen) => _stockfish.evaluate(
-          fen,
+    final histories = StockfishHistory.line(_tree);
+    Future<StockfishReview> evaluate(int index) =>
+        widget.evaluator?.call(positions[index]) ??
+        _stockfish.evaluate(
+          positions[index],
+          history: histories[index],
           scope: _batchScope,
           background: true,
           gameAnalysisQuality: quality,
@@ -1197,16 +1224,16 @@ class _ReviewPageState extends State<ReviewPage>
       try {
         if (widget.evaluator != null) {
           try {
-            await _pendingVariationReviews[positions[i]];
+            await _pendingVariationReviews[histories[i].positionCommand];
           } catch (_) {
             // A selected request's failure must not become the batch's result.
           }
         }
         if (!mounted || generation != _fullAnalysisGeneration) return;
         final review = widget.evaluator != null
-            ? (_variationReviewCache[positions[i]] ??
-                  await evaluate(positions[i]))
-            : await evaluate(positions[i]);
+            ? (_variationReviewCache[histories[i].positionCommand] ??
+                  await evaluate(i))
+            : await evaluate(i);
         if (!mounted || generation != _fullAnalysisGeneration) return;
         setState(() => scores.add(review));
       } catch (error, stackTrace) {
@@ -1277,6 +1304,7 @@ class _ReviewPageState extends State<ReviewPage>
           positions: positions,
           uciMoves: line.uciMoves,
           classifiedMoves: provisional,
+          histories: histories,
           scope: _batchScope,
           isCurrent: () => mounted && generation == _fullAnalysisGeneration,
         );

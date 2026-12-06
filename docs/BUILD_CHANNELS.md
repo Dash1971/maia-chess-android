@@ -1,5 +1,10 @@
 # Build channels and promotion status
 
+**2.7.1 preparation:** a draft promotion carries Preview beta.10's four reviewed
+patches and the current six-image Fastlane gallery. Stable publication is pending
+phone testing and separate exact-source qualification; status below remains the
+published release record.
+
 Stable **2.7.0 / code 85** is published on GitHub and Zapstore. F-Droid’s public catalog remains a separate upstream process. Channels retain separate packages and publication records.
 
 | Channel | Published release | Package / model | Source policy |

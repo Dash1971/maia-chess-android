@@ -1,5 +1,8 @@
 import 'fixtures/saved_game.dart';
 import 'fixtures/view.dart';
+import 'fixtures/image_picker.dart';
+
+import 'package:image_picker/image_picker.dart';
 
 import 'dart:io';
 import 'dart:async';
@@ -42,10 +45,10 @@ void main() {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(maiaEngineChannel, (call) async {
-      if (call.method == 'pickBoardScanImage') {
+      if (call.method == 'boardScanBusy') return nativeBusy;
+      if (call.method == 'prepareBoardScanImage') {
         if (nativeBusy) throw PlatformException(code: 'scan_busy');
-        picks.add(call.arguments['camera'] as bool);
-        return cancelImage ? null : {'token': 'home-image', 'preview': preview};
+        return {'token': 'home-image', 'preview': preview};
       }
       if (call.method == 'recognizeBoardScanImage') {
         final pending = pendingReading;
@@ -85,6 +88,8 @@ void main() {
     Size size = const Size(390, 844),
     double scale = 1,
     Locale locale = const Locale('en'),
+    bool recover = false,
+    ImagePicker? picker,
   }) async {
     setTestView(tester, size);
     await tester.pumpWidgetAndSettle(
@@ -97,10 +102,139 @@ void main() {
               .copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
-        home: const GamePage(),
+        home: GamePage(
+          recoverScannerOnStartup: recover,
+          scanner: BoardScanner(
+            imagePicker:
+                picker ??
+                TestImagePicker(
+                  onPick: (source) {
+                    picks.add(source == ImageSource.camera);
+                    return cancelImage
+                        ? null
+                        : XFile('/private/cache/home-photo.jpg');
+                  },
+                ),
+          ),
+        ),
       ),
     );
   }
+
+  for (final outcome in ['photo', 'empty', 'error', 'throw']) {
+    testWidgets('startup lost-photo recovery: $outcome', (tester) async {
+      final plugin = TestImagePicker(
+        onRecover: () async {
+          switch (outcome) {
+            case 'photo':
+              return LostDataResponse(
+                type: RetrieveType.image,
+                files: [XFile('/private/cache/recovered.jpg')],
+              );
+            case 'error':
+              return LostDataResponse(
+                exception: PlatformException(code: 'test-private-path'),
+              );
+            case 'throw':
+              throw PlatformException(code: 'test-private-path');
+            default:
+              return LostDataResponse.empty();
+          }
+        },
+      );
+      await mount(tester, recover: true, picker: plugin);
+      expect(plugin.recoveries, 1);
+      expect(plugin.requests, isEmpty);
+      expect(picks, isEmpty);
+      if (outcome == 'photo') {
+        expect(find.byType(BoardEditorPage), findsOneWidget);
+        expect(find.text('Take a photo'), findsNothing);
+        expect(discarded, ['home-image']);
+        await tester.tapAndSettle(find.byKey(const ValueKey('editor-share')));
+        await tester.tapAndSettle(find.text('Copy FEN'));
+        expect(clipboard, '$placement w - - 0 1');
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      } else {
+        expect(find.byType(BoardEditorPage), findsNothing);
+        expect(find.byType(SnackBar), findsNothing);
+      }
+      await tester.pump(const Duration(seconds: 1));
+      expect(plugin.recoveries, 1);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a recovered scan preserves the resumable game', (tester) async {
+    final returned = Completer<LostDataResponse>();
+    final plugin = TestImagePicker(onRecover: () => returned.future);
+    await mount(tester, recover: true, picker: plugin);
+    await ActiveSessionStore.save({
+      'type': 'game',
+      'pgn': AnalysisSession.start().pgn,
+      'recentState': 'incomplete',
+    });
+    final before = await loadActiveSession();
+    returned.complete(
+      LostDataResponse(
+        type: RetrieveType.image,
+        files: [XFile('/private/cache/recovered.jpg')],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(BoardEditorPage), findsOneWidget);
+    expect(await loadActiveSession(), before);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(await loadActiveSession(), before);
+  });
+
+  testWidgets('starting a game during recovery discards the photo', (
+    tester,
+  ) async {
+    final returned = Completer<LostDataResponse>();
+    final plugin = TestImagePicker(onRecover: () => returned.future);
+    await mount(tester, recover: true, picker: plugin);
+    await tester.tapAndSettle(find.byKey(const ValueKey('home-start-game')));
+    expect(find.byKey(const ValueKey('game-home-button')), findsOneWidget);
+    returned.complete(
+      LostDataResponse(
+        type: RetrieveType.image,
+        files: [XFile('/private/cache/recovered.jpg')],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(BoardEditorPage), findsNothing);
+    expect(find.byKey(const ValueKey('game-home-button')), findsOneWidget);
+    expect(discarded, ['home-image']);
+  });
+
+  testWidgets('late startup recovery cannot cover a screen already opened', (
+    tester,
+  ) async {
+    final returned = Completer<LostDataResponse>();
+    final plugin = TestImagePicker(onRecover: () => returned.future);
+    await mount(tester, recover: true, picker: plugin);
+    final context = tester.element(find.byType(GamePage));
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('Other screen')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    returned.complete(
+      LostDataResponse(
+        type: RetrieveType.image,
+        files: [XFile('/private/cache/recovered.jpg')],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Other screen'), findsOneWidget);
+    expect(find.byType(BoardEditorPage), findsNothing);
+    expect(discarded, ['home-image']);
+  });
 
   Future<void> openScanner(WidgetTester tester) async {
     final scan = find.byKey(const ValueKey('home-scan-board'));

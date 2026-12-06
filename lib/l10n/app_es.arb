@@ -244,7 +244,7 @@
   "aboutPoweredBy": "Utiliza Maia-3, el motor de ajedrez de estilo humano desarrollado por el Laboratorio de Ciencias Sociales Computacionales de la Universidad de Toronto.",
   "aboutOffline": "Maia-3 funciona íntegramente en tu teléfono. No requiere cuenta ni conexión a Internet.",
   "aboutBoardCredits": "La interfaz del tablero, el tema marrón predeterminado y las piezas Cburnett proceden de Lichess Flutter Chessground. El motor Stockfish local utiliza Lichess multistockfish.",
-  "aboutReviewCredits": "La clasificación de jugadas se basa en En Croissant. Las jugadas brillantes usan Open Brilly Finder.",
+  "aboutReviewCredits": "La clasificación de jugadas se basa en En Croissant. Las jugadas brillantes usan Open Brilly Finder (AGPL-3.0-only).",
   "aboutLicence": "Mobile Maia es software libre distribuido bajo AGPL-3.0-only, sin garantía alguna. Puedes redistribuirlo y modificarlo según esa licencia. El código fuente completo está disponible en el repositorio del proyecto.",
   "aboutIndependent": "Esta aplicación independiente de la comunidad no es una aplicación oficial de Maia-3, la Universidad de Toronto, Lichess ni En Croissant.",
   "samplingRecommendationWarning": "Maia puede tener un repertorio de aperturas más limitado si desactivas la máxima variedad en la apertura.",
@@ -542,5 +542,7 @@
   "confirmPgnImport": "¿Importar {count} partidas a Partidas recientes?",
   "importAction": "Importar",
   "continuePlaying": "Seguir jugando",
-  "clearAnalysisConfirmation": "¿Borrar todos los movimientos y variantes?"
+  "clearAnalysisConfirmation": "¿Borrar todos los movimientos y variantes?",
+  "aboutLichessCredits": "Incluye código adaptado de Lichess Mobile para el foco de la pantalla, los relojes y el árbol de jugadas (GPL-3.0).",
+  "aboutScannerCredits": "El reconocimiento de tableros sin conexión usa código y modelos de Open Board Scanner (AGPL-3.0-only). La información sobre los modelos y los datos de entrenamiento está en Ver licencias."
 }

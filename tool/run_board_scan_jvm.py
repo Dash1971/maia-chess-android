@@ -51,14 +51,14 @@ def main():
     subprocess.run(compiler + [
         '-classpath', str(stdlib), '-d', str(target),
         str(ROOT / 'android/app/src/main/kotlin/com/dash1971/maia_chess/BoardScanWork.kt'),
-        str(ROOT / 'android/app/src/main/kotlin/com/dash1971/maia_chess/BoardScanImages.kt'),
+        str(ROOT / 'android/app/src/main/kotlin/com/dash1971/maia_chess/BoardScanWorker.kt'),
         str(ROOT / 'android/native_test/BoardScanWorkTest.kt'),
         *map(str, sorted((ROOT / 'android/native_test/board_scan_images').glob('*.kt'))),
     ], check=True)
     subprocess.run([str(args.java), '-cp', os.pathsep.join([str(target), runtime]),
                     'com.dash1971.maia_chess.BoardScanWorkTestKt'], check=True)
     subprocess.run([str(args.java), '-cp', os.pathsep.join([str(target), str(stdlib)]),
-                    'com.dash1971.maia_chess.BoardScanImagesTestKt', str(scratch), str(ROOT)], check=True)
+                    'com.dash1971.maia_chess.BoardScanWorkerTestKt', str(scratch), str(ROOT)], check=True)
     if args.work_only:
         return
     target = scratch / 'scanner-tests.jar'

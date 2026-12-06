@@ -8,6 +8,14 @@ The corrections below are implemented in merged **Preview PR #305**, following
 [#304](https://github.com/Dash1971/maia-chess-android-preview/pull/304).
 Published in [Preview 2.7.0-beta.6](https://github.com/Dash1971/maia-chess-android-preview/blob/c601bafb8cb0b53ab2dab6057b94a92744d41b0b/docs/releases/preview-2.7.0-beta.6.md) after exact-source qualification. Stable promotion remains separate; beta.5 retains its older behavior.
 
+<a id="preview-28-draft--photo-recovery-414"></a>
+
+## Preview beta.10 candidate — photo recovery (#414)
+
+See [D69](LICHESS_DIFFERENCES.md#scanner-photo-recovery--preview-28-draft)
+for the approved recovery difference and [third-party notices](../THIRD_PARTY_NOTICES.md#flutter-image_picker-preview-28-draft)
+for picker pins and licensing. The source/dialog/editor handoff comparison below still applies.
+
 ## Source follow-up after beta.7
 
 [Change D in the December 4 owner plan](https://github.com/Dash1971/maia-chess-android-preview/issues/394)
@@ -56,7 +64,7 @@ The review follows the whole source path rather than just the camera button:
 | Engine/model distribution | ChessQueries Lite v6 INT8, about 34 MiB, downloaded on first use after consent. | Intentional: the separately accepted Open Board Scanner finder/reader models, about 3.5 MB, stay bundled and offline. No new download screen, permission or model substitution. See the existing [inclusion decision](decisions/2026-11-30-board-scanner-stable.md). |
 | Image pipeline | Picker bounds 1288 px, engine resize to 644 square, tensor math in an isolate; assumes a board-only image. | Intentional model-specific difference: bounded Android decode to ≤1600 px, two finder passes, perspective correction and four reader orientations on a native worker. Keep the qualified model's geometry/input contract. These different workloads can affect latency; this review does not establish the cause of the Pixel delay. |
 | Session lifetime | Lazily loads a reader session and retains it while the editor watches the auto-disposed provider. | Intentional existing policy: close scanner sessions after each scan instead of retaining them alongside Maia. Repeated startup cost is now measurable. Caching or preprocessing optimization needs phone timing/memory evidence; neither is claimed here. |
-| Privacy and recovery | Upstream fine logging includes placement/orientation; generic warnings can include raw errors/stacks. | Intentional, owner-requested difference: fixed stage/outcome/failure categories and durations only, in bounded local diagnostics. No photo, FEN, orientation, token, URI, EXIF or raw error data. Existing private-image cleanup, EXIF orientation handling, memory/native-error recovery and stale camera-result discard remain. |
+| Privacy and recovery | Upstream fine logging includes placement/orientation; generic warnings can include raw errors/stacks. | Intentional, owner-requested difference: fixed stage/outcome/failure categories and durations only, in bounded local diagnostics. No photo, FEN, orientation, token, URI, EXIF or raw error data. Private-image cleanup, EXIF orientation handling and memory/native-error recovery remain. Recovery follows [D69](LICHESS_DIFFERENCES.md#scanner-photo-recovery--preview-28-draft). |
 | Position rotation / continuation | Ordinary view flip; Lichess-specific variants and play destinations. | Retain Maia's existing Rotate position 180° correction separately from view flip, and the shared Maia/electronic-board continuation flow. Those product capabilities are not replaced by Lichess's variants/challenges. |
 
 ## Adjacent editor parity gaps
@@ -112,8 +120,7 @@ editor flow; it is not a regression to undo.
 
 The scan UI, parsing bridge and editor/analysis handoffs have focused regression
 coverage, including both viewing sides, all ten languages at 200% text, error
-Close/Back and late results after dismissal. Native gallery intents and fallback
-are checked with explicit JVM Android substitutes; generated fixtures exercise
+Close/Back and late results after dismissal. For the beta.10 candidate the plugin owns gallery intents; explicit JVM Android substitutes check only our retained preparation/inference worker; generated fixtures exercise
 the real Kotlin geometry/model pipeline. Counts and final checks are recorded
 in [the scanner guide](BOARD_SCANNER_27.md#lichess-reference-audit--draft-follow-up).
 

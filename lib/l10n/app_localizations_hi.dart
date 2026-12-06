@@ -901,7 +901,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get aboutReviewCredits =>
-      'चालों का वर्गीकरण En Croissant पर आधारित है। अद्भुत चालों की पहचान के लिए Open Brilly Finder का उपयोग होता है।';
+      'चालों का वर्गीकरण En Croissant पर आधारित है। अद्भुत चालों की पहचान के लिए Open Brilly Finder (AGPL-3.0-only) का उपयोग होता है।';
 
   @override
   String get aboutLicence =>
@@ -1991,4 +1991,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get clearAnalysisConfirmation => 'सभी चालें और विविधताएँ साफ़ करें?';
+
+  @override
+  String get aboutLichessCredits =>
+      'स्क्रीन फ़ोकस, शतरंज की घड़ियों और चालों के पेड़ के लिए Lichess Mobile का अनुकूलित कोड शामिल है (GPL-3.0)।';
+
+  @override
+  String get aboutScannerCredits =>
+      'ऑफ़लाइन बिसात पहचान में Open Board Scanner का कोड और मॉडल उपयोग होते हैं (AGPL-3.0-only)। मॉडल और प्रशिक्षण डेटा के स्रोतों की जानकारी लाइसेंस देखें में उपलब्ध है।';
 }
