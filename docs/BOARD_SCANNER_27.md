@@ -1,12 +1,12 @@
-> **Stable 2.7.0 released, December 5, 2026:** [download and release notes](https://github.com/Dash1971/maia-chess-android/releases/tag/v2.7.0) · [qualification and distribution](release-notes/v2.7.0-verification.md). The current feature behavior below ships in Stable 2.7. Dated Preview development and verification records retain their original sources, outcomes and limits.
+> **Stable 2.7.1 released, December 7, 2026:** [download and release notes](https://github.com/Dash1971/maia-chess-android/releases/tag/v2.7.1) · [qualification and distribution](release-notes/v2.7.1-verification.md). The current feature behavior below ships in Stable 2.7. Dated Preview development and verification records retain their original sources, outcomes and limits.
 
 <a id="offline-board-scanning--preview-27-candidate"></a>
 
-# Offline board scanning — Preview 2.7
+# Offline board scanning — implementation record
 
-Published in [2.7.0-beta.1](https://github.com/Dash1971/maia-chess-android-preview/releases/tag/v2.7.0-beta.1). [Release qualification and limits](https://github.com/Dash1971/maia-chess-android-preview/blob/c601bafb8cb0b53ab2dab6057b94a92744d41b0b/docs/releases/preview-2.7.0-beta.1.md) records installed ARM64 checks and maintainer authorization. [Planned for Stable 2.7](decisions/2026-11-30-board-scanner-stable.md).
+Published in [2.7.0-beta.1](https://github.com/Dash1971/maia-chess-android-preview/releases/tag/v2.7.0-beta.1). [Release qualification and limits](https://github.com/Dash1971/maia-chess-android-preview/blob/c601bafb8cb0b53ab2dab6057b94a92744d41b0b/docs/releases/preview-2.7.0-beta.1.md) records installed ARM64 checks and maintainer authorization. [Stable inclusion decision](decisions/2026-11-30-board-scanner-stable.md).
 
-Preview beta.10 photo recovery is specified in [D69](LICHESS_DIFFERENCES.md#scanner-photo-recovery--preview-28-draft).
+Photo recovery ships in Stable 2.7.1, following Preview beta.10. The current user workflow is in [the user guide](USER_GUIDE.md#scan-a-board); dated Preview notes below record its development. Recovery is specified in [D69](LICHESS_DIFFERENCES.md#scanner-photo-recovery--preview-28-draft).
 
 In Board Editor, tap the outlined camera beside Share, then **Take a photo** or
 **Choose a photo**. Recognition reads the image locally and loads the pieces into

@@ -10,7 +10,7 @@ Start with the [README](../README.md), [user guide](USER_GUIDE.md), [privacy](..
 
 ## Stable 2.7
 
-- [2.7.1 draft promotion](stable-2.7.1-preparation.md) and [patch release notes](release-notes/v2.7.1.md)
+- [2.7.1 release notes](release-notes/v2.7.1.md), [verification and distribution](release-notes/v2.7.1-verification.md), and [preparation record](stable-2.7.1-preparation.md).
 
 - [Source selection, open-PR overlap, readiness and deferred work](stable-2.7-preparation.md)
 - [Release notes](release-notes/v2.7.0.md) and [qualification and distribution](release-notes/v2.7.0-verification.md) and [published release history](release-notes/README.md)
