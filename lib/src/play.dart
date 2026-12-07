@@ -112,6 +112,8 @@ List<String> restoreMaiaHistoryPrefix(Object? value, String initialFen) {
 class GamePage extends StatefulWidget {
   const GamePage({
     this.returnToPrevious = false,
+    this.recoverScannerOnStartup = false,
+    this.scanner = const BoardScanner(),
     this.onHome,
     this.startingFen,
     this.drill,
@@ -138,6 +140,8 @@ class GamePage extends StatefulWidget {
 
   final GameFeedbackService? gameFeedbackService;
   final bool returnToPrevious;
+  final bool recoverScannerOnStartup;
+  final BoardScanner scanner;
   final FutureOr<bool> Function()? onHome;
   final Stopwatch Function()? clockFactory;
   // Test seam: use the same clock as simulated widget timers. Production uses
@@ -335,6 +339,19 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
         return;
       }
       setState(() => _controller.initialized = true);
+      if (widget.recoverScannerOnStartup) {
+        final image = await widget.scanner.recover();
+        if (image == null) return;
+        if (!mounted ||
+            ModalRoute.of(context)?.isCurrent != true ||
+            _controller._started ||
+            _controller._startingGame ||
+            _controller._settingsOpen) {
+          await widget.scanner.discard(image);
+          return;
+        }
+        await _scanBoardFromHome(recoveredImage: image);
+      }
     }
   }
 
@@ -924,6 +941,21 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
             label: Text(l10n(context).maiaProjectSource),
           ),
           const SizedBox(height: 8),
+          Text(l10n(context).aboutLichessCredits),
+          TextButton.icon(
+            onPressed: () =>
+                _openExternalLink(context, lichessMobileProjectUrl),
+            icon: const Icon(Icons.open_in_new),
+            label: const Text('Lichess Mobile'),
+          ),
+          Text(l10n(context).aboutScannerCredits),
+          TextButton.icon(
+            onPressed: () =>
+                _openExternalLink(context, openBoardScannerProjectUrl),
+            icon: const Icon(Icons.open_in_new),
+            label: const Text('Open Board Scanner'),
+          ),
+          const SizedBox(height: 8),
           Text(l10n(context).aboutBoardCredits),
           TextButton.icon(
             onPressed: () => _openExternalLink(context, lichessChessgroundUrl),
@@ -1085,10 +1117,11 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
     return true;
   }
 
-  Future<void> _scanBoardFromHome() async {
+  Future<void> _scanBoardFromHome({BoardScanImage? recoveredImage}) async {
     if (!_controller.initialized ||
         _controller._storageBlocked ||
         _controller._startingGame) {
+      if (recoveredImage != null) await widget.scanner.discard(recoveredImage);
       return;
     }
     await Navigator.of(context).push<void>(
@@ -1096,6 +1129,8 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
         builder: (editorContext) => BoardEditorPage(
           initialFen: dc.kInitialFEN,
           scanOnOpen: true,
+          scanner: widget.scanner,
+          recoveredScan: recoveredImage,
           onAnalyze: (position) async {
             await _openAnalysisBoard(
               initialFen: position.fen,

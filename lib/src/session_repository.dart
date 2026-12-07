@@ -95,6 +95,12 @@ class RecentSession {
           ? forcedResult
           : 'Completed';
     }
+    final importedResult = data['importedResult'];
+    if (data['importedPgn'] == true &&
+        importedResult is String &&
+        _isFinalResult(importedResult)) {
+      return importedResult;
+    }
     final result = _pgnResult;
     if (result != null && _isFinalResult(result)) return result;
     return data['recentState'] == null && result == '*'
@@ -632,6 +638,8 @@ class SessionRepository {
           'recentState': result == '*' ? 'incomplete' : 'completed',
           'clockPaused': true,
           'importedPgn': true,
+          // Reuse the import parser's result; keep the original PGN untouched.
+          'importedResult': result,
           'importFingerprint': _pgnFingerprint(pgn),
           'importedWhite': ?headers['White'],
           'importedBlack': ?headers['Black'],

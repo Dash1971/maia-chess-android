@@ -887,7 +887,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutReviewCredits =>
-      'Move grades build on En Croissant. Brilliant moves use Open Brilly Finder.';
+      'Move grades build on En Croissant. Brilliant moves use Open Brilly Finder (AGPL-3.0-only).';
 
   @override
   String get aboutLicence =>
@@ -1985,4 +1985,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearAnalysisConfirmation => 'Clear all moves and variations?';
+
+  @override
+  String get aboutLichessCredits =>
+      'Includes adapted Lichess Mobile code for focus handling, clocks and move trees (GPL-3.0).';
+
+  @override
+  String get aboutScannerCredits =>
+      'Offline board recognition uses Open Board Scanner code and models (AGPL-3.0-only). Model and training-source disclosures are in View licenses.';
 }

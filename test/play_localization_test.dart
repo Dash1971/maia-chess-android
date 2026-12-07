@@ -1,4 +1,5 @@
 import 'fixtures/saved_game.dart';
+
 import 'package:chessground/chessground.dart' as cg;
 import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
@@ -262,6 +263,88 @@ void main() {
       await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('About project credits and links at 200%: $locale', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      SharedPreferences.setMockInitialValues({});
+      PackageInfo.setMockInitialValues(
+        appName: 'Mobile Maia Preview',
+        packageName: 'maia_chess',
+        version: '2.8',
+        buildNumber: '2801',
+        buildSignature: '',
+      );
+      final links = <String>[];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(maiaEngineChannel, (call) async {
+        if (call.method == 'openUrl') {
+          links.add((call.arguments as Map)['url'] as String);
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(maiaEngineChannel, null),
+      );
+      final strings = await AppLocalizations.delegate.load(locale);
+      await tester.pumpWidgetAndSettle(
+        MaterialApp(
+          locale: locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: const GamePage(),
+        ),
+      );
+      await tester.tapAndSettle(find.byIcon(Icons.info_outline));
+      expect(find.byType(AboutDialog), findsOneWidget);
+      expect(find.text(strings.aboutLichessCredits), findsOneWidget);
+      expect(find.text(strings.aboutScannerCredits), findsOneWidget);
+      if (locale.languageCode == 'de') {
+        final label = MaterialLocalizations.of(
+          tester.element(find.byType(AboutDialog)),
+        ).viewLicensesButtonLabel;
+        expect(strings.aboutScannerCredits, contains(label));
+      }
+      expect(find.text(strings.aboutIndependent), findsOneWidget);
+      for (final name in [
+        'Lichess Mobile',
+        'Open Board Scanner',
+        'Open Brilly Finder',
+      ]) {
+        await tester.ensureVisible(find.text(name));
+        await tester.tapAndSettle(find.text(name));
+      }
+      expect(links, [
+        lichessMobileProjectUrl,
+        openBoardScannerProjectUrl,
+        openBrillyFinderProjectUrl,
+      ]);
+      expect(
+        await tester.runAsync(
+          () => rootBundle.loadString('assets/board_scanner/MODEL-LICENSE.md'),
+        ),
+        contains('What the models were trained on'),
+      );
+      expect(
+        await tester.runAsync(
+          () => rootBundle.loadString('assets/board_scanner/LICENSE.txt'),
+        ),
+        contains('GNU AFFERO GENERAL PUBLIC LICENSE'),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidgetAndSettle(const SizedBox());
+    });
+  }
 
   for (final code in ['ja', 'zh', 'ko', 'es', 'de', 'fr', 'ru', 'hi', 'pt']) {
     testWidgets('setup, sampling help and native errors use $code', (

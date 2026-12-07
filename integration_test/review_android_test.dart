@@ -958,7 +958,7 @@ void main() {
       await prefs.setBool('premovePenalty', true);
       await prefs.setBool('humanTiming', false);
       final releaseReply = Completer<void>();
-      var requests = 0;
+      var nextTurnRequested = false;
       await ActiveSessionStore.save(
         gameRecord(
           playerWhite: false,
@@ -973,8 +973,12 @@ void main() {
           home: GamePage(
             clockFactory: () => TestClock(17),
             maiaEvaluator: (positions, elo) async {
-              requests++;
-              if (requests > 1) return Completer<Float32List>().future;
+              // Focus restoration can restart the same initial request. Hold
+              // the next turn by position, not by invocation count.
+              if (positions.length > 1) {
+                nextTurnRequested = true;
+                return Completer<Float32List>().future;
+              }
               final policy = await MaiaInferenceQueue.predict({
                 'tokens': MaiaEncoding.historicalTokens(positions),
                 'selfElo': elo,
@@ -994,11 +998,12 @@ void main() {
         tester,
         () => find.byType(cg.Chessboard).evaluate().isNotEmpty,
       );
+      await waitFor(tester, () => boardOf(tester).controller.interactive);
       await queueMove(tester, 'g8f6');
       await queueMove(tester, 'f6g4');
       expect(find.byKey(const ValueKey('premove-queue')), findsOneWidget);
       releaseReply.complete();
-      await waitFor(tester, () => requests == 2);
+      await waitFor(tester, () => nextTurnRequested);
       Map<String, dynamic>? saved;
       for (var i = 0; i < 100; i++) {
         await tester.pump(const Duration(milliseconds: 100));

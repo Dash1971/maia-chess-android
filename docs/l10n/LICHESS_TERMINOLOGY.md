@@ -724,3 +724,10 @@ when the user returns through Home before the previous read has released its
 image. The pinned Lichess catalogs have no equivalent. All ten catalogs use
 context-specific wording and no estimated finish time. Translations remain
 provisional pending native review.
+
+## About credits — Stable 2.7.1 preparation
+
+The two new project attribution paragraphs have no pinned Lichess equivalent.
+All ten catalogs retain project names and SPDX identifiers, with contextual
+translations. View licenses is Flutter's existing localized action; scanner model
+and training disclosures are registered in that same offline license list.

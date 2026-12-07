@@ -349,14 +349,20 @@ void main() {
     );
   });
 
-  for (final result in ['1-0', '0-1', '1/2-1/2', '*', null]) {
+  for (final (result, movetextOnly) in [
+    for (final result in ['1-0', '0-1', '1/2-1/2', '*', null]) (result, false),
+    ('1-0', true),
+    ('1/2-1/2', true),
+  ]) {
     testWidgets(
-      'imported ${result ?? 'headerless'} opens read-only Review without writes or re-import duplicates',
+      'imported ${result ?? 'headerless'} ${movetextOnly ? 'movetext-only' : 'header'} opens read-only Review without writes or re-import duplicates',
       (tester) async {
         ActiveSessionStore.setTestRepository(store);
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(maiaEngineChannel, (_) async => null);
-        final imported = result == null
+        final imported = movetextOnly
+            ? '[White "Alice"]\n[Black "Bob"]\n\n1. e4 $result'
+            : result == null
             ? '1. e4 e5'
             : annotated
                   .replaceAll('"1-0"', '"$result"')
@@ -398,6 +404,25 @@ void main() {
         );
         await tester.tap(find.byKey(const ValueKey('home-recent-games')));
         await waitForCondition(tester, () => recentRow.evaluate().isNotEmpty);
+        if (movetextOnly) {
+          final importedGame = before.singleWhere((g) => g.id == importedId);
+          expect(importedGame.resultLabel, result);
+          expect(importedGame.outcome, RecentGameOutcome.unknown);
+          for (final brightness in Brightness.values) {
+            expect(importedGame.outcome.colorFor(brightness), isNull);
+          }
+          final text = tester.widget<Text>(
+            find.descendant(of: recentRow, matching: find.text(result!)),
+          );
+          expect(
+            text.style?.color,
+            Theme.of(tester.element(recentRow)).textTheme.bodyMedium?.color,
+          );
+          expect(
+            await tester.runAsync(() => store.readPgnForExport(importedId)),
+            imported,
+          );
+        }
         await tester.tap(recentRow);
         await waitForCondition(
           tester,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,7 +24,14 @@ class _PipelineEngine extends FakeStockfish {
     commands.add(command);
 
     if (command.startsWith('position fen ')) {
-      white = command.contains(' w ');
+      final parts = command.substring('position fen '.length).split(' moves ');
+      dc.Position position = dc.Chess.fromSetup(dc.Setup.parseFen(parts.first));
+      if (parts.length > 1) {
+        for (final uci in parts.last.split(' ')) {
+          position = position.play(dc.NormalMove.fromUci(uci));
+        }
+      }
+      white = position.turn == dc.Side.white;
     }
     if (command == 'stop' && verificationPending) {
       verificationPending = false;

@@ -1,5 +1,9 @@
 import 'dart:async';
 
+import 'package:dartchess/dartchess.dart' as dc;
+
+import 'fixtures/review_contract.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
@@ -13,6 +17,7 @@ class _BudgetAnalyzer extends StockfishAnalyzer {
 
   final bool holdInteractive;
   final interactive = Completer<StockfishReview>();
+  final histories = <StockfishHistory?>[];
   final budgets = <GameAnalysisQuality?>[];
 
   @override
@@ -23,8 +28,10 @@ class _BudgetAnalyzer extends StockfishAnalyzer {
     GameAnalysisQuality? gameAnalysisQuality,
     Object? analysisSession,
     bool verifyAnnotation = false,
+    StockfishHistory? history,
   }) {
     budgets.add(gameAnalysisQuality);
+    histories.add(history);
     if (gameAnalysisQuality != null) {
       return Future.value(const StockfishReview(125, 'e2e4'));
     }
@@ -104,6 +111,76 @@ void main() {
       await analyzer.close();
     }
   });
+
+  testWidgets(
+    'production batch supplies every actual prefix, including repeated positions',
+    (tester) async {
+      final analyzer = _BudgetAnalyzer();
+      final tree = NativeTree.fromPgn('1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 *');
+      try {
+        await _mount(tester, tree, analyzer: analyzer);
+        await tester.tap(find.byTooltip('Computer analysis'));
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('run-computer-analysis')));
+        for (var i = 0; i < 12; i++) {
+          await tester.pump();
+        }
+        final batch = [
+          for (var i = 0; i < analyzer.budgets.length; i++)
+            if (analyzer.budgets[i] != null) analyzer.histories[i]!,
+        ];
+        expect(
+          batch.map((h) => h.uciMoves.length),
+          containsAllInOrder([0, 1, 2, 3, 4, 5]),
+        );
+        expect(batch.last.uciMoves, ['g1f3', 'g8f6', 'f3g1', 'f6g8', 'g1f3']);
+        expect(analyzer.histories.every((h) => h != null), isTrue);
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await analyzer.close();
+      }
+    },
+  );
+
+  testWidgets(
+    'Review does not reuse a transposed selected-position cache entry',
+    (tester) async {
+      final analyzer = _BudgetAnalyzer();
+      final source = NativeTree.fromPgn('1. Nf3 Nf6 2. Nc3 Nc6 *');
+      try {
+        await _mount(
+          tester,
+          source,
+          analyzer: analyzer,
+          initialFen: source.root.nodeAt(source.playedPath).position.fen,
+        );
+        await tester.pumpAndSettle();
+        final original = analyzer.histories.last!.positionCommand;
+        for (var i = 0; i < 4; i++) {
+          await tester.tap(find.byKey(const ValueKey('previous-move-button')));
+          await tester.pumpAndSettle();
+        }
+        for (final uci in ['b1c3', 'b8c6', 'g1f3', 'g8f6']) {
+          reviewBoard(tester).onMove!(dc.NormalMove.fromUci(uci));
+          await tester.pumpAndSettle();
+        }
+        final selected = analyzer.histories.last!;
+        expect(
+          selected.fen,
+          source.root.nodeAt(source.playedPath).position.fen,
+        );
+        expect(selected.positionCommand, isNot(original));
+        expect(selected.uciMoves, ['b1c3', 'b8c6', 'g1f3', 'g8f6']);
+        expect(
+          analyzer.histories.map((h) => h!.positionCommand),
+          contains(original),
+        );
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await analyzer.close();
+      }
+    },
+  );
 
   testWidgets('nested variation opening follows the full selected path', (
     tester,

@@ -1581,7 +1581,7 @@ abstract class AppLocalizations {
   /// About credits: En Croissant remains the basis for move grades; Brilliant detection uses Open Brilly Finder. Project names stay unchanged in translation.
   ///
   /// In en, this message translates to:
-  /// **'Move grades build on En Croissant. Brilliant moves use Open Brilly Finder.'**
+  /// **'Move grades build on En Croissant. Brilliant moves use Open Brilly Finder (AGPL-3.0-only).'**
   String get aboutReviewCredits;
 
   /// Play help, about or error message: Mobile Maia is free software distributed under AGPL-3.0-only, without any warranty. You may redistribute and modify it under the terms of that license. The complete source code is available from the project repository.
@@ -3371,6 +3371,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear all moves and variations?'**
   String get clearAnalysisConfirmation;
+
+  /// About attribution for an incorporated open-source project; app-specific, with no direct Lichess equivalent. Project names and SPDX license identifiers remain unchanged. The existing View licenses action includes offline model/training disclosures.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes adapted Lichess Mobile code for focus handling, clocks and move trees (GPL-3.0).'**
+  String get aboutLichessCredits;
+
+  /// About attribution for an incorporated open-source project; app-specific, with no direct Lichess equivalent. Project names and SPDX license identifiers remain unchanged. The existing View licenses action includes offline model/training disclosures.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline board recognition uses Open Board Scanner code and models (AGPL-3.0-only). Model and training-source disclosures are in View licenses.'**
+  String get aboutScannerCredits;
 }
 
 class _AppLocalizationsDelegate

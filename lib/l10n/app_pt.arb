@@ -244,7 +244,7 @@
   "aboutPoweredBy": "Utiliza o Maia-3, o motor de xadrez que joga como humanos, desenvolvido pelo Laboratório de Ciências Sociais Computacionais da University of Toronto.",
   "aboutOffline": "O Maia-3 funciona inteiramente no seu celular. Não é necessário ter uma conta ou conexão à internet.",
   "aboutBoardCredits": "A interface do tabuleiro, o tema marrom padrão e as peças Cburnett são fornecidos pelo Lichess Flutter Chessground. O suporte ao Stockfish no dispositivo utiliza o Lichess multistockfish.",
-  "aboutReviewCredits": "A classificação dos lances se baseia no En Croissant. As jogadas excelentes são identificadas com o Open Brilly Finder.",
+  "aboutReviewCredits": "A classificação dos lances se baseia no En Croissant. As jogadas excelentes são identificadas com o Open Brilly Finder (AGPL-3.0-only).",
   "aboutLicence": "O Mobile Maia é um software livre distribuído sob a licença AGPL-3.0-only, sem qualquer garantia. Você pode redistribuí-lo e modificá-lo conforme os termos dessa licença. O código-fonte completo está disponível no repositório do projeto.",
   "aboutIndependent": "Este aplicativo independente da comunidade não é um aplicativo oficial do Maia-3, da University of Toronto, do Lichess ou do En Croissant.",
   "samplingRecommendationWarning": "O repertório de aberturas do Maia pode ficar mais limitado com a variedade máxima na abertura desativada.",
@@ -542,5 +542,7 @@
   "confirmPgnImport": "Importar {count} partidas para Partidas recentes?",
   "importAction": "Importar",
   "continuePlaying": "Continuar jogando",
-  "clearAnalysisConfirmation": "Limpar todos os lances e variantes?"
+  "clearAnalysisConfirmation": "Limpar todos os lances e variantes?",
+  "aboutLichessCredits": "Inclui código adaptado do Lichess Mobile para foco da tela, relógios e árvore de lances (GPL-3.0).",
+  "aboutScannerCredits": "O reconhecimento de tabuleiros offline usa código e modelos do Open Board Scanner (AGPL-3.0-only). As informações sobre os modelos e as fontes de treinamento estão em Ver licenças."
 }

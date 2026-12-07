@@ -6,6 +6,8 @@
 
 Published in [2.7.0-beta.1](https://github.com/Dash1971/maia-chess-android-preview/releases/tag/v2.7.0-beta.1). [Release qualification and limits](https://github.com/Dash1971/maia-chess-android-preview/blob/c601bafb8cb0b53ab2dab6057b94a92744d41b0b/docs/releases/preview-2.7.0-beta.1.md) records installed ARM64 checks and maintainer authorization. [Planned for Stable 2.7](decisions/2026-11-30-board-scanner-stable.md).
 
+Preview beta.10 photo recovery is specified in [D69](LICHESS_DIFFERENCES.md#scanner-photo-recovery--preview-28-draft).
+
 In Board Editor, tap the outlined camera beside Share, then **Take a photo** or
 **Choose a photo**. Recognition reads the image locally and loads the pieces into
 the existing editor. Correct pieces there, set position details through the

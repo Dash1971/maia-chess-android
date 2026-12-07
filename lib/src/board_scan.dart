@@ -195,14 +195,53 @@ class BoardScanDialog extends StatelessWidget {
 }
 
 class BoardScanner {
-  const BoardScanner();
+  const BoardScanner({this.imagePicker});
+  final ImagePicker? imagePicker;
+  ImagePicker get _picker => imagePicker ?? ImagePicker();
+
+  // Same bound and metadata choice as the pinned Lichess source.
+  static const maxPictureSide = 1288.0;
+
+  Future<BoardScanImage?> recover() async {
+    try {
+      final lost = await _picker.retrieveLostData();
+      if (lost.exception != null || lost.files?.isNotEmpty != true) return null;
+      return await _prepare(lost.files!.first);
+    } catch (_) {
+      // Owner decision #414: empty/failed recovery has no UI or new diagnostics.
+      return null;
+    }
+  }
 
   Future<BoardScanImage?> pick({required bool camera}) async {
+    if (await maiaEngineChannel.invokeMethod<bool>('boardScanBusy') == true) {
+      throw PlatformException(code: 'scan_busy');
+    }
+    final XFile? photo;
+    try {
+      photo = await _picker.pickImage(
+        source: camera ? ImageSource.camera : ImageSource.gallery,
+        maxWidth: maxPictureSide,
+        maxHeight: maxPictureSide,
+        requestFullMetadata: false,
+      );
+    } on PlatformException {
+      unawaited(
+        AppDiagnostics.recordEvent(
+          'board-scan-image-failed code=scan_picker_unavailable',
+        ),
+      );
+      throw PlatformException(code: 'scan_picker_unavailable');
+    }
+    return photo == null ? null : _prepare(photo);
+  }
+
+  Future<BoardScanImage?> _prepare(XFile photo) async {
     final Map<String, dynamic>? value;
     try {
       value = await maiaEngineChannel.invokeMapMethod<String, dynamic>(
-        'pickBoardScanImage',
-        {'camera': camera},
+        'prepareBoardScanImage',
+        {'path': photo.path},
       );
     } on PlatformException catch (error) {
       unawaited(

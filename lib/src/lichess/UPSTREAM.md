@@ -316,3 +316,12 @@ Fresh comparison resolved Mobile main to `4249baa8954f0c75cbcbc7909f6e9d8b647d3c
 ## Preview beta.9 release-cycle review — December 5, 2026
 
 Freshly compared all 15 inventoried/support/reference paths with current Mobile main `9fb391283c8ecea3588d1c9d83efebef20a84d5e`. Imported source/tests, focus/clock references and license remain unchanged; only online websocket constants and upstream app/dependency pubspec differences are outside these offline slices. No code/pin update applies. See the [beta.9 review](https://github.com/Dash1971/maia-chess-android-preview/blob/c601bafb8cb0b53ab2dab6057b94a92744d41b0b/docs/releases/preview-2.7.0-beta.9-upstream.md). This does not promote Stable or replace full exact-source qualification.
+
+## Stable 2.7.1 preparation review — December 7, 2026
+
+Carries Preview beta.10’s fresh comparison of all 15 inventoried/support/test/
+reference paths with Mobile main `47fb7fcf8f8b2c40243d6a60097f402a9db413d3`.
+Imported code, tests, focus/clock references and license remain unchanged; only
+online websocket and upstream app/dependency metadata deltas are outside these
+slices. No pin/code update applies. [Dependency review](../../../docs/dependency-review-2.7.1.md).
+Refresh review and exact-source qualification before Stable publication.

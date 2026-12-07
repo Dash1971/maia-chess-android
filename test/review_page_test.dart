@@ -513,7 +513,10 @@ void main() {
     expect(find.text('View licenses'), findsOneWidget);
     expect(find.text('Mobile Maia source code'), findsOneWidget);
     expect(find.textContaining('runs entirely on your phone'), findsOneWidget);
-    expect(find.textContaining('AGPL-3.0-only'), findsOneWidget);
+    expect(
+      find.text(l10n(tester.element(find.byType(AlertDialog))).aboutLicence),
+      findsOneWidget,
+    );
     expect(find.textContaining('without any warranty'), findsOneWidget);
     expect(find.textContaining('redistribute and modify'), findsOneWidget);
   });

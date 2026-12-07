@@ -29,6 +29,48 @@ enum GameAnalysisQuality {
       values.firstWhere((value) => value.name == name, orElse: () => fast);
 }
 
+/// Lichess EvalWork / Engine._positionCommand @ d675ab834b246d1fffdb8b4e7ee770738929533d.
+/// Immutable: queued searches must not observe subsequent tree/navigation edits.
+class StockfishHistory {
+  StockfishHistory(NativeTree tree, UciPath path) {
+    initialFen = tree.root.position.fen;
+    var before = tree.root.position;
+    final moves = <String>[];
+    for (final branch in tree.root.branchesOn(path)) {
+      moves.add(standardUci(before, branch.sanMove.move));
+      before = branch.position;
+    }
+    if (moves.length != path.size) {
+      throw const FormatException('Invalid analysis path');
+    }
+    fen = before.fen;
+    uciMoves = List.unmodifiable(moves);
+  }
+  late final String initialFen;
+  late final String fen;
+  late final Iterable<String> uciMoves;
+
+  StockfishHistory._(this.initialFen, this.fen, this.uciMoves);
+
+  static List<StockfishHistory> line(NativeTree tree) {
+    final moves = List<String>.unmodifiable(tree.uciMoves);
+    return [
+      for (final (i, node) in tree.playedNodes.indexed)
+        StockfishHistory._(
+          tree.root.position.fen,
+          node.position.fen,
+          moves.take(i),
+        ),
+    ];
+  }
+
+  String get positionCommand => [
+    'position fen',
+    initialFen,
+    if (uciMoves.isNotEmpty) ...['moves', ...uciMoves],
+  ].join(' ');
+}
+
 abstract interface class StockfishEngineHandle {
   Stream<String> get stdout;
 
@@ -148,14 +190,16 @@ class StockfishAnalyzer {
     GameAnalysisQuality? gameAnalysisQuality,
     Object? analysisSession,
     bool verifyAnnotation = false,
+    StockfishHistory? history,
   }) => _queue.add(
-    fen,
+    history?.fen ?? fen,
     scope: scope,
     background: background,
     configuration: _StockfishRequest(
       gameAnalysisQuality,
       analysisSession,
       verifyAnnotation,
+      history,
     ),
   );
 
@@ -170,6 +214,7 @@ class StockfishAnalyzer {
     required List<ClassifiedMove> classifiedMoves,
     required MaiaInferenceScope scope,
     required bool Function() isCurrent,
+    List<StockfishHistory>? histories,
   }) async {
     final result = scores.toList();
     final plies = MoveClassifier.confirmationPlies(
@@ -208,6 +253,7 @@ class StockfishAnalyzer {
               gameAnalysisQuality: quality,
               analysisSession: session,
               verifyAnnotation: true,
+              history: histories?[index],
             ),
           );
         }
@@ -258,6 +304,7 @@ class StockfishAnalyzer {
   }) async {
     fen = fen.trim();
     AnalysisSession.validateFen(fen);
+    final history = request?.history;
     dc.Position position = dc.Chess.fromSetup(dc.Setup.parseFen(fen));
     if (position.isCheckmate) {
       final whiteToMove = fen.split(' ')[1] == 'w';
@@ -321,7 +368,7 @@ class StockfishAnalyzer {
         _analysisSession = request?.session;
       }
       if (!_queue.canRunActive) throw const AnalysisCancelled();
-      engine.stdin = 'position fen $fen';
+      engine.stdin = history?.positionCommand ?? 'position fen $fen';
       _searching = true;
       engine.stdin =
           (request?.verifyAnnotation == true
@@ -514,10 +561,16 @@ class StockfishAnnotationConfirmation {
 }
 
 class _StockfishRequest {
-  const _StockfishRequest(this.quality, this.session, this.verifyAnnotation);
+  const _StockfishRequest(
+    this.quality,
+    this.session,
+    this.verifyAnnotation,
+    this.history,
+  );
   final GameAnalysisQuality? quality;
   final Object? session;
   final bool verifyAnnotation;
+  final StockfishHistory? history;
 }
 
 /// Search provenance stays in memory; full FEN/PV traces are test tooling only.

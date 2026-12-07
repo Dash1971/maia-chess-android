@@ -1143,7 +1143,7 @@
   "@aboutBoardCredits": {
     "description": "Play help, about or error message: Board interface, default brown theme, and Cburnett pieces are provided by Lichess Flutter Chessground. Local Stockfish support uses Lichess multistockfish."
   },
-  "aboutReviewCredits": "Move grades build on En Croissant. Brilliant moves use Open Brilly Finder.",
+  "aboutReviewCredits": "Move grades build on En Croissant. Brilliant moves use Open Brilly Finder (AGPL-3.0-only).",
   "@aboutReviewCredits": {
     "description": "About credits: En Croissant remains the basis for move grades; Brilliant detection uses Open Brilly Finder. Project names stay unchanged in translation."
   },
@@ -2521,5 +2521,13 @@
   "clearAnalysisConfirmation": "Clear all moves and variations?",
   "@clearAnalysisConfirmation": {
     "description": "Analysis confirmation before replacing a tree that contains moves, variations or analysis. Cancel preserves the entire tree."
+  },
+  "aboutLichessCredits": "Includes adapted Lichess Mobile code for focus handling, clocks and move trees (GPL-3.0).",
+  "aboutScannerCredits": "Offline board recognition uses Open Board Scanner code and models (AGPL-3.0-only). Model and training-source disclosures are in View licenses.",
+  "@aboutLichessCredits": {
+    "description": "About attribution for an incorporated open-source project; app-specific, with no direct Lichess equivalent. Project names and SPDX license identifiers remain unchanged. The existing View licenses action includes offline model/training disclosures."
+  },
+  "@aboutScannerCredits": {
+    "description": "About attribution for an incorporated open-source project; app-specific, with no direct Lichess equivalent. Project names and SPDX license identifiers remain unchanged. The existing View licenses action includes offline model/training disclosures."
   }
 }

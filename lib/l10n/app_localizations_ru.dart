@@ -923,7 +923,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get aboutReviewCredits =>
-      'Оценки ходов основаны на En Croissant. Для определения отличных ходов используется Open Brilly Finder.';
+      'Оценки ходов основаны на En Croissant. Для определения отличных ходов используется Open Brilly Finder (AGPL-3.0-only).';
 
   @override
   String get aboutLicence =>
@@ -2023,4 +2023,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get clearAnalysisConfirmation => 'Удалить все ходы и варианты?';
+
+  @override
+  String get aboutLichessCredits =>
+      'Используется адаптированный код Lichess Mobile для фокуса экрана, шахматных часов и дерева ходов (GPL-3.0).';
+
+  @override
+  String get aboutScannerCredits =>
+      'Распознавание доски без интернета использует код и модели Open Board Scanner (AGPL-3.0-only). Сведения о моделях и источниках обучающих данных доступны в разделе «Лицензии».';
 }

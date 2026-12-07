@@ -1,0 +1,1 @@
+2.7.1: Recover camera photos after Android closes the background app. Fix imported PGN results and repetition-aware Stockfish analysis. Clarify About credits and license information. Updated screenshots.

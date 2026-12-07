@@ -820,7 +820,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aboutReviewCredits =>
-      '指し手の評価はEn Croissantを基にしています。妙手の判定にはOpen Brilly Finderを使用しています。';
+      '指し手の評価はEn Croissantを基にしています。妙手の判定にはOpen Brilly Finder（AGPL-3.0-only）を使用しています。';
 
   @override
   String get aboutLicence =>
@@ -1838,4 +1838,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get clearAnalysisConfirmation => 'すべての指し手と変化を削除しますか？';
+
+  @override
+  String get aboutLichessCredits =>
+      '画面のフォーカス処理、時計、棋譜ツリーに Lichess Mobile のコードを改変して使用しています（GPL-3.0）。';
+
+  @override
+  String get aboutScannerCredits =>
+      'オフラインの盤面認識には Open Board Scanner のコードとモデルを使用しています（AGPL-3.0-only）。モデルと学習データの出典は「ライセンスを表示」で確認できます。';
 }

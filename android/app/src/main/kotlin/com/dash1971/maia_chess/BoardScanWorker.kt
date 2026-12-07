@@ -1,16 +1,10 @@
 package com.dash1971.maia_chess
 
 import android.app.Activity
-import android.content.ClipData
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
-import android.net.Uri
-import android.os.Build
-import android.provider.MediaStore
-import androidx.core.content.FileProvider
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -18,13 +12,9 @@ import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.Executors
 
-/** Temporary scoped image grants, external camera, bounded decode and local inference.
- * No camera/storage permission, gallery insertion, image logging or network requests.
- */
-class BoardScanImages(private val activity: Activity, restoredCapture: String?) {
+/** Bounded preparation and offline inference. Photo acquisition belongs to image_picker. */
+class BoardScanWorker(private val activity: Activity) {
     companion object {
-        private const val CAMERA = 2301
-        private const val PICK = 2302
         private const val MAX_BYTES = 16 * 1024 * 1024
         private const val MAX_SIDE = 1600
         private const val FINDER_SHA = "92df98ca72bf8c9c67196a134188b3cc005681d35262724172ba61f705625f4f"
@@ -33,86 +23,34 @@ class BoardScanImages(private val activity: Activity, restoredCapture: String?) 
     private val io = Executors.newSingleThreadExecutor()
     private val directory = File(activity.cacheDir, "board-scan").apply { mkdirs() }
     @Volatile private var closed = false
-    private var picker: MethodChannel.Result? = null
     private var preparing = false
-    private var cameraFile: File? = restoredCapture?.let { File(directory, it) }
-        ?.takeIf { it.parentFile == directory && it.name.matches(Regex("[a-f0-9-]+\\.jpg")) }
     @Volatile private var current: File? = null
     @Volatile private var reading = false
     @Volatile private var progress: BoardScanWork.Progress? = null
 
-    init { directory.listFiles()?.filter { it != cameraFile }?.forEach { it.delete() } }
-    fun saveState(): String? = cameraFile?.name
+    init { directory.listFiles()?.forEach { it.delete() } }
 
-    fun pick(camera: Boolean, reply: MethodChannel.Result) {
-        if (closed || picker != null || preparing || reading || current != null) {
-            reply.error("scan_busy", "Scanner is busy", null); return
-        }
-        val intent: Intent
-        if (camera) {
-            val file = File(directory, "${UUID.randomUUID()}.jpg")
-            cameraFile = file
-            val uri = uri(file)
-            intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
-                putExtra(MediaStore.EXTRA_OUTPUT, uri)
-                putExtra(MediaStore.EXTRA_SIZE_LIMIT, MAX_BYTES.toLong())
-                clipData = ClipData.newRawUri("board photo", uri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-            }
-        } else intent = galleryIntent(photoPicker = Build.VERSION.SDK_INT >= 36)
-        picker = reply
-        try { activity.startActivityForResult(intent, if (camera) CAMERA else PICK) }
-        catch (_: Exception) {
-            if (!camera && intent.action == MediaStore.ACTION_PICK_IMAGES) {
-                // Match image_picker's gallery flow; retain image-provider fallback
-                // on a system without a working Photo Picker.
-                try { activity.startActivityForResult(galleryIntent(photoPicker = false), PICK); return }
-                catch (_: Exception) { /* Report the existing bounded source error below. */ }
-            }
-            picker = null; clearCapture(); reply.error("scan_picker_unavailable", "Image source unavailable", null)
-        }
-    }
+    fun busy(): Boolean = closed || preparing || reading || current != null
 
-    // Lichess's pinned image_picker_android 0.8.13+25 uses Photo Picker on
-    // Android 16+, and ACTION_GET_CONTENT for its default gallery flow below it.
-    private fun galleryIntent(photoPicker: Boolean) =
-        Intent(if (photoPicker) MediaStore.ACTION_PICK_IMAGES else Intent.ACTION_GET_CONTENT).apply {
-            type = "image/*"
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    fun prepare(path: String?, reply: MethodChannel.Result) {
+        // image_picker returns app-private cache copies, never gallery originals.
+        val source = try { path?.let { File(it).canonicalFile } } catch (_: java.io.IOException) { null }
+        if (source == null || !source.isFile || !source.path.startsWith(activity.cacheDir.canonicalPath + File.separator)
+            || source.parentFile == directory.canonicalFile) {
+            reply.error("scan_read_failed", "Invalid image source", null); return
         }
-
-    fun onResult(request: Int, code: Int, data: Intent?): Boolean {
-        if (request != CAMERA && request != PICK) return false
-        val reply = picker; picker = null
-        val capture = cameraFile
-        if (reply == null || closed || code != Activity.RESULT_OK || (request == PICK && data?.data == null)) {
-            clearCapture(); reply?.success(null); return true
+        if (busy()) {
+            source.delete(); reply.error("scan_busy", "Scanner is busy", null); return
         }
-        // The camera grant is not needed after the activity has returned.
-        capture?.let { revoke(it) }; cameraFile = null
         preparing = true
         io.execute {
             var target: File? = null
             val started = System.nanoTime()
             BoardScanWork.run(work = {
-                val file = if (request == CAMERA) requireNotNull(capture) else {
-                    val file = File(directory, "${UUID.randomUUID()}.jpg")
-                    target = file
-                    activity.contentResolver.openInputStream(requireNotNull(data?.data)).use { input ->
-                        requireNotNull(input) { "scan_read_failed" }
-                        file.outputStream().use { output ->
-                            val buffer = ByteArray(32768); var bytes = 0
-                            while (true) {
-                                val n = input.read(buffer); if (n < 0) break
-                                bytes += n; require(bytes <= MAX_BYTES) { "scan_too_large" }
-                                output.write(buffer, 0, n)
-                            }
-                        }
-                    }
-                    file
-                }
+                require(source.length() in 1..MAX_BYTES.toLong()) { "scan_too_large" }
+                val file = File(directory, "${UUID.randomUUID()}.jpg")
                 target = file
-                require(file.length() in 1..MAX_BYTES.toLong()) { "scan_too_large" }
+                require(source.renameTo(file)) { "scan_read_failed" }
                 val bitmap = decode(file)
                 val preview = try {
                     val thumb = Bitmap.createScaledBitmap(bitmap,
@@ -123,7 +61,8 @@ class BoardScanImages(private val activity: Activity, restoredCapture: String?) 
                 } finally { bitmap.recycle() }
                 Pair(file, preview)
             }, release = { failure ->
-                if (failure != null) { target?.delete(); capture?.delete() }
+                source.delete()
+                if (failure != null) target?.delete()
             }, complete = { prepared, failure ->
                 activity.runOnUiThread {
                     preparing = false
@@ -137,7 +76,6 @@ class BoardScanImages(private val activity: Activity, restoredCapture: String?) 
                 }
             })
         }
-        return true
     }
 
     fun recognize(token: String?, reply: MethodChannel.Result) {
@@ -189,14 +127,10 @@ class BoardScanImages(private val activity: Activity, restoredCapture: String?) 
         file.delete(); current = null
     }
     fun close() {
-        closed = true; clearCapture(); picker?.success(null); picker = null
+        closed = true
         if (!reading) { current?.delete(); current = null }
         io.shutdown() // In-flight inference releases its sessions and image in finally.
     }
-    private fun uri(file: File): Uri = FileProvider.getUriForFile(activity, "${activity.packageName}.files", file)
-    private fun revoke(file: File) { activity.revokeUriPermission(uri(file),
-        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
-    private fun clearCapture() { cameraFile?.let { revoke(it); it.delete() }; cameraFile = null }
     private fun model(name: String, size: Int, hash: String): ByteArray {
         val bytes = activity.assets.open("flutter_assets/assets/board_scanner/$name").use { it.readBytes() }
         require(bytes.size == size && MessageDigest.getInstance("SHA-256").digest(bytes)

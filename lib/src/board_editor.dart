@@ -125,6 +125,7 @@ class BoardEditorPage extends StatefulWidget {
     this.onContinue,
     this.scanner = const BoardScanner(),
     this.scanOnOpen = false,
+    this.recoveredScan,
     super.key,
   });
   final String initialFen;
@@ -133,6 +134,7 @@ class BoardEditorPage extends StatefulWidget {
   final Future<void> Function(String fen)? onContinue;
   final BoardScanner scanner;
   final bool scanOnOpen;
+  final BoardScanImage? recoveredScan;
   @override
   State<BoardEditorPage> createState() => _BoardEditorPageState();
 }
@@ -152,9 +154,13 @@ class _BoardEditorPageState extends State<BoardEditorPage> {
   @override
   void initState() {
     super.initState();
-    if (widget.scanOnOpen) {
+    if (widget.scanOnOpen || widget.recoveredScan != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(_scanBoard(closeOnCancel: true));
+        if (mounted) {
+          unawaited(
+            _scanBoard(closeOnCancel: true, recovered: widget.recoveredScan),
+          );
+        }
       });
     }
   }
@@ -257,28 +263,33 @@ class _BoardEditorPageState extends State<BoardEditorPage> {
     }
   }
 
-  Future<void> _scanBoard({bool closeOnCancel = false}) async {
+  Future<void> _scanBoard({
+    bool closeOnCancel = false,
+    BoardScanImage? recovered,
+  }) async {
     if (_scanning) return;
-    final camera = await showModalBottomSheet<bool>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: Text(l10n(context).scanTakePhoto),
-              onTap: () => Navigator.pop(context, true),
+    final camera = recovered != null
+        ? null
+        : await showModalBottomSheet<bool>(
+            context: context,
+            builder: (context) => SafeArea(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ListTile(
+                    title: Text(l10n(context).scanTakePhoto),
+                    onTap: () => Navigator.pop(context, true),
+                  ),
+                  ListTile(
+                    title: Text(l10n(context).scanChoosePhoto),
+                    onTap: () => Navigator.pop(context, false),
+                  ),
+                ],
+              ),
             ),
-            ListTile(
-              title: Text(l10n(context).scanChoosePhoto),
-              onTap: () => Navigator.pop(context, false),
-            ),
-          ],
-        ),
-      ),
-    );
+          );
     if (!mounted) return;
-    if (camera == null) {
+    if (camera == null && recovered == null) {
       if (closeOnCancel) Navigator.pop(context);
       return;
     }
@@ -292,7 +303,7 @@ class _BoardEditorPageState extends State<BoardEditorPage> {
       const BoardScanProgress(BoardScanStage.preparingPhoto, 0),
     );
     try {
-      image = await widget.scanner.pick(camera: camera);
+      image = recovered ?? await widget.scanner.pick(camera: camera!);
       if (!mounted) return;
       if (image == null) {
         if (closeOnCancel) Navigator.pop(context);

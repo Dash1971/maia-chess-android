@@ -906,7 +906,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutReviewCredits =>
-      'Die Zugbewertungen basieren auf En Croissant. Brillante Züge werden mit Open Brilly Finder erkannt.';
+      'Die Zugbewertungen basieren auf En Croissant. Brillante Züge werden mit Open Brilly Finder (AGPL-3.0-only) erkannt.';
 
   @override
   String get aboutLicence =>
@@ -1999,4 +1999,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get clearAnalysisConfirmation => 'Alle Züge und Varianten löschen?';
+
+  @override
+  String get aboutLichessCredits =>
+      'Enthält angepassten Code von Lichess Mobile für den Bildschirmfokus, Schachuhren und den Variantenbaum (GPL-3.0).';
+
+  @override
+  String get aboutScannerCredits =>
+      'Die Offline-Bretterkennung verwendet Code und Modelle von Open Board Scanner (AGPL-3.0-only). Angaben zu Modellen und Trainingsquellen stehen unter Lizenzen ansehen.';
 }

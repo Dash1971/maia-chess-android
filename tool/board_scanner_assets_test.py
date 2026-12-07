@@ -15,7 +15,7 @@ PINS = {
 
 class BoardScannerAssetsTest(unittest.TestCase):
     def test_bundled_bytes_match_release_pins_and_runtime_checks(self):
-        source = (ROOT / 'android/app/src/main/kotlin/com/dash1971/maia_chess/BoardScanImages.kt').read_text()
+        source = (ROOT / 'android/app/src/main/kotlin/com/dash1971/maia_chess/BoardScanWorker.kt').read_text()
         self.assertEqual(
             {p.name for p in (ROOT / 'assets/board_scanner').glob('*.onnx')},
             set(PINS), 'Do not retain a superseded reader in the APK payload')
@@ -42,9 +42,7 @@ class BoardScannerAssetsTest(unittest.TestCase):
         self.assertEqual(provider.get(ANDROID + 'grantUriPermissions'), 'true')
         paths = ET.parse(ROOT / 'android/app/src/main/res/xml/file_paths.xml').getroot()
         scoped = [p for p in paths if p.get('name') == 'board-scan']
-        self.assertEqual(len(scoped), 1)
-        self.assertEqual(scoped[0].tag, 'cache-path')
-        self.assertEqual(scoped[0].get('path'), 'board-scan/')
+        self.assertEqual(scoped, [])  # image_picker owns camera grants; inference files stay private.
 
 
 if __name__ == '__main__':

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'fixtures/image_picker.dart';
+
 import 'package:flutter/services.dart';
 import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter_test/flutter_test.dart';
@@ -209,10 +211,15 @@ void main() {
     () async {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(maiaEngineChannel, (call) async => null);
-      expect(await const BoardScanner().pick(camera: true), isNull);
+      expect(
+        await BoardScanner(imagePicker: TestImagePicker(onPick: (_) => null))
+            .pick(camera: true),
+        isNull,
+      );
       expect(await entries(), isNot(contains('board-scan')));
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(maiaEngineChannel, (call) async {
+            if (call.method != 'prepareBoardScanImage') return null;
             throw PlatformException(
               code: 'scan_too_large',
               message: secret,
@@ -220,12 +227,33 @@ void main() {
             );
           });
       await expectLater(
-        const BoardScanner().pick(camera: false),
+        BoardScanner(imagePicker: TestImagePicker()).pick(camera: false),
         throwsA(isA<PlatformException>()),
       );
       final logs = await entries();
       expect(logs, contains('board-scan-image-failed code=scan_too_large'));
       expect(logs, isNot(contains(secret)));
+      await expectLater(
+        BoardScanner(
+          imagePicker: TestImagePicker(
+            onPick: (_) =>
+                throw PlatformException(code: secret, message: secret),
+          ),
+        ).pick(camera: true),
+        throwsA(
+          isA<PlatformException>().having(
+            (error) => error.code,
+            'bounded code',
+            'scan_picker_unavailable',
+          ),
+        ),
+      );
+      final pickerLogs = await entries();
+      expect(
+        pickerLogs,
+        contains('board-scan-image-failed code=scan_picker_unavailable'),
+      );
+      expect(pickerLogs, isNot(contains(secret)));
     },
   );
 

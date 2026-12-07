@@ -912,7 +912,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aboutReviewCredits =>
-      'A classificação dos lances se baseia no En Croissant. As jogadas excelentes são identificadas com o Open Brilly Finder.';
+      'A classificação dos lances se baseia no En Croissant. As jogadas excelentes são identificadas com o Open Brilly Finder (AGPL-3.0-only).';
 
   @override
   String get aboutLicence =>
@@ -2004,4 +2004,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get clearAnalysisConfirmation => 'Limpar todos os lances e variantes?';
+
+  @override
+  String get aboutLichessCredits =>
+      'Inclui código adaptado do Lichess Mobile para foco da tela, relógios e árvore de lances (GPL-3.0).';
+
+  @override
+  String get aboutScannerCredits =>
+      'O reconhecimento de tabuleiros offline usa código e modelos do Open Board Scanner (AGPL-3.0-only). As informações sobre os modelos e as fontes de treinamento estão em Ver licenças.';
 }

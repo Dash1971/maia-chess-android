@@ -1,4 +1,5 @@
 import 'fixtures/view.dart';
+import 'fixtures/image_picker.dart';
 
 import 'dart:async';
 import 'dart:io';
@@ -202,7 +203,7 @@ void main() {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(maiaEngineChannel, (call) async {
               switch (call.method) {
-                case 'pickBoardScanImage':
+                case 'prepareBoardScanImage':
                   picks++;
                   if (phase == 'pick' && picks == 1) {
                     throw PlatformException(code: 'scan_read_failed');
@@ -226,6 +227,7 @@ void main() {
             home: BoardEditorPage(
               onAnalyze: (_) async {},
               initialFen: original,
+              scanner: BoardScanner(imagePicker: TestImagePicker()),
             ),
           ),
         );
@@ -387,7 +389,7 @@ void main() {
         var polls = 0;
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(maiaEngineChannel, (call) async {
-              if (call.method == 'pickBoardScanImage') {
+              if (call.method == 'prepareBoardScanImage') {
                 return {'token': 'owned', 'preview': preview};
               }
               if (call.method == 'recognizeBoardScanImage') {
@@ -406,6 +408,7 @@ void main() {
             home: BoardEditorPage(
               onAnalyze: (_) async {},
               initialFen: original,
+              scanner: BoardScanner(imagePicker: TestImagePicker()),
             ),
           ),
         );
@@ -635,7 +638,10 @@ void main() {
           .setMockMethodCallHandler(maiaEngineChannel, (call) async {
             calls.add(call);
             return switch (call.method) {
-              'pickBoardScanImage' => {'token': 'selected', 'preview': preview},
+              'prepareBoardScanImage' => {
+                'token': 'selected',
+                'preview': preview,
+              },
               'recognizeBoardScanImage' => {
                 'placement': 'not/a/board',
                 'whiteAtBottom': true,
@@ -643,17 +649,22 @@ void main() {
               _ => null,
             };
           });
-      const service = BoardScanner();
+      final picker = TestImagePicker();
+      final service = BoardScanner(imagePicker: picker);
       final image = await service.pick(camera: true);
       expect(image!.token, 'selected');
+      expect(picker.requests.single.width, 1288);
+      expect(picker.requests.single.height, 1288);
+      expect(picker.requests.single.metadata, isFalse);
       await expectLater(service.recognize(image), throwsFormatException);
       await service.discard(image);
       expect(calls.map((c) => c.method), [
-        'pickBoardScanImage',
+        'boardScanBusy',
+        'prepareBoardScanImage',
         'recognizeBoardScanImage',
         'discardBoardScanImage',
       ]);
-      expect(calls[1].arguments, {'token': 'selected'});
+      expect(calls[2].arguments, {'token': 'selected'});
     },
   );
 

@@ -1,12 +1,9 @@
 @file:Suppress("UNUSED_PARAMETER")
 package com.dash1971.maia_chess
 import android.app.Activity
-import android.content.Intent
 import android.content.res.AssetManager
 import android.graphics.ScanFaults
 import android.media.ExifInterface
-import android.net.Uri
-import android.os.Build
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.util.concurrent.CountDownLatch
@@ -28,37 +25,18 @@ fun main(args: Array<String>) {
     val cache = File(args[0], "image-adapter-cache").apply { mkdirs() }
     val assets = File(args[1])
     var checks = 0
-    for ((sdk, expected) in listOf(35 to "get-content", 36 to "photo-picker", 37 to "photo-picker")) {
-        Build.VERSION.SDK_INT = sdk
-        val activity = Activity(cache, AssetManager(assets))
-        val picker = BoardScanImages(activity, null)
-        try {
-            picker.pick(false, Reply())
-            check(activity.launched.single().action == expected)
-            check(activity.launched.single().type == "image/*")
-            picker.onResult(2302, 0, null)
-            checks++
-        } finally { picker.close() }
-    }
-    val fallbackActivity = Activity(cache, AssetManager(assets)).apply { failPhotoPicker = true }
-    val fallbackPicker = BoardScanImages(fallbackActivity, null)
-    try {
-        fallbackPicker.pick(false, Reply())
-        check(fallbackActivity.launched.map { it.action } == listOf("photo-picker", "get-content"))
-        fallbackPicker.onResult(2302, 0, null)
-        checks++
-    } finally { fallbackPicker.close() }
-    fun token(images: BoardScanImages): String {
+    fun token(images: BoardScanWorker): String {
+        val source = File(cache, "plugin-photo.jpg").apply { writeBytes(byteArrayOf(1, 2, 3)) }
         val reply = Reply()
-        images.pick(false, reply)
-        check(images.onResult(2302, Activity.RESULT_OK, Intent().apply { data = Uri("selected") }))
+        images.prepare(source.path, reply)
         reply.await()
+        check(!source.exists()) { "Plugin cache copy leaked" }
         check(reply.error == null) { "Retry failed: ${reply.error}" }
         return (reply.value as Map<*, *>)["token"] as String
     }
     for (stage in listOf("decode", "exif", "matrix", "transform", "thumbnail", "preview", "pixels", "inference")) {
         for (failure in listOf(OutOfMemoryError("allocation"), UnsatisfiedLinkError("native"))) {
-            val images = BoardScanImages(Activity(cache, AssetManager(assets)), null)
+            val images = BoardScanWorker(Activity(cache, AssetManager(assets)))
             try {
                 val recognition = stage in listOf("pixels", "inference")
                 ExifInterface.orientation = if (stage == "transform") 3 else 1
@@ -67,8 +45,8 @@ fun main(args: Array<String>) {
                 val reply = Reply()
                 if (recognition) images.recognize(existing, reply)
                 else {
-                    images.pick(false, reply)
-                    images.onResult(2302, Activity.RESULT_OK, Intent().apply { data = Uri("selected") })
+                    val source = File(cache, "plugin-photo.jpg").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+                    images.prepare(source.path, reply)
                 }
                 reply.await()
                 check(reply.error == "scan_read_failed") { "$stage did not return an error" }
@@ -96,19 +74,40 @@ fun main(args: Array<String>) {
             } finally { ScanFaults.hook = {}; images.close() }
         }
     }
-    // Restored activity has no Dart picker callback: discard its stale capture.
-    val directory = File(cache, "board-scan")
-    val stale = File(directory, "abcdef-123.jpg").apply { writeText("old camera photo") }
-    val restored = BoardScanImages(Activity(cache, AssetManager(assets)), stale.name)
+    // A failed cache rename reports once, cleans the source and allows retry.
+    val renameWorker = BoardScanWorker(Activity(cache, AssetManager(assets)))
+    val blocked = File(cache, "board-scan")
     try {
-        check(restored.onResult(2301, Activity.RESULT_OK, null))
+        check(blocked.delete())
+        blocked.writeText("block rename destination")
+        val source = File(cache, "plugin-photo.jpg").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+        val reply = Reply()
+        renameWorker.prepare(source.path, reply)
+        check(reply.await().error == "scan_read_failed")
+        check(!source.exists())
+        check(blocked.delete() && blocked.mkdir())
+        renameWorker.discard(token(renameWorker))
+        check(blocked.listFiles()!!.isEmpty())
+        checks++
+    } finally { renameWorker.close() }
+    val directory = File(cache, "board-scan")
+    val stale = File(directory, "abcdef-123.jpg").apply { writeText("old scanner photo") }
+    val restored = BoardScanWorker(Activity(cache, AssetManager(assets)))
+    try {
         check(!stale.exists())
         val next = token(restored)
         restored.discard(next)
         check(directory.listFiles()!!.isEmpty())
+        // The worker must neither read nor delete files outside app cache.
+        val outside = File(args[0], "outside-photo.jpg").apply { writeText("untouched") }
+        try {
+            val rejected = Reply()
+            restored.prepare(outside.path, rejected)
+            check(rejected.await().error == "scan_read_failed" && outside.readText() == "untouched")
+        } finally { outside.delete() }
         checks++
     } finally { restored.close() }
-    val images = BoardScanImages(Activity(cache, AssetManager(assets)), null)
+    val images = BoardScanWorker(Activity(cache, AssetManager(assets)))
     val release = CountDownLatch(1)
     try {
         val current = token(images)
@@ -123,5 +122,5 @@ fun main(args: Array<String>) {
         check(images.progress(current) == null)
         checks++
     } finally { release.countDown(); ScanFaults.hook = {}; images.close() }
-    println("$checks production BoardScanImages failure/retry/lifecycle checks passed (JVM platform doubles; no Android build)")
+    println("$checks production BoardScanWorker failure/retry/lifecycle checks passed (JVM platform doubles; no Android build)")
 }

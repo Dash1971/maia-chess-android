@@ -244,7 +244,7 @@
   "aboutPoweredBy": "トロント大学の計算社会科学研究室が開発した、人間らしく指すチェスエンジンMaia-3を使用しています。",
   "aboutOffline": "Maia-3はスマートフォン上で完結して動作します。アカウントやネットワーク接続は不要です。",
   "aboutBoardCredits": "盤面インターフェース、標準の茶色テーマ、Cburnettの駒はLichess Flutter Chessgroundが提供しています。端末上のStockfishにはLichess multistockfishを使用しています。",
-  "aboutReviewCredits": "指し手の評価はEn Croissantを基にしています。妙手の判定にはOpen Brilly Finderを使用しています。",
+  "aboutReviewCredits": "指し手の評価はEn Croissantを基にしています。妙手の判定にはOpen Brilly Finder（AGPL-3.0-only）を使用しています。",
   "aboutLicence": "Mobile MaiaはAGPL-3.0-onlyで配布される自由ソフトウェアで、いかなる保証もありません。このライセンスの条件に従って再配布・改変できます。完全なソースコードはプロジェクトのリポジトリで公開されています。",
   "aboutIndependent": "このアプリはコミュニティによる独立したアプリです。Maia-3、トロント大学、Lichess、En Croissantの公式アプリではありません。",
   "samplingRecommendationWarning": "「序盤の多様性を最大にする」をオフにすると、Maiaのオープニングの幅が狭くなる可能性があります。",
@@ -542,5 +542,7 @@
   "confirmPgnImport": "最近の対局に{count}局をインポートしますか？",
   "importAction": "インポート",
   "continuePlaying": "対局を続ける",
-  "clearAnalysisConfirmation": "すべての指し手と変化を削除しますか？"
+  "clearAnalysisConfirmation": "すべての指し手と変化を削除しますか？",
+  "aboutLichessCredits": "画面のフォーカス処理、時計、棋譜ツリーに Lichess Mobile のコードを改変して使用しています（GPL-3.0）。",
+  "aboutScannerCredits": "オフラインの盤面認識には Open Board Scanner のコードとモデルを使用しています（AGPL-3.0-only）。モデルと学習データの出典は「ライセンスを表示」で確認できます。"
 }

@@ -822,7 +822,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aboutReviewCredits =>
-      '수의 등급은 En Croissant를 기반으로 합니다. 매우 좋은 수 판정에는 Open Brilly Finder를 사용합니다.';
+      '수의 등급은 En Croissant를 기반으로 합니다. 매우 좋은 수 판정에는 Open Brilly Finder(AGPL-3.0-only)를 사용합니다.';
 
   @override
   String get aboutLicence =>
@@ -1845,4 +1845,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get clearAnalysisConfirmation => '모든 수와 변화 수순을 지울까요?';
+
+  @override
+  String get aboutLichessCredits =>
+      '화면 포커스 처리, 체스 시계 및 기보 트리에 Lichess Mobile의 코드를 수정하여 사용합니다(GPL-3.0).';
+
+  @override
+  String get aboutScannerCredits =>
+      '오프라인 체스판 인식은 Open Board Scanner의 코드와 모델을 사용합니다(AGPL-3.0-only). 모델 및 학습 데이터 출처는 라이선스 보기에서 확인할 수 있습니다.';
 }
