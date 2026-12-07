@@ -271,6 +271,29 @@ only the confirmed false repository cache entry after checking actual upstream
 state; never delete unrelated caches or overwrite a release blindly. Record
 partial app-metadata publication separately from release/asset publication.
 
+## Keep new releases visible in Recent activity
+
+Publish a fresh app-metadata event for each new Stable release, even when the
+listing content is unchanged. Do not use `--skip-app-event` merely because the
+description and screenshots are unchanged. Preserve verified media URLs and
+approved wording; the metadata timestamp should reflect this publication.
+
+In [Zapstore Android 2.0.5](https://github.com/zapstore/zapstore/blob/2.0.5/src/main/kotlin/dev/zapstore/app/screens/HomeViewModel.kt#L261-L275),
+Recent activity initially reads 50 app listings, then sorts their latest releases
+by release date. The [database query](https://github.com/zapstore/zapstore/blob/2.0.5/iolite/src/main/kotlin/dev/zapstore/iolite/IoliteStore.kt#L789-L794)
+selects those listings by app-metadata timestamp. An old listing timestamp can
+therefore leave a new release outside the initial feed. Catalog synchronization
+is separate from relay acceptance; a fresh event does not prove visibility on
+an Android device.
+
+If a release is already published, correct this with one timestamp-only
+app-metadata replacement under the established identity. Re-read the current
+signed event and abort on an unexpected concurrent edit. Keep content, ordered
+tags, and release/asset events unchanged; verify signatures, the exact metadata
+diff, all media and the rendered listing through the existing media gate.
+Record the new event ID and time. Do not republish the release, rebuild the APK
+or repeat timestamp refreshes while waiting for catalog synchronization.
+
 ## Recover a pending submission
 
 Retain the original **complete signed public event JSON**, not only the event
