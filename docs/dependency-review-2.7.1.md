@@ -1,4 +1,4 @@
-# Stable 2.7.1 dependency and upstream review — preparation
+# Stable 2.7.1 dependency and upstream review
 
 Reviewed December 7, 2026 (JST), before source freeze. Retain the qualified
 Flutter 3.47.8 / Dart 3.13.7, Gradle 9.9.2, AGP 9.1.0, Kotlin 2.4.20,
@@ -71,5 +71,7 @@ and upstream app/dependency pubspec changes remain outside the imported slices;
 Maia already uses multistockfish 0.7.1. No pin/code update applies. Preserve local
 adaptations. This is inventory sync, not whole-app parity or release acceptance.
 
-Carried from the Preview beta.10 review. Refresh exact-source advisory and full
-Stable Maven audit during Stable qualification; this is preparation evidence.
+Carried from the Preview beta.10 review and refreshed before source freeze.
+The exact-source Stable advisory and resolved Maven audit passed in release CI.
+[Qualification and distribution](release-notes/v2.7.1-verification.md) retains
+the completed source, build and device checks.

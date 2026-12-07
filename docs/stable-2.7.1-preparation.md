@@ -1,8 +1,10 @@
-# Stable 2.7.1 preparation
+# Stable 2.7.1 preparation record
 
-Draft promotion from merged Preview #416–#419, carried in Preview beta.10.
+Published December 7, 2026 through [#129](https://github.com/Dash1971/maia-chess-android/pull/129). [Qualification and distribution](release-notes/v2.7.1-verification.md) records the completed Stable checks and cleanup.
+
+Promotion from merged Preview #416–#419, carried in Preview beta.10.
 Stable version 2.7.1 / code 86 retains its blue icon, package, 79M model and
-established signer. Stable 2.7.0 remains published. Issue #420 is deferred.
+established signer. Stable 2.7.0 was the upgrade baseline. Issue #420 is deferred.
 
 ## Scope
 
@@ -22,7 +24,7 @@ release source lets F-Droid import this gallery through its normal release
 process. All six PNGs were decoded, visually inspected and hashed again during
 preparation. No feature redesign requires replacing these captures.
 
-## Acceptance and remaining gates
+## Acceptance and qualification
 
 The combined private Preview artifact passed emulator changed-feature acceptance;
 the final German wording fix passed host tests. [Public Preview beta.10](https://github.com/Dash1971/maia-chess-android-preview/releases/tag/v2.7.0-beta.10)
@@ -32,12 +34,12 @@ Public download and all-host cleanup are verified. Pixel 6a phone testing with
 the real camera is complete, and release approval is granted. Preview
 qualification does not replace Stable qualification.
 
-Before Stable publication, refresh the carried dependency review, run Stable's
-exact-source CI/security audit, canonical F-Droid recipe/scans and matching Linux
-reproduction, signing/reconstruction, ARM64/native and actual Stable 2.7.0 upgrade
-checks. Follow the authoritative release procedure, including public-download,
-Zapstore, F-Droid detection/status and immediate all-host cleanup. No Stable build
-or publication is claimed by this draft.
+Stable exact-source CI/security, canonical F-Droid source/APK scans, matching
+Linux reproduction, signing/reconstruction, ARM64/native and actual signed
+2.7.0 upgrade checks subsequently passed. GitHub and Zapstore public downloads
+are verified; F-Droid local detection passed and catalog publication remains
+pending upstream. Task-owned bulk output was cleaned on all three hosts before
+this documentation update. See the release record above for evidence.
 
 No shared build, CI or cleanup mechanics change. The scanner JVM fixture runner
 and asset regression updates are carried with their app feature; channel gates

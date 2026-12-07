@@ -6,11 +6,11 @@ This is the upstream main commit observed during the review. Paths, dependency
 pins and SHA-256 values are in [the reference manifest](lichess-board-scanner-reference.json).
 The corrections below are implemented in merged **Preview PR #305**, following
 [#304](https://github.com/Dash1971/maia-chess-android-preview/pull/304).
-Published in [Preview 2.7.0-beta.6](https://github.com/Dash1971/maia-chess-android-preview/blob/c601bafb8cb0b53ab2dab6057b94a92744d41b0b/docs/releases/preview-2.7.0-beta.6.md) after exact-source qualification. Stable promotion remains separate; beta.5 retains its older behavior.
+Published in [Preview 2.7.0-beta.6](https://github.com/Dash1971/maia-chess-android-preview/blob/c601bafb8cb0b53ab2dab6057b94a92744d41b0b/docs/releases/preview-2.7.0-beta.6.md) after exact-source qualification. The audited behavior ships in Stable 2.7; dated beta.5 notes retain their original scope.
 
 <a id="preview-28-draft--photo-recovery-414"></a>
 
-## Preview beta.10 candidate — photo recovery (#414)
+## Photo recovery — Stable 2.7.1 (#414)
 
 See [D69](LICHESS_DIFFERENCES.md#scanner-photo-recovery--preview-28-draft)
 for the approved recovery difference and [third-party notices](../THIRD_PARTY_NOTICES.md#flutter-image_picker-preview-28-draft)
@@ -23,7 +23,7 @@ supersedes #373's en-passant clearing after placement/turn changes. Preview sour
 again retains the raw selection on scans, manual edits and side changes, matching
 the pinned Lichess editor. Analysis/play still use dartchess's normalized position,
 which drops inapplicable targets. The editor UI, other metadata and orientation
-are unchanged. This source correction is not yet published.
+are unchanged. This correction ships in Stable 2.7.0.
 
 ## What was studied
 
@@ -120,7 +120,7 @@ editor flow; it is not a regression to undo.
 
 The scan UI, parsing bridge and editor/analysis handoffs have focused regression
 coverage, including both viewing sides, all ten languages at 200% text, error
-Close/Back and late results after dismissal. For the beta.10 candidate the plugin owns gallery intents; explicit JVM Android substitutes check only our retained preparation/inference worker; generated fixtures exercise
+Close/Back and late results after dismissal. From Stable 2.7.1 the plugin owns gallery intents; explicit JVM Android substitutes check only our retained preparation/inference worker; generated fixtures exercise
 the real Kotlin geometry/model pipeline. Counts and final checks are recorded
 in [the scanner guide](BOARD_SCANNER_27.md#lichess-reference-audit--draft-follow-up).
 
