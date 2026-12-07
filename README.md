@@ -15,7 +15,7 @@ explore human move probabilities, and review complete games without daily limits
 
 Stable **2.7.1** is being prepared from Preview beta.10: camera-photo recovery,
 imported-game results, repetition-aware Stockfish analysis and clearer About
-credits. Stable 2.7.0 remains published pending phone testing and release
+credits. Stable 2.7.0 is published; 2.7.1 awaits phone testing and release
 qualification. [Preparation](docs/stable-2.7.1-preparation.md).
 
 [Stable 2.7.0 release notes](https://github.com/Dash1971/maia-chess-android/releases/tag/v2.7.0) · [Qualification and distribution](docs/release-notes/v2.7.0-verification.md).

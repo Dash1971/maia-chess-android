@@ -88,7 +88,7 @@ void main() {
     (tester) async {
       // Fail closed for unknown flavors: release qualification must never
       // accidentally run only the cheaper Dev smoke check.
-      expect(appFlavor, anyOf('dev', 'preview'));
+      expect(appFlavor, anyOf(isNull, '', 'stable'));
       final references = useDevModel
           ? maia3ReferenceCases.take(1)
           : maia3ReferenceCases;

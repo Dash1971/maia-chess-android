@@ -496,7 +496,7 @@ Open **Home → Scan board** or the camera button in **Board Editor**, then **Ta
 
 The scanner targets printed or onscreen 2D diagrams. It does not promise general photographed-board accuracy. Training sources and licensing limits are [disclosed](BOARD_SCANNER_27.md); Stable inclusion was [accepted on that basis](decisions/2026-11-30-board-scanner-stable.md).
 
-In the 2.7.1 candidate, a camera photo can be recovered on the next launch if
+From 2.7.1, a camera photo can be recovered on the next launch if
 Android closes Mobile Maia while the camera is open. It opens in Board Editor
 only while Home is idle; starting a game or opening Settings takes priority.
 
