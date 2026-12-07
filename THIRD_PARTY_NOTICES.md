@@ -513,6 +513,8 @@ upstream symbol values and unknown-code behavior. The complete GPL text is
 bundled in `lib/src/lichess/LICENSE` and registered in About. Exact hashes and
 adaptations are in `lib/src/lichess/UPSTREAM.md`.
 
+<a id="in-app-attribution--preview-28"></a>
+
 ## In-app attribution — Stable 2.7.1
 
 About links Lichess Mobile, Open Board Scanner and Open Brilly Finder directly.
