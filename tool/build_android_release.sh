@@ -41,3 +41,5 @@ python3 tool/prepare_reproducible_stockfish.py \
   .dart_tool/package_config.json
 "$flutter_bin" build apk --release --no-pub \
   --android-project-arg="mobileMaiaSourceDateEpoch=$SOURCE_DATE_EPOCH"
+
+python3 tool/verify_native_build_ids.py build/app/outputs/flutter-apk/app-release.apk
