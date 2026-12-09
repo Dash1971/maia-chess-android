@@ -80,8 +80,8 @@ def compare_payloads(candidate, baseline, allowed):
 
 
 def verify(args):
-    native_id_checks = verify_native_build_ids(args.apk)
     artwork = check_board_style_assets(args.apk)
+    native_id_checks = verify_native_build_ids(args.apk)
     _, tools = sdk_tools(args.sdk_root, args.build_tools_version)
     identity = apk_identity(args.apk, tools)
     require(identity['name'] == args.package, 'Unexpected APK package: ' + identity['name'])
