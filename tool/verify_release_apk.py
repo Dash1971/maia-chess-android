@@ -9,6 +9,7 @@ from check_board_style_assets import check as check_board_style_assets
 from release_common import (apk_identity, digest, file_digest, require, run,
                             sdk_arguments, sdk_tools, write_report)
 from verify_model import MODEL_SHA256, MODEL_SIZE
+from verify_native_build_ids import verify as verify_native_build_ids
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_ENTRY = 'assets/flutter_assets/assets/models/maia3-79m.onnx'
@@ -80,6 +81,7 @@ def compare_payloads(candidate, baseline, allowed):
 
 def verify(args):
     artwork = check_board_style_assets(args.apk)
+    native_id_checks = verify_native_build_ids(args.apk)
     _, tools = sdk_tools(args.sdk_root, args.build_tools_version)
     identity = apk_identity(args.apk, tools)
     require(identity['name'] == args.package, 'Unexpected APK package: ' + identity['name'])
@@ -133,6 +135,7 @@ def verify(args):
         report['elf_load_alignments'] = libraries
         report['native_abis'] = sorted(observed_abis)
         report['payload_entries'] = len(payload_names(names))
+        report['native_build_id_policy'] = native_id_checks
         if args.compare:
             with zipfile.ZipFile(args.compare) as baseline:
                 require(len(baseline.namelist()) == len(set(baseline.namelist())),

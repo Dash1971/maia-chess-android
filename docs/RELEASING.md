@@ -55,6 +55,10 @@ sources and upgrade/deferral decisions in a dated dependency review. A promotion
 is not a reason to blindly update all locked versions: native engine or toolchain
 changes need their own compatibility, performance and reproducibility evidence.
 
+For federated Flutter plugin upgrades, align the complete platform family with
+the inspected upstream lockfile and compile Android before freezing the
+candidate; Linux Dart analysis alone does not compile every platform branch.
+
 Alongside this audit, complete the [Lichess offline-core sync review](../lib/src/lichess/UPSTREAM.md#release-cycle-sync)
 for Stable's inventory, including evidence carried from Preview. Pin the inspected
 current upstream commit and record changes taken or declined/deferred with reasons.
