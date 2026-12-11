@@ -116,10 +116,14 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
+          cache-read-only: true
           cache-dependency-path: |
             android/**/*.gradle*
+            android/gradle.properties
             android/gradle/wrapper/gradle-wrapper.properties
             pubspec.lock
+            .fvmrc
+            tool/warm_gradle_cache.init.gradle
       - name: Install pinned Flutter
         run: |
           git clone --depth 1 --branch 3.47.8 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
@@ -190,10 +194,14 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
+          cache-read-only: true
           cache-dependency-path: |
             android/**/*.gradle*
+            android/gradle.properties
             android/gradle/wrapper/gradle-wrapper.properties
             pubspec.lock
+            .fvmrc
+            tool/warm_gradle_cache.init.gradle
       - name: Install pinned Flutter
         run: |
           git clone --depth 1 --branch 3.47.8 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
