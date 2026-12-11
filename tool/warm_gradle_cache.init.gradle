@@ -1,0 +1,20 @@
+// Populate the dependency cache without compiling project artifacts or an APK.
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+
+gradle.projectsEvaluated {
+    def app = gradle.rootProject.findProject(':app')
+    if (app == null) return // Flutter's included Gradle build is not the app.
+    app.tasks.register('warmReleaseDependencyCache') {
+        doLast {
+            def name = app.providers.gradleProperty('maiaWarmConfiguration').get()
+            def configuration = app.configurations.getByName(name)
+            // Exclude local plugin projects: their AARs do not exist before a build.
+            // Strict resolution still fails if any required Maven artifact is absent.
+            def files = configuration.incoming.artifactView {
+                componentFilter { it instanceof ModuleComponentIdentifier }
+            }.files.files
+            if (files.isEmpty()) throw new GradleException('Empty release dependency cache')
+            logger.lifecycle("Cached ${files.size()} external artifacts for ${name}")
+        }
+    }
+}
