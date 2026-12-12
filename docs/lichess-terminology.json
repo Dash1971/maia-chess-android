@@ -1748,18 +1748,18 @@
       }
     },
     "appearanceTheme": {
-      "upstream_key": "mobileTheme",
+      "upstream_key": "background",
       "upstream": {
-        "en": "Theme",
-        "ja": "テーマ",
-        "zh": "主题",
-        "ko": "테마",
-        "es": "Tema",
-        "de": "Erscheinungsbild",
-        "fr": "Thème",
-        "ru": "Оформление",
-        "hi": "थीम",
-        "pt": "Tema"
+        "en": "Background",
+        "ja": "背景",
+        "zh": "背景",
+        "ko": "배경",
+        "es": "Fondo",
+        "de": "Hintergrund",
+        "fr": "Arrière-plan",
+        "ru": "Тема",
+        "hi": "पृष्ठभूमि",
+        "pt": "Cor tema"
       },
       "adaptations": {}
     },
@@ -3954,6 +3954,22 @@
           "reason": "This confirmation already names the counted games and imports the whole collection into local Recent games. Use the concise verb without upstream's singular game noun; no public Lichess upload is implied."
         }
       }
+    },
+    "appearance": {
+      "upstream_key": "mobileTheme",
+      "upstream": {
+        "en": "Theme",
+        "ja": "テーマ",
+        "zh": "主题",
+        "ko": "테마",
+        "es": "Tema",
+        "de": "Erscheinungsbild",
+        "fr": "Thème",
+        "ru": "Оформление",
+        "hi": "थीम",
+        "pt": "Tema"
+      },
+      "adaptations": {}
     }
   },
   "reviewed_on": "2026-12-02",
