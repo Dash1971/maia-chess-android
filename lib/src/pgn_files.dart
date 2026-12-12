@@ -120,13 +120,14 @@ class PgnFiles {
       if (bytes.length > 5 * 1024 * 1024) {
         throw const FormatException('PGN exceeds 5 MB');
       }
+      final name = gameFileName(pgn);
       final bool saved;
       if (share) {
         await launchShareDialog(
           context,
           ShareParams(
             files: [XFile.fromData(bytes, mimeType: 'application/x-chess-pgn')],
-            fileNameOverrides: ['mobile-maia.pgn'],
+            fileNameOverrides: [name],
             title: l10n(context).sharePgn,
           ),
         );
@@ -134,7 +135,7 @@ class PgnFiles {
       } else {
         saved =
             await FilePicker.saveFile(
-              fileName: 'mobile-maia.pgn',
+              fileName: name,
               bytes: bytes,
               mimeType: 'application/x-chess-pgn',
             ) !=
@@ -150,9 +151,50 @@ class PgnFiles {
     }
   }
 
-  /// The name of file [index] of an export split into [count] files.
-  static String exportName(int index, int count) =>
-      count == 1 ? 'mobile-maia.pgn' : 'mobile-maia-${index + 1}-of-$count.pgn';
+  /// Today, for file names; tests fix it.
+  @visibleForTesting
+  static DateTime Function() today = DateTime.now;
+
+  static String _two(int n) => n.toString().padLeft(2, '0');
+
+  /// One game's file name, as Lichess names a game's PGN download
+  /// (`GameApiV2.filename`): `mobile-maia_pgn_2026.12.11_White_vs_Black.pgn`.
+  /// The date is the game's own (today's when it has none), a player without
+  /// a name is "Anonymous", and spaces and commas become `_`, as in Lichess;
+  /// characters a file name can't hold become `_` too. Lichess's trailing
+  /// game id is left out: games here have no short id.
+  static String gameFileName(String pgn) {
+    final headers = <String, String>{
+      for (final match in RegExp(
+        r'^\[(\w+)\s+"((?:[^"\\]|\\.)*)"\]',
+        multiLine: true,
+      ).allMatches(pgn.length > 4096 ? pgn.substring(0, 4096) : pgn))
+        match[1]!: match[2]!.replaceAll(r'\"', '"').replaceAll(r'\\', r'\'),
+    };
+    final now = today();
+    final date =
+        RegExp(r'^\d{4}\.\d{2}\.\d{2}$').hasMatch(headers['Date'] ?? '')
+        ? headers['Date']!
+        : '${now.year}.${_two(now.month)}.${_two(now.day)}';
+    String player(String color) {
+      final name = headers[color]?.trim() ?? '';
+      if (name.isEmpty || name == '?') return 'Anonymous';
+      return name.length > 40 ? name.substring(0, 40) : name;
+    }
+
+    return 'mobile-maia_pgn_${date}_${player('White')}_vs_${player('Black')}.pgn'
+        .replaceAll(RegExp(r'[\s,/\\:*?"<>|]'), '_');
+  }
+
+  /// The name of file [index] of a Recent export split into [count] files,
+  /// as Lichess names a game export with its date (`lichess_<user>_<date>.pgn`):
+  /// `mobile-maia_2026-12-12.pgn`, or `mobile-maia_2026-12-12_1-of-3.pgn`.
+  static String exportName(int index, int count, DateTime date) {
+    final day = '${date.year}-${_two(date.month)}-${_two(date.day)}';
+    return count == 1
+        ? 'mobile-maia_$day.pgn'
+        : 'mobile-maia_${day}_${index + 1}-of-$count.pgn';
+  }
 
   /// Saves or shares an export split into [files] of at most 5 MiB each,
   /// already named with [exportName] (Share sends the files' own names).
@@ -185,7 +227,7 @@ class PgnFiles {
           throw const FormatException('PGN exceeds 5 MB');
         }
         final path = await FilePicker.saveFile(
-          fileName: exportName(i, files.length),
+          fileName: files[i].uri.pathSegments.last,
           bytes: bytes,
           mimeType: 'application/x-chess-pgn',
         );
