@@ -691,6 +691,7 @@ void main() {
       expect(saved['electronicBoard'], isNull);
       await tester.tap(find.byKey(const ValueKey('game-home-button')));
       await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Yes'));
       await waitFor(
         tester,
         () => find.text('Recent games').evaluate().isNotEmpty,
