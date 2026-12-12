@@ -80,22 +80,15 @@ class StableBuildContractTest(unittest.TestCase):
         self.assertRegex(version, r'^version: \d+\.\d+\.\d+\+\d+$')
         self.assertGreaterEqual(int(version.rsplit('+', 1)[1]), 85)
 
-    def test_sound_effect_is_app_owned_and_uses_the_fixed_kotlin_toolchain(self):
+    def test_sound_uses_the_reviewed_plugin_and_kotlin_toolchain(self):
         settings = (REPO / 'android/settings.gradle.kts').read_text()
-        root_gradle = (REPO / 'android/build.gradle.kts').read_text()
         pubspec = (REPO / 'pubspec.yaml').read_text()
-        dart_bridge = (REPO / 'lib/src/sound_effect.dart').read_text()
-        android_bridge = (REPO / 'android/app/src/main/kotlin/com/dash1971/'
-                          'maia_chess/SoundEffectBridge.kt').read_text()
-
+        main = (REPO / 'lib/main.dart').read_text()
+        activity = (REPO / 'android/app/src/main/kotlin/com/dash1971/maia_chess/MainActivity.kt').read_text()
         self.assertIn('version "2.4.20"', settings)
-        self.assertNotIn('version "2.4.0"', settings)
-        self.assertNotIn('name == "sound_effect"', root_gradle)
-        self.assertNotIn('sound_effect:', pubspec)
-        self.assertIn("MethodChannel('maia_chess/sound_effect')", dart_bridge)
-        self.assertIn('CHANNEL = "maia_chess/sound_effect"', android_bridge)
-        self.assertIn('context.assets.openFd(assetPath).use', android_bridge)
-        self.assertNotIn('kotlin-gradle-plugin', android_bridge)
+        self.assertIn('sound_effect: ^0.2.0', pubspec)
+        self.assertIn("import 'package:sound_effect/sound_effect.dart';", main)
+        self.assertNotIn('SoundEffectBridge', activity)
 
     def test_maia3_reference_gate_is_test_only_and_pinned(self):
         fixture = (REPO / 'integration_test/fixtures/maia3_reference.dart').read_text()

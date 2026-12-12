@@ -188,7 +188,6 @@ void main() {
         ('Smart Chess', 'Chessnut'),
         ('Chessnut Airship', 'Chessnut'),
         ('Chessnut GoPlus', 'Chessnut'),
-        ('DGT Pegasus', 'Chessnut'),
         ('', 'Chessnut'),
       ]) {
         expect(
@@ -199,10 +198,6 @@ void main() {
       expect(
         electronicBoardDisplayName(t, BoardKind.chessnut, null),
         'Chessnut',
-      );
-      expect(
-        electronicBoardDisplayName(t, null, 'DGT Pegasus'),
-        t.chessboardDeviceName,
       );
       expect(
         electronicBoardDisplayName(t, BoardKind.squareOff, null),
@@ -518,7 +513,7 @@ void main() {
         find.byKey(const ValueKey('board-candidate-board-one')),
       );
       expect(board.selected, ['board-one']);
-      expect((await loadActiveSession())!['pgn'], contains('e4'));
+      expect(savedGamePgn((await loadActiveSession())!), contains('e4'));
       await dispose(tester);
     },
   );
@@ -539,7 +534,7 @@ void main() {
     expect(board.reconnects, isEmpty);
     expect(board.discoveries, 0);
     expect(find.byKey(const ValueKey('chessnut-status-banner')), findsNothing);
-    expect((await loadActiveSession())!['pgn'], contains('Qh4#'));
+    expect(savedGamePgn((await loadActiveSession())!), contains('Qh4#'));
     await dispose(tester);
   });
 
@@ -568,10 +563,7 @@ void main() {
       expect(pending, isNotNull);
       board.bytes(BoardKind.squareOff, 'OK'.codeUnits);
       await tester.pumpAndSettle();
-      expect(
-        (await loadActiveSession())!['pendingPhysicalMaiaMove'],
-        pending,
-      );
+      expect((await loadActiveSession())!['pendingPhysicalMaiaMove'], pending);
       expect(board.confirmations, isEmpty);
       await tester.tapAndSettle(
         find.byKey(const ValueKey('chessnut-status-button')),
@@ -581,10 +573,7 @@ void main() {
         find.byKey(const ValueKey('chessnut-status-banner')),
         findsNothing,
       );
-      expect(
-        (await loadActiveSession())!['pendingPhysicalMaiaMove'],
-        isNull,
-      );
+      expect((await loadActiveSession())!['pendingPhysicalMaiaMove'], isNull);
       expect(board.motorMoves, hasLength(1));
       await dispose(tester);
     },
@@ -690,7 +679,7 @@ void main() {
         expect(cancel.hitTestable(), findsOneWidget);
         expect(confirm.hitTestable(), findsOneWidget);
         await tester.tapAndSettle(cancel);
-        expect((await loadActiveSession())!['pgn'], contains('e4'));
+        expect(savedGamePgn((await loadActiveSession())!), contains('e4'));
         await dispose(tester);
         await ActiveSessionStore.startNew();
         await tester.pumpWidgetAndSettle(

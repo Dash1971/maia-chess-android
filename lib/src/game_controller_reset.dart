@@ -120,6 +120,7 @@ extension GameControllerReset on GameController {
         clearGame();
         savedAsIncomplete = false;
         importedPgn = false;
+        _savedDrillId = null;
         presentation?.resetGameView(home: true);
         _showSetup();
       });

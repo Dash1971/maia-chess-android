@@ -67,7 +67,7 @@ void main() {
     final output = Directory(
       const String.fromEnvironment(
         'DRILL_CAPTURE_DIR',
-        defaultValue: 'docs/images/endgame-drills',
+        defaultValue: 'build/review-captures/endgame-drills',
       ),
     )..createSync(recursive: true);
     for (final size in [
@@ -195,7 +195,7 @@ void main() {
         );
         await save('phone-menu');
         await tester.tapAndSettle(find.text('Resign'));
-        await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Resign'));
+        await tester.tapAndSettle(find.widgetWithText(TextButton, 'Yes'));
         await save('phone-result-pause');
         await tester.pump(const Duration(milliseconds: 1600));
         await tester.pumpAndSettle();

@@ -130,7 +130,7 @@ void main() {
           );
           await tester.pumpAndSettle();
           await tester.tapAndSettle(
-            find.descendant(of: dialog, matching: find.text('Continue')).last,
+            find.descendant(of: dialog, matching: find.text('No')).last,
           );
           final saved = (await loadActiveSession())!;
           expect(savedGameMoves(saved), ['h8g8', 'a2a3']);

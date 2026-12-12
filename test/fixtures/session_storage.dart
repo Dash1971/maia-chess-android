@@ -14,10 +14,15 @@ final class SessionStorageIo extends IOOverrides {
 
   void reset() {
     _files = MemoryFileSystem.test();
+    SessionRepository.resetTestDatabases();
     ActiveSessionStore.setTestRepository(
-      SessionRepository.forTesting(Directory('$_storageRoot/sessions')),
+      SessionRepository.forTesting(
+        Directory('$_storageRoot/sessions'),
+        inMemory: true,
+      ),
       drillRepository: SessionRepository.forTesting(
         Directory('$_storageRoot/endgame-drills'),
+        inMemory: true,
       ),
     );
   }

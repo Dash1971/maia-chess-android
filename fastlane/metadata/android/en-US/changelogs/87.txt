@@ -1,0 +1,1 @@
+2.8.0: Redesigned settings and move list; Book markers and expanded computer analysis; faster, paged Recent games with speed icons; SQLite game storage; split PGN collection exports; standard Android file/share dialogs; improved FEN/EPD input and draw claims. Existing games migrate automatically. Stable identity and offline 79M model retained.

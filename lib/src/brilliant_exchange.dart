@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Dart port of Open Brilly Finder's Mute Exchange reference at 59cab58a8b63387d9775252f03a6875fe451f697.
-// See THIRD_PARTY_NOTICES.md and docs/OPEN_BRILLY_FINDER_27.md.
+// See THIRD_PARTY_NOTICES.md and MODEL_PROVENANCE.md.
 import 'dart:convert';
 import 'dart:math' as math;
 

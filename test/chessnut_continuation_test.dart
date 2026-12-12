@@ -369,15 +369,9 @@ void main() {
       await tester.pumpAndSettle();
       replies[0].complete(policy('c7c5'));
       await tester.pumpAndSettle();
-      expect(savedGameMoves((await loadActiveSession())!), [
-        'e2e4',
-        'e7e5',
-      ]);
+      expect(savedGameMoves((await loadActiveSession())!), ['e2e4', 'e7e5']);
       expect(boardWidget(tester).controller.interactive, isTrue);
-      expect(
-        (await loadActiveSession())!['pendingPhysicalMaiaMove'],
-        isNull,
-      );
+      expect((await loadActiveSession())!['pendingPhysicalMaiaMove'], isNull);
       await disposeGame(tester, board);
     },
   );
@@ -433,7 +427,7 @@ void main() {
           'e4',
           'd4',
         ]);
-        expect(saved['status'], 'Your move.');
+        expect(saved['statusCode'], 'yourMove');
         expect(boardWidget(tester).controller.fen, before);
         expect(boardWidget(tester).controller.interactive, isTrue);
         await disposeGame(tester, board);
@@ -460,10 +454,7 @@ void main() {
       await playInApp(tester);
       gate.complete();
       await tester.pumpAndSettle();
-      expect(savedGameMoves((await loadActiveSession())!), [
-        'e2e4',
-        'e7e5',
-      ]);
+      expect(savedGameMoves((await loadActiveSession())!), ['e2e4', 'e7e5']);
       await disposeGame(tester, board);
     },
   );
@@ -489,10 +480,7 @@ void main() {
     expect(calls, 0);
     await tester.tapAndSettle(find.text('Maia error. Retry'));
     expect(calls, 1);
-    expect(savedGameMoves((await loadActiveSession())!), [
-      'e2e4',
-      'e7e5',
-    ]);
+    expect(savedGameMoves((await loadActiveSession())!), ['e2e4', 'e7e5']);
     await disposeGame(tester, board);
   });
 
@@ -518,9 +506,7 @@ void main() {
         find.byKey(const ValueKey('game-actions-menu')),
       );
       await tester.tapAndSettle(find.text('Offer draw'));
-      await tester.tapAndSettle(
-        find.widgetWithText(FilledButton, 'Offer draw'),
-      );
+      await tester.tapAndSettle(find.widgetWithText(TextButton, 'Yes'));
       board.status(ElectronicBoardConnectionState.disconnected);
       await tester.pump();
       await playInApp(tester);
@@ -546,10 +532,7 @@ void main() {
       await tester.tapAndSettle(find.text('Reconnect'));
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
-      expect(
-        (await loadActiveSession())!['pendingPhysicalMaiaMove'],
-        'd8h4',
-      );
+      expect((await loadActiveSession())!['pendingPhysicalMaiaMove'], 'd8h4');
       expect(
         find.byKey(const ValueKey('game-conclusion-dialog')),
         findsNothing,

@@ -33,7 +33,9 @@ extension WidgetActions on WidgetTester {
     );
     final row = rows.first;
     await ensureVisible(row);
-    await tap(row);
+    // Tap near the top: at 200% text in a short landscape a row can be
+    // taller than the visible list, so its center may sit off screen.
+    await tapAt(getRect(row).topLeft + const Offset(24, 12));
     await pumpUntil(this, () {
       if (rows.hitTestable().evaluate().isNotEmpty) return false;
       final page =

@@ -63,17 +63,19 @@ String displayNumber(BuildContext context, num value, {int? decimalDigits}) {
   return format.format(value);
 }
 
-/// Serializes preference writes and prevents a slow initial read from replacing
-/// a language the user has already selected. Storage failures never escape into
-/// the UI error handler or touch saved games.
+/// Serializes preference writes; the saved language is read before the first
+/// frame (Lichess bootstrap.dart). Storage failures never escape into the UI
+/// error handler or touch saved games.
 class AppLanguageController extends ChangeNotifier {
-  AppLanguageController({
-    Future<Object?> Function()? read,
-    Future<void> Function(String?)? write,
-  }) : _read = read ?? _readPreference,
-       _write = write ?? _writePreference;
+  AppLanguageController({Object? stored, Future<void> Function(String?)? write})
+    : selectedCode = isSupportedAppLanguage(stored) ? stored as String : null,
+      _write = write ?? _writePreference {
+    // Drop a saved code this version no longer offers.
+    if (stored != null && selectedCode == null) {
+      unawaited(_enqueueWrite(null, _revision));
+    }
+  }
 
-  final Future<Object?> Function() _read;
   final Future<void> Function(String?) _write;
   String? selectedCode;
   bool persistenceFailed = false;
@@ -81,30 +83,12 @@ class AppLanguageController extends ChangeNotifier {
   bool _disposed = false;
   Future<void> _pendingWrite = Future<void>.value();
 
-  static Future<Object?> _readPreference() async =>
-      (await SharedPreferences.getInstance()).get(appLanguagePreferenceKey);
-
   static Future<void> _writePreference(String? code) async {
     final preferences = await SharedPreferences.getInstance();
     final saved = code == null
         ? await preferences.remove(appLanguagePreferenceKey)
         : await preferences.setString(appLanguagePreferenceKey, code);
     if (!saved) throw StateError('Language preference write failed');
-  }
-
-  Future<void> initialize() async {
-    final revision = _revision;
-    try {
-      final stored = await _read();
-      if (_disposed || revision != _revision) return;
-      selectedCode = isSupportedAppLanguage(stored) ? stored as String : null;
-      _notify();
-      if (stored != null && selectedCode == null) {
-        await _enqueueWrite(null, revision);
-      }
-    } catch (error, stack) {
-      _failure(revision, error, stack);
-    }
   }
 
   Future<void> select(String? code) {

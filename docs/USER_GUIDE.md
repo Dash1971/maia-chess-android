@@ -2,7 +2,7 @@
 
 This guide describes **Stable 2.7**. See the [2.7 release notes](release-notes/v2.7.0.md). Downloads are listed on the [published release page](https://github.com/Dash1971/maia-chess-android/releases/latest).
 
-Current UI images are host renders of the promoted widgets with synthetic data, not Android APK qualification. [Capture provenance](screenshots/20261205_stable_2_7_provenance.md) identifies their source and limits. Older game examples are explicitly dated.
+The Stable 2.8 candidate's current workflows are documented in [Analysis and review](ANALYSIS_AND_REVIEW.md), [Recent games and PGN](PGN_AND_RECENT_GAMES.md), [Settings](MAIA_SETTINGS.md), [Play and clocks](PLAY_AND_CLOCKS.md), [Drills](DRILLS.md) and [Board scanner](BOARD_SCANNER.md). The gallery draft is being refreshed for owner review; older screenshots below retain their dated provenance and are not 2.8 captures.
 
 ## Contents
 
@@ -93,6 +93,8 @@ views and are remembered locally. Hiding the last-move highlight does not hide
 check, selection, premove or analysis overlays.
 
 ## Advanced play and review settings
+
+For the reorganized 2.8 controls, use the [current settings guide](MAIA_SETTINGS.md).
 
 ![Current game settings](screenshots/20261205_stable_2_7_game-settings.png)
 
@@ -219,6 +221,8 @@ increment. With multiple premoves disabled, only one move can be queued.
 With the time charge disabled, premoves have no fixed deduction. Position-changing navigation, takebacks, leaving or restarting the game, and game completion clear the queue. A temporary focus loss retains a queued premove.
 
 ## Navigation, takebacks, resignation, and draw offers
+
+While a draw-claim popup is open, the game and clock wait. Automatic threefold claiming is optional and off by default; fifty-move claims still ask. See [current play and clock instructions](PLAY_AND_CLOCKS.md).
 
 The bottom toolbar opens game actions, resigns, and moves backward or forward
 through played positions. Hold Back to jump to the starting position and hold
@@ -398,6 +402,8 @@ and takeback lines remain in exported PGN.
 
 ## Full-game computer analysis
 
+The 2.8 candidate adds Book labels and an expanded Computer analysis sheet; see [current analysis instructions](ANALYSIS_AND_REVIEW.md).
+
 From a completed or imported game, open **Computer analysis** and choose
 **Run computer analysis**.
 Stockfish analyzes every main-line position locally using the selected Fast,
@@ -447,6 +453,8 @@ Review classifies moves as **Brilliant**, **Good**, **Interesting**, **Dubious**
 During reanalysis, prior markings remain until replacement classification completes. **Stop** preserves the last completed graph and markings.
 
 ## Recent games and PGN files
+
+The 2.8 candidate uses SQLite storage, pages Recent in batches of 20, retains your place on Back, shows speed/drill/import icons, and splits large exports into files of at most 5 MiB. See [current PGN and Recent instructions](PGN_AND_RECENT_GAMES.md).
 
 
 

@@ -49,9 +49,14 @@ class DrillConfig {
   }
 }
 
-/// Uses the ordinary atomic-file writer in a separate directory. The distinct
+/// Uses the ordinary atomic-file writer in a separate directory, with no
+/// database, as Lichess's `offline_computer_game_storage.dart`. The distinct
 /// type is never restored as a normal game or automatically put in Recent games.
 class EndgameDrillStore {
+  /// One store per folder, so two drill screens never write the same file at
+  /// once through different queues.
+  static final _shared = <String, SessionRepository>{};
+
   EndgameDrillStore({SessionRepository? repository}) : _override = repository;
   final SessionRepository? _override;
   Future<SessionRepository>? _backing;
@@ -66,7 +71,12 @@ class EndgameDrillStore {
     if (path == null) {
       throw const FileSystemException('Drill storage unavailable');
     }
-    return SessionRepository(Directory('$path/endgame-drills'));
+    final folder = '$path/endgame-drills';
+    return _shared[folder] ??= () {
+      final repository = SessionRepository.liveGameOnly(Directory(folder));
+      unawaited(repository.removeUnusedDatabase());
+      return repository;
+    }();
   }
 
   Future<SessionRepository> get _repository async {
@@ -87,7 +97,8 @@ class EndgameDrillStore {
   Future<void> save(Map<String, Object?> value) async =>
       (await _repository).save({'schema': 1, ...value});
 
-  Future<void> clear() async => (await _repository).discardActive();
+  Future<void> clear() async =>
+      (await _repository).discardActive(keepArchive: true);
 
   Future<void> archive(String id, Map<String, Object?> data) async =>
       (await ActiveSessionStore.repository).saveDrill(id, data);
@@ -224,7 +235,11 @@ class EndgameDrillController extends ChangeNotifier {
       final record = version == 1
           ? _legacyGame(saved, cfg, root, white)
           : Map<String, dynamic>.from(saved['game'] as Map);
-      final session = AnalysisSession.fromPgn(record['pgn'] as String);
+      final pgn = switch (record['tree']) {
+        final Map tree => NativeTree.fromJson(tree).exportPlayed(),
+        _ => record['pgn'] as String,
+      };
+      final session = AnalysisSession.fromPgn(pgn);
       if (!sameChessPosition(session.positions.first, root) ||
           session.uciMoves.length > 20000 ||
           record['playerIsWhite'] != white) {
@@ -235,8 +250,7 @@ class EndgameDrillController extends ChangeNotifier {
           throw const FormatException('Invalid drill clocks');
         }
       }
-      final resultTag =
-          pg.readPgnGame(record['pgn'] as String).game.headers['Result'] ?? '*';
+      final resultTag = pg.readPgnGame(pgn).game.headers['Result'] ?? '*';
       const results = ['1-0', '0-1', '1/2-1/2'];
       final forced = record['forcedResult'];
       if ((!results.contains(resultTag) && resultTag != '*') ||
@@ -272,6 +286,7 @@ class EndgameDrillController extends ChangeNotifier {
           .toList();
       final restoredRecord = <String, dynamic>{
         ...record,
+        'pgn': pgn,
         'positions': session.positions,
         'uciMoves': session.uciMoves,
         'clockPaused': true,
@@ -601,15 +616,15 @@ class EndgameDrillController extends ChangeNotifier {
     return problem == null;
   }
 
+  /// Only a finished drill is saved to Recent games.
   Future<bool> saveGame({Map<String, dynamic>? game}) async {
-    if (!hasAttempt || busy) return false;
+    if (!hasAttempt || busy || !finished) return false;
     final owner = attemptId!;
     _archiveRequested = true;
     // The explicit Save request includes both writes. Retry must complete the
     // archive even when the first failure occurred in the checkpoint write.
     if (!await persistGame(game ?? gameRecord, owner)) return false;
     final record = gameRecord;
-    final completed = finished;
     try {
       await _writes;
       if (owner != attemptId || _disposed) return false;
@@ -617,7 +632,7 @@ class EndgameDrillController extends ChangeNotifier {
         ...record,
         'schema': record['tree'] is Map ? 2 : 1,
         'type': 'game',
-        'recentState': completed ? 'completed' : 'incomplete',
+        'recentState': 'completed',
         // A saved copy opens as an ordinary untimed game, not a drill.
         'timePreset': 'unlimited', 'clockPaused': true,
       });

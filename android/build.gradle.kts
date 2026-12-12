@@ -60,6 +60,27 @@ subprojects {
     }
 }
 
+// JNI is used by the current shared plugin stack. Its stripped libraries
+// differ across build paths only in the linker build ID, as Stockfish did.
+subprojects {
+    if (name == "jni") {
+        plugins.withId("com.android.library") {
+            extensions.configure<LibraryExtension> {
+                defaultConfig.externalNativeBuild.cmake {
+                    arguments += "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--build-id=none"
+                }
+            }
+        }
+    }
+}
+
+// Match Lichess: sound_effect declares SDK 35, but its lifecycle dependency needs 36.
+gradle.afterProject {
+    extensions.findByType(com.android.build.gradle.LibraryExtension::class.java)?.apply {
+        if ((compileSdk ?: 0) < 36) compileSdk = 36
+    }
+}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }

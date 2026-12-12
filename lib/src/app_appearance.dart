@@ -50,29 +50,26 @@ class AppAppearance {
 }
 
 /// One small preference, serialized writes, and no session/engine dependencies.
-/// Stale disk or platform replies cannot replace a newer user choice/palette.
+/// The saved value is read before the first frame (Lichess bootstrap.dart);
+/// a stale platform palette reply cannot replace a newer one.
 class AppAppearanceController extends ChangeNotifier {
   AppAppearanceController({
-    Future<Object?> Function()? read,
+    Object? stored,
     Future<void> Function(String)? write,
     Future<AppDynamicColors?> Function()? readColors,
-  }) : _read = read ?? _readPreference,
+  }) : value = AppAppearance.decode(stored),
        _write = write ?? _writePreference,
        _readColors = readColors ?? _readSystemColors;
 
-  final Future<Object?> Function() _read;
   final Future<void> Function(String) _write;
   final Future<AppDynamicColors?> Function() _readColors;
-  AppAppearance value = const AppAppearance();
+  AppAppearance value;
   AppDynamicColors? dynamicColors;
   bool persistenceFailed = false;
   bool _disposed = false;
   int _revision = 0;
   int _paletteRevision = 0;
   Future<void> _pendingWrite = Future<void>.value();
-
-  static Future<Object?> _readPreference() async =>
-      (await SharedPreferences.getInstance()).get(appAppearancePreferenceKey);
 
   static Future<void> _writePreference(String value) async {
     if (!await (await SharedPreferences.getInstance()).setString(
@@ -91,21 +88,6 @@ class AppAppearanceController extends ChangeNotifier {
             light: palette.toColorScheme(),
             dark: palette.toColorScheme(brightness: Brightness.dark),
           );
-  }
-
-  Future<void> initialize() async {
-    final revision = _revision;
-    final colors = refreshColors();
-    try {
-      final stored = await _read();
-      if (!_disposed && revision == _revision) {
-        value = AppAppearance.decode(stored);
-        _notify();
-      }
-    } catch (error, stack) {
-      _failure(revision, error, stack);
-    }
-    await colors;
   }
 
   Future<void> refreshColors() async {
@@ -224,90 +206,62 @@ class AppearanceSettingsSection extends StatelessWidget {
     if (controller == null) return const SizedBox.shrink();
     final value = controller.value;
     final strings = l10n(context);
-    return Card(
-      key: const ValueKey('appearance-settings-section'),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.palette_outlined),
-            title: Semantics(
-              header: true,
-              child: Text(
-                strings.appearance,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ),
+    String modeLabel(ThemeMode mode) => switch (mode) {
+      ThemeMode.system => strings.appearanceSystemDefault,
+      ThemeMode.light => strings.appearanceLight,
+      ThemeMode.dark => strings.appearanceDark,
+    };
+    return ListSection(
+      cardKey: const ValueKey('appearance-settings-section'),
+      header: Text(strings.appearance),
+      children: [
+        SettingsListTile(
+          key: ValueKey('appearance-mode-${value.mode.name}'),
+          icon: const Icon(Icons.brightness_6_outlined),
+          settingsLabel: Text(strings.appearanceTheme),
+          settingsValue: modeLabel(value.mode),
+          onTap: () => showChoicePicker<ThemeMode>(
+            context,
+            title: Text(strings.appearanceTheme),
+            choices: ThemeMode.values,
+            selectedItem: value.mode,
+            labelBuilder: (mode) => Text(modeLabel(mode)),
+            onSelectedItemChanged: (mode) =>
+                unawaited(controller.select(value.copyWith(mode: mode))),
           ),
-          const Divider(height: 1),
+        ),
+        SwitchSettingTile(
+          key: const ValueKey('appearance-system-colors'),
+          title: Text(strings.appearanceSystemColors),
+          subtitle: Text(
+            controller.dynamicColors == null
+                ? strings.appearanceSystemColorsUnavailable
+                : strings.appearanceSystemColorsHelp,
+          ),
+          value: value.systemColors,
+          onChanged: controller.dynamicColors == null
+              ? null
+              : (enabled) => unawaited(
+                  controller.select(value.copyWith(systemColors: enabled)),
+                ),
+        ),
+        SwitchSettingTile(
+          key: const ValueKey('appearance-pure-black'),
+          title: Text(strings.appearancePureBlack),
+          subtitle: Text(strings.appearancePureBlackHelp),
+          value: value.pureBlack,
+          onChanged: (enabled) =>
+              unawaited(controller.select(value.copyWith(pureBlack: enabled))),
+        ),
+        if (controller.persistenceFailed)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: DropdownButtonFormField<ThemeMode>(
-              key: ValueKey('appearance-mode-${value.mode.name}'),
-              initialValue: value.mode,
-              isExpanded: true,
-              itemHeight: null,
-              isDense: false,
-              decoration: InputDecoration(
-                labelText: strings.appearanceTheme,
-                border: const OutlineInputBorder(),
-              ),
-              items: [
-                DropdownMenuItem(
-                  value: ThemeMode.system,
-                  child: Text(strings.appearanceSystemDefault),
-                ),
-                DropdownMenuItem(
-                  value: ThemeMode.light,
-                  child: Text(strings.appearanceLight),
-                ),
-                DropdownMenuItem(
-                  value: ThemeMode.dark,
-                  child: Text(strings.appearanceDark),
-                ),
-              ],
-              onChanged: (mode) {
-                if (mode != null) {
-                  unawaited(controller.select(value.copyWith(mode: mode)));
-                }
-              },
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(strings.appearancePreferenceError),
             ),
           ),
-          SwitchListTile(
-            key: const ValueKey('appearance-system-colors'),
-            title: Text(strings.appearanceSystemColors),
-            subtitle: Text(
-              controller.dynamicColors == null
-                  ? strings.appearanceSystemColorsUnavailable
-                  : strings.appearanceSystemColorsHelp,
-            ),
-            value: value.systemColors,
-            onChanged: controller.dynamicColors == null
-                ? null
-                : (enabled) => unawaited(
-                    controller.select(value.copyWith(systemColors: enabled)),
-                  ),
-          ),
-          SwitchListTile(
-            key: const ValueKey('appearance-pure-black'),
-            title: Text(strings.appearancePureBlack),
-            subtitle: Text(strings.appearancePureBlackHelp),
-            value: value.pureBlack,
-            onChanged: (enabled) => unawaited(
-              controller.select(value.copyWith(pureBlack: enabled)),
-            ),
-          ),
-          if (controller.persistenceFailed)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: Semantics(
-                liveRegion: true,
-                child: Text(strings.appearancePreferenceError),
-              ),
-            ),
-        ],
-      ),
+      ],
     );
   }
 }

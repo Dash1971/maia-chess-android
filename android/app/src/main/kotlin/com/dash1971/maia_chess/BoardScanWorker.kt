@@ -6,137 +6,50 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
 import io.flutter.plugin.common.MethodChannel
-import java.io.ByteArrayOutputStream
 import java.io.File
-import java.security.MessageDigest
-import java.util.UUID
 import java.util.concurrent.Executors
 
-/** Bounded preparation and offline inference. Photo acquisition belongs to image_picker. */
-class BoardScanWorker(private val activity: Activity) {
-    companion object {
-        private const val MAX_BYTES = 16 * 1024 * 1024
-        private const val MAX_SIDE = 1600
-        private const val FINDER_SHA = "92df98ca72bf8c9c67196a134188b3cc005681d35262724172ba61f705625f4f"
-        private const val READER_SHA = "b33235d84673b3f35e75edf8a307a073926d57e971b46785cc4fd0435f55139d"
-    }
+/** The caller retains the picked photo until its preview dialog closes. */
+class BoardScanWorker(private val activity: Activity, private val stage: (String) -> Unit) {
+    companion object { private const val MAX_SIDE = 1600 }
     private val io = Executors.newSingleThreadExecutor()
-    private val directory = File(activity.cacheDir, "board-scan").apply { mkdirs() }
     @Volatile private var closed = false
-    private var preparing = false
-    @Volatile private var current: File? = null
-    @Volatile private var reading = false
-    @Volatile private var progress: BoardScanWork.Progress? = null
 
-    init { directory.listFiles()?.forEach { it.delete() } }
-
-    fun busy(): Boolean = closed || preparing || reading || current != null
-
-    fun prepare(path: String?, reply: MethodChannel.Result) {
-        // image_picker returns app-private cache copies, never gallery originals.
-        val source = try { path?.let { File(it).canonicalFile } } catch (_: java.io.IOException) { null }
-        if (source == null || !source.isFile || !source.path.startsWith(activity.cacheDir.canonicalPath + File.separator)
-            || source.parentFile == directory.canonicalFile) {
-            reply.error("scan_read_failed", "Invalid image source", null); return
-        }
-        if (busy()) {
-            source.delete(); reply.error("scan_busy", "Scanner is busy", null); return
-        }
-        preparing = true
+    fun scan(path: String?, reply: MethodChannel.Result) {
         io.execute {
-            var target: File? = null
-            val started = System.nanoTime()
-            BoardScanWork.run(work = {
-                require(source.length() in 1..MAX_BYTES.toLong()) { "scan_too_large" }
-                val file = File(directory, "${UUID.randomUUID()}.jpg")
-                target = file
-                require(source.renameTo(file)) { "scan_read_failed" }
-                val bitmap = decode(file)
-                val preview = try {
-                    val thumb = Bitmap.createScaledBitmap(bitmap,
-                        maxOf(1, bitmap.width * 240 / maxOf(bitmap.width, bitmap.height)),
-                        maxOf(1, bitmap.height * 240 / maxOf(bitmap.width, bitmap.height)), true)
-                    try { ByteArrayOutputStream().use { out -> thumb.compress(Bitmap.CompressFormat.JPEG, 80, out); out.toByteArray() } }
-                    finally { if (thumb !== bitmap) thumb.recycle() }
-                } finally { bitmap.recycle() }
-                Pair(file, preview)
-            }, release = { failure ->
-                source.delete()
-                if (failure != null) target?.delete()
-            }, complete = { prepared, failure ->
-                activity.runOnUiThread {
-                    preparing = false
-                    if (failure != null) reply.error(BoardScanWork.errorCode(failure), "Could not read image", null)
-                    else {
-                        val (file, preview) = requireNotNull(prepared)
-                        if (closed) { file.delete(); reply.success(null) }
-                        else { current = file; reply.success(mapOf("token" to file.name, "preview" to preview,
-                            "preparationMs" to (System.nanoTime() - started) / 1_000_000)) }
-                    }
-                }
-            })
-        }
-    }
-
-    fun recognize(token: String?, reply: MethodChannel.Result) {
-        val file = current
-        if (closed || reading || file == null || token != file.name) {
-            reply.error("scan_stale", "Image is no longer available", null); return
-        }
-        reading = true
-        val status = BoardScanWork.Progress()
-        progress = status
-        io.execute {
-            BoardScanWork.run(work = {
-                val image = decode(file)
+            var reading: BoardScanCore.Reading? = null
+            var error: String? = null
+            try {
+                val source = File(requireNotNull(path))
+                require(source.length() in 1..16L * 1024 * 1024) { "scan_too_large" }
+                stage("preparing_photo")
+                val image = decode(source)
                 val rgb = try {
                     val pixels = IntArray(image.width * image.height)
                     image.getPixels(pixels, 0, image.width, 0, 0, image.width, image.height)
                     BoardScanCore.Image(image.width, image.height, pixels)
                 } finally { image.recycle() }
-                status.enter("loading_scanner")
-                val result = BoardScanCore.scan(rgb,
-                    model("boardfinder-v1-int8.onnx", 1428260, FINDER_SHA),
-                    model("boardnet-v7-int8.onnx", 2030975, READER_SHA), status::enter)
-                Pair(result.placement, result.whiteAtBottom)
-            }, release = {
-                try { file.delete() }
-                finally { status.finish(); if (current == file) current = null; reading = false; progress = null }
-            }, complete = { reading, failure ->
-                // Finalize ownership before replying: immediate retry must not see
-                // the previous job as busy or delete the next job's file.
-                activity.runOnUiThread {
-                    val diagnostics = status.snapshot(failure)
-                    if (closed) reply.error("scan_stale", "Scanner closed", diagnostics)
-                    else if (failure != null) reply.error(BoardScanWork.errorCode(failure), "Could not read board", diagnostics)
-                    else {
-                        val (placement, whiteAtBottom) = requireNotNull(reading)
-                        reply.success(mapOf("placement" to placement, "whiteAtBottom" to whiteAtBottom,
-                            "diagnostics" to diagnostics))
-                    }
-                }
-            })
+                stage("loading_scanner")
+                fun model(name: String) = activity.assets.open("flutter_assets/assets/board_scanner/$name")
+                    .use { it.readBytes() }
+                reading = BoardScanCore.scan(rgb, model("boardfinder-v1-int8.onnx"),
+                    model("boardnet-v7-int8.onnx"), stage)
+            } catch (_: OutOfMemoryError) {
+                error = "scan_too_large"
+            } catch (failure: Exception) {
+                error = if (failure.message == "no_board") "scan_no_board"
+                    else if (failure.message == "scan_too_large") "scan_too_large" else "scan_read_failed"
+            }
+            activity.runOnUiThread {
+                val result = reading
+                if (closed || error != null || result == null) {
+                    reply.error(error ?: "scan_read_failed", "Could not read board", null)
+                } else reply.success(mapOf("placement" to result.placement, "whiteAtBottom" to result.whiteAtBottom))
+            }
         }
     }
-    fun progress(token: String?): Map<String, Any>? =
-        if (!closed && reading && token != null && token == current?.name) progress?.snapshot() else null
 
-    fun discard(token: String?) {
-        val file = current ?: return
-        if (token != file.name || reading) return
-        file.delete(); current = null
-    }
-    fun close() {
-        closed = true
-        if (!reading) { current?.delete(); current = null }
-        io.shutdown() // In-flight inference releases its sessions and image in finally.
-    }
-    private fun model(name: String, size: Int, hash: String): ByteArray {
-        val bytes = activity.assets.open("flutter_assets/assets/board_scanner/$name").use { it.readBytes() }
-        require(bytes.size == size && MessageDigest.getInstance("SHA-256").digest(bytes)
-            .joinToString("") { "%02x".format(it) } == hash) { "scan_model_invalid" }
-        return bytes
-    }
+    fun close() { closed = true; io.shutdown() }
     private fun decode(file: File): Bitmap {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, bounds)

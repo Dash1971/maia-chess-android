@@ -419,7 +419,7 @@ void main() {
     },
   );
   testWidgets(
-    'New position and Retry are clear; Save is only an explicit menu action',
+    'New position and Retry are clear; Save waits until the drill is finished',
     (tester) async {
       await mount(tester);
       await start(tester);
@@ -429,11 +429,8 @@ void main() {
       expect(store.archives, isEmpty);
       await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
       await tester.pumpAndSettle();
-      expect(find.text('Save'), findsOneWidget);
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
-      expect(find.text('Saved to Recent games'), findsOneWidget);
-      expect(store.archives.length, 1);
+      expect(find.text('Save'), findsNothing);
+      expect(store.archives, isEmpty);
       await unmount(tester);
     },
   );
@@ -800,7 +797,7 @@ void main() {
         expect(find.text(s.drillMoveToStart), findsOneWidget);
         await tester.tap(find.byKey(const ValueKey('game-actions-menu')));
         await tester.pumpAndSettle();
-        expect(find.text(s.drillSaveGame), findsOneWidget);
+        expect(find.text(s.drillSaveGame), findsNothing);
         expect(find.text(s.drillNewPosition), findsWidgets);
         expect(tester.takeException(), isNull);
         await unmount(tester);

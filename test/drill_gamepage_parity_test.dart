@@ -1,4 +1,6 @@
+import 'fixtures/platform_plugins.dart';
 import 'fixtures/saved_game.dart';
+
 import 'dart:async';
 
 import 'package:chessground/chessground.dart' as cg;
@@ -9,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:maia_chess/src/lichess/widgets/clock.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
 import 'drill_board_interaction_test.dart' show DrillBoardFixture;
 import 'fixtures/immediate_maia_preferences.dart';
@@ -25,6 +28,22 @@ Future<void> menu(WidgetTester tester) async {
 Future<void> action(WidgetTester tester, String label) async {
   await menu(tester);
   await tester.tap(find.text(label));
+  await tester.pumpAndSettle();
+}
+
+/// Resigns the drill and waits for the result dialog, where Save is offered.
+Future<void> resignDrill(WidgetTester tester) async {
+  final s = AppLocalizations.of(tester.element(find.byType(GamePage)))!;
+  await action(tester, s.resign);
+  await tester.tap(find.widgetWithText(TextButton, s.yes));
+  await tester.pumpAndSettle();
+  await tester.pump(const Duration(milliseconds: 1600));
+  await tester.pumpAndSettle();
+}
+
+Future<void> saveFromResult(WidgetTester tester) async {
+  final s = AppLocalizations.of(tester.element(find.byType(GamePage)))!;
+  await tester.tap(find.text(s.drillSaveGame));
   await tester.pumpAndSettle();
 }
 
@@ -198,13 +217,12 @@ void main() {
     (tester) async {
       setImmediateMaiaPreferences({});
       final wake = <bool>[];
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(maiaEngineChannel, (call) async {
-            if (call.method == 'setKeepScreenOn') {
-              wake.add((call.arguments as Map)['enabled'] as bool);
-            }
-            return null;
-          });
+      installPlatformActions((call) async {
+        if (call.method == 'toggle') {
+          wake.add((call.arguments as Map)['enabled'] as bool);
+        }
+        return null;
+      });
       addTearDown(
         () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(maiaEngineChannel, null),
@@ -225,6 +243,25 @@ void main() {
       f.watches.first.millis = 1200;
       await tester.pump(const Duration(milliseconds: 200));
       expect(clockText(tester, 'white'), '0:28');
+      // Review keeps the screen on, and the live game keeps it on after,
+      // with the device's batched focus reports (D73).
+      final visibility = VisibilityDetectorController.instance;
+      visibility.updateInterval = const Duration(milliseconds: 500);
+      addTearDown(() => visibility.updateInterval = Duration.zero);
+      await action(
+        tester,
+        AppLocalizations.of(tester.element(find.byType(GamePage)))!
+            .analysisBoard,
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(ReviewPage), findsOneWidget);
+      expect(wake.last, true);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(ReviewPage), findsNothing);
+      expect(wake.last, true);
+      visibility.updateInterval = Duration.zero;
       await f.close(tester);
       expect(wake.last, false);
     },
@@ -361,11 +398,9 @@ void main() {
       await f.reply(tester, 'a7a6');
       expect(await loadActiveSession(), before);
       expect(f.store.archives, isEmpty);
-      await action(
-        tester,
-        AppLocalizations.of(tester.element(find.byType(GamePage)))!
-            .drillSaveGame,
-      );
+      await resignDrill(tester);
+      expect(f.store.archives, isEmpty);
+      await saveFromResult(tester);
       expect(f.store.archives.length, 1);
       expect(f.store.archives.values.single['pgn'], contains('[%clk '));
       expect(await loadActiveSession(), before);
@@ -480,7 +515,7 @@ void main() {
           );
           await f.mount(tester, const Size(390, 844));
           if (mandatory) {
-            await tester.tap(find.text('Continue'));
+            await tester.tap(find.text('No'));
             await tester.pumpAndSettle();
           }
           await f.move(tester, 'd3d4');
@@ -491,7 +526,7 @@ void main() {
               find.byKey(const ValueKey('draw-claim-dialog')),
               findsOneWidget,
             );
-            await tester.tap(find.widgetWithText(FilledButton, 'Claim a draw'));
+            await tester.tap(find.widgetWithText(TextButton, 'Yes'));
             await tester.pumpAndSettle();
           }
           expect(f.controller.moves, ['d3d4', 'h6h5']);
@@ -531,7 +566,7 @@ void main() {
       await f.mount(tester, const Size(390, 844));
       final s = AppLocalizations.of(tester.element(find.byType(GamePage)))!;
       await action(tester, s.resign);
-      await tester.tap(find.widgetWithText(FilledButton, s.resign));
+      await tester.tap(find.widgetWithText(TextButton, s.yes));
       await tester.pumpAndSettle();
       expect(find.text(s.maiaWins), findsOneWidget);
       expect(find.text(s.drillCheckmated), findsNothing);

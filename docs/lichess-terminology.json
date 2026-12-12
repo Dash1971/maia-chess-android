@@ -2954,51 +2954,6 @@
         }
       }
     },
-    "recentDateColumn": {
-      "upstream_key": "date",
-      "upstream": {
-        "en": "Date",
-        "ja": "日付",
-        "zh": "日期",
-        "ko": "날짜",
-        "es": "Fecha",
-        "de": "Datum",
-        "fr": "Date",
-        "ru": "Дата",
-        "hi": "दिनांक",
-        "pt": "Data"
-      },
-      "adaptations": {
-        "fr": {
-          "value": "Date de jeu",
-          "reason": "Date de jeu specifies the played date of a saved game, rather than an unspecified search date."
-        },
-        "hi": {
-          "value": "तारीख",
-          "reason": "Retain तारीख, the natural date label used in the app; upstream दिनांक is an equivalent formal label."
-        }
-      },
-      "source": "website",
-      "module": "search"
-    },
-    "recentResultColumn": {
-      "upstream_key": "result",
-      "upstream": {
-        "en": "Result",
-        "ja": "結果",
-        "zh": "结果",
-        "ko": "결과",
-        "es": "Resultado",
-        "de": "Ergebnis",
-        "fr": "Résultat",
-        "ru": "Результат",
-        "hi": "परिणाम",
-        "pt": "Resultado"
-      },
-      "adaptations": {},
-      "source": "website",
-      "module": "search"
-    },
     "editorWhitePawn": {
       "upstream_key": "whitePawn",
       "upstream": {
@@ -3997,63 +3952,6 @@
         "pt": {
           "value": "Importar",
           "reason": "This confirmation already names the counted games and imports the whole collection into local Recent games. Use the concise verb without upstream's singular game noun; no public Lichess upload is implied."
-        }
-      }
-    },
-    "continuePlaying": {
-      "upstream_key": "continueFromHere",
-      "upstream": {
-        "en": "Continue from here",
-        "ja": "この局面から対局",
-        "zh": "从此处继续",
-        "ko": "여기서부터 시작",
-        "es": "Continuar desde aquí",
-        "de": "Von hier aus weiterspielen",
-        "fr": "Continuer depuis cette position",
-        "ru": "Продолжить с этой позиции",
-        "hi": "यहाँ से जारी करें",
-        "pt": "Continuar daqui"
-      },
-      "adaptations": {
-        "en": {
-          "value": "Continue playing",
-          "reason": "This header action always starts a separate game at the imported game's recorded endpoint, even when another variation is selected. Name continuation of playing rather than suggesting the currently selected position; it opens the existing Continue from here settings."
-        },
-        "ja": {
-          "value": "対局を続ける",
-          "reason": "This header action always starts a separate game at the imported game's recorded endpoint, even when another variation is selected. Name continuation of playing rather than suggesting the currently selected position; it opens the existing Continue from here settings."
-        },
-        "zh": {
-          "value": "继续对局",
-          "reason": "This header action always starts a separate game at the imported game's recorded endpoint, even when another variation is selected. Name continuation of playing rather than suggesting the currently selected position; it opens the existing Continue from here settings."
-        },
-        "ko": {
-          "value": "계속 플레이",
-          "reason": "This header action always starts a separate game at the imported game's recorded endpoint, even when another variation is selected. Name continuation of playing rather than suggesting the currently selected position; it opens the existing Continue from here settings."
-        },
-        "es": {
-          "value": "Seguir jugando",
-          "reason": "This header action always starts a separate game at the imported game's recorded endpoint, even when another variation is selected. Name continuation of playing rather than suggesting the currently selected position; it opens the existing Continue from here settings."
-        },
-        "de": {
-          "value": "Weiterspielen",
-          "reason": "This header action always starts a separate game at the imported game's recorded endpoint, even when another variation is selected. Name continuation of playing rather than suggesting the currently selected position; it opens the existing Continue from here settings."
-        },
-        "fr": {
-          "value": "Continuer à jouer",
-          "reason": "This header action always starts a separate game at the imported game's recorded endpoint, even when another variation is selected. Name continuation of playing rather than suggesting the currently selected position; it opens the existing Continue from here settings."
-        },
-        "ru": {
-          "value": "Продолжить игру",
-          "reason": "This header action always starts a separate game at the imported game's recorded endpoint, even when another variation is selected. Name continuation of playing rather than suggesting the currently selected position; it opens the existing Continue from here settings."
-        },
-        "hi": {
-          "value": "खेलना जारी रखें",
-          "reason": "This header action always starts a separate game at the imported game's recorded endpoint, even when another variation is selected. Name continuation of playing rather than suggesting the currently selected position; it opens the existing Continue from here settings."
-        },
-        "pt": {
-          "value": "Continuar jogando",
-          "reason": "This header action always starts a separate game at the imported game's recorded endpoint, even when another variation is selected. Name continuation of playing rather than suggesting the currently selected position; it opens the existing Continue from here settings."
         }
       }
     }

@@ -150,11 +150,11 @@
   },
   "temperature": "Temperature",
   "@temperature": {
-    "description": "AI sampling temperature: rescales legal-move logits before softmax; not physical device temperature. At zero Maia selects an argmax. Use the same localized term in help, value announcements and HTML reports. Official localized AI terminology sources: docs/TRANSLATION_QUALITY_REVIEW.md."
+    "description": "AI sampling temperature: rescales legal-move logits before softmax; not physical device temperature. At zero Maia selects an argmax. Use the same localized term in help, value announcements and HTML reports. Use the established localized AI sampling term in context."
   },
   "topP": "Top-P",
   "@topP": {
-    "description": "Top-P (nucleus sampling): retain the smallest highest-probability candidate set whose cumulative probability reaches P, including the crossing move. Keep the conventional Top-P identifier. Not a per-move percentage cutoff. Official AI terminology sources: docs/TRANSLATION_QUALITY_REVIEW.md."
+    "description": "Top-P (nucleus sampling): retain the smallest highest-probability candidate set whose cumulative probability reaches P, including the crossing move. Keep the conventional Top-P identifier. Not a per-move percentage cutoff. Use the established localized AI sampling term in context."
   },
   "maxOpeningVariety": "Max variety in opening",
   "@maxOpeningVariety": {
@@ -247,10 +247,6 @@
   "leaveCurrentGame": "Leave current game?",
   "@leaveCurrentGame": {
     "description": "Live game: Leave current game?"
-  },
-  "yourGameWillBeKeptInRecentGames": "Your game will be kept in Recent games.",
-  "@yourGameWillBeKeptInRecentGames": {
-    "description": "Live game: Your game will be kept in Recent games."
   },
   "cancel": "Cancel",
   "@cancel": {
@@ -758,27 +754,7 @@
   "@pieceKnight": {
     "description": "Chess review UI: Knight"
   },
-  "recentPlayerMaia": "Player — Maia {rating}",
-  "@recentPlayerMaia": {
-    "description": "Recent Games display only; preserve canonical game/PGN data.",
-    "placeholders": {
-      "rating": {
-        "type": "String",
-        "description": "Locale-formatted original Maia opponent rating; never migrate historical game metadata."
-      }
-    }
-  },
-  "recentMaiaPlayer": "Maia {rating} — Player",
-  "@recentMaiaPlayer": {
-    "description": "Recent Games display only; preserve canonical game/PGN data.",
-    "placeholders": {
-      "rating": {
-        "type": "String",
-        "description": "Locale-formatted original Maia opponent rating; never migrate historical game metadata."
-      }
-    }
-  },
-  "recentIncomplete": "Incomplete",
+  "recentIncomplete": "Unfinished",
   "@recentIncomplete": {
     "description": "Recent Games display only; preserve canonical game/PGN data."
   },
@@ -859,20 +835,6 @@
   "@recentEmpty": {
     "description": "Recent Games display only; preserve canonical game/PGN data."
   },
-  "recentGameSummary": "{result} · {date}",
-  "@recentGameSummary": {
-    "description": "Recent Games display only; preserve canonical game/PGN data.",
-    "placeholders": {
-      "result": {
-        "type": "String",
-        "description": "Localized completion status or canonical chess result."
-      },
-      "date": {
-        "type": "String",
-        "description": "Locale-formatted local date."
-      }
-    }
-  },
   "diagnosticsScreenError": "Mobile Maia encountered a screen error.",
   "@diagnosticsScreenError": {
     "description": "User-facing diagnostic or PGN operation text. Diagnostic logs remain canonical."
@@ -882,6 +844,15 @@
     "description": "User-facing diagnostic or PGN operation text. Diagnostic logs remain canonical."
   },
   "pgnSaved": "PGN saved",
+  "pgnFilesSaved": "{count, plural, one{{count} PGN file saved} other{{count} PGN files saved}}",
+  "@pgnFilesSaved": {
+    "description": "Recent Games export was split into several PGN files of at most 5 MB each (so each imports back); count is how many the user saved. Shown after the last save dialog, or after a cancel with the files saved so far.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "@pgnSaved": {
     "description": "User-facing diagnostic or PGN operation text. Diagnostic logs remain canonical."
   },
@@ -1087,10 +1058,6 @@
   "@checkCheckmateIllegalMoves": {
     "description": "Play screen: Check, checkmate, and illegal moves"
   },
-  "resignEndsImmediately": "This will end the game immediately.",
-  "@resignEndsImmediately": {
-    "description": "Play screen: This will end the game immediately."
-  },
   "premoveLimit": "Up to 64 premoves can be queued.",
   "@premoveLimit": {
     "description": "Play screen: Up to 64 premoves can be queued."
@@ -1163,45 +1130,13 @@
   "@couldNotOpenPgn": {
     "description": "Play help, about or error message: Could not open PGN."
   },
-  "temperatureValue": "Temperature: {value}",
-  "@temperatureValue": {
-    "description": "Localized play label with numeric display values or canonical chess moves.",
-    "placeholders": {
-      "value": {
-        "type": "String",
-        "example": "1"
-      }
-    }
+  "analysisRating": "Maia analysis rating",
+  "@analysisRating": {
+    "description": "Settings slider label; the rating is shown at the right of the row, as in Lichess's SliderSettingsTile."
   },
-  "topPValue": "Top-P: {value}",
-  "@topPValue": {
-    "description": "Localized play label with numeric display values or canonical chess moves.",
-    "placeholders": {
-      "value": {
-        "type": "String",
-        "example": "1"
-      }
-    }
-  },
-  "analysisRatingValue": "Maia analysis rating: {rating}",
-  "@analysisRatingValue": {
-    "description": "Localized play label with numeric display values or canonical chess moves.",
-    "placeholders": {
-      "rating": {
-        "type": "String",
-        "example": "1600"
-      }
-    }
-  },
-  "secondAnalysisRatingValue": "Second Maia analysis rating: {rating}",
-  "@secondAnalysisRatingValue": {
-    "description": "Localized play label with numeric display values or canonical chess moves.",
-    "placeholders": {
-      "rating": {
-        "type": "String",
-        "example": "1600"
-      }
-    }
+  "secondAnalysisRating": "Second Maia analysis rating",
+  "@secondAnalysisRating": {
+    "description": "Settings slider label; the rating is shown at the right of the row, as in Lichess's SliderSettingsTile."
   },
   "premovesList": "Premoves: {moves}",
   "@premovesList": {
@@ -1223,7 +1158,7 @@
       }
     }
   },
-  "analysisQualityDetails": "Depth {depth} · up to {seconds, plural, one{{seconds} second} other{{seconds} seconds}} per position, plus up to {extraSeconds, plural, one{{extraSeconds} second} other{{extraSeconds} seconds}} checking standout moves.",
+  "analysisQualityDetails": "Depth {depth} · up to {seconds, plural, one{{seconds} second} other{{seconds} seconds}} per position.",
   "@analysisQualityDetails": {
     "description": "Localized play label with numeric display values or canonical chess moves.",
     "placeholders": {
@@ -1232,11 +1167,6 @@
         "example": "1"
       },
       "seconds": {
-        "type": "num",
-        "example": "1",
-        "format": "decimalPattern"
-      },
-      "extraSeconds": {
         "type": "num",
         "example": "1",
         "format": "decimalPattern"
@@ -1283,6 +1213,18 @@
   },
   "savedGameVersionUnsupported": "This saved data uses an unsupported format. Update Mobile Maia to open it. This data has been preserved.",
   "gameStorageFailed": "Could not access saved-game storage. Please try again.",
+  "savedGamesUpdating": "Updating your saved games…",
+  "savedGamesUpdateFailed": "Some saved games couldn't be updated. They're safe and will be tried again next time.",
+  "@savedGamesUpdating": {
+    "description": "Shown on Home while the one-time move of saved games into the new storage takes longer than about a second."
+  },
+  "@savedGamesUpdateFailed": {
+    "description": "Shown once when some saved games could not be moved into the new storage. The old copies are kept and the move is retried at the next launch."
+  },
+  "savedGamesSetAside": "Some saved games couldn't be updated. Their files are kept.",
+  "@savedGamesSetAside": {
+    "description": "Shown once after the update from 2.7: some old saved-game files could not be read (or were too large to store) and were moved aside instead of into Recent. The files are kept on the device; they are not retried."
+  },
   "@savedGameVersionUnsupported": {
     "description": "Notice once per item per process when unsupported saved data is skipped without changing its path or bytes. Other games and new saves remain usable. Do not imply the unreadable item was converted or deleted."
   },
@@ -1704,10 +1646,6 @@
   "@samplingArgmaxNotice": {
     "description": "Strength notice when Temperature or Top-P is zero, with or without opening variety. Includes Good luck. The opening override timing is explained in the help, not this short notice. Maia-specific, no Lichess equivalent."
   },
-  "topPNotUsed": "Top-P: Not used",
-  "@topPNotUsed": {
-    "description": "Maia-specific sampling guidance for the 2.5 default proposal. Preserve probability mass versus individual move probability, the five-full-move boundary and conditional direct-match strength claims. Not a Lichess equivalent. Explanation selector changes prose only."
-  },
   "topPNotUsedTitle": "Why Top-P is not used",
   "@topPNotUsedTitle": {
     "description": "Maia-specific sampling guidance for the 2.5 default proposal. Preserve probability mass versus individual move probability, the five-full-move boundary and conditional direct-match strength claims. Not a Lichess equivalent. Explanation selector changes prose only."
@@ -1720,9 +1658,9 @@
   "@samplingLowerNotice": {
     "description": "Neutral strength notice when either positive sampling setting is below its recommended default (Temperature < 1.0 or Top-P < 0.95), with or without opening variety. Also show the limited-opening notice when opening variety is off. No move-number qualifier or Good luck. Zero settings use the separate argmax notice. Maia-specific, no Lichess equivalent."
   },
-  "appearance": "Appearance",
+  "appearance": "Theme",
   "@appearance": {
-    "description": "Appearance setting: Appearance"
+    "description": "Settings section for theme, board and pieces. Lichess mobileTheme."
   },
   "appearanceSystemColors": "Use system colors",
   "@appearanceSystemColors": {
@@ -1748,21 +1686,21 @@
   "@appearancePreferenceError": {
     "description": "Appearance setting: Appearance changed, but could not be saved. Please try again."
   },
-  "appearanceTheme": "Theme",
+  "appearanceTheme": "Background",
   "@appearanceTheme": {
-    "description": "Appearance mode label, following Lichess."
+    "description": "Light, dark or system row. Lichess background."
   },
   "appearanceLight": "Light",
   "@appearanceLight": {
-    "description": "Light appearance mode, not brightness intensity or piece color. Lichess baseline with documented Google platform-wording adaptations in docs/TRANSLATION_QUALITY_REVIEW.md."
+    "description": "Light appearance mode, not brightness intensity or piece color. Follow the Lichess theme action in its platform context."
   },
   "appearanceDark": "Dark",
   "@appearanceDark": {
-    "description": "Dark appearance mode, not literal black or piece color. Pure-black backgrounds are a separate setting. Lichess baseline with documented Google platform-wording adaptations in docs/TRANSLATION_QUALITY_REVIEW.md."
+    "description": "Dark appearance mode, not literal black or piece color. Pure-black backgrounds are a separate setting. Follow the Lichess theme action in its platform context."
   },
   "appearanceSystemDefault": "System default",
   "@appearanceSystemDefault": {
-    "description": "System-default option in the THEME selector only. Follow device light/dark brightness; independent of language, Android accent colors and pure-black backgrounds. Lichess deviceTheme where available; sourced fallback in docs/TRANSLATION_QUALITY_REVIEW.md."
+    "description": "System-default option in the THEME selector only. Follow device light/dark brightness; independent of language, Android accent colors and pure-black backgrounds. Use Lichess deviceTheme wording where available."
   },
   "boardSettings": "Board",
   "@boardSettings": {
@@ -1871,10 +1809,6 @@
   "editorShareFen": "Share FEN",
   "@editorShareFen": {
     "description": "Standard-chess board editor: Share FEN. Tool labels must distinguish moving existing pieces, repeated placement and erasure. Manual edits preserve FEN counters. Scanning replaces piece placement and orientation while preserving editor position settings; castling rights are filtered by the king and rook squares."
-  },
-  "editorFenMetadata": "FEN metadata",
-  "@editorFenMetadata": {
-    "description": "Standard-chess board editor: FEN metadata. Tool labels must distinguish moving existing pieces, repeated placement and erasure. Manual edits preserve FEN counters. Scanning replaces piece placement and orientation while preserving editor position settings; castling rights are filtered by the king and rook squares."
   },
   "editorHalfmoveClock": "Halfmove clock",
   "@editorHalfmoveClock": {
@@ -1993,13 +1927,9 @@
     "description": "Grand Kingdom assisted Maia promotion. The user, not a BLE write/OK, confirms stopped motors and physical piece replacement. Reuse existing localized piece names; no automatic replacement is implied."
   },
   "@recentExportGames": {
-    "description": "Recent Games selection toolbar: export the selected games into one PGN file using Save or Share. Reuses pinned Lichess exportGames."
+    "description": "Recent Games selection toolbar: export the selected games as PGN using Save or Share (split into files of at most 5 MB when larger). Reuses pinned Lichess exportGames."
   },
   "recentExportGames": "Export games",
-  "@recentExportTooLarge": {
-    "description": "Recent Games export exceeds the 5 MiB UTF-8 limit, shown as 5 MB. Nothing is saved/shared; keep selection and ask the user to select fewer games and retry. Import also allows 5 MiB."
-  },
-  "recentExportTooLarge": "Selected games exceed the 5 MB export limit. Select fewer games and try again.",
   "pgnCollectionImported": "{count, plural, one{{count} game added to Recent games.} other{{count} games added to Recent games.}}",
   "@pgnCollectionImported": {
     "description": "A whole PGN collection was validated and added to Recent games without replacing the current game. Reuse the existing localized Recent games screen name.",
@@ -2016,19 +1946,19 @@
   "@recentExportFailed": {
     "description": "Recent Games multi-game export error: one selected record could not be read/validated, or Android save/share failed. No selected game is silently omitted and stored games are not modified."
   },
+  "recentExportGameFailed": "Could not export “{game}” ({date}). Saved games were not changed.",
+  "@recentExportGameFailed": {
+    "description": "Recent Games export error naming the one selected game that could not be read or converted: game is its title as shown in the list (players), date the day it was played. Nothing is saved or shared and stored games are not modified.",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "recentExportFailed": "Could not export the selected games. Saved games were not changed.",
-  "recentDateColumn": "Date",
-  "@recentDateColumn": {
-    "description": "Adaptive layout: Recent games table column"
-  },
-  "recentGameColumn": "Game",
-  "@recentGameColumn": {
-    "description": "Adaptive layout: Recent games table column"
-  },
-  "recentResultColumn": "Result",
-  "@recentResultColumn": {
-    "description": "Adaptive layout: Recent games table column"
-  },
   "settingsDiagnostics": "Diagnostics",
   "@settingsDiagnostics": {
     "description": "Adaptive layout: settings category for existing reset and diagnostic actions"
@@ -2045,6 +1975,15 @@
         "type": "int"
       },
       "duplicates": {
+        "type": "int"
+      }
+    }
+  },
+  "pgnCollectionSkipped": "{count, plural, one{{count} game couldn’t be imported} other{{count} games couldn’t be imported}}",
+  "@pgnCollectionSkipped": {
+    "description": "Second line of the import summary: games left out because they couldn't be read (another variant, an illegal move, too long) or were too large to save. The rest of the file is imported.",
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }
@@ -2392,10 +2331,6 @@
   "@scanStillProcessing": {
     "description": "Board scanner: reassurance after 15 seconds; recognition runs locally."
   },
-  "scanFinishingPrevious": "Finishing the previous scan. Try again shortly.",
-  "@scanFinishingPrevious": {
-    "description": "Board scanner: a previous native image/recognition job still owns the scanner after its UI was dismissed. Re-entry is temporarily busy; this is not a failure of a newly selected photo. No estimated remaining time."
-  },
   "claimADraw": "Claim a draw",
   "@claimADraw": {
     "description": "Claim the draw in the current position, including after your own move."
@@ -2503,7 +2438,6 @@
   },
   "confirmPgnImport": "{count, plural, one{Import {count} game into Recent games?} other{Import {count} games into Recent games?}}",
   "importAction": "Import",
-  "continuePlaying": "Continue playing",
   "@confirmPgnImport": {
     "description": "Confirmation before Recent games imports a picked collection containing multiple games. A single picked game imports directly; external VIEW/SEND opens Analysis without saving to Recent.",
     "placeholders": {
@@ -2514,9 +2448,6 @@
   },
   "@importAction": {
     "description": "Confirm importing PGN games into Recent games."
-  },
-  "@continuePlaying": {
-    "description": "Imported unfinished game Review: start a separate game at the recorded endpoint using the Continue from here settings."
   },
   "clearAnalysisConfirmation": "Clear all moves and variations?",
   "@clearAnalysisConfirmation": {
@@ -2529,5 +2460,99 @@
   },
   "@aboutScannerCredits": {
     "description": "About attribution for an incorporated open-source project; app-specific, with no direct Lichess equivalent. Project names and SPDX license identifiers remain unchanged. The existing View licenses action includes offline model/training disclosures."
+  },
+  "classificationBook": "Book",
+  "classificationBookHelp": "A known opening theory move.",
+  "bookMoveCountAction": "Next Book move ({side}, {count})",
+  "@classificationBook": {
+    "description": "Book opening-theory review metadata; translated from Mute PR #19; not a PGN quality NAG."
+  },
+  "@classificationBookHelp": {
+    "description": "Book opening-theory review metadata; translated from Mute PR #19; not a PGN quality NAG."
+  },
+  "@bookMoveCountAction": {
+    "description": "Accessible action for the next Book move for one side, with wraparound. Count is localized before interpolation.",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "expandAnalysis": "Expand analysis",
+  "@expandAnalysis": {
+    "description": "Computer analysis: open its overview in a modal sheet; owner-approved addition in #435."
+  },
+  "yes": "Yes",
+  "@yes": {
+    "description": "Confirm dialog: Yes button, from Lichess (YesNoDialog)."
+  },
+  "no": "No",
+  "@no": {
+    "description": "Confirm dialog: No button, from Lichess (YesNoDialog)."
+  },
+  "mobileAreYouSure": "Are you sure?",
+  "@mobileAreYouSure": {
+    "description": "Confirm dialog body, from Lichess (YesNoDialog)."
+  },
+  "recentImported": "Imported",
+  "@recentImported": {
+    "description": "Recent games: label before the date of a game imported from a PGN file (#465)."
+  },
+  "recentVsMaia": "vs Maia {rating}",
+  "@recentVsMaia": {
+    "description": "Recent games title after a white or black dot showing the player's side (#465).",
+    "placeholders": {
+      "rating": {
+        "type": "String",
+        "description": "Locale-formatted original Maia opponent rating; never migrate historical game metadata."
+      }
+    }
+  },
+  "filterGames": "Filter games",
+  "@filterGames": {
+    "description": "Recent games filter (#466), from Lichess (filterGames)."
+  },
+  "side": "Side",
+  "@side": {
+    "description": "Recent games filter (#466), from Lichess (side)."
+  },
+  "apply": "Submit",
+  "@apply": {
+    "description": "Recent games filter (#466), from Lichess (apply)."
+  },
+  "wins": "Wins",
+  "@wins": {
+    "description": "Recent games filter (#466), from Lichess (wins)."
+  },
+  "losses": "Losses",
+  "@losses": {
+    "description": "Recent games filter (#466), from Lichess (losses)."
+  },
+  "draws": "Draws",
+  "@draws": {
+    "description": "Recent games filter (#466), from Lichess (draws)."
+  },
+  "games": "Games",
+  "@games": {
+    "description": "Recent games filter (#466), from Lichess (games)."
+  },
+  "noGameFound": "No games found",
+  "@noGameFound": {
+    "description": "Recent games filter (#466), from Lichess (noGameFound)."
+  },
+  "results": "Results",
+  "@results": {
+    "description": "Recent games filter (#466), from Lichess (studyShowResults)."
+  },
+  "recentFinished": "Finished",
+  "@recentFinished": {
+    "description": "Recent games filter chip for finished games against Maia (#466)."
+  },
+  "claimDrawOnThreefoldRepetitionAutomatically": "Claim draw on threefold repetition automatically",
+  "@claimDrawOnThreefoldRepetitionAutomatically": {
+    "description": "Settings switch, off by default: a threefold repetition ends the game as a draw without the claim popup. Lichess preferencesClaimDrawOnThreefoldRepetitionAutomatically."
   }
 }

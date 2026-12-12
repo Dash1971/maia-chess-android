@@ -1,3 +1,5 @@
+<a id="open-board-scanner"></a>
+
 # Maia-3 model provenance
 
 Mobile Maia bundles an ONNX conversion of the released Maia-3 79M model so

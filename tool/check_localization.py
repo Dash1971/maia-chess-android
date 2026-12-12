@@ -29,6 +29,8 @@ IDENTICAL_ALLOWED = {
     'chessnutBoard': {'ja', 'zh', 'ko', 'es', 'de', 'fr', 'ru', 'hi', 'pt'},
     # Native words/initials that share their spelling with English.
     'menu': {'fr', 'pt'},  # Native Menu matches the pinned Lichess catalogs.
+    'no': {'es'},  # Lichess catalog.
+    'recentVsMaia': {'es', 'ja', 'ko', 'zh'},  # "vs" and the engine name.
     'start': {'de'},
     'whiteShort': {'de'},
     'licence': {'fr'},

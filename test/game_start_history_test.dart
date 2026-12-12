@@ -35,7 +35,7 @@ void main() {
     return RegExp(
       r'^\[Date\s+"([^"]+)"\]',
       multiLine: true,
-    ).firstMatch(saved['pgn'] as String)!.group(1)!;
+    ).firstMatch(savedGamePgn(saved))!.group(1)!;
   }
 
   testWidgets('explicit Home start uses local PGN date and resume keeps it', (
@@ -89,7 +89,7 @@ void main() {
         isIn([_dateTag(beforeReset), _dateTag(DateTime.now())]),
       );
       expect(savedGameMoves(saved), isEmpty);
-      expect(saved['pgn'], isNot(contains('2001.02.03')));
+      expect(savedGamePgn(saved), isNot(contains('2001.02.03')));
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
     },
@@ -125,21 +125,27 @@ void main() {
         dateOf(saved),
         isIn([_dateTag(beforeStart), _dateTag(DateTime.now())]),
       );
-      expect(saved['pgn'], isNot(contains('2001.02.03')));
+      expect(savedGamePgn(saved), isNot(contains('2001.02.03')));
       expect(source.pgn, contains('[Date "2001.02.03"]'));
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
     },
   );
   testWidgets(
-    'future preference shows a dismissible notice and allows Play and Analysis',
+    'future saved game shows a dismissible notice and allows Play and Analysis',
     (tester) async {
       final future = jsonEncode({
-        'schema': 3,
-        'type': 'game',
-        'pgn': '1. e4 *',
+        'version': 1,
+        'id': 'future-game',
+        'data': {'schema': 3, 'type': 'game', 'pgn': '1. e4 *'},
       });
-      SharedPreferences.setMockInitialValues({'activeSessionV1': future});
+      final active = File(
+        '${(await ActiveSessionStore.repository).directory.path}/active.json',
+      );
+      await tester.runAsync(() async {
+        await active.parent.create(recursive: true);
+        await active.writeAsString(future);
+      });
       await tester.pumpWidget(const MaterialApp(home: GamePage()));
       await tester.pumpAndSettle();
       final strings = await AppLocalizations.delegate.load(const Locale('en'));
@@ -155,41 +161,10 @@ void main() {
       expect(find.text(strings.savedGameVersionUnsupported), findsNothing);
       await ActiveSessionStore.startNew();
       await ActiveSessionStore.save({'type': 'game', 'pgn': '1. e4 *'});
-      expect((await loadActiveSession())!['pgn'], '1. e4 *');
-      expect(
-        (await SharedPreferences.getInstance()).getString('activeSessionV1'),
-        future,
-      );
+      expect(savedGamePgn((await loadActiveSession())!), '1. e4 *');
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
-    },
-  );
-
-  test(
-    'future legacy preference is retained while a new game can be saved',
-    () async {
-      final directory = await Directory.systemTemp.createTemp(
-        'maia-future-legacy-',
-      );
-      ActiveSessionStore.setTestRepository(SessionRepository(directory));
-      addTearDown(() async {
-        ActiveSessionStore.setTestRepository(null);
-        await directory.delete(recursive: true);
-      });
-      final future = jsonEncode({
-        'schema': 3,
-        'type': 'game',
-        'pgn': '1. e4 *',
-      });
-      SharedPreferences.setMockInitialValues({'activeSessionV1': future});
-      await ActiveSessionStore.startNew(gameStartedAt: DateTime.now());
-      await ActiveSessionStore.save({'type': 'game', 'pgn': '1. d4 *'});
-      expect((await loadActiveSession())!['pgn'], '1. d4 *');
-      expect(
-        (await SharedPreferences.getInstance()).getString('activeSessionV1'),
-        future,
-      );
     },
   );
 
@@ -268,7 +243,7 @@ void main() {
       store.release.complete();
       await flushIo(until: () => store.saves > beforeReleaseSaves);
       final saved = (await tester.runAsync(store.load))!;
-      expect(saved['pgn'], isNot(contains('2001.02.03')));
+      expect(savedGamePgn(saved), isNot(contains('2001.02.03')));
       expect(savedGameMoves(saved), isEmpty);
       expect(saved['clockPaused'], isTrue);
       expect(saved['recentState'], 'active');
@@ -359,7 +334,7 @@ void main() {
       () => SessionRepository(directory).load(),
     ))!;
     expect(dateOf(retained), '2001.02.03');
-    expect(retained['pgn'], contains('1. e4 e5'));
+    expect(savedGamePgn(retained), contains('1. e4 e5'));
     expect(savedGameMoves(retained), ['e2e4', 'e7e5', 'g1f3']);
     expect([retained['whiteMillis'], retained['blackMillis']], [5000, 5000]);
     expect(tester.takeException(), isNull);

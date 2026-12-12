@@ -435,6 +435,29 @@ void _lifecycleCases() {
     },
   );
 
+  testWidgets('resign works while Maia is thinking, as on Lichess', (
+    tester,
+  ) async {
+    lifecycle(tester, AppLifecycleState.resumed);
+    final f = DrillBoardFixture(white: true);
+    await f.mount(tester, const Size(390, 844));
+    await f.move(tester, 'd3d4');
+    expect(f.maia.requests, hasLength(1));
+    final resign = find.byKey(const ValueKey('quick-resign-button'));
+    expect(tester.widget<IconButton>(resign).onPressed, isNotNull);
+    await tester.tap(resign);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Yes'));
+    await tester.pumpAndSettle();
+    expect(f.controller.result, '0-1');
+    // Maia's late reply is dropped.
+    f.maia.requests.last.$2.complete(policy());
+    await tester.pumpAndSettle();
+    expect(f.controller.moves, ['d3d4']);
+    expect(f.controller.result, '0-1');
+    await f.close(tester);
+  });
+
   testWidgets('finished drill stays stopped after backgrounding', (
     tester,
   ) async {
@@ -443,7 +466,7 @@ void _lifecycleCases() {
     await f.mount(tester, const Size(390, 844));
     await tester.tap(find.byKey(const ValueKey('quick-resign-button')));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Resign'));
+    await tester.tap(find.widgetWithText(TextButton, 'Yes'));
     await tester.pumpAndSettle();
     final result = f.controller.result;
     expect(result, '0-1');

@@ -41,33 +41,11 @@ void main() {
             ),
           );
         }
-        var materialCache = <String, int>{};
-        var provisional = <ClassifiedMove>[];
-        {
-          final preflight = MoveClassifier.startOffMainIsolate(
-            scores: raw,
-            positions: classificationPositions,
-            uciMoves: classificationMoves,
-            requireReliableComparisons: false,
-          );
-          provisional = await preflight.result;
-          materialCache = Map.of(preflight.materialCache);
-          await preflight.terminated;
-        }
-        final scores = await analyzer.confirmAnnotations(
-          scores: raw,
-          positions: classificationPositions,
-          uciMoves: classificationMoves,
-          classifiedMoves: provisional,
-          scope: scope,
-          isCurrent: () => true,
-          quality: quality,
-        );
+        final scores = raw;
         final job = MoveClassifier.startOffMainIsolate(
           scores: scores,
           positions: classificationPositions,
           uciMoves: classificationMoves,
-          materialCache: materialCache,
         );
         final labels = await job.result;
         await job.terminated;
@@ -99,10 +77,6 @@ void main() {
               'lines': [
                 for (final l in score.lines) [l.evaluation, l.mate, l.moves],
               ],
-              'previous': [
-                for (final l in score.evidence?.previousLines ?? <StockfishLine>[]) [l.evaluation, l.mate, l.moves],
-              ],
-              'annotationConfirmation': score.annotationConfirmation == null ? null : {'before': reviewJson(score.annotationConfirmation!.before), 'after': reviewJson(score.annotationConfirmation!.after), 'beforePrevious': score.annotationConfirmation!.beforePrevious == null ? null : reviewJson(score.annotationConfirmation!.beforePrevious!)},
             })}',
           );
         }
@@ -110,7 +84,6 @@ void main() {
           scores: scores,
           positions: classificationPositions,
           uciMoves: classificationMoves,
-          materialCache: materialCache,
         );
         List<String> symbols(List<ClassifiedMove> classified) {
           final result = List.filled(classificationMoves.length, '');

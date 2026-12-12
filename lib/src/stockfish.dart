@@ -17,12 +17,10 @@ enum GameAnalysisQuality {
 
   String get stockfishCommand => 'go depth $depth movetime $moveTimeMs';
 
-  String get annotationCommand => 'go depth ${depth + 2} movetime $moveTimeMs';
-
   String get description => switch (this) {
-    fast => 'Depth 12 · up to 0.5 seconds per position, plus up to 3 seconds checking standout moves.',
-    balanced => 'Depth 14 · up to 1 second per position, plus up to 6 seconds checking standout moves.',
-    thorough => 'Depth 16 · up to 1.5 seconds per position, plus up to 9 seconds checking standout moves.',
+    fast => 'Depth 12 · up to 0.5 seconds per position.',
+    balanced => 'Depth 14 · up to 1 second per position.',
+    thorough => 'Depth 16 · up to 1.5 seconds per position.',
   };
 
   static GameAnalysisQuality fromStoredName(String? name) =>
@@ -134,6 +132,41 @@ class StockfishAnalyzer {
 
   void cancel(MaiaInferenceScope scope) => _queue.cancel(scope);
 
+  /// Lichess engine_providers.dart `kEngineDisposeDelay`: the engine quits
+  /// this long after its last user leaves, so leaving Review frees its
+  /// threads and table, while a screen that comes straight back keeps it.
+  static const disposeDelay = Duration(seconds: 2);
+  int _users = 0;
+  Timer? _disposeTimer;
+  @visibleForTesting
+  int get usersForTesting => _users;
+
+  /// A screen or task that uses the engine; pair with [release].
+  void retain() {
+    _users++;
+    _disposeTimer?.cancel();
+    _disposeTimer = null;
+  }
+
+  void release() {
+    if (_users == 0) return;
+    if (--_users > 0) return;
+    _disposeTimer?.cancel();
+    _disposeTimer = null;
+    // Nothing to quit when the engine never started.
+    if (_engine == null && _startup == null) return;
+    _disposeTimer = Timer(disposeDelay, () {
+      _disposeTimer = null;
+      if (_users > 0) return;
+      unawaited(
+        close().catchError(
+          (Object error, StackTrace stackTrace) =>
+              AppDiagnostics.record('stockfish-close', error, stackTrace),
+        ),
+      );
+    });
+  }
+
   Future<void> _ensureStarted() async {
     final startup = _startup ??= _startEngine();
     try {
@@ -167,7 +200,10 @@ class StockfishAnalyzer {
         },
       );
       try {
-        engine.stdin = 'setoption name Threads value 2';
+        // One thread, Lichess's default (evaluation_preferences.dart
+        // numEngineCores: 1). Two made a full analysis about 70% slower in
+        // 2.8.0-beta.6 (D83).
+        engine.stdin = 'setoption name Threads value 1';
         engine.stdin = 'setoption name Hash value 64';
         engine.stdin = 'setoption name MultiPV value 2';
         engine.stdin = 'isready';
@@ -189,7 +225,6 @@ class StockfishAnalyzer {
     bool background = false,
     GameAnalysisQuality? gameAnalysisQuality,
     Object? analysisSession,
-    bool verifyAnnotation = false,
     StockfishHistory? history,
   }) => _queue.add(
     history?.fen ?? fen,
@@ -198,104 +233,9 @@ class StockfishAnalyzer {
     configuration: _StockfishRequest(
       gameAnalysisQuality,
       analysisSession,
-      verifyAnnotation,
       history,
     ),
   );
-
-  /// Verify whole annotation windows without changing baseline graph scores.
-  /// At most six searches, each with the selected mode's time limit and a
-  /// depth target two plies deeper. Good also depends on the preceding score.
-  Future<List<StockfishReview>> confirmAnnotations({
-    required GameAnalysisQuality quality,
-    required List<StockfishReview> scores,
-    required List<String> positions,
-    required List<String> uciMoves,
-    required List<ClassifiedMove> classifiedMoves,
-    required MaiaInferenceScope scope,
-    required bool Function() isCurrent,
-    List<StockfishHistory>? histories,
-  }) async {
-    final result = scores.toList();
-    final plies = MoveClassifier.confirmationPlies(
-      scores: scores,
-      positions: positions,
-      uciMoves: uciMoves,
-      classifiedMoves: classifiedMoves,
-    );
-    final labels = {
-      for (final move in classifiedMoves) move.ply: move.classification,
-    };
-    try {
-      for (final ply in plies) {
-        if (!isCurrent()) return result;
-        final needsPredecessor =
-            labels[ply] == MoveClassification.good && ply > 1;
-        final start = needsPredecessor ? ply - 2 : ply - 1;
-        // The caller's selected mode must agree with the original engine run.
-        if (scores
-            .sublist(start, ply + 1)
-            .any(
-              (score) =>
-                  score.evidence != null && score.evidence!.quality != quality,
-            )) {
-          continue;
-        }
-        final session = Object();
-        final window = <StockfishReview>[];
-        for (var index = start; index <= ply; index++) {
-          if (!isCurrent()) return result;
-          window.add(
-            await evaluate(
-              positions[index],
-              scope: scope,
-              background: true,
-              gameAnalysisQuality: quality,
-              analysisSession: session,
-              verifyAnnotation: true,
-              history: histories?[index],
-            ),
-          );
-        }
-        if (!isCurrent()) return result;
-        var complete = true;
-        for (var index = start; index <= ply; index++) {
-          final original = scores[index];
-          final checked = window[index - start];
-          if (original.evidence != null &&
-              (checked.evidence?.complete != true ||
-                  checked.evidence!.depth < original.evidence!.depth)) {
-            complete = false;
-          }
-        }
-        if (!complete) continue;
-        // Attach only a complete, sufficiently deep window. The original
-        // scalar/PVs, accuracy and neighboring annotations remain unchanged.
-        result[ply - 1] = scores[ply - 1].withAnnotationConfirmation(
-          StockfishAnnotationConfirmation(
-            beforePrevious: needsPredecessor ? window.first : null,
-            before: window[window.length - 2],
-            after: window.last,
-          ),
-        );
-      }
-    } on AnalysisCancelled {
-      // Cancellation/preemption is not an engine failure. The caller owns
-      // generation checks and publication of the eventual classifications.
-    } catch (error, stackTrace) {
-      if (isCurrent()) {
-        unawaited(
-          AppDiagnostics.record(
-            'stockfish-annotation-check',
-            error,
-            stackTrace,
-          ),
-        );
-      }
-      // Keep baseline scores. Unverified standout labels remain withheld.
-    }
-    return result;
-  }
 
   Future<StockfishReview> _evaluateNow(
     String fen, {
@@ -361,8 +301,8 @@ class StockfishAnalyzer {
       // cannot inherit the browsing search's transposition table.
       final reset = !identical(_analysisSession, request?.session);
       if (reset) {
-        engine.stdin =
-            'setoption name Threads value ${request?.session == null ? 2 : 1}';
+        // Threads stays as set at start: changing it rebuilds the thread
+        // pool and zeroes the table every switch (Lichess engine_budget.dart).
         engine.stdin = 'ucinewgame';
         await _ready(engine);
         _analysisSession = request?.session;
@@ -371,9 +311,7 @@ class StockfishAnalyzer {
       engine.stdin = history?.positionCommand ?? 'position fen $fen';
       _searching = true;
       engine.stdin =
-          (request?.verifyAnnotation == true
-              ? request!.quality!.annotationCommand
-              : request?.quality?.stockfishCommand) ??
+          request?.quality?.stockfishCommand ??
           (background
               ? 'go depth 16 movetime 1500'
               : 'go depth 16 movetime 350');
@@ -403,11 +341,6 @@ class StockfishAnalyzer {
           complete: snapshots.completed != null,
           reset: reset,
           quality: request?.quality,
-          previousLines:
-              snapshots.previous?.lines
-                  .map((line) => line.forWhite(blackToMove))
-                  .toList(growable: false) ??
-              const [],
         ),
       );
     } on AnalysisCancelled {
@@ -472,8 +405,11 @@ class StockfishAnalyzer {
     }
   }
 
-  Future<void> close() =>
-      _closing ??= _closeNow().whenComplete(() => _closing = null);
+  Future<void> close() {
+    _disposeTimer?.cancel();
+    _disposeTimer = null;
+    return _closing ??= _closeNow().whenComplete(() => _closing = null);
+  }
 
   Future<void> _closeNow() async {
     try {
@@ -498,7 +434,6 @@ class StockfishReview {
     this.mate,
     this.lines = const [],
     this.evidence,
-    this.annotationConfirmation,
   });
 
   final int evaluation;
@@ -506,19 +441,6 @@ class StockfishReview {
   final int? mate;
   final List<StockfishLine> lines;
   final StockfishSearchEvidence? evidence;
-  final StockfishAnnotationConfirmation? annotationConfirmation;
-
-  StockfishReview withAnnotationConfirmation(
-    StockfishAnnotationConfirmation confirmation,
-  ) => StockfishReview(
-    evaluation,
-    bestMove,
-    mate: mate,
-    lines: lines,
-    evidence: evidence,
-    annotationConfirmation: confirmation,
-  );
-
   double get whiteWinningChances {
     final value = mate == null
         ? evaluation.clamp(-1000, 1000)
@@ -547,29 +469,10 @@ class StockfishLine {
   );
 }
 
-/// Independent evidence for one move. It never replaces graph evaluations or
-/// the baseline scores used to classify another move, including adjacent ones.
-class StockfishAnnotationConfirmation {
-  const StockfishAnnotationConfirmation({
-    this.beforePrevious,
-    required this.before,
-    required this.after,
-  });
-  final StockfishReview? beforePrevious;
-  final StockfishReview before;
-  final StockfishReview after;
-}
-
 class _StockfishRequest {
-  const _StockfishRequest(
-    this.quality,
-    this.session,
-    this.verifyAnnotation,
-    this.history,
-  );
+  const _StockfishRequest(this.quality, this.session, this.history);
   final GameAnalysisQuality? quality;
   final Object? session;
-  final bool verifyAnnotation;
   final StockfishHistory? history;
 }
 
@@ -582,7 +485,6 @@ class StockfishSearchEvidence {
     required this.complete,
     required this.reset,
     required this.quality,
-    this.previousLines = const [],
   });
   final int depth;
   final int? nodes;
@@ -590,7 +492,6 @@ class StockfishSearchEvidence {
   final bool complete;
   final bool reset;
   final GameAnalysisQuality? quality;
-  final List<StockfishLine> previousLines;
 }
 
 class StockfishSnapshot {
@@ -609,7 +510,6 @@ class StockfishSearchSnapshots {
   final Map<int, StockfishLine> _pending = {};
   int _depth = -1;
   StockfishSnapshot? completed;
-  StockfishSnapshot? previous;
   StockfishSnapshot? primary;
 
   void add(String line) {
@@ -668,7 +568,6 @@ class StockfishSearchSnapshots {
       return;
     }
     if (completed == null || depth >= completed!.depth) {
-      if (completed != null && depth > completed!.depth) previous = completed;
       completed = StockfishSnapshot(
         depth,
         List.unmodifiable(lines),

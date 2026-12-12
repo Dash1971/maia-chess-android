@@ -206,10 +206,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get leaveCurrentGame => 'मौजूदा खेल से बाहर जाएँ?';
 
   @override
-  String get yourGameWillBeKeptInRecentGames =>
-      'आपका खेल हाल के खेलों में सहेजा जाएगा।';
-
-  @override
   String get cancel => 'रद्द करें';
 
   @override
@@ -590,16 +586,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pieceKnight => 'घोड़ा';
 
   @override
-  String recentPlayerMaia(String rating) {
-    return 'खिलाड़ी — Maia $rating';
-  }
-
-  @override
-  String recentMaiaPlayer(String rating) {
-    return 'Maia $rating — खिलाड़ी';
-  }
-
-  @override
   String get recentIncomplete => 'अधूरा';
 
   @override
@@ -681,11 +667,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'पूरे हुए खेल और होम पर लौटते समय सहेजे गए अधूरे खेल यहाँ दिखाई देंगे।';
 
   @override
-  String recentGameSummary(String result, String date) {
-    return '$result · $date';
-  }
-
-  @override
   String get diagnosticsScreenError => 'Mobile Maia की स्क्रीन में त्रुटि आई।';
 
   @override
@@ -694,6 +675,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pgnSaved => 'PGN सहेज लिया गया';
+
+  @override
+  String pgnFilesSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count PGN फ़ाइलें सहेज ली गईं',
+      one: '$count PGN फ़ाइल सहेज ली गई',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get pgnExportFailed =>
@@ -853,9 +845,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'शह, शहमात और नियमों के विरुद्ध चालें';
 
   @override
-  String get resignEndsImmediately => 'इससे खेल तुरंत समाप्त हो जाएगा।';
-
-  @override
   String get premoveLimit => 'अधिकतम 64 चालें पहले से चुनी जा सकती हैं।';
 
   @override
@@ -919,24 +908,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get couldNotOpenPgn => 'PGN खुल नहीं सका।';
 
   @override
-  String temperatureValue(String value) {
-    return 'तापमान: $value';
-  }
+  String get analysisRating => 'Maia की विश्लेषण रेटिंग';
 
   @override
-  String topPValue(String value) {
-    return 'Top-P: $value';
-  }
-
-  @override
-  String analysisRatingValue(String rating) {
-    return 'Maia की विश्लेषण रेटिंग: $rating';
-  }
-
-  @override
-  String secondAnalysisRatingValue(String rating) {
-    return 'दूसरे Maia इंजन की विश्लेषण रेटिंग: $rating';
-  }
+  String get secondAnalysisRating => 'दूसरे Maia इंजन की विश्लेषण रेटिंग';
 
   @override
   String premovesList(String moves) {
@@ -949,17 +924,12 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String analysisQualityDetails(String depth, num seconds, num extraSeconds) {
+  String analysisQualityDetails(String depth, num seconds) {
     final intl.NumberFormat secondsNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String secondsString = secondsNumberFormat.format(seconds);
-    final intl.NumberFormat extraSecondsNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String extraSecondsString = extraSecondsNumberFormat.format(
-      extraSeconds,
-    );
 
-    return 'गहराई $depth · हर स्थिति पर अधिकतम $secondsString सेकंड, और उल्लेखनीय चालें जाँचने के लिए अधिकतम $extraSecondsString अतिरिक्त सेकंड।';
+    return 'गहराई $depth · हर स्थिति पर अधिकतम $secondsString सेकंड।';
   }
 
   @override
@@ -996,6 +966,17 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get gameStorageFailed =>
       'सहेजे गए खेलों के संग्रहण तक पहुँचा नहीं जा सका। कृपया दोबारा कोशिश करें।';
+
+  @override
+  String get savedGamesUpdating => 'आपके सहेजे गए खेल अपडेट हो रहे हैं…';
+
+  @override
+  String get savedGamesUpdateFailed =>
+      'कुछ सहेजे गए खेल अपडेट नहीं हो सके। वे सुरक्षित हैं और अगली बार फिर से कोशिश की जाएगी।';
+
+  @override
+  String get savedGamesSetAside =>
+      'कुछ सहेजे गए खेल अपडेट नहीं हो सके। उनकी फ़ाइलें रखी गई हैं।';
 
   @override
   String recentWinResult(String result) {
@@ -1317,9 +1298,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'तापमान या Top-P 0 पर Maia अधिक मज़बूती से खेल सकता है। शुभकामनाएँ!';
 
   @override
-  String get topPNotUsed => 'Top-P: उपयोग नहीं होता';
-
-  @override
   String get topPNotUsedTitle => 'Top-P का उपयोग क्यों नहीं होता';
 
   @override
@@ -1331,7 +1309,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'तापमान या Top-P कम रखने पर Maia अधिक मज़बूती से खेल सकता है।';
 
   @override
-  String get appearance => 'दिखावट';
+  String get appearance => 'थीम';
 
   @override
   String get appearanceSystemColors => 'सिस्टम कलर्स का उपयोग करें';
@@ -1355,7 +1333,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'दिखावट बदल गई है, लेकिन सहेजी नहीं जा सकी। कृपया फिर से कोशिश करें।';
 
   @override
-  String get appearanceTheme => 'थीम';
+  String get appearanceTheme => 'पृष्ठभूमि';
 
   @override
   String get appearanceLight => 'हल्के रंग वाली थीम';
@@ -1455,9 +1433,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get editorShareFen => 'FEN साझा करें';
 
   @override
-  String get editorFenMetadata => 'FEN की अतिरिक्त जानकारी';
-
-  @override
   String get editorHalfmoveClock => 'आधी चालों की गिनती';
 
   @override
@@ -1551,10 +1526,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recentExportGames => 'खेल को निर्यात (एक्सपोर्ट) करें';
 
   @override
-  String get recentExportTooLarge =>
-      'चुने गए खेल 5 MB की निर्यात सीमा से अधिक हैं। कम खेल चुनें और फिर से प्रयास करें।';
-
-  @override
   String pgnCollectionImported(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1571,17 +1542,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'चुना गया खेल, प्रति खेल 5 MB की सीमा से बड़ा है।';
 
   @override
+  String recentExportGameFailed(String game, String date) {
+    return '“$game” ($date) निर्यात नहीं किया जा सका। सहेजे गए खेलों में कोई बदलाव नहीं हुआ।';
+  }
+
+  @override
   String get recentExportFailed =>
       'चुने गए खेल निर्यात नहीं किए जा सके। सहेजे गए खेलों में कोई बदलाव नहीं हुआ।';
-
-  @override
-  String get recentDateColumn => 'तारीख';
-
-  @override
-  String get recentGameColumn => 'बाज़ी';
-
-  @override
-  String get recentResultColumn => 'परिणाम';
 
   @override
   String get settingsDiagnostics => 'निदान';
@@ -1606,6 +1573,18 @@ class AppLocalizationsHi extends AppLocalizations {
       zero: '$duplicates डुप्लिकेट छोड़े गए',
     );
     return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String pgnCollectionSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खेल आयात नहीं हो सके',
+      one: '$count खेल आयात नहीं हो सका',
+      zero: '$count खेल आयात नहीं हो सके',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1889,10 +1868,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get scanStillProcessing => 'आपके डिवाइस पर प्रक्रिया जारी है…';
 
   @override
-  String get scanFinishingPrevious =>
-      'पिछला स्कैन पूरा हो रहा है। थोड़ी देर बाद फिर कोशिश करें।';
-
-  @override
   String get claimADraw => 'बराबरी का दावा करें';
 
   @override
@@ -1987,9 +1962,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get importAction => 'आयात करें';
 
   @override
-  String get continuePlaying => 'खेलना जारी रखें';
-
-  @override
   String get clearAnalysisConfirmation => 'सभी चालें और विविधताएँ साफ़ करें?';
 
   @override
@@ -1999,4 +1971,69 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get aboutScannerCredits =>
       'ऑफ़लाइन बिसात पहचान में Open Board Scanner का कोड और मॉडल उपयोग होते हैं (AGPL-3.0-only)। मॉडल और प्रशिक्षण डेटा के स्रोतों की जानकारी लाइसेंस देखें में उपलब्ध है।';
+
+  @override
+  String get classificationBook => 'ओपनिंग सिद्धांत';
+
+  @override
+  String get classificationBookHelp => 'ओपनिंग सिद्धांत की एक ज्ञात चाल।';
+
+  @override
+  String bookMoveCountAction(String side, String count) {
+    return 'अगली ओपनिंग सिद्धांत की चाल ($side, $count)';
+  }
+
+  @override
+  String get expandAnalysis => 'विश्लेषण बड़ा करें';
+
+  @override
+  String get yes => 'हाँ';
+
+  @override
+  String get no => 'नहीं';
+
+  @override
+  String get mobileAreYouSure => 'पक्का?';
+
+  @override
+  String get recentImported => 'आयातित';
+
+  @override
+  String recentVsMaia(String rating) {
+    return 'बनाम Maia $rating';
+  }
+
+  @override
+  String get filterGames => 'खेलों को छानें (फ़िल्टर करें)';
+
+  @override
+  String get side => 'पक्ष';
+
+  @override
+  String get apply => 'लागू करें';
+
+  @override
+  String get wins => 'जीतें';
+
+  @override
+  String get losses => 'हारें';
+
+  @override
+  String get draws => 'ड्रा';
+
+  @override
+  String get games => 'खेल';
+
+  @override
+  String get noGameFound => 'कोई गेम नहीं मिला';
+
+  @override
+  String get results => 'परिणाम';
+
+  @override
+  String get recentFinished => 'समाप्त';
+
+  @override
+  String get claimDrawOnThreefoldRepetitionAutomatically =>
+      'दावा तीन बार दोहराव पर स्वचालित रूप से ड्रा';
 }

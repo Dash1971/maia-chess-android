@@ -21,24 +21,35 @@ import 'package:flutter/foundation.dart'
         ValueListenable,
         visibleForTesting;
 import 'package:flutter/services.dart';
-import 'package:flutter/semantics.dart' show OrdinalSortKey;
-import 'package:intl/intl.dart' show NumberFormat;
+import 'package:intl/date_symbol_data_local.dart' show initializeDateFormatting;
+import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:multistockfish/multistockfish.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart' as sql;
+import 'package:file_picker/file_picker.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:sound_effect/sound_effect.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'l10n/app_localizations.dart';
 import 'src/brilliant_exchange.dart';
 import 'src/lichess/widgets/clock.dart';
+import 'src/lichess/widgets/filter.dart';
+import 'src/lichess/widgets/move_list.dart';
+import 'src/lichess/widgets/settings.dart';
 import 'src/lichess/utils/focus_detector.dart';
 import 'src/lichess/widgets/pgn_annotations.dart';
+import 'src/lichess/widgets/yes_no_dialog.dart';
 
 import 'src/endgame_positions.dart';
 export 'src/endgame_positions.dart';
 
 import 'src/lichess/model/common/chess.dart';
 import 'src/lichess/model/common/local_game_clock.dart';
+import 'src/lichess/model/common/speed.dart';
 import 'src/lichess/model/common/node.dart' as nt;
 import 'src/lichess/model/common/uci.dart';
 import 'src/pgn_parser.dart' as pg;
@@ -56,6 +67,7 @@ part 'src/engine_queue.dart';
 part 'src/session_repository.dart';
 part 'src/session_history.dart';
 part 'src/pgn_files.dart';
+part 'src/share.dart';
 part 'src/pgn_analysis.dart';
 
 part 'src/maia_queue.dart';
@@ -89,7 +101,6 @@ part 'src/game_controller_drills.dart';
 part 'src/game_controller_reset.dart';
 part 'src/game_presentation.dart';
 part 'src/history_navigation.dart';
-part 'src/sound_effect.dart';
 part 'src/game_feedback.dart';
 part 'src/play.dart';
 part 'src/play_localization.dart';
@@ -98,6 +109,7 @@ part 'src/board_editor.dart';
 part 'src/board_scan.dart';
 part 'src/review.dart';
 part 'src/review_widgets.dart';
+part 'src/screen_wake_lock.dart';
 part 'src/stockfish.dart';
 part 'src/maia.dart';
 part 'src/maia_score.dart';
@@ -164,7 +176,15 @@ Future<void> main() async {
     return true;
   };
   ErrorWidget.builder = (_) => const DiagnosticsErrorScreen();
-  runApp(const MaiaChessApp());
+  // Lichess bootstrap.dart: read settings before the first frame, so theme,
+  // language and board never start at the defaults and then change.
+  SharedPreferences? preferences;
+  try {
+    preferences = await SharedPreferences.getInstance();
+  } catch (error, stackTrace) {
+    unawaited(AppDiagnostics.record('preferences-load', error, stackTrace));
+  }
+  runApp(MaiaChessApp(preferences: preferences));
   WidgetsBinding.instance.addPostFrameCallback((_) {
     // Opening labels are useful but several taps away. Load them after the
     // first frame instead of making every cold start parse the full TSV asset.
@@ -225,7 +245,11 @@ bool shouldRequestMaiaReply({
 }) => premovePlayed && !gameOver;
 
 class MaiaChessApp extends StatefulWidget {
-  const MaiaChessApp({super.key});
+  const MaiaChessApp({super.key, required this.preferences});
+
+  /// Loaded before the first frame; null only if the platform store failed,
+  /// in which case every setting starts at its default.
+  final SharedPreferences? preferences;
 
   @override
   State<MaiaChessApp> createState() => _MaiaChessAppState();
@@ -234,21 +258,26 @@ class MaiaChessApp extends StatefulWidget {
 class _MaiaChessAppState extends State<MaiaChessApp>
     with WidgetsBindingObserver {
   Timer? _maiaReleaseTimer;
-  final AppLanguageController _language = AppLanguageController();
-  final AppAppearanceController _appearance = AppAppearanceController();
-  final MaiaScoreController _maiaScore = MaiaScoreController();
-  final BoardPreferencesController _boardPreferences =
-      BoardPreferencesController();
+  late final AppLanguageController _language = AppLanguageController(
+    stored: widget.preferences?.get(appLanguagePreferenceKey),
+  );
+  late final AppAppearanceController _appearance = AppAppearanceController(
+    stored: widget.preferences?.get(appAppearancePreferenceKey),
+  );
+  late final MaiaScoreController _maiaScore = MaiaScoreController(
+    stored: widget.preferences?.get(maiaScorePreferenceKey),
+  );
+  late final BoardPreferencesController _boardPreferences =
+      BoardPreferencesController(
+        stored: widget.preferences?.get(boardPreferenceKey),
+      );
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _language.addListener(_languageChanged);
-    unawaited(_language.initialize());
     _appearance.addListener(_languageChanged);
-    unawaited(_appearance.initialize());
-    unawaited(_boardPreferences.initialize());
-    unawaited(_maiaScore.initialize());
+    unawaited(_appearance.refreshColors());
   }
 
   void _languageChanged() {
@@ -369,7 +398,10 @@ class _MaiaChessAppState extends State<MaiaChessApp>
               selectedCode: _language.selectedCode,
               persistenceFailed: _language.persistenceFailed,
               onChanged: _setLanguage,
-              child: const GamePage(recoverScannerOnStartup: true),
+              child: GamePage(
+                recoverScannerOnStartup: true,
+                preferences: widget.preferences,
+              ),
             ),
           ),
         ),

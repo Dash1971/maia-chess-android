@@ -7,8 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
-import 'pgn_collection_hardening_test.dart'
-    show ControlledImportRepository, game;
+import 'pgn_collection_import_test.dart' show ControlledImportRepository, game;
 import 'recent_games_pgn_export_test.dart' show annotated, incomplete, setup;
 
 void main() {
@@ -43,12 +42,12 @@ void main() {
   });
 
   test(
-    'invalid later game reports no completion and publishes no files',
+    'a file with no usable game reports no completion and publishes no files',
     () async {
       final updates = <double>[];
       await expectLater(
         PgnCollection.parse(
-          '$incomplete\n\n[Event "Invalid"]\n\n1. e5 *',
+          '[Event "Invalid"]\n\n1. e5 *\n\n[Variant "Atomic"]\n\n1. e4 *',
           onProgress: (p) => updates.add(p.fraction),
         ),
         throwsFormatException,

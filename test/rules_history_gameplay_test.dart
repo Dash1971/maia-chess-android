@@ -151,7 +151,8 @@ void main() {
     await queueMove(tester, 'a1b1');
     await tester.pumpAndSettle();
     expect(find.byKey(claimKey), findsOneWidget);
-    expect(maia.requests, hasLength(previous + 1));
+    // Maia waits for the answer to the claim (D86).
+    expect(maia.requests, hasLength(previous));
     final saved = (await loadActiveSession())!;
     expect(savedGamePositions(saved)[1], contains(' w - d6 '));
     expect(savedGameMoves(saved), hasLength(10));
@@ -211,7 +212,7 @@ void main() {
           expect(boardOf(tester).controller.fen, expected);
           final saved = (await loadActiveSession())!;
           expect(savedGameMoves(saved), [human, maiaMove]);
-          final replay = AnalysisSession.fromPgn(saved['pgn'] as String);
+          final replay = AnalysisSession.fromPgn(savedGamePgn(saved));
           expect(replay.uciMoves, [human, maiaMove]);
           expect(replay.sanMoves, List.filled(2, kingside ? 'O-O' : 'O-O-O'));
           await disposeGame(tester);

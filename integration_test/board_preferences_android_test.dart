@@ -12,9 +12,8 @@ void main() {
   ) async {
     final storage = await SharedPreferences.getInstance();
     final before = storage.getString(boardPreferenceKey);
-    final controller = BoardPreferencesController();
+    final controller = BoardPreferencesController(stored: before);
     try {
-      await controller.initialize();
       const choice = BoardPreferences(
         board: BoardDesign.blue,
         pieces: PieceDesign.merida,
@@ -25,8 +24,9 @@ void main() {
       await controller.select(choice);
       expect(controller.persistenceFailed, isFalse);
       await storage.reload();
-      final reloaded = BoardPreferencesController();
-      await reloaded.initialize();
+      final reloaded = BoardPreferencesController(
+        stored: storage.get(boardPreferenceKey),
+      );
       expect(reloaded.value.encode(), choice.encode());
       await reloaded.select(const BoardPreferences());
       reloaded.dispose();

@@ -115,8 +115,9 @@ void main() {
       expect(find.text('Maia score'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await storage.reload();
-      final restarted = MaiaScoreController();
-      await restarted.initialize();
+      final restarted = MaiaScoreController(
+        stored: storage.get(maiaScorePreferenceKey),
+      );
       expect(restarted.enabled, isTrue);
       restarted.dispose();
     },

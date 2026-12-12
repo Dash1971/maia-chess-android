@@ -33,7 +33,7 @@ enum BoardDesign {
   final cg.ChessboardColorScheme scheme;
 }
 
-/// This allowlist is matched to the filtered package and its provenance manifest.
+/// This allowlist is matched to the filtered package and third-party notices.
 enum PieceDesign {
   cburnett('Cburnett', cg.PieceSet.cburnett),
   merida('Merida', cg.PieceSet.merida),
@@ -207,9 +207,9 @@ class BoardStylePicker extends StatelessWidget {
                                     child: Center(
                                       child: pieceSets
                                           ? _PieceSetSample(preferences: choice)
-                                          : SizedBox.square(
-                                              dimension: tileWidth - 12,
-                                              child: board.scheme.background,
+                                          : BoardThumbnail(
+                                              board: board,
+                                              size: tileWidth - 12,
                                             ),
                                     ),
                                   ),
@@ -257,6 +257,49 @@ class BoardStylePicker extends StatelessWidget {
   }
 }
 
+/// A board design decoded at the size shown. The artwork files are 800 to
+/// 2048 px, about 4 MB each once decoded; Lichess shows 44 px thumbnails.
+class BoardThumbnail extends StatelessWidget {
+  const BoardThumbnail({required this.board, required this.size, super.key});
+  final BoardDesign board;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: switch (board.scheme.background) {
+      cg.ImageChessboardBackground(:final image) => Image(
+        image: ResizeImage(
+          image,
+          width: (size * MediaQuery.devicePixelRatioOf(context)).ceil(),
+        ),
+        fit: BoxFit.cover,
+        excludeFromSemantics: true,
+      ),
+      final background => background,
+    },
+  );
+}
+
+/// A piece decoded at the size shown, as Lichess's piece_set_screen.dart does
+/// with ResizeImage.
+class PieceThumbnail extends StatelessWidget {
+  const PieceThumbnail({required this.image, required this.size, super.key});
+  final ImageProvider image;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Image(
+    image: ResizeImage(
+      image,
+      height: (size * MediaQuery.devicePixelRatioOf(context)).ceil(),
+    ),
+    width: size,
+    height: size,
+    excludeFromSemantics: true,
+  );
+}
+
 class _PieceSetSample extends StatelessWidget {
   const _PieceSetSample({required this.preferences});
   final BoardPreferences preferences;
@@ -281,13 +324,11 @@ class _PieceSetSample extends StatelessWidget {
                     color: (index + side.index).isEven
                         ? preferences.board.scheme.lightSquare
                         : preferences.board.scheme.darkSquare,
-                    child: Image(
+                    child: PieceThumbnail(
                       image: preferences
                           .pieces
                           .assets[dc.Piece(color: side, role: role).kind]!,
-                      width: square,
-                      height: square,
-                      excludeFromSemantics: true,
+                      size: square,
                     ),
                   ),
               ],

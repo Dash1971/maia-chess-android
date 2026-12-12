@@ -30,5 +30,4 @@ const _nagSymbols = <int, String>{
   146: 'N',
 };
 
-String moveAnnotationChar(Iterable<int> nags) =>
-    nags.map((nag) => _nagSymbols[nag] ?? '').join();
+String moveAnnotationChar(Iterable<int> nags) => nags.map((nag) => _nagSymbols[nag] ?? '').join();

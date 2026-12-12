@@ -18,7 +18,7 @@ typedef GamePresentation = ({
   void Function(bool) leaveDrill,
   void Function(_PlayMessage) showMessage,
   VoidCallback cancelClaim,
-  void Function({bool home}) resetGameView,
+  void Function({bool home, bool newGame}) resetGameView,
   VoidCallback promptRestoredClaim,
   void Function({bool animate, bool resetPremove}) syncBoard,
   Future<bool?> Function({required bool fiftyMove}) chooseDrawClaim,

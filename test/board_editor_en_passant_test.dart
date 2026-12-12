@@ -77,4 +77,28 @@ void main() {
       expect(draft.validatedFen, throwsA(anything));
     },
   );
+
+  test('en passant options follow Lichess', () {
+    expect(
+      BoardEditorDraft('4k3/8/8/2PpP3/8/8/8/4K3 w - - 0 1').enPassantOptions,
+      ['d6'],
+    );
+    // A piece on the origin or target square rules the capture out.
+    expect(
+      BoardEditorDraft('4k3/3n4/8/2PpP3/8/8/8/4K3 w - - 0 1').enPassantOptions,
+      isEmpty,
+    );
+    expect(
+      BoardEditorDraft('4k3/8/3n4/2PpP3/8/8/8/4K3 w - - 0 1').enPassantOptions,
+      isEmpty,
+    );
+    expect(
+      BoardEditorDraft('4k3/8/8/8/1pPp4/8/8/4K3 b - - 0 1').enPassantOptions,
+      ['c3'],
+    );
+    expect(
+      BoardEditorDraft('4k3/8/8/8/8/8/8/4K3 w - - 0 1').enPassantOptions,
+      isEmpty,
+    );
+  });
 }

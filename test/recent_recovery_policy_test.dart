@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'fixtures/recovery_scenarios.dart' as recovery;
+import 'fixtures/saved_games_db.dart';
 import 'fixtures/session_storage.dart';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -88,11 +89,9 @@ void main() {
             expected,
           ); // Includes raw tail, notes and clock pairs.
           expect(entry.isIncomplete, true);
-          final archive = File('${directory.path}/games/${entry.id}.json');
-          final saved = await recovery.readJson(archive);
+          final saved = (await savedGameRow(directory, entry.id))!;
           expect(saved['updatedAt'], original['updatedAt']);
           expect(saved['gameHistory'], original['gameHistory']);
-          final archivedBytes = await archive.readAsBytes();
           if (kind == 'review-source') {
             expect((await store.open(entry.id))!['pgn'], source['pgn']);
           } else {
@@ -110,7 +109,7 @@ void main() {
             } else {
               expect(await store.readPgnForExport(entry.id), source['pgn']);
             }
-            expect(await archive.readAsBytes(), archivedBytes);
+            expect(await savedGameRow(directory, entry.id), saved);
           }
         } else {
           expect(recent, isEmpty); // Approved drill checkpoint loss.
@@ -125,100 +124,21 @@ void main() {
     );
   }
 
-  for (final (kind, cause) in [
-    ('game', 'tail'),
-    ('analysis', 'setup'),
-    ('drill', 'setup'),
-  ]) {
-    test('known $kind recovery clears only the admitted checkpoint', () async {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt(maiaPlayEloPreferenceKey, 1900);
-      final normal = jsonEncode(recovery.game('valid'));
-      if (kind.startsWith('drill')) {
-        await prefs.setString('activeSessionV1', normal);
-      }
-      final bad = recovery.game(cause);
-      final data = kind == 'analysis'
-          ? {
-              'schema': 1,
-              'type': 'analysis',
-              'session': {'pgn': bad['pgn']},
-            }
-          : kind.startsWith('drill')
-          ? {...recovery.drill(recovery.unsupportedFen), 'game': bad}
-          : bad;
-      const key = 'activeSessionV1';
-      if (kind.startsWith('drill')) {
-        await seedDrillCheckpoint(data);
-      } else {
-        await prefs.setString(key, jsonEncode(data));
-      }
-      final repository = SessionRepository(root);
-      if (kind.startsWith('drill')) {
-        await expectLater(EndgameDrillStore().load(), recovery.releasedSetup);
-        expect(await EndgameDrillStore().load(), isNull);
-      } else {
-        ActiveSessionStore.setTestRepository(repository);
-        await ActiveSessionStore.prepareHome();
-        expect(prefs.getString(key), isNull);
-        expect(await repository.load(), isNull);
-        if (kind == 'game') {
-          final entry = (await repository.recent()).single;
-          expect(entry.data, bad);
-          final before = recovery.snapshot(root, recursive: true);
-          await expectLater(
-            repository.open(entry.id),
-            recovery.failedConversion,
-          );
-          expect(recovery.snapshot(root, recursive: true), before);
-        } else {
-          expect(await repository.recent(), isEmpty); // Drop beta.8 Analysis.
-        }
-      }
-      expect(prefs.getInt(maiaPlayEloPreferenceKey), 1900);
-      if (kind.startsWith('drill')) {
-        expect(prefs.getString('activeSessionV1'), normal);
-      }
+  test('known drill recovery clears only the admitted checkpoint', () async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(maiaPlayEloPreferenceKey, 1900);
+    final normal = recovery.game('valid');
+    await ActiveSessionStore.save(normal);
+    await seedDrillCheckpoint({
+      ...recovery.drill(recovery.unsupportedFen),
+      'game': recovery.game('setup'),
     });
-  }
-
-  test('future archive generation blocks PGN fallback and leaves the current game intact', () async {
-    final store = SessionRepository(root);
-    await store.save(recovery.game('valid'));
-    final archive = File('${root.path}/games/selected-42.json');
-    await archive.parent.create();
-    await archive.writeAsString(
-      jsonEncode(recovery.envelope(recovery.game('tail'))),
+    await expectLater(EndgameDrillStore().load(), recovery.releasedSetup);
+    expect(await EndgameDrillStore().load(), isNull);
+    expect(prefs.getInt(maiaPlayEloPreferenceKey), 1900);
+    expect(
+      (await (await ActiveSessionStore.repository).load())!['pgn'],
+      normal['pgn'],
     );
-    await File('${archive.path}.pending').writeAsString(
-      jsonEncode(recovery.envelope({...recovery.game('tail'), 'schema': 99})),
-    );
-    final before = recovery.snapshot(root, recursive: true);
-    expect(await store.readPgnForExport('selected-42'), isNotNull);
-    expect(recovery.snapshot(root, recursive: true), before);
-    expect(store.takeUnreadableNotice(), true);
   });
-
-  for (final future in [false, true]) {
-    test(
-      'Home discards a stale known preference but preserves a future one: $future',
-      () async {
-        final store = SessionRepository(root);
-        await store.save(recovery.game('valid'));
-        await store.startNew();
-        final original = jsonEncode({
-          ...recovery.game('setup'),
-          if (future) 'schema': 99,
-        });
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('activeSessionV1', original);
-        final before = recovery.snapshot(root, recursive: true);
-        ActiveSessionStore.setTestRepository(store);
-        await ActiveSessionStore.prepareHome();
-        expect(await store.load(), isNull);
-        expect(prefs.getString('activeSessionV1'), future ? original : isNull);
-        expect(recovery.snapshot(root, recursive: true), before);
-      },
-    );
-  }
 }

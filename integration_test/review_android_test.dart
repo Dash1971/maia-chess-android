@@ -1,3 +1,6 @@
+import 'package:wakelock_plus/wakelock_plus.dart';
+import 'package:sound_effect/sound_effect.dart';
+
 import '../test/fixtures/saved_game.dart';
 import '../test/support/legacy_tree_fixture.dart';
 
@@ -13,6 +16,7 @@ import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:maia_chess/main.dart';
 
 import '../test/fixtures/variation_navigation_game.dart';
@@ -22,18 +26,123 @@ import '../test/fixtures/home_board_setup.dart';
 import '../test/fixtures/nested_takeback_game.dart';
 import 'fixtures/maia3_reference.dart';
 
+const bookGame = '1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bc4 Nxe4 5. Nxe4 d5 *';
+
+Future<void> waitForBook(WidgetTester tester, bool Function() ready) async {
+  final until = DateTime.now().add(const Duration(minutes: 2));
+  while (!ready() && DateTime.now().isBefore(until)) {
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+  }
+  expect(ready(), isTrue, reason: 'Book Android acceptance timed out');
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(
-    () => maiaEngineChannel.invokeMethod<void>('setKeepScreenOn', {
-      'enabled': true,
-    }),
-  );
-  tearDownAll(
-    () => maiaEngineChannel.invokeMethod<void>('setKeepScreenOn', {
-      'enabled': false,
-    }),
-  );
+  setUpAll(WakelockPlus.enable);
+  tearDownAll(WakelockPlus.disable);
+
+  group('Native Book review', () {
+    IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+    setUpAll(OpeningNames.load);
+    for (final quality in GameAnalysisQuality.values) {
+      testWidgets(
+        '${quality.name}: offline native Book review, count navigation and PGN export',
+        (tester) async {
+          try {
+            final source = NativeTree.fromPgn(bookGame);
+            await tester.pumpWidget(
+              MaterialApp(
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                home: ReviewPage(
+                  source: source,
+                  playerIsWhite: true,
+                  onHome: () => true,
+                  gameAnalysisQuality: quality,
+                  // Maia is independent of Book; Stockfish and the classifier remain real.
+                  maiaEvaluator: (_, _) async => null,
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
+            await tester.tap(find.byTooltip('Computer analysis'));
+            await tester.pumpAndSettle();
+            await tester.ensureVisible(find.text('Run computer analysis'));
+            await tester.tap(find.text('Run computer analysis'));
+            await tester.pump();
+            await waitForBook(
+              tester,
+              () =>
+                  find
+                      .byType(MoveClassificationSummary)
+                      .evaluate()
+                      .isNotEmpty &&
+                  find
+                      .byKey(const ValueKey('cancel-computer-analysis'))
+                      .evaluate()
+                      .isEmpty,
+            );
+            expect(
+              tester
+                  .widget<MoveClassificationSummary>(
+                    find.byType(MoveClassificationSummary),
+                  )
+                  .book
+                  .lastPly,
+              10,
+            );
+            expect(
+              tester
+                  .widget<AnalysisGraph>(find.byType(AnalysisGraph))
+                  .classifications,
+              isEmpty,
+            );
+            final summary = tester.widget<MoveClassificationSummary>(
+              find.byType(MoveClassificationSummary),
+            );
+            expect(summary.book.pliesFor(true), [1, 3, 5, 7, 9]);
+            expect(summary.book.pliesFor(false), [2, 4, 6, 8, 10]);
+            await tester.tap(find.byTooltip('Share and export'));
+            await tester.pumpAndSettle();
+            await tester.tap(find.text('Copy PGN'));
+            await tester.pumpAndSettle();
+            final copy = (await Clipboard.getData(Clipboard.kTextPlain))!.text!;
+            final imported = NativeTree.fromPgn(copy);
+            expect(
+              PgnAnalysisAnnotations.read(imported).classifications,
+              isEmpty,
+            );
+            expect(copy, isNot(contains('Book')));
+            expect(
+              BookReview.fromPositions(
+                imported.playedNodes.map((n) => n.position.fen).toList(),
+              ).lastPly,
+              10,
+            );
+            final row = find.byKey(const ValueKey('classification-row-book'));
+            final whiteCount = find
+                .descendant(of: row, matching: find.byType(InkWell))
+                .first;
+            await tester.ensureVisible(whiteCount);
+            await tester.tap(whiteCount);
+            await tester.pumpAndSettle();
+            await tester.tap(find.byTooltip('Move list'));
+            await tester.pumpAndSettle();
+            expect(find.byType(BookReviewIcon), findsWidgets);
+            expect(tester.takeException(), isNull);
+            await tester.pumpWidget(const SizedBox.shrink());
+            await tester.pumpAndSettle();
+          } finally {
+            await StockfishAnalyzer.instance.close();
+          }
+        },
+        timeout: const Timeout(Duration(minutes: 4)),
+      );
+    }
+  });
 
   testWidgets(
     'real sound bridge loads, plays, releases and reloads all clips',
@@ -1051,7 +1160,9 @@ void main() {
       await store.save(second);
       final secondId = (await store.recent()).first.id;
       await store.open(firstId);
-      final obstruction = Directory('${directory.path}/active.json.pending');
+      // A folder in place of the live-game file makes the next save fail.
+      await File('${directory.path}/active.json').delete();
+      final obstruction = Directory('${directory.path}/active.json');
       await obstruction.create();
       Map<String, dynamic>? selected;
       var attempts = 0;

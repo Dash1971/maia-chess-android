@@ -2,9 +2,6 @@ part of '../main.dart';
 
 /// Portable annotations, not an engine cache: values are White's point of view.
 class PgnAnalysisAnnotations {
-  static final _eval = RegExp(
-    r'\[%eval\s+(#[+-]?\d+|[+-]?(?:\d+(?:\.\d+)?|\.\d+))(?:\s*,\s*\d+)?\s*\]',
-  );
   static const _quality = <int, MoveClassification>{
     1: MoveClassification.good,
     2: MoveClassification.mistake,
@@ -14,49 +11,62 @@ class PgnAnalysisAnnotations {
     6: MoveClassification.dubious,
   };
 
-  static List<String> _withoutEval(List<String>? comments) => [
-    for (final comment in comments ?? const <String>[])
-      if (comment.replaceAll(_eval, '').trim().isNotEmpty)
-        comment.replaceAll(_eval, '').trim(),
+  /// dartchess parses `[%eval]` into [dc.PgnComment.eval], as in Lichess's tree.
+  /// A malformed one is kept verbatim in `commands`; it is stripped too.
+  static List<dc.PgnComment> _withoutEval(Iterable<dc.PgnComment>? comments) =>
+      [
+        for (final c in comments ?? const <dc.PgnComment>[])
+          if (dc.PgnComment(
+                text: c.text,
+                shapes: c.shapes,
+                clock: c.clock,
+                emt: c.emt,
+                commands: [
+                  for (final command in c.commands)
+                    if (!command.startsWith('[%eval')) command,
+                ],
+              )
+              case final kept when kept.makeComment().isNotEmpty)
+            kept,
+      ];
+
+  static List<String> _withoutEvalText(List<String>? comments) => [
+    for (final c in _withoutEval(comments?.map(dc.PgnComment.fromPgn)))
+      c.makeComment(),
   ];
 
-  static List<String> _withEval(
-    List<String>? comments,
+  static List<dc.PgnComment> _withEval(
+    Iterable<dc.PgnComment>? comments,
     StockfishReview score,
     dc.Position position,
-  ) {
-    final checkmate = position.isCheckmate;
-    final value = checkmate
-        ? '#0'
-        : score.mate != null
-        ? '#${score.mate}'
-        : (score.evaluation / 100).toStringAsFixed(2);
-    return [..._withoutEval(comments), '[%eval $value]'];
-  }
+  ) => [
+    ..._withoutEval(comments),
+    dc.PgnComment(
+      eval: position.isCheckmate
+          ? const dc.PgnEvaluation.mate(mate: 0)
+          : score.mate != null
+          ? dc.PgnEvaluation.mate(mate: score.mate)
+          : dc.PgnEvaluation.pawns(pawns: score.evaluation / 100),
+    ),
+  ];
 
   static StockfishReview? _readEval(
-    List<String>? comments,
+    Iterable<dc.PgnComment>? comments,
     dc.Position position,
   ) {
-    final matches = _eval.allMatches((comments ?? const <String>[]).join(' '));
-    if (matches.isEmpty) return null;
-    final value = matches.last[1]!;
-    if (value.startsWith('#')) {
-      final mate = int.tryParse(value.substring(1));
-      if (mate == null) return null;
-      if (mate == 0) {
-        if (!position.isCheckmate) return null;
-        return StockfishReview(
-          0,
-          '',
-          mate: position.turn == dc.Side.white ? -1 : 1,
-        );
-      }
-      return StockfishReview(0, '', mate: mate);
+    final eval = comments?.map((c) => c.eval).nonNulls.lastOrNull;
+    if (eval == null) return null;
+    if (eval.mate case final mate?) {
+      if (mate != 0) return StockfishReview(0, '', mate: mate);
+      if (!position.isCheckmate) return null;
+      return StockfishReview(
+        0,
+        '',
+        mate: position.turn == dc.Side.white ? -1 : 1,
+      );
     }
-    final pawns = double.tryParse(value);
-    if (pawns == null || !pawns.isFinite || pawns.abs() > 1000000) return null;
-    return StockfishReview((pawns * 100).round(), '');
+    final pawns = eval.pawns;
+    return pawns == null ? null : StockfishReview((pawns * 100).round(), '');
   }
 
   /// Validate a detached candidate before changing any original annotation.
@@ -90,17 +100,17 @@ class PgnAnalysisAnnotations {
       throw const FormatException('Analysis does not match the PGN line.');
     }
     candidate.comments = _withEval(
-      candidate.comments.map((c) => c.makeComment()).toList(),
+      candidate.comments,
       scores.first,
       nodes.first.position,
-    ).map(dc.PgnComment.fromPgn).toList();
+    );
     for (var i = 0; i < uciMoves.length; i++) {
       final branch = edits[i];
       branch.comments = _withEval(
-        branch.comments?.map((c) => c.makeComment()).toList(),
+        branch.comments,
         scores[i + 1],
         nodes[i + 1].position,
-      ).map(dc.PgnComment.fromPgn).toList();
+      );
       if (classifications != null) {
         branch.nags = [
           for (final nag in branch.nags ?? const <int>[])
@@ -127,10 +137,9 @@ class PgnAnalysisAnnotations {
         !listEquals(tree.uciMoves.take(count).toList(), uciMoves)) {
       return const SavedPgnAnalysis(null, []);
     }
-    final notes = [
-      tree.comments.map((c) => c.makeComment()).toList(),
-      for (final branch in branches.take(count))
-        branch.comments?.map((c) => c.makeComment()).toList(),
+    final notes = <List<dc.PgnComment>?>[
+      tree.comments,
+      for (final branch in branches.take(count)) branch.comments,
     ];
     final scores = [
       for (var i = 0; i < notes.length; i++)
@@ -162,7 +171,10 @@ class PgnAnalysisAnnotations {
       moveScores:
           scores.length > 1 &&
               scores.first == null &&
-              !(notes.first!.join(' ').contains('[%eval')) &&
+              !notes.first!.any(
+                (c) =>
+                    c.commands.any((command) => command.startsWith('[%eval')),
+              ) &&
               scores.skip(1).every((score) => score != null)
           ? scores.skip(1).cast<StockfishReview>().toList(growable: false)
           : null,
@@ -179,8 +191,8 @@ class PgnAnalysisAnnotations {
         true,
         dc.PgnNodeData(
           san: data.san,
-          comments: _withoutEval(data.comments),
-          startingComments: _withoutEval(data.startingComments),
+          comments: _withoutEvalText(data.comments),
+          startingComments: _withoutEvalText(data.startingComments),
           nags: [
             for (final nag in data.nags ?? const <int>[])
               if (!_quality.containsKey(nag)) nag,
@@ -191,7 +203,7 @@ class PgnAnalysisAnnotations {
     return dc.PgnGame(
       headers: parsed.headers,
       moves: tree,
-      comments: _withoutEval(parsed.comments),
+      comments: _withoutEvalText(parsed.comments),
     ).makePgn().trim();
   }
 }

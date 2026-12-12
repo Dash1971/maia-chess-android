@@ -102,8 +102,11 @@ class AnalysisSession {
       pgn: dc.PgnGame(
         headers: {
           'Event': 'Mobile Maia Analysis',
-          'SetUp': '1',
-          'FEN': fen.trim(),
+          // Like Lichess, the standard start needs no setup tags.
+          if (position.fen != dc.kInitialFEN) ...{
+            'SetUp': '1',
+            'FEN': fen.trim(),
+          },
           'Result': '*',
         },
         moves: dc.PgnNode<dc.PgnNodeData>(),

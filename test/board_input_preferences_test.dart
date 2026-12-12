@@ -13,10 +13,7 @@ void main() {
     testWidgets(
       'tap, drag and promotion survive aid changes (disabled=$disabled)',
       (tester) async {
-        final prefs = BoardPreferencesController(
-          read: () async => null,
-          write: (_) async {},
-        );
+        final prefs = BoardPreferencesController(write: (_) async {});
         final moves = <dc.Move>[];
         cg.GameData game(String fen, Map<dc.Square, Set<dc.Square>> valid) =>
             cg.GameData(

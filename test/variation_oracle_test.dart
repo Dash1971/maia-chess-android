@@ -1,4 +1,5 @@
 import 'support/legacy_tree_fixture.dart';
+
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -132,10 +133,7 @@ void main() {
           pgn,
           session.sanMoves,
           [
-            ...TreeFixture.annotationsForMainline(
-              session.sanMoves,
-              current,
-            ),
+            ...TreeFixture.annotationsForMainline(session.sanMoves, current),
             ...mixed,
           ],
           mainPositions: session.positions,

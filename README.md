@@ -41,6 +41,8 @@ explains installation and optional offline saving.
 
 ## Feature guide
 
+The 2.8 candidate adds [paged Recent games and PGN collections](docs/PGN_AND_RECENT_GAMES.md), [Book markers and expanded computer analysis](docs/ANALYSIS_AND_REVIEW.md), [reorganized settings](docs/MAIA_SETTINGS.md), and [improved draw claims and position input](docs/PLAY_AND_CLOCKS.md). These changes are prepared for Stable; the latest published Stable download remains 2.7.1 until qualification and publication complete.
+
 Mobile Maia 2.7 adds [endgame drills](docs/USER_GUIDE.md#endgame-drills), [offline board scanning](docs/USER_GUIDE.md#scan-a-board), a multi-game PGN chooser, readable annotations and tappable Stockfish lines. [Startup/save behavior](docs/USER_GUIDE.md#startup-saving-and-draw-claims) changes: launch opens Home and Analysis is memory-only.
 
 - Play Maia with configurable ratings, move variety, human timing, clocks, takebacks and multiple premoves.

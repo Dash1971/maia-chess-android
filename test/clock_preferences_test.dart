@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:maia_chess/src/lichess/widgets/clock.dart';
+import 'package:maia_chess/src/lichess/widgets/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/launch_game.dart' show TestClock, ControlledMaia;
@@ -50,9 +51,29 @@ void main() {
     await tester.ensureVisible(setting());
   }
 
-  ClockTenths? selection(WidgetTester tester) => tester
-      .widget<DropdownButtonFormField<ClockTenths>>(setting())
-      .initialValue;
+  ClockTenths? selection(WidgetTester tester) {
+    final labels = AppLocalizations.of(tester.element(setting()))!;
+    return {
+      labels.never: ClockTenths.never,
+      labels.whenTimeRemainingLessThanTenSeconds: ClockTenths.lessThan10s,
+      labels.always: ClockTenths.always,
+    }[tester.widget<SettingsListTile>(setting()).settingsValue];
+  }
+
+  // Opens the picker from the row and taps [label] inside the dialog.
+  Future<void> choose(WidgetTester tester, String label) async {
+    await tester.tap(setting());
+    await tester.pumpAndSettle();
+    final choice = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.text(label),
+    );
+    await tester.ensureVisible(choice);
+    await tester.pumpAndSettle();
+    await tester.tap(choice);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+  }
 
   testWidgets(
     'tenths choice persists across pages and resets to the upstream default',
@@ -61,10 +82,8 @@ void main() {
       setTestView(tester, const Size(800, 1200));
       await openSettings(tester);
       expect(selection(tester), ClockTenths.always);
-      await tester.tap(setting());
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Never').last);
-      await tester.pumpAndSettle();
+      await choose(tester, 'Never');
+      expect(selection(tester), ClockTenths.never);
       expect(
         (await SharedPreferences.getInstance()).getString('clockTenths'),
         'never',
@@ -149,10 +168,8 @@ void main() {
           setTestView(tester, size);
           await openSettings(tester, locale: locale, scale: 2);
           final labels = AppLocalizations.of(tester.element(setting()))!;
-          await tester.tap(setting());
-          await tester.pumpAndSettle();
-          await tester.tap(find.text(labels.never).last);
-          await tester.pumpAndSettle();
+          await choose(tester, labels.never);
+          expect(selection(tester), ClockTenths.never);
           expect(
             (await SharedPreferences.getInstance()).getString('clockTenths'),
             'never',

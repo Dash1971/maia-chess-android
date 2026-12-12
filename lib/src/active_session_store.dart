@@ -1,23 +1,58 @@
 part of '../main.dart';
 
 class ActiveSessionStore {
-  static const _key = 'activeSessionV1';
   static Future<SessionRepository>? _repository;
   static SessionRepository? _testRepository;
   static SessionRepository? _testDrillRepository;
-  static bool _legacyUnreadableSeen = false;
-  static bool _legacyUnreadableNotice = false;
 
-  static Future<bool> takeUnreadableNotice() async {
-    final fileNotice = (await repository).takeUnreadableNotice();
-    final legacyNotice = _legacyUnreadableNotice;
-    _legacyUnreadableNotice = false;
-    return fileNotice || legacyNotice;
-  }
+  static Future<bool> takeUnreadableNotice() async =>
+      (await repository).takeUnreadableNotice();
 
   static Future<void> showUnreadableNotice(BuildContext context) async {
-    if (!await takeUnreadableNotice() || !context.mounted) return;
-    showPreservedDataNotice(context);
+    final updateFailed = (await repository).takeUpdateFailedNotice();
+    final setAside = (await repository).takeSetAsideNotice();
+    final unreadable = await takeUnreadableNotice();
+    if (!context.mounted) return;
+    if (updateFailed || setAside) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            updateFailed
+                ? l10n(context).savedGamesUpdateFailed
+                : l10n(context).savedGamesSetAside,
+          ),
+          showCloseIcon: true,
+        ),
+      );
+    }
+    if (unreadable) showPreservedDataNotice(context);
+  }
+
+  /// Shows "Updating your saved games…" while the one-time move of old saved
+  /// games takes longer than a second. Call the result when Home is ready.
+  static VoidCallback showWhileUpdating(BuildContext context) {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return () {};
+    final text = l10n(context).savedGamesUpdating;
+    ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? shown;
+    void update() {
+      if (SessionRepository.updatingSavedGames.value) {
+        shown ??= messenger.showSnackBar(
+          SnackBar(content: Text(text), duration: const Duration(days: 1)),
+        );
+      } else {
+        shown?.close();
+        shown = null;
+      }
+    }
+
+    SessionRepository.updatingSavedGames.addListener(update);
+    update();
+    return () {
+      SessionRepository.updatingSavedGames.removeListener(update);
+      shown?.close();
+      shown = null;
+    };
   }
 
   static void showPreservedDataNotice(BuildContext context) {
@@ -42,33 +77,8 @@ class ActiveSessionStore {
     assert(() {
       _testRepository = store;
       _testDrillRepository = drillRepository;
-      _legacyUnreadableSeen = false;
-      _legacyUnreadableNotice = false;
       return true;
     }());
-  }
-
-  static Future<bool> _validateLegacyCheckpoint({
-    SharedPreferences? preferences,
-    bool checkSetup = true,
-  }) async {
-    final source = (preferences ?? await SharedPreferences.getInstance())
-        .getString(_key);
-    if (source == null) return true;
-    try {
-      final decoded = jsonDecode(source);
-      validateSessionSchema(decoded, checkSetup: checkSetup);
-      _validateRecoveryShape(decoded);
-    } on UnsupportedSessionFormatException {
-      if (!_legacyUnreadableSeen) _legacyUnreadableNotice = true;
-      _legacyUnreadableSeen = true;
-      return false;
-    } on UnsupportedCastlingSetupException {
-      rethrow;
-    } on FormatException {
-      // Malformed legacy JSON is handled by the normal recovery path.
-    }
-    return true;
   }
 
   static Future<SessionRepository> get repository => _testRepository != null
@@ -84,25 +94,35 @@ class ActiveSessionStore {
         }();
 
   static Future<void> startNew({DateTime? gameStartedAt}) async {
-    await _validateLegacyCheckpoint();
     await (await repository).startNew(gameStartedAt: gameStartedAt);
   }
 
   static Future<void> discardActive({bool keepArchive = false}) async {
-    await _validateLegacyCheckpoint();
     await (await repository).discardActive(keepArchive: keepArchive);
   }
 
   static Future<List<RecentSession>> recent() async =>
       (await repository).recent();
 
+  static Future<RecentPage> recentPage({
+    RecentCursor? after,
+    RecentFilter filter = const RecentFilter(),
+    int max = 20,
+  }) async =>
+      (await repository).recentPage(after: after, filter: filter, max: max);
+
+  static Future<List<String>> recentIds({
+    RecentFilter filter = const RecentFilter(),
+  }) async => (await repository).recentIds(filter: filter);
+
+  static Future<RecentSession?> recentGame(String id) async =>
+      (await repository).recentGame(id);
+
+  static Future<List<String>> sortRecentIds(Iterable<String> ids) async =>
+      (await repository).sortRecentIds(ids);
+
   static Future<void> prepareHome() async {
-    final store = await repository;
-    await _migrateLegacyPreference(
-      store,
-      await SharedPreferences.getInstance(),
-    );
-    await store.prepareHome();
+    await (await repository).prepareHome();
   }
 
   static Future<Map<String, dynamic>?> open(String id) async {
@@ -122,55 +142,28 @@ class ActiveSessionStore {
   static Future<String?> readPgnForExport(String id) async =>
       (await repository).readPgnForExport(id);
 
+  static Future<Future<String?> Function(String id)> exportReader(
+    List<String> ids,
+  ) async => (await repository).exportReader(ids);
+
   static Future<PgnImportResult> importCollection(
     PgnCollection collection, {
     void Function(PgnImportProgress)? onProgress,
-  }) async =>
-      (await repository).importCollection(collection, onProgress: onProgress);
-
-  /// A written file (including a Home tombstone) remains authoritative if
-  /// migration was interrupted before removing the old preference.
-  static Future<void> _migrateLegacyPreference(
-    SessionRepository store,
-    SharedPreferences preferences,
-  ) async {
-    final readable = await _validateLegacyCheckpoint(
-      preferences: preferences,
-      checkSetup: false,
-    );
-    if (await store.hasCheckpoint()) {
-      if (readable) await preferences.remove(_key);
-      return;
-    }
-    if (!readable) return;
-    final source = preferences.getString(_key);
-    if (source == null) return;
-    Map<String, dynamic> decoded;
-    try {
-      decoded = Map<String, dynamic>.from(jsonDecode(source) as Map);
-      validateSessionSchema(decoded, checkSetup: false);
-      if (decoded['schema'] != 1 && decoded['schema'] != 2) return;
-    } on UnsupportedSessionFormatException {
-      rethrow;
-    } catch (error, stack) {
-      await AppDiagnostics.record('legacy-session-load', error, stack);
-      return;
-    }
-    if (GameHistory.gameData(decoded) != null) {
-      // Archive raw ordinary games at Home; selected opening owns conversion.
-      await store.migrateLegacyCheckpoint(decoded);
-    }
-    await preferences.remove(_key);
-  }
+    bool Function()? isCanceled,
+    VoidCallback? onWriting,
+  }) async => (await repository).importCollection(
+    collection,
+    onProgress: onProgress,
+    isCanceled: isCanceled,
+    onWriting: onWriting,
+  );
 
   static Future<void> save(Map<String, Object?> value) async {
-    await _validateLegacyCheckpoint();
     await (await repository).save({'schema': 1, ...value});
   }
 
   /// A confirmed child game owns the active slot until it returns to its source.
   static Future<Future<void> Function()> preserveCheckpoint() async {
-    await _validateLegacyCheckpoint();
     return (await repository).preserveCheckpoint();
   }
 

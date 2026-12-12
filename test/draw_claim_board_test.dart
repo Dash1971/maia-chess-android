@@ -52,20 +52,14 @@ void main() {
       maia.reply('h8g8');
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('draw-claim-dialog')), findsNothing);
-      expect(
-        (await loadActiveSession())!['pendingPhysicalMaiaMove'],
-        'h8g8',
-      );
+      expect((await loadActiveSession())!['pendingPhysicalMaiaMove'], 'h8g8');
       final after = dc.Chess.fromSetup(dc.Setup.parseFen(fen))
           .play(dc.NormalMove.fromUci('h8g8'));
       board.position(after.fen);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('draw-claim-dialog')), findsOneWidget);
       await tester.tapAndSettle(
-        find.widgetWithText(
-          accept ? FilledButton : TextButton,
-          accept ? 'Claim a draw' : 'Continue',
-        ),
+        find.widgetWithText(TextButton, accept ? 'Yes' : 'No'),
       );
       var saved = (await loadActiveSession())!;
       expect(saved['pendingPhysicalMaiaMove'], isNull);
@@ -104,7 +98,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('draw-claim-dialog')), findsOneWidget);
       expect(maia.requests, isEmpty);
-      await tester.tapAndSettle(find.widgetWithText(TextButton, 'Continue'));
+      await tester.tapAndSettle(find.widgetWithText(TextButton, 'No'));
       expect(maia.requests.length, 1);
       await tester.tapAndSettle(
         find.byKey(const ValueKey('game-actions-menu')),
@@ -126,9 +120,7 @@ void main() {
         find.byKey(const ValueKey('game-actions-menu')),
       );
       await tester.tapAndSettle(find.widgetWithText(ListTile, 'Claim a draw'));
-      await tester.tapAndSettle(
-        find.widgetWithText(FilledButton, 'Claim a draw'),
-      );
+      await tester.tapAndSettle(find.widgetWithText(TextButton, 'Yes'));
       saved = (await loadActiveSession())!;
       expect(saved['forcedResult'], '1/2-1/2');
       expect(saved['pendingPhysicalMaiaMove'], isNull);

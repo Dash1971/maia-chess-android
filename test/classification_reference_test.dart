@@ -6,21 +6,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 
-void main() {
-  final override = Platform.environment['MAIA_CLASSIFICATION_CORPUS'];
-  for (final file
-      in override == null
-          ? [
-              'test/fixtures/classification/stockfish18-fast.json',
-              'test/fixtures/classification/stockfish18-balanced-thorough.json',
-              'test/fixtures/classification/stockfish-light-fast.json',
-              'test/fixtures/classification/stockfish-light-balanced-thorough.json',
-            ]
-          : [override]) {
-    group(file, () => verifyCorpus(file));
-  }
-}
-
 void verifyCorpus(String file) {
   final corpus =
       jsonDecode(File(file).readAsStringSync()) as Map<String, dynamic>;
@@ -85,13 +70,6 @@ void verifyCorpus(String file) {
                       quality: GameAnalysisQuality.fromStoredName(
                         game['quality'] as String?,
                       ),
-                      previousLines:
-                          parser.previous?.lines
-                              .map(
-                                (l) => l.forWhite(board.turn == dc.Side.black),
-                              )
-                              .toList() ??
-                          const [],
                     ),
             ),
           );
@@ -123,53 +101,16 @@ void verifyCorpus(String file) {
           actual[label.ply - 1] = symbols[label.classification]!;
         }
         expect(actual, game['annotations'], reason: jsonEncode(traces));
-        // The raw oracle intentionally has no confidence policy. Also replay
-        // real production provenance, ensuring only actual awards can consume
-        // the bounded confirmation budget and weak evidence never earns one.
-        final moves = (game['moves'] as List).cast<String>();
-        final materialCache = <String, int>{};
-        final provisional = MoveClassifier.classify(
+        // Production evidence uses exactly the same EC rules as the oracle.
+        final production = MoveClassifier.classify(
           scores: productionScores,
           positions: positions,
-          uciMoves: moves,
-          requireReliableComparisons: false,
-          materialCache: materialCache,
+          uciMoves: (game['moves'] as List).cast<String>(),
         );
         expect(
-          provisional.map((m) => [m.ply, m.classification]),
+          production.map((m) => [m.ply, m.classification]),
           labels.map((m) => [m.ply, m.classification]),
         );
-        final candidates = MoveClassifier.confirmationPlies(
-          scores: productionScores,
-          positions: positions,
-          uciMoves: moves,
-          classifiedMoves: provisional,
-        );
-        for (final ply in candidates) {
-          expect(actual[ply - 1], anyOf('!', '!!'));
-        }
-        final conservative = MoveClassifier.classify(
-          scores: productionScores,
-          positions: positions,
-          uciMoves: moves,
-          materialCache: materialCache,
-        );
-        for (final label in conservative.where(
-          (m) =>
-              m.classification == MoveClassification.brilliant ||
-              m.classification == MoveClassification.good,
-        )) {
-          expect(
-            MoveClassifier.hasReliableAnnotation(
-              scores: productionScores,
-              positions: positions,
-              uciMoves: moves,
-              ply: label.ply,
-              classification: label.classification,
-            ),
-            isTrue,
-          );
-        }
         if (game['name'] == 'byrne-fischer-1956' && game['quality'] == 'fast') {
           expect(
             actual[22],
@@ -197,4 +138,38 @@ void verifyCorpus(String file) {
       timeout: const Timeout(Duration(minutes: 2)),
     );
   }
+}
+
+void main() {
+  group('Core behavior', () {
+    final override = Platform.environment['MAIA_CLASSIFICATION_CORPUS'];
+    for (final file
+        in override == null
+            ? [
+                'test/fixtures/classification/stockfish18-fast.json',
+                'test/fixtures/classification/stockfish18-balanced-thorough.json',
+                'test/fixtures/classification/stockfish-light-fast.json',
+                'test/fixtures/classification/stockfish-light-balanced-thorough.json',
+              ]
+            : [override]) {
+      group(file, () => verifyCorpus(file));
+    }
+  });
+  group('Position boundaries', () {
+    test('audit: classify the first Black move from its actual side', () {
+      const fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 17';
+      final game = playSan(dc.Chess.fromSetup(dc.Setup.parseFen(fen)), 'e5');
+      final result = MoveClassifier.classify(
+        scores: const [
+          StockfishReview(0, 'e7e5'),
+          StockfishReview(500, 'e2e4'),
+        ],
+        positions: [fen, game.fen],
+        uciMoves: ['e7e5'],
+      );
+      expect(result, hasLength(1));
+      expect(result.single.classification, MoveClassification.blunder);
+      expect(result.single.whiteMoved, isFalse);
+    });
+  });
 }

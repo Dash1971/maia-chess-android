@@ -2,10 +2,11 @@ part of '../main.dart';
 
 const samplingCapturePreference = 'saveMaiaSamplingDataV1';
 
-/// Separate from diagnostics. No inference, network access, or random draws.
+/// Opt-in local capture, independent of inference and RNG.
 class SamplingCapture extends ChangeNotifier {
   SamplingCapture({
     this.directory,
+    this.metadata,
     this.limitBytes = 64 * 1024 * 1024,
     this.limitGames = 10,
   });
@@ -15,29 +16,21 @@ class SamplingCapture extends ChangeNotifier {
   static String newId() =>
       '$_process-${(++_sequence).toString().padLeft(8, '0')}';
   final Directory? directory;
-  final int limitBytes;
-  final int limitGames;
-  bool get hasStorage => _path != null;
-  bool enabled = false;
-  bool failed = false;
-  bool _busy = false;
-  bool _documentExport = false;
-  bool get busy => _busy || _documentExport;
-  bool _clearing = false;
+  final Map<String, Object?>? metadata;
+  final int limitBytes, limitGames;
+  bool enabled = false, failed = false;
   int records = 0;
-  int prunedGames = 0;
-  int dropped = 0;
-  int _epoch = 0;
-  int _queued = 0;
+  bool _busy = false, _documentExport = false;
+  bool _storageErrorObserved = false;
+  bool get busy => _busy || _documentExport;
+  bool get hasStorage => _path != null;
   String? _path;
-  Future<void>? _initializing;
-  Future<void>? _preparing;
-  bool _initialized = false;
-  Future<void> _writes = Future.value();
   Map<String, Object?> _metadata = const {};
-  final Set<CapturedDecision> _inFlight = {};
-  String? _currentGame;
+  final Map<String, Map<String, Object?>> _summaries = {};
+  Future<void>? _initializing, _preparing;
+  Future<void> _writes = Future.value();
 
+  bool _initialized = false;
   Future<void> initialize() async {
     if (_initialized) return;
     await (_initializing ??= _initialize());
@@ -45,16 +38,16 @@ class SamplingCapture extends ChangeNotifier {
   }
 
   Future<void> _initialize() async {
-    final prefs = await SharedPreferences.getInstance();
-    enabled = prefs.get(samplingCapturePreference) == true;
-    // Off by default does not touch capture storage or query native metadata.
+    enabled =
+        (await SharedPreferences.getInstance()).get(
+          samplingCapturePreference,
+        ) ==
+        true;
     if (enabled) await _prepare();
   }
 
   Future<void> _prepare() async {
-    if (_path != null) return;
-    // Settings may load existing data while the user enables recording.
-    // Share preparation so pruning and the initial counters run only once.
+    if (_path != null && _preparing == null) return;
     final pending = _preparing ??= _prepareStorage();
     try {
       await pending;
@@ -65,26 +58,39 @@ class SamplingCapture extends ChangeNotifier {
 
   Future<void> _prepareStorage() async {
     try {
-      final root =
+      final path =
           directory?.path ??
           '${await maiaEngineChannel.invokeMethod<String>('dataDirectory')}/sampling-data';
-      if (directory == null && root.startsWith('null/')) {
+      if (path.startsWith('null/')) {
         throw const FileSystemException('Sampling storage unavailable');
       }
-      final metadata = directory != null
-          ? <String, Object?>{'backend': 'test'}
-          : Map<String, Object?>.from(
-              await maiaEngineChannel.invokeMapMethod<String, Object?>(
-                    'samplingMetadata',
-                  ) ??
-                  {},
-            );
-      final stats = await _samplingStatsAsync(root, limitGames);
-      _path = root;
-      _metadata = Map.unmodifiable(metadata);
-      records = stats.$1;
-      prunedGames = stats.$2;
-      dropped = stats.$3;
+      final root = Directory(path), games = Directory('$path/games');
+      // Owner-approved reset (#432): remove old per-decision files, with no legacy reader.
+      if (await File('$path/retention.json').exists() ||
+          (await games.exists() &&
+              await games.list().any((entry) => entry is Directory))) {
+        await root.delete(recursive: true);
+      }
+      await games.create(recursive: true);
+      _metadata = Map.unmodifiable(
+        metadata ??
+            await maiaEngineChannel.invokeMapMethod<String, Object?>(
+              'samplingMetadata',
+            ) ??
+            {},
+      );
+      _path = path;
+      records = 0;
+      // Counting reads every capture file (up to 64 MiB), so Play shouldn't
+      // wait for it at launch. Queued first, it still runs before any write.
+      _enqueue(() async {
+        var total = 0;
+        for (final file in await _games()) {
+          total += await _count(file);
+        }
+        records = total;
+        await _prune();
+      });
     } catch (_) {
       failed = true;
     }
@@ -93,6 +99,7 @@ class SamplingCapture extends ChangeNotifier {
   Future<void> loadStoredData() async {
     await initialize();
     await _prepare();
+    await _writes; // the queued record count
     notifyListeners();
   }
 
@@ -120,14 +127,9 @@ class SamplingCapture extends ChangeNotifier {
     required String backend,
     Map<String, Object?>? game,
   }) {
-    if (!enabled || failed || _clearing || _path == null) return null;
-    _currentGame = gameId;
-    if (_queued >= 16 || _inFlight.length >= 8) {
-      dropped++;
-      // Persist the accumulated loss marker when the queue next drains.
-      return null;
-    }
-    final ticket = CapturedDecision._(this, _epoch, {
+    if (!enabled || failed || _path == null) return null;
+    if (game != null) _remember(gameId, game);
+    return CapturedDecision._(_save, {
       'schema': 1,
       'algorithm': 'mobile-maia-sampler-v1',
       'requestId': newId(),
@@ -158,110 +160,125 @@ class SamplingCapture extends ChangeNotifier {
       // process death. Never label a capture as a complete game by inference.
       'coverage': 'captured-decisions-only',
     });
-    _inFlight.add(ticket);
-    _save(ticket, finalRecord: false);
-    return ticket;
   }
 
-  void _save(CapturedDecision ticket, {required bool finalRecord}) {
-    if (ticket.epoch != _epoch) return;
-    final path = _path!;
-    final data = Map<String, Object?>.from(ticket.data);
-    // A late inference completion must not overwrite a newer game result.
-    if (finalRecord) data.remove('game');
-    final epoch = _epoch;
-    final protected = {
-      _currentGame,
-      ..._inFlight.map((t) => t.data['gameId']),
-    }.whereType<String>().toSet();
-    final limit = limitBytes;
-    final games = limitGames;
-    _queued++;
+  void _enqueue(Future<void> Function() action) {
     _writes = _writes
-        .then((_) async {
-          if (epoch != _epoch) return;
-          final losses = dropped;
-          final stats = await _samplingWriteAsync(
-            path,
-            data,
-            protected,
-            limit,
-            losses,
-            games,
-          );
-          if (epoch == _epoch) {
-            records = stats.$1;
-            prunedGames = stats.$2;
-            dropped = max(dropped, stats.$3);
-          }
-        })
+        .then((_) => action())
         .catchError((Object _) {
           failed = true;
         })
-        .whenComplete(() {
-          _queued--;
-          if (finalRecord) _inFlight.remove(ticket);
-          notifyListeners();
-        });
+        .whenComplete(notifyListeners);
   }
 
-  /// Small metadata updates share the write queue; never recreate pruned games.
-  /// Also updates an existing capture after recording has been switched off.
+  void _save(Map<String, Object?> record) {
+    final data = Map<String, Object?>.from(record);
+    final summary = _summaries[data['gameId']];
+    if (summary != null) data['game'] = summary;
+    _enqueue(() async {
+      final file = _game(data['gameId'] as String);
+      await file.parent.create(recursive: true);
+      await file.writeAsString(
+        '\n${jsonEncode(_encodeSamplingRecord(data))}\n',
+        mode: FileMode.append,
+      );
+      records++;
+      await _prune();
+    });
+  }
+
+  void _remember(String id, Map<String, Object?> summary) {
+    final previous = _summaries[id];
+    _summaries[id] = {
+      ...?previous,
+      ...summary,
+      if (previous?['startedAt'] != null) 'startedAt': previous!['startedAt'],
+    };
+    if (_summaries.length > limitGames) {
+      _summaries.remove(_summaries.keys.first);
+    }
+  }
+
   void updateGame(String gameId, Map<String, Object?> summary) {
-    if (_path == null || _clearing || failed || _queued >= 16) return;
-    final root = _path!;
-    final epoch = _epoch;
+    if (!hasStorage || failed) return;
+    _remember(gameId, summary);
     final data = Map<String, Object?>.from(summary);
-    final limit = limitBytes;
-    _queued++;
-    _writes = _writes
-        .then((_) async {
-          if (epoch != _epoch) return;
-          await _samplingUpdateGameAsync(root, gameId, data, limit);
-        })
-        .catchError((Object _) {
-          failed = true;
-        })
-        .whenComplete(() {
-          _queued--;
-          notifyListeners();
-        });
+    _enqueue(() async {
+      final file = _game(gameId);
+      if (!await file.exists()) return;
+      // Summary events share the game's append-only file; they are not decisions.
+      await file.writeAsString(
+        '\n${jsonEncode({'type': 'game', 'game': data})}\n',
+        mode: FileMode.append,
+      );
+      await _prune();
+    });
   }
 
-  Future<void> flush() async {
-    if (_queued > 0 || busy) await _writes;
+  File _game(String id) {
+    if (!RegExp(r'^\d+-\d+$').hasMatch(id)) {
+      throw const FormatException('Invalid capture identifier');
+    }
+    return File('$_path/games/$id.jsonl');
   }
+
+  Future<List<File>> _games() async {
+    final games = Directory('$_path/games');
+    if (!await games.exists()) return [];
+    return (await games
+          .list()
+          .where((e) => e is File && e.path.endsWith('.jsonl'))
+          .cast<File>()
+          .toList())
+      ..sort((a, b) => a.path.compareTo(b.path));
+  }
+
+  Future<int> _count(File file) => file
+      .openRead()
+      .transform(const Utf8Decoder(allowMalformed: true))
+      .transform(const LineSplitter())
+      .where((line) => line.isNotEmpty && !line.startsWith('{"type":"game"'))
+      .length;
+  Future<void> _prune() async {
+    final files = await _games();
+    var bytes = 0;
+    for (final file in files) {
+      bytes += await file.length();
+    }
+    while (files.isNotEmpty &&
+        (files.length > limitGames || bytes > limitBytes)) {
+      final oldest = files.removeAt(0);
+      bytes -= await oldest.length();
+      records -= await _count(oldest);
+      await oldest.delete();
+    }
+  }
+
+  Future<void> flush() => _writes;
 
   Future<void> clear() async {
     if (busy) return;
+    await loadStoredData();
+    if (_path == null) return;
     _busy = true;
-    _clearing = true;
-    _epoch++; // In-flight requests cannot recreate explicitly cleared data.
-    _inFlight.clear();
     notifyListeners();
+    _enqueue(() async {
+      final root = Directory(_path!);
+      if (await root.exists()) await root.delete(recursive: true);
+      _summaries.clear();
+      records = 0;
+      failed = false;
+      _storageErrorObserved = false;
+    });
     try {
       await _writes;
-      await _prepare();
-      final path = _path;
-      if (path == null) throw StateError('Sampling storage unavailable');
-      await Isolate.run(() {
-        final root = Directory(path);
-        if (root.existsSync()) root.deleteSync(recursive: true);
-        root.createSync(recursive: true);
-      });
-      records = prunedGames = dropped = 0;
-      failed = false;
-    } catch (_) {
-      failed = true;
     } finally {
-      _clearing = false;
       _busy = false;
       notifyListeners();
     }
   }
 
-  /// Lease covers snapshot creation, report generation and native handoff.
-  /// Gameplay writes can continue after the snapshot cutoff.
+  /// Export a fixed snapshot while subsequent game decisions keep recording.
   Future<T> _withSnapshot<T>(Future<T> Function(File) action) async {
     if (busy) throw StateError('Sampling export already open');
     _documentExport = true;
@@ -286,6 +303,7 @@ class SamplingCapture extends ChangeNotifier {
   }
 
   Future<void> saveDocument({
+    required BuildContext context,
     bool share = false,
     bool readable = false,
     Map<String, String>? text,
@@ -293,24 +311,30 @@ class SamplingCapture extends ChangeNotifier {
     Map<String, String> pieceImages = const {},
   }) => _withSnapshot((file) async {
     if (readable) {
-      final path = file.path;
-      final labels = text!;
-      await Isolate.run(() async {
-        final report = await SamplingReport.read(File(path));
-        await writeSamplingReportHtml(
-          report,
-          File('${File(path).parent.path}/report.html'),
-          labels,
-          locale,
-          pieceImages,
-        );
-      });
+      await Isolate.run(
+        _samplingHtmlTask(file.path, text!, locale, pieceImages),
+      );
     }
-    await maiaEngineChannel.invokeMethod<bool>('saveSamplingData', {
-      'share': share,
-      'readable': readable,
-      'shareTitle': text?['title'] ?? '',
-    });
+    final output = readable ? File('${file.parent.path}/report.html') : file;
+    final mime = readable ? 'text/html' : 'application/x-ndjson';
+    final name = 'mobile-maia-sampling.${readable ? 'html' : 'jsonl'}';
+    if (share) {
+      if (!context.mounted) return;
+      await launchShareDialog(
+        context,
+        ShareParams(
+          files: [XFile(output.path, mimeType: mime)],
+          fileNameOverrides: [name],
+          title: text?['title'],
+        ),
+      );
+    } else {
+      await FilePicker.saveFileFromStream(
+        fileName: name,
+        mimeType: mime,
+        data: output.openRead().map(Uint8List.fromList),
+      );
+    }
   });
 
   Future<File> export() {
@@ -319,38 +343,120 @@ class SamplingCapture extends ChangeNotifier {
   }
 
   Future<File> _export() async {
-    await initialize();
-    await _prepare();
+    await loadStoredData();
     if (_path == null || _busy) throw StateError('Sampling export unavailable');
     _busy = true;
     notifyListeners();
+    final done = Completer<File>();
+    _enqueue(() async {
+      try {
+        done.complete(await _snapshot());
+      } catch (e, st) {
+        done.completeError(e, st);
+      }
+    });
     try {
-      await _writes;
-      final root = _path!;
-      final losses = dropped;
-      final storageFailed = failed;
-      // Serialize with subsequent capture writes/clear to get a coherent cutoff.
-      final completer = Completer<File>();
-      _writes = _writes.then((_) async {
-        try {
-          final path = await _samplingExportAsync(root, losses, storageFailed);
-          completer.complete(File(path));
-        } catch (e, st) {
-          completer.completeError(e, st);
-        }
-      });
-      return await completer.future;
+      return await done.future;
     } finally {
       _busy = false;
       notifyListeners();
     }
   }
+
+  Stream<Map<String, Object?>> _lines(File file) async* {
+    await for (final line
+        in file
+            .openRead()
+            .transform(const Utf8Decoder(allowMalformed: true))
+            .transform(const LineSplitter())) {
+      if (line.isNotEmpty) {
+        try {
+          final data = jsonDecode(line);
+          if (data is! Map<String, dynamic>) {
+            throw const FormatException('Invalid capture record');
+          }
+          yield data;
+        } on FormatException {
+          // Android can kill an append halfway through a line. Preserve every
+          // complete record, including those written after a resumed game.
+          _storageErrorObserved = true;
+        }
+      }
+    }
+  }
+
+  Future<File> _snapshot() async {
+    final files = (await _games()).reversed.toList();
+    final summaries = <String, Object?>{};
+    for (final file in files) {
+      final id = file.uri.pathSegments.last.replaceAll('.jsonl', '');
+      await for (final data in _lines(file)) {
+        final game = data['game'];
+        if (game is Map) {
+          final previous = summaries[id] as Map?;
+          summaries[id] = {
+            ...game,
+            if (previous?['startedAt'] != null)
+              'startedAt': previous!['startedAt'],
+          };
+        }
+      }
+    }
+    final file = File('$_path/export.jsonl');
+    await file.parent.create(recursive: true);
+    final out = await file.open(mode: FileMode.write);
+    final hashes = <crypto.Digest>[];
+    final digest = crypto.sha256.startChunkedConversion(
+      _SamplingDigestSink(hashes),
+    );
+    var count = 0;
+    Future<void> write(Object line) async {
+      final bytes = utf8.encode('${jsonEncode(line)}\n');
+      await out.writeFrom(bytes);
+      digest.add(bytes);
+    }
+
+    try {
+      await write({
+        'type': 'manifest',
+        'schema': 1,
+        'algorithm': 'mobile-maia-sampler-v1',
+        'coverage': 'captured-decisions-only',
+        'prunedGames': 0,
+        'storageErrorObserved': failed || _storageErrorObserved,
+        'droppedRecords': 0,
+        'pendingMeans':
+            'no terminal outcome durably observed; possibly interrupted',
+        'createdAt': DateTime.now().toUtc().toIso8601String(),
+        'games': summaries,
+        'gameOrder': 'newest-first',
+      });
+      for (final source in files) {
+        await for (final data in _lines(source)) {
+          if (data['type'] == 'game') continue;
+          data.remove('game');
+          final payload = jsonEncode(data);
+          await write({
+            'sha256': crypto.sha256.convert(utf8.encode(payload)).toString(),
+            'record': payload,
+          });
+          count++;
+        }
+      }
+      digest.close();
+      await out.writeString(
+        '${jsonEncode({'type': 'footer', 'records': count, 'contentSha256': hashes.single.toString()})}\n',
+      );
+    } finally {
+      await out.close();
+    }
+    return file;
+  }
 }
 
 class CapturedDecision {
-  CapturedDecision._(this.owner, this.epoch, this.data);
-  final SamplingCapture owner;
-  final int epoch;
+  CapturedDecision._(this.save, this.data);
+  final void Function(Map<String, Object?>) save;
   final Map<String, Object?> data;
   bool _finished = false;
   void output(Float32List? logits) {
@@ -373,81 +479,8 @@ class CapturedDecision {
       'committedMove': ?move,
       'error': ?error,
     });
-    owner._save(this, finalRecord: true);
+    save(data);
   }
-}
-
-Map<String, Object?> _samplingMeta(String root) {
-  final f = File('$root/retention.json');
-  if (!f.existsSync()) return {'prunedGames': 0, 'dropped': 0};
-  return Map<String, Object?>.from(jsonDecode(f.readAsStringSync()) as Map);
-}
-
-void _samplingAtomic(File file, String content) {
-  file.parent.createSync(recursive: true);
-  final temporary = File('${file.path}.tmp');
-  temporary.writeAsStringSync(content, flush: true);
-  temporary.renameSync(file.path);
-}
-
-List<Directory> _samplingGames(String root) {
-  final d = Directory('$root/games');
-  if (!d.existsSync()) return [];
-  return d.listSync(followLinks: false).whereType<Directory>().toList()
-    ..sort((a, b) => a.path.compareTo(b.path));
-}
-
-List<File> _samplingFiles(Directory directory) =>
-    directory
-        .listSync(followLinks: false)
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.json'))
-        .toList()
-      ..sort((a, b) => a.path.compareTo(b.path));
-(int, int, int) _samplingStats(String root) {
-  final meta = _samplingMeta(root);
-  return (
-    _samplingGames(root).fold(0, (n, d) => n + _samplingFiles(d).length),
-    meta['prunedGames'] as int,
-    meta['dropped'] as int,
-  );
-}
-
-int _samplingGameBytes(Directory game) => game
-    .listSync(followLinks: false)
-    .whereType<File>()
-    .fold(0, (n, f) => n + f.lengthSync());
-
-void _updateSamplingGame(
-  String root,
-  String id,
-  Map<String, Object?> data,
-  int limit,
-) {
-  if (!RegExp(r'^\d+-\d+$').hasMatch(id)) {
-    throw const FormatException('Invalid capture identifier');
-  }
-  final directory = Directory('$root/games/$id');
-  if (!directory.existsSync()) return;
-  final file = File('${directory.path}/summary.meta');
-  // Dates identify the original game, never the last visit or export.
-  if (file.existsSync()) {
-    final previous = jsonDecode(file.readAsStringSync()) as Map;
-    if (previous['startedAt'] != null) {
-      data['startedAt'] = previous['startedAt'];
-    }
-  }
-  final encoded = jsonEncode(data);
-  final bytes = utf8.encode(encoded).length;
-  if (bytes > 8192) throw const FormatException('Game summary too large');
-  final total = _samplingGames(root)
-      .fold<int>(0, (n, d) => n + _samplingGameBytes(d));
-  if (total - (file.existsSync() ? file.lengthSync() : 0) + bytes > limit) {
-    // Never keep a stale result if the new summary cannot fit.
-    if (file.existsSync()) file.deleteSync();
-    return;
-  }
-  _samplingAtomic(file, encoded);
 }
 
 Float32List _copySamplingFloats(Float32List values) => Float32List.view(
@@ -478,23 +511,7 @@ Map<String, Object> _samplingFloats(Float32List values) {
   };
 }
 
-(int, int, int) _writeSamplingRecord(
-  String root,
-  Map<String, Object?> data,
-  Set<String> protected,
-  int limit,
-  int losses,
-  int maxGames,
-) {
-  final meta = _samplingMeta(root);
-  meta['dropped'] = max(meta['dropped'] as int, losses);
-  final game = data['gameId'] as String;
-  final id = data['requestId'] as String;
-  // Identifiers are generated locally, but restored game IDs are untrusted.
-  if (!RegExp(r'^\d+-\d+$').hasMatch(game) ||
-      !RegExp(r'^\d+-\d+$').hasMatch(id)) {
-    throw const FormatException('Invalid capture identifier');
-  }
+Map<String, Object?> _encodeSamplingRecord(Map<String, Object?> data) {
   // Raw legal policy is derived from the exact output snapshot off the UI
   // isolate. The sampler's actual weighted order/draw is retained separately.
   if (data['sampling'] case final Map<String, Object?> trace) {
@@ -523,112 +540,7 @@ Map<String, Object> _samplingFloats(Float32List values) {
         .convert(utf8.encode(fen))
         .toString();
   }
-  final summary = data.remove('game') as Map<String, Object?>?;
-  final payload = jsonEncode(data);
-  final envelope = jsonEncode({
-    'sha256': crypto.sha256.convert(utf8.encode(payload)).toString(),
-    'record': payload,
-  });
-  final bytes = utf8.encode(envelope).length;
-  final destination = File('$root/games/$game/$id.json');
-  final games = _samplingGames(root);
-  var size = games.fold<int>(0, (n, d) => n + _samplingGameBytes(d));
-  var count = games.length + (destination.parent.existsSync() ? 0 : 1);
-  final cutoff = meta['evictedThrough'] as String?;
-  if (!destination.parent.existsSync() &&
-      cutoff != null &&
-      game.compareTo(cutoff) <= 0) {
-    // Resuming an evicted old game must not push out newer games or return a
-    // misleading tail-only capture. Clear resets this bounded watermark.
-    return _samplingStats(root);
-  }
-  final replacedBytes = destination.existsSync() ? destination.lengthSync() : 0;
-  for (final old
-      in bytes > 512 * 1024 || bytes > limit ? <Directory>[] : games) {
-    if (size - replacedBytes + bytes <= limit && count <= maxGames) break;
-    final oldId = old.uri.pathSegments.where((s) => s.isNotEmpty).last;
-    if (protected.contains(oldId) || oldId == game) continue;
-    if (count > maxGames &&
-        oldId.compareTo(game) > 0 &&
-        !destination.parent.existsSync()) {
-      return _samplingStats(root);
-    }
-    size -= _samplingGameBytes(old);
-    count--;
-    final previous = meta['evictedThrough'] as String?;
-    if (previous == null || oldId.compareTo(previous) > 0) {
-      meta['evictedThrough'] = oldId;
-    }
-    old.deleteSync(recursive: true);
-    meta['prunedGames'] = (meta['prunedGames'] as int) + 1;
-  }
-  if (bytes > 512 * 1024 ||
-      size - replacedBytes + bytes > limit ||
-      count > maxGames) {
-    // A single exceptionally long game may fill the store; keep prior records
-    // and mark incomplete capture rather than exceed the cap or lose this game.
-    meta['dropped'] = (meta['dropped'] as int) + 1;
-  } else {
-    _samplingAtomic(destination, envelope);
-    if (summary != null) _updateSamplingGame(root, game, summary, limit);
-  }
-  _samplingAtomic(File('$root/retention.json'), jsonEncode(meta));
-  return _samplingStats(root);
-}
-
-String _exportSampling(String root, int losses, bool storageFailed) {
-  final meta = _samplingMeta(root);
-  final file = File('$root/export.jsonl');
-  file.parent.createSync(recursive: true);
-  final out = file.openSync(mode: FileMode.write);
-  final digestOutput = <crypto.Digest>[];
-  final digestSink = crypto.sha256.startChunkedConversion(
-    _SamplingDigestSink(digestOutput),
-  );
-  var count = 0;
-  var complete = false;
-  try {
-    final games = _samplingGames(root).reversed.toList(growable: false);
-    final summaries = <String, Object?>{};
-    for (final game in games) {
-      final summary = File('${game.path}/summary.meta');
-      if (summary.existsSync() && summary.lengthSync() <= 8192) {
-        summaries[game.uri.pathSegments.where((s) => s.isNotEmpty).last] =
-            jsonDecode(summary.readAsStringSync());
-      }
-    }
-    final manifest =
-        '${jsonEncode({'type': 'manifest', 'schema': 1, 'algorithm': 'mobile-maia-sampler-v1', 'coverage': 'captured-decisions-only', 'prunedGames': meta['prunedGames'], 'storageErrorObserved': storageFailed, 'droppedRecords': max(meta['dropped'] as int, losses), 'pendingMeans': 'no terminal outcome durably observed; possibly interrupted', 'createdAt': DateTime.now().toUtc().toIso8601String(), 'games': summaries, 'gameOrder': 'newest-first'})}\n';
-    out.writeStringSync(manifest);
-    digestSink.add(utf8.encode(manifest));
-    for (final game in games) {
-      for (final record in _samplingFiles(game)) {
-        final bytes = record.readAsBytesSync();
-        final envelope = jsonDecode(utf8.decode(bytes)) as Map;
-        if (crypto.sha256
-                .convert(utf8.encode(envelope['record'] as String))
-                .toString() !=
-            envelope['sha256']) {
-          throw const FormatException('Corrupt sampling record');
-        }
-        out.writeFromSync(bytes);
-        out.writeByteSync(10);
-        digestSink.add(bytes);
-        digestSink.add([10]);
-        count++;
-      }
-    }
-    digestSink.close();
-    out.writeStringSync(
-      '${jsonEncode({'type': 'footer', 'records': count, 'contentSha256': digestOutput.single.toString()})}\n',
-    );
-    out.flushSync();
-    complete = true;
-  } finally {
-    out.closeSync();
-    if (!complete && file.existsSync()) file.deleteSync();
-  }
-  return file.path;
+  return data;
 }
 
 class _SamplingDigestSink implements Sink<crypto.Digest> {
@@ -640,45 +552,19 @@ class _SamplingDigestSink implements Sink<crypto.Digest> {
   void close() {}
 }
 
-// Top-level boundaries prevent Dart closures from capturing the controller's
-// unsendable Future/Completer state when spawning the worker isolate.
-Future<(int, int, int)> _samplingStatsAsync(String root, int maxGames) =>
-    Isolate.run(() {
-      final games = _samplingGames(root);
-      if (games.length > maxGames) {
-        final meta = _samplingMeta(root);
-        for (final old in games.take(games.length - maxGames)) {
-          final id = old.uri.pathSegments.where((s) => s.isNotEmpty).last;
-          final previous = meta['evictedThrough'] as String?;
-          if (previous == null || id.compareTo(previous) > 0) {
-            meta['evictedThrough'] = id;
-          }
-          old.deleteSync(recursive: true);
-          meta['prunedGames'] = (meta['prunedGames'] as int) + 1;
-        }
-        _samplingAtomic(File('$root/retention.json'), jsonEncode(meta));
-      }
-      return _samplingStats(root);
-    });
-Future<(int, int, int)> _samplingWriteAsync(
-  String root,
-  Map<String, Object?> data,
-  Set<String> protected,
-  int limit,
-  int losses,
-  int maxGames,
-) => Isolate.run(
-  () => _writeSamplingRecord(root, data, protected, limit, losses, maxGames),
-);
-Future<String> _samplingExportAsync(
-  String root,
-  int losses,
-  bool storageFailed,
-) => Isolate.run(() => _exportSampling(root, losses, storageFailed));
-
-Future<void> _samplingUpdateGameAsync(
-  String root,
-  String gameId,
-  Map<String, Object?> data,
-  int limit,
-) => Isolate.run(() => _updateSamplingGame(root, gameId, data, limit));
+// Keep the isolate closure limited to report data; it must not capture the share UI's BuildContext.
+Future<void> Function() _samplingHtmlTask(
+  String path,
+  Map<String, String> text,
+  String locale,
+  Map<String, String> pieceImages,
+) => () async {
+  final report = await SamplingReport.read(File(path));
+  await writeSamplingReportHtml(
+    report,
+    File('${File(path).parent.path}/report.html'),
+    text,
+    locale,
+    pieceImages,
+  );
+};

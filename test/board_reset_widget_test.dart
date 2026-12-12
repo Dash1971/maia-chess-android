@@ -266,7 +266,7 @@ void main() {
         (await tester.runAsync<Map<String, dynamic>?>(
           () => SessionRepository(directory).load(),
         ))!['pgn'],
-        active!['pgn'],
+        savedGamePgn(active!),
       );
       await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
       await flush(tester);
@@ -275,7 +275,7 @@ void main() {
         (await tester.runAsync<Map<String, dynamic>?>(
           () => SessionRepository(directory).load(),
         ))!['pgn'],
-        active['pgn'],
+        savedGamePgn(active),
       );
       expect(
         await tester.runAsync(() => SessionRepository(directory).recent()),
@@ -312,7 +312,7 @@ void main() {
       final unchanged = await tester.runAsync<Map<String, dynamic>?>(
         () => SessionRepository(directory).load(),
       );
-      expect(unchanged!['pgn'], before!['pgn']);
+      expect(savedGamePgn(unchanged!), savedGamePgn(before!));
       await tester.pump(const Duration(milliseconds: 600));
       board.newGame(); // A fresh, separated confirmation.
       await tester.pumpAndSettle();
@@ -348,7 +348,7 @@ void main() {
     ))!;
     expect(recent, hasLength(1));
     expect(
-      recent.where((g) => g.data['pgn'].toString().contains('d4')),
+      recent.where((g) => savedGamePgn(g.data).contains('d4')),
       hasLength(1),
     );
     expect(board.leds.last.toSet(), {'e2', 'e4', 'e7', 'e5'});
@@ -437,11 +437,11 @@ void main() {
       () => SessionRepository(directory).recent(),
     ))!;
     expect(
-      recent.where((game) => game.data['pgn'].toString().contains('Qh4#')),
+      recent.where((game) => savedGamePgn(game.data).contains('Qh4#')),
       hasLength(1),
     );
     expect(
-      recent.where((game) => game.data['pgn'].toString().contains('d4')),
+      recent.where((game) => savedGamePgn(game.data).contains('d4')),
       hasLength(1),
     );
     await tester.pumpWidget(const SizedBox.shrink());
@@ -665,7 +665,7 @@ void main() {
         () => SessionRepository(directory).recent(),
       ))!;
       expect(
-        recent.where((game) => game.data['pgn'].toString().contains('Qh4#')),
+        recent.where((game) => savedGamePgn(game.data).contains('Qh4#')),
         hasLength(1),
       );
       // Completed-game archival and new-session persistence are asynchronous.
@@ -723,7 +723,7 @@ void main() {
       ))!;
       expect(recent, hasLength(1));
       expect(
-        recent.where((g) => g.data['pgn'].toString().contains('d4')),
+        recent.where((g) => savedGamePgn(g.data).contains('d4')),
         hasLength(1),
       );
       await tester.pumpWidget(const SizedBox.shrink());
@@ -845,7 +845,10 @@ void main() {
         final captureDirectory = (await tester.runAsync(
           () => Directory.systemTemp.createTemp('maia-reset-sampling-'),
         ))!;
-        final capture = SamplingCapture(directory: captureDirectory);
+        final capture = SamplingCapture(
+          metadata: const {},
+          directory: captureDirectory,
+        );
         SamplingCapture.instance = capture;
         await driveCapture(tester, () => capture.setEnabled(true));
         addTearDown(() async {
@@ -992,7 +995,7 @@ void main() {
     expect(await tester.runAsync(loadActiveSession), isNull);
     final saved = (await tester.runAsync(ActiveSessionStore.recent))!.single;
     expect(saved.isIncomplete, isTrue);
-    expect(saved.data['pgn'], '*');
+    expect(savedGamePgn(saved.data), '*');
     expect(saved.data['chessnutResetPending'], isTrue);
     await tester.pumpWidget(const SizedBox.shrink());
     await flush(tester);

@@ -105,7 +105,7 @@ void main() {
           ],
           positions: positions,
           uciMoves: moves,
-          requireReliableComparisons: false,
+
           materialCache: cache,
         );
         final target = result.where((m) => m.ply == targetPly).toList();

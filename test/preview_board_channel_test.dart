@@ -108,7 +108,6 @@ void main() {
             'candidates': [
               {'id': 'go', 'name': 'Chessnut Go', 'kind': 'chessnut'},
               {'id': 'air', 'name': 'Chessnut Air', 'kind': 'chessnut'},
-              {'id': 'dgt', 'name': 'DGT Pegasus', 'kind': 'pegasus'},
               {'id': 'kingdom', 'name': 'Square Off', 'kind': 'squareOff'},
             ],
           }),
@@ -124,7 +123,6 @@ void main() {
           find.byKey(const ValueKey('board-candidate-air')),
           findsOneWidget,
         );
-        expect(find.byKey(const ValueKey('board-candidate-dgt')), findsNothing);
         expect(
           find.byKey(const ValueKey('board-candidate-kingdom')),
           BoardChannelPolicy.supports(appFlavor, BoardKind.squareOff) &&
@@ -174,72 +172,23 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Chessnut connected'), findsOneWidget);
       final decoder = ChessnutEventDecoder();
-      for (final kind in ['pegasus', 'unrecognized']) {
-        for (final type in ['status', 'boardData', 'position', 'newGame']) {
-          final event = decoder.decode({
-            'type': type,
-            'state': 'ready',
-            'boardKind': kind,
-            'connectionSession': 'session-selected-board',
-            'data': 'e2e4'.codeUnits,
-          });
-          expect(event.type, 'unsupported');
-          expect(event.connectionState, isNull);
-          board.controller.add(event);
-          await tester.pumpAndSettle();
-          expect(find.text('Chessnut connected'), findsOneWidget);
-          expect(find.text('Confirm board setup'), findsNothing);
-          expect(board.starts, isEmpty);
-          expect(board.motorMoves, isEmpty);
-        }
+      for (final type in ['status', 'boardData', 'position', 'newGame']) {
+        final event = decoder.decode({
+          'type': type,
+          'state': 'ready',
+          'boardKind': 'unrecognized',
+          'connectionSession': 'session-selected-board',
+          'data': 'e2e4'.codeUnits,
+        });
+        expect(event.type, 'unsupported');
+        expect(event.connectionState, isNull);
+        board.controller.add(event);
+        await tester.pumpAndSettle();
+        expect(find.text('Chessnut connected'), findsOneWidget);
+        expect(find.text('Confirm board setup'), findsNothing);
+        expect(board.starts, isEmpty);
+        expect(board.motorMoves, isEmpty);
       }
-      await tester.pumpWidgetAndSettle(const SizedBox.shrink());
-    },
-  );
-
-  testWidgets(
-    'retired Dev board saves recover on the phone without reconnecting',
-    (tester) async {
-      setImmediateMaiaPreferences({});
-      await ActiveSessionStore.save({
-        'type': 'game',
-        'pgn': '1. e4 e5 *',
-        'electronicBoard': 'pegasus',
-        'electronicBoardId': 'retired-board',
-        'playerIsWhite': true,
-        'clockPaused': true,
-        'timePreset': TimePreset.blitzFiveZero.name,
-        'whiteMillis': 1,
-        'blackMillis': 1,
-        'pendingPhysicalMaiaMove': 'e7e5',
-      });
-      final board = DiscoveryBoard();
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(maiaEngineChannel, (_) async => null);
-      addTearDown(() async {
-        await board.controller.close();
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(maiaEngineChannel, null);
-      });
-      await tester.pumpWidgetAndSettle(
-        MaterialApp(home: GamePage(electronicBoardTransport: board)),
-      );
-      await tester.openRecentGame();
-      expect(find.byKey(const ValueKey('game-home-button')), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey('chessnut-status-banner')),
-        findsNothing,
-      );
-      expect(board.discoveries, 0);
-      expect(board.reconnects, isEmpty);
-      expect(board.motorMoves, isEmpty);
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-      await tester.pumpAndSettle();
-      final saved = (await loadActiveSession())!;
-      expect(saved['timePreset'], TimePreset.unlimited.name);
-      expect(saved['pendingPhysicalMaiaMove'], isNull);
-      expect(saved['pgn'], contains('e4 e5'));
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
   );
@@ -299,10 +248,7 @@ void main() {
       expect(saved['timePreset'], TimePreset.unlimited.name);
       board.bytes(BoardKind.squareOff, 'OK'.codeUnits);
       await tester.pumpAndSettle();
-      expect(
-        (await loadActiveSession())!['pendingPhysicalMaiaMove'],
-        pending,
-      );
+      expect((await loadActiveSession())!['pendingPhysicalMaiaMove'], pending);
       expect(board.confirmations, isEmpty);
 
       await tester.pumpWidgetAndSettle(const SizedBox.shrink());

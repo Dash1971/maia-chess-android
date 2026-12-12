@@ -78,8 +78,7 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(maiaEngineChannel, null);
   });
-  Future<Map<String, dynamic>> saved() async =>
-      (await loadActiveSession())!;
+  Future<Map<String, dynamic>> saved() async => (await loadActiveSession())!;
   Future<void> dispose(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();

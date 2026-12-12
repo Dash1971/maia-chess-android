@@ -152,7 +152,7 @@ void main() {
       final directory = await Directory.systemTemp.createTemp(
         'maia-controller-capacity-',
       );
-      final capture = SamplingCapture(directory: directory);
+      final capture = SamplingCapture(metadata: const {}, directory: directory);
       SamplingCapture.instance = capture;
       await capture.setEnabled(true);
       final controller = fullController(maia: true);

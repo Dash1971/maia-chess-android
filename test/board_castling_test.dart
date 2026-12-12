@@ -155,10 +155,10 @@ void main() {
                       drill?.gameRecord ?? (await loadActiveSession())!;
                   expect(savedGameMoves(saved), [canonical]);
                   expect(
-                    AnalysisSession.fromPgn(saved['pgn'] as String).uciMoves,
+                    AnalysisSession.fromPgn(savedGamePgn(saved)).uciMoves,
                     [canonical],
                   );
-                  expect(saved['pgn'], contains(san));
+                  expect(savedGamePgn(saved), contains(san));
                   expect(maia.requests, hasLength(1));
                 }
                 expect(tester.takeException(), isNull);

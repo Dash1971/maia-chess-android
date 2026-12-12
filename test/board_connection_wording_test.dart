@@ -129,7 +129,6 @@ void main() {
             _ => strings.chessnutAndroidOnly,
           };
           expect(message, isNot(contains('Chessnut')));
-          expect(message, isNot(contains('Pegasus')));
           final status = find.byKey(const ValueKey('chessnut-setup-status'));
           await tester.ensureVisible(status);
           await tester.pumpAndSettle();

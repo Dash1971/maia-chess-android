@@ -32,7 +32,9 @@ void main() {
         'timePreset': 'unlimited',
         'clockPaused': true,
       });
-      await tester.pumpWidgetAndSettle(const MaiaChessApp());
+      await tester.pumpWidgetAndSettle(
+        MaiaChessApp(preferences: await SharedPreferences.getInstance()),
+      );
       await tester.openRecentGame();
       await tester.pumpAndSettle();
       await tester.tapAndSettle(

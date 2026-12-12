@@ -61,7 +61,9 @@ void main() {
         }),
       );
       final original = (await tester.runAsync(store.recent))!.single.id;
-      await tester.pumpWidget(const MaiaChessApp());
+      await tester.pumpWidget(
+        MaiaChessApp(preferences: await SharedPreferences.getInstance()),
+      );
       await tester.openRecentGame(id: original);
       for (var i = 0; i < 100; i++) {
         await tester.runAsync(

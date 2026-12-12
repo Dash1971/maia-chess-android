@@ -218,7 +218,7 @@ void main() {
     try {
       final s = AppLocalizations.of(tester.element(find.byType(GamePage)))!;
       await action(tester, s.resign);
-      await tester.tapAndSettle(find.widgetWithText(FilledButton, s.resign));
+      await tester.tapAndSettle(find.widgetWithText(TextButton, s.yes));
       await tester.pump(const Duration(milliseconds: 1600));
       await tester.pumpAndSettle();
       expect(
