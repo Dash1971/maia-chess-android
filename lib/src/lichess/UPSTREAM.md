@@ -1,5 +1,7 @@
 # Lichess source
 
+Baseline: Lichess Mobile [`d675ab834b246d1fffdb8b4e7ee770738929533d`](https://github.com/lichess-org/mobile/tree/d675ab834b246d1fffdb8b4e7ee770738929533d).
+
 Imported/adapted code is from [Lichess Mobile](https://github.com/lichess-org/mobile)
 commit d675ab834b246d1fffdb8b4e7ee770738929533d, except FocusDetector at
 9fb391283c8ecea3588d1c9d83efebef20a84d5e and YesNoDialog, the filter chips
