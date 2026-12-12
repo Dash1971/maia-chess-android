@@ -8,8 +8,8 @@ it is not a general vulnerability scanner.
 from pathlib import Path
 import sys
 
-VERSION = '9.9.2'
-SHA256 = '1ac85e9cbc2b091ad04e6c6d0f486f0a2a2fabd78f9f8719a0d5bcc0ce1b345b'
+VERSION = '9.9.4'
+SHA256 = '69da9326e9172e435e986b750a438985ebd0b5ba2b908150f4e04b3be18f15d1'
 URL = f'https://services.gradle.org/distributions/gradle-{VERSION}-all.zip'
 
 

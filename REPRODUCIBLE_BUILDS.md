@@ -11,7 +11,9 @@ and locked Dart dependencies are used.
 ## Current source pins
 
 Use the pins in the **checked-out commit**, including when reproducing an older
-release. Current main selects Flutter 3.47.8 / Dart 3.13.7 and Gradle 9.9.2.
+release. Current main selects Flutter 3.47.8 / Dart 3.13.7 and Gradle 9.9.4. The wrapper and offline guard pin the official checksum for the
+December 10 fixes: [Kotlin DSL plugin accessors](https://github.com/gradle/gradle/security/advisories/GHSA-586q-8676-p43g)
+and [repository filters](https://github.com/gradle/gradle/security/advisories/GHSA-882j-w269-vr32).
 The authoritative files are [`.fvmrc`](.fvmrc), the
 [Gradle wrapper](android/gradle/wrapper/gradle-wrapper.properties), and their
 reviewed guards in `tool/prepare_reproducible_flutter_sdk.py` and
