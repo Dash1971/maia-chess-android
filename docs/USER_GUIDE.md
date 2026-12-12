@@ -2,7 +2,7 @@
 
 This guide describes **Stable 2.8**. See the [2.8 release notes](release-notes/v2.8.0.md). Downloads are listed on the [published release page](https://github.com/Dash1971/maia-chess-android/releases/latest).
 
-Stable 2.8 workflows are documented in [Analysis and review](ANALYSIS_AND_REVIEW.md), [Recent games and PGN](PGN_AND_RECENT_GAMES.md), [Settings](MAIA_SETTINGS.md), [Play and clocks](PLAY_AND_CLOCKS.md), [Drills](DRILLS.md) and [Board scanner](BOARD_SCANNER.md). The approved gallery is ready for publication; older screenshots below retain their dated provenance and are not 2.8 captures.
+Stable 2.8 workflows are documented in [Analysis and review](ANALYSIS_AND_REVIEW.md), [Recent games and PGN](PGN_AND_RECENT_GAMES.md), [Settings](MAIA_SETTINGS.md), [Play and clocks](PLAY_AND_CLOCKS.md), [Drills](DRILLS.md) and [Board scanner](BOARD_SCANNER.md). The [seven-image gallery](screenshots/20261212_stable_2_8_gallery.md) is published on GitHub and Zapstore. The older Home screenshot below retains its dated provenance; the other six illustrations use the current 2.8 gallery.
 
 ## Contents
 
@@ -33,7 +33,7 @@ PGN files enter through **Recent games → Import PGN** or **Analysis Board → 
 The quick controls follow Lichess's order:
 **1+0, 2+1, 3+0, 3+2, 5+0, 5+3, 10+0, 10+5, 15+10, 30+0, 30+20**.
 The first number is minutes per player; the second is seconds added after each
-move. Custom minutes and increment are also available. Clocks pause when the playing screen loses visible foreground focus, including during Analysis, and resume when it returns. Menus, dialogs and promotion do not pause the clock. The first legal move after starting or resuming begins the clock without increment; later moves add increment. A takeback refunds neither time nor increment. Timed
+move. Custom minutes and increment are also available. Clocks pause when the playing screen loses visible foreground focus, including during Analysis, and resume when it returns. Menus and promotion do not pause the clock. Draw-claim dialogs pause both the clock and Maia until you answer. The first legal move after starting or resuming begins the clock without increment; later moves add increment. A takeback refunds neither time nor increment. Timed
 PGNs use a standard `TimeControl` header and per-move `[%clk ...]` comments to
 millisecond precision; unlimited games do not invent clock data.
 
@@ -422,7 +422,7 @@ board when it is flipped.
 
 ## Move classifications
 
-Review classifies moves as **Brilliant**, **Good**, **Interesting**, **Dubious**, **Mistake** and **Blunder**. Mobile Maia 2.7 uses pinned Open Brilly Finder **Mute Exchange** evidence for Brilliant; the remaining quality and accuracy meanings are unchanged. Saved awards change only on explicit reanalysis. See [classification behavior and limits](OPEN_BRILLY_FINDER_27.md).
+Review classifies moves as **Brilliant**, **Good**, **Interesting**, **Dubious**, **Mistake** and **Blunder**. Mobile Maia uses pinned Open Brilly Finder **Mute Exchange** evidence for Brilliant; the remaining quality and accuracy meanings are unchanged. Saved awards change only on explicit reanalysis. See [classification behavior and limits](OPEN_BRILLY_FINDER_27.md).
 
 During reanalysis, prior markings remain until replacement classification completes. **Stop** preserves the last completed graph and markings.
 
@@ -436,7 +436,8 @@ Filters and long-press selection support managing collections.
 
 Saved games use SQLite. Existing game files move automatically and are checked
 during the move. Before updating from 2.7, export games you want to keep as PGN.
-An older app cannot read games moved into the new database after a downgrade.
+2.7.1 or earlier versions cannot read migrated games after a downgrade. Sampling
+data, if enabled, is deleted as part of this upgrade.
 The migration checks are not a backup against later database damage. Imports keep
 supported comments, glyphs, clocks and variations and skip duplicates. Selected
 exports are read-only and can include or omit analysis. A large selection splits
@@ -473,7 +474,7 @@ only while Home is idle; starting a game or opening Settings takes priority.
 
 Ordinary Home/Back exits keep their confirmation but leave without waiting for a successful save. A failed write shows an error and keeps the last successful checkpoint; latest unsaved moves may be lost. Startup puts that checkpoint into Recent. Existing saved games, preferences and supported legacy JSON game branches remain readable; standalone Analysis is intentionally not migrated. Unknown-format files are skipped and preserved rather than blocking normal use.
 
-For phone play, claim a reached threefold or 50-move position through the game menu. Eligibility is rechecked on confirmation. Fivefold and 75-move endings are automatic, with checkmate taking precedence. On an electronic board, reached threefold ends the game after physical move confirmation. Existing Maia draw offers remain separate. The clock normally keeps running in the claim dialog. When the optional premove penalty is on, time spent in this dialog is not charged.
+For phone play, the game offers a claim when a reached position qualifies for threefold repetition or the fifty-move rule. The clock and Maia wait while you answer; eligibility is rechecked on confirmation. Automatic threefold claiming is optional and off by default; fifty-move claims still ask. Fivefold and 75-move endings are automatic, with checkmate taking precedence. On an electronic board, reached threefold ends the game after physical move confirmation. Existing Maia draw offers remain separate. See [Play and clocks](PLAY_AND_CLOCKS.md#draws).
 
 <a id="about-privacy-and-licences"></a>
 

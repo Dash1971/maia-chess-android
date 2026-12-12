@@ -8,7 +8,7 @@ explore human move probabilities, and review complete games without daily limits
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="360" alt="Stable 2.8 Recent games with start times, openings and speed icons">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="360" alt="Stable 2.8 Analysis Board with Stockfish and Maia arrows and Brilliant annotations">
-  <br><sub>Stable 2.7 Home (left; host-widget render). Analysis Board from Byrne–Fischer, 1956 (right; screenshot from Stable 2.2).</sub>
+  <br><sub>Stable 2.8 Recent games (left) and Analysis Board with Byrne–Fischer, 1956 (right). Current-widget captures; see the <a href="docs/screenshots/20261212_stable_2_8_gallery.md">gallery provenance</a>.</sub>
 </p>
 
 ## Download and install
@@ -120,7 +120,7 @@ Re-export is separate from ordinary app builds.
 
 ## Electronic-board support
 
-Mobile Maia 2.7 electronic-board support:
+Mobile Maia 2.8 electronic-board support:
 
 | Board | Support | Hardware testing | Notes |
 | --- | --- | --- | --- |

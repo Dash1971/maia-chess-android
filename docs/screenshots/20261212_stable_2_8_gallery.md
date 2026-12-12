@@ -2,7 +2,8 @@
 
 These seven images are approved for Stable 2.8 on Zapstore and F-Droid.
 They illustrate the current UI; signed-APK qualification is recorded separately. The same ordered
-Fastlane files are proposed for both stores. Each PNG is below 500,000 bytes.
+Fastlane files ship in the immutable 2.8 source for F-Droid and are served on the
+public Zapstore listing. F-Droid catalog publication remains separate. Each PNG is below 500,000 bytes.
 
 All seven captures render the promoted production Flutter widgets at 412×892 logical
 pixels, exported at 2×. Brown/Cburnett and the dark theme match the existing gallery.
@@ -46,8 +47,10 @@ format is English 12-hour time and its capture timezone is UTC.
 The other five app-layout captures use checkpoint `5efbe763`. Later promotion
 changes affect documentation, tooling and save-failure recovery; the captured
 app widgets are unchanged.
-Before publication, compare the approved drafts with the qualified Stable APK
-and complete the separate media delivery/readback checks.
+Publication checks verified the qualified Stable APK, the actual signed
+Zapstore image references, all seven full-size images and thumbnails, and the
+rendered website gallery. The [release verification record](../release-notes/v2.8.0-verification.md)
+links the evidence and distinguishes the website check from the Android Zapstore client.
 
 | Slot | Image | Dimensions | Bytes | SHA256 |
 | --- | --- | --- | --- | --- |
