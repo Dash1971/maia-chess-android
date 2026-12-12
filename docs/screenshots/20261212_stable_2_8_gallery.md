@@ -73,4 +73,3 @@ and complete the separate media delivery/readback checks.
 ### 7. Endgame drills
 
 ![Endgame drills](../../fastlane/metadata/android/en-US/images/phoneScreenshots/7.png)
-

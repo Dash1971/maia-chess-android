@@ -148,23 +148,7 @@ void main() {
                   for (final l in s.lines)
                     {'cp': l.evaluation, 'mate': l.mate, 'moves': l.moves},
                 ],
-                'previousLines': [
-                  for (final l
-                      in s.evidence?.previousLines ?? <StockfishLine>[])
-                    {'cp': l.evaluation, 'mate': l.mate, 'moves': l.moves},
-                ],
-                'annotationConfirmation': s.annotationConfirmation == null
-                    ? null
-                    : {
-                        'before': reviewJson(s.annotationConfirmation!.before),
-                        'after': reviewJson(s.annotationConfirmation!.after),
-                        'beforePrevious':
-                            s.annotationConfirmation!.beforePrevious == null
-                            ? null
-                            : reviewJson(
-                                s.annotationConfirmation!.beforePrevious!,
-                              ),
-                      },
+
               },
           ],
           'labels': [
@@ -230,50 +214,26 @@ void main() {
               m.classification == MoveClassification.good ||
               m.classification == MoveClassification.brilliant,
         )) {
-          final confirmation = scores[label.ply - 1].annotationConfirmation;
           final window = List<StockfishReview>.of(scores);
           final dependencies = [
             label.ply - 1,
             label.ply,
-            if (label.classification == MoveClassification.good &&
-                label.ply > 1)
+            if (label.classification == MoveClassification.good && label.ply > 1)
               label.ply - 2,
           ];
-          final kind = confirmation == null ? 'prior-iteration' : 'independent';
+          const kind = 'independent-repeat';
+          // Keep the Stable corroboration gate: use an independent search now
+          // that production no longer exposes the legacy confirmation pass.
+          final verificationSession = Object();
           for (final position in dependencies) {
-            if (confirmation != null) {
-              final checked = position == label.ply - 1
-                  ? confirmation.before
-                  : position == label.ply
-                  ? confirmation.after
-                  : confirmation.beforePrevious;
-              expect(
-                checked,
-                isNotNull,
-                reason: 'confirmation dependency $position',
-              );
-              window[position] = checked!;
-            } else if (scores[position].evidence == null &&
-                dc.Chess.fromSetup(dc.Setup.parseFen(positions[position]))
-                    .isGameOver) {
-              // A terminal result is exact; there is no engine iteration.
-              window[position] = scores[position];
-            } else {
-              final older = scores[position].evidence?.previousLines;
-              expect(
-                older,
-                isNotEmpty,
-                reason:
-                    '${quality.name} ply ${label.ply} prior dependency $position',
-              );
-              expect(older!.first.moves, isNotEmpty);
-              window[position] = StockfishReview(
-                older.first.evaluation,
-                older.first.moves.first,
-                mate: older.first.mate,
-                lines: older,
-              );
-            }
+            if (dc.Chess.fromSetup(dc.Setup.parseFen(positions[position])).isGameOver) continue;
+            window[position] = await analyzer.evaluate(
+              positions[position],
+              scope: scope,
+              background: true,
+              gameAnalysisQuality: quality,
+              analysisSession: verificationSession,
+            );
           }
           final corroboration = await referenceAnnotations(
             window,
