@@ -178,7 +178,7 @@ void main() {
         isA<PlatformException>().having(
           (error) => error.code,
           "code",
-          "sound_load_failed",
+          "Failed to load sound",
         ),
       ),
     );
@@ -531,7 +531,7 @@ void main() {
   }
 
   String? fixtureEvent(RecentSession game) =>
-      dc.PgnGame.parsePgn(game.data['pgn'] as String).headers['Event'];
+      savedGameTree(game.data).headers['Event'];
 
   Future<RecentSession> recentFixture(String event) async =>
       (await ActiveSessionStore.recent()).singleWhere(
@@ -691,7 +691,7 @@ void main() {
       expect(saved['electronicBoard'], isNull);
       await tester.tap(find.byKey(const ValueKey('game-home-button')));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+      await tester.tap(find.widgetWithText(TextButton, 'Yes'));
       await waitFor(
         tester,
         () => find.text('Recent games').evaluate().isNotEmpty,
@@ -761,8 +761,8 @@ void main() {
     Navigator.of(tester.element(find.byType(AlertDialog))).pop();
     await tester.pumpAndSettle();
     final saved = (await loadActiveSession())!;
-    expect(saved['pgn'], contains('Android legacy note'));
-    final root = TreeFixture.parseTree(saved['pgn'] as String).single;
+    expect(savedGamePgn(saved), contains('Android legacy note'));
+    final root = TreeFixture.parseTree(savedGamePgn(saved)).single;
     expect(root.sanMoves, ['e4', 'e5']);
     expect(root.children.single.sanMoves, ['c5', 'Nf3']);
     await tester.tap(find.byKey(const ValueKey('game-share-menu')));
@@ -770,7 +770,7 @@ void main() {
     await tester.tap(find.text('Copy PGN'));
     await tester.pumpAndSettle();
     final clipboard = await Clipboard.getData(Clipboard.kTextPlain);
-    expect(clipboard!.text, saved['pgn']);
+    expect(clipboard!.text, savedGamePgn(saved));
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
@@ -841,15 +841,15 @@ void main() {
       maia.reply('g1g2');
       await tester.pumpAndSettle();
       final before = (await loadActiveSession())!;
-      checkLine(before['pgn'] as String);
+      checkLine(savedGamePgn(before));
       for (var visit = 0; visit < 3; visit++) {
         await action('Analysis Board');
         await waitForRealEvaluation(tester);
         Navigator.of(tester.element(find.byType(ReviewPage))).pop();
         await tester.pumpAndSettle();
         final saved = (await loadActiveSession())!;
-        checkLine(saved['pgn'] as String);
-        expect(saved['pgn'], before['pgn']);
+        checkLine(savedGamePgn(saved));
+        expect(savedGamePgn(saved), savedGamePgn(before));
         expect(savedGameMoves(saved), savedGameMoves(before));
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();
@@ -860,7 +860,7 @@ void main() {
       await tester.tap(find.text('Copy PGN'));
       await tester.pumpAndSettle();
       final clipboard = await Clipboard.getData(Clipboard.kTextPlain);
-      expect(clipboard?.text, before['pgn']);
+      expect(clipboard?.text, savedGamePgn(before));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
@@ -976,7 +976,7 @@ void main() {
         await tester.tap(find.text('Copy PGN'));
         await tester.pumpAndSettle();
         final clipboard = await Clipboard.getData(Clipboard.kTextPlain);
-        expect(clipboard!.text, before.data['pgn']);
+        expect(clipboard!.text, savedGamePgn(before.data));
         await tester.tap(find.byTooltip('New game'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Cancel'));
@@ -1123,7 +1123,7 @@ void main() {
       // Normal play's first move is free and earns no increment; the human
       // premove still pays the approved 100 ms charge and earns its increment.
       expect((saved['clockHistory'] as List).last, [5000, 6900]);
-      final pgn = dc.PgnGame.parsePgn(saved['pgn'] as String);
+      final pgn = dc.PgnGame.parsePgn(savedGamePgn(saved));
       expect(pgn.headers['TimeControl'], '180+2');
       expect(
         dc.PgnComment.fromPgn(pgn.moves.mainline().last.comments!.single).clock,
@@ -1200,7 +1200,7 @@ void main() {
             find.byKey(ValueKey('recent-game-$secondId')).evaluate().isNotEmpty,
       );
       expect(
-        find.widgetWithText(ListTile, 'Player — Maia 1600'),
+        find.widgetWithText(ListTile, 'vs Maia 1600'),
         findsNWidgets(2),
       );
       await tester.tap(find.byKey(ValueKey('recent-game-$secondId')));
