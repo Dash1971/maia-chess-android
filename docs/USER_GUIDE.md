@@ -94,46 +94,18 @@ check, selection, premove or analysis overlays.
 
 ## Advanced play and review settings
 
-For the reorganized 2.8 controls, use the [current settings guide](MAIA_SETTINGS.md).
+Open Settings from Home. Theme controls the background and system colors.
+Game settings contains sounds, touch feedback, clock tenths, premoves, automatic
+threefold claims and human timing. Engine settings contains Temperature, Top-P,
+opening variety, move history and opt-in sampling capture. Analysis settings
+contains the primary Maia rating, optional second Maia and analysis quality.
+Chessnut controls board sounds; Diagnostics provides reset and copy actions.
+Reset keeps saved games, resumable drills and sampling data.
 
-![Current game settings](screenshots/20261205_stable_2_7_game-settings.png)
+![Stable 2.8 Settings draft](../fastlane/metadata/android/en-US/images/phoneScreenshots/5.png)
 
-![Current engine settings](screenshots/20261205_stable_2_7_engine-settings.png)
-
-![Current analysis settings](screenshots/20261205_stable_2_7_analysis-settings.png)
-
-These examples enable the optional second Maia and use synthetic sampling data; both options default off.
-
-Settings groups Language, Appearance, Board, Game, Engine, Analysis and Chessnut
-options. **Reset settings to default**, above Copy diagnostics, asks for confirmation and keeps saved
-games and sampling data.
-
-
-
-**Game** groups premoves, the indented 100 ms premove charge and multiple-premove
-options, human move timing, Game sounds and Touch feedback. **Engine** groups
-Temperature, Top-P, opening variety, move history and sampling data. **Analysis**
-controls review ratings, the optional second Maia engine, score display and
-review quality. New preferences and a confirmed Settings reset use:
-
-| Setting | Default |
-| --- | --- |
-| Appearance | Dark, green accents; system colors and pure black off |
-| Time control | Unlimited |
-| Human move timing | On when unset, including upgrades; explicit off preserved |
-| Play Maia rating | 1500 |
-| Maia analysis rating | 1500 |
-| Optional second Maia analysis rating | 2600; engine off |
-| Temperature / Top-P | 1.0 / 0.95 |
-| Max variety in opening | On |
-| Include analysis in PGN exports | On when opening the screen |
-| Game analysis quality | Fast |
-| Move history / sampling capture / Maia score display | Off |
-
-Existing explicit preferences and frozen saved-game sampling settings are
-preserved. **Balanced** and **Thorough** offer deeper Stockfish review searches.
-**Copy diagnostics** creates a privacy-safe local troubleshooting report and
-never uploads it automatically.
+See the [settings guide](MAIA_SETTINGS.md) for behavior and limits. This draft
+demonstrates enabled multiple premoves; it is not a fresh-defaults screenshot.
 
 ## Maia sampling and help
 
@@ -210,15 +182,16 @@ feedback is suppressed while a Chessnut board controls the game; the separate
 
 ## Multiple premoves
 
-Enable **Allow multiple premoves** to plan up to 64 moves while Maia is
-thinking. After each Maia reply, only the next premove runs, and only if it is
-legal in the actual position; an illegal move cancels everything that follows.
-**Cancel premoves** clears the sequence immediately.
+Enable Premoves in Game settings; optionally enable Allow multiple premoves.
+Queue moves on the board while Maia is thinking. The queue is displayed above
+the board and can be canceled. Moves execute in order when legal; an illegal
+premove cancels the remaining sequence. Timed games can enable the fixed 100 ms
+premove charge. Electronic-board games retain their separate input policy.
 
-Premoves are available only for on-screen games. A separate setting can charge
-exactly 0.1 seconds for each executed premove before applying the normal
-increment. With multiple premoves disabled, only one move can be queued.
-With the time charge disabled, premoves have no fixed deduction. Position-changing navigation, takebacks, leaving or restarting the game, and game completion clear the queue. A temporary focus loss retains a queued premove.
+![Queued ladder-mate draft](../fastlane/metadata/android/en-US/images/phoneScreenshots/6.png)
+
+The draft shows Ra5 followed by queued Rb6, Ra7 and Rb8 in a configured ladder-mate
+position. It uses a held test evaluator for capture, not an engine benchmark.
 
 ## Navigation, takebacks, resignation, and draw offers
 
@@ -379,17 +352,11 @@ This custom-position continuation workflow remains Chessnut-only. Grand Kingdom 
 
 ## Save and share analysis
 
-
-*Include analysis is part of the existing export menu.*
-
-The top menu offers **Save PGN file**, **Share PGN**, **Copy PGN** and **Copy FEN**.
-**Include analysis** applies to PGN actions. Uncheck it
-to omit evaluation tags and the six move-quality symbols from the exported copy.
-Prose comments, clocks, variations and other positional annotations remain, and
-the stored game's analysis is unchanged. The choice lasts while that screen is
-open; no extra popup or persistent setting is added. Save, Share and Copy strip
-analysis in a background worker. Android's system picker and temporary URI grants
-are used, so storage and Internet permissions are not required.
+Use Save PGN file or Share PGN from the game/analysis menu. Android's standard
+file and share dialogs handle the destination. The Include analysis choice
+controls recorded evaluation/quality annotations while preserving comments and
+variations. These actions export a copy and do not change the saved source.
+See [PGN and Recent games](PGN_AND_RECENT_GAMES.md).
 
 ## Build and edit variations
 
@@ -402,13 +369,20 @@ and takeback lines remain in exported PGN.
 
 ## Full-game computer analysis
 
-The 2.8 candidate adds Book labels and an expanded Computer analysis sheet; see [current analysis instructions](ANALYSIS_AND_REVIEW.md).
+Open Computer analysis in a game or saved-game review, then run the analysis.
+The graph, accuracy and move-quality counts stay in the normal review layout.
+Use the expand control to open a larger Computer analysis sheet; close it to
+return to the same game and selected position. Graph selections and category
+selections hand back to the normal review view.
 
-From a completed or imported game, open **Computer analysis** and choose
-**Run computer analysis**.
-Stockfish analyzes every main-line position locally using the selected Fast,
-Balanced, or Thorough preset. Progress is visible and cancellation is safe;
-there is no server-side quota.
+Book marks known opening moves using the bundled opening table. It is display
+metadata, not a fabricated PGN quality NAG. Brilliant and other move markings
+retain the recorded analysis semantics. Completed game analysis is kept in that
+saved game; standalone Analysis remains in memory.
+
+![Expanded Computer analysis draft](../fastlane/metadata/android/en-US/images/phoneScreenshots/2.png)
+
+See [Analysis and review](ANALYSIS_AND_REVIEW.md).
 
 ## Saved evaluations and move markings
 
@@ -454,49 +428,31 @@ During reanalysis, prior markings remain until replacement classification comple
 
 ## Recent games and PGN files
 
-The 2.8 candidate uses SQLite storage, pages Recent in batches of 20, retains your place on Back, shows speed/drill/import icons, and splits large exports into files of at most 5 MiB. See [current PGN and Recent instructions](PGN_AND_RECENT_GAMES.md).
+Recent loads 20 games at a time and reads lightweight rows. Opening a saved game
+and returning with Back keeps your place without rereading the entire list.
+Starting a new game resets Recent to the top. Speed icons follow Lichess's
+estimated-duration rule; drills use a target and imports use an upload icon.
+Filters and long-press selection support managing collections.
 
+Saved games use SQLite. Existing game files migrate automatically. Imports keep
+supported comments, glyphs, clocks and variations and skip duplicates. Selected
+exports are read-only and can include or omit analysis. A large selection splits
+into numbered PGN files of at most 5 MiB each, so each file imports again. Save asks
+for each file; Share sends the parts together through Android's normal dialogs.
 
+![Recent games draft](../fastlane/metadata/android/en-US/images/phoneScreenshots/4.png)
 
-
-To export a collection, choose **Select games** from the menu (or long-press a
-row), select the games, and tap the export icon. **Include analysis** starts
-checked. Save or share the resulting PGN; uncheck the option to omit evaluation
-tags and the six quality symbols from the exported copy. Stored games retain
-their annotations. Comments, clocks, variations and other positional annotations
-are kept either way. Collection export has no Copy action.
-
-**Recent games** contains completed games and unfinished games (shown as
-**Incomplete**). Each entry identifies the player side and Maia rating (for
-example, **Player — Maia 1600**) and shows the actual result (**1-0**, **0-1**,
-or **1/2-1/2**) or **Incomplete**, plus the original played date. Opening or
-analyzing a record changes neither its date nor its chronological position.
-Older records without a reliable played date show **Date unknown**.
-Only the result text is colored: green for the player's win, red for a loss,
-gray for a draw and gray for Incomplete. A `1-0` is therefore green if you
-played White and red if you played Black; unknown or imported results stay neutral.
-It supports
-multi-select, select all, selected deletion, and delete all. An unfinished
-record becomes the same completed record when play ends.
-Because Android can erase private app data on uninstall, use **Save PGN file**
-or **Share PGN** for an independent copy.
-
-Import and export both allow 5 MiB. **Recent games → ⋮ → Import PGN** adds every game
-from the file, including a single game. Analysis Board offers a multi-game chooser without importing the collection.
-Matching PGNs already saved or repeated within the file are skipped, including
-formatting changes made by our exporter; differently
-annotated or identified copies are kept. Longer imports show progress during validation, duplicate checking and saving; quick imports finish without a dialog. Completion reports imported and skipped counts. Interrupted staging is cleaned
-on the next startup. Home-transition autosaving retains the original saved-game identity. See the
-[import/export guide](RECENT_GAMES_PGN_EXPORT.md) for the exact rules. PGN transfers games and annotations, not
-app settings or live electronic-board session state.
+See [PGN and Recent games](PGN_AND_RECENT_GAMES.md) for limits and recovery.
 
 ## Endgame drills
 
-![Endgame drill setup](screenshots/20261205_stable_2_7_drills.png)
+Open Endgame drills from Home. Choose a drill, Maia's rating and the player's
+time. Checkmate, pawn and rook-ending families use the normal game board and
+controls. Drill clocks start on the first move; Maia receives 30 seconds extra.
 
-Open **Home → Endgame drills**, choose a position family, Maia rating and time, then **Play**. Practice checkmates, pawn endings and defensive positions using the normal playing board, premoves and engine. The goal and tips appear in setup; **Include pawns** is on by default where optional. Timed Maia receives the player's allowance plus 30 seconds.
+![Drill setup draft](../fastlane/metadata/android/en-US/images/phoneScreenshots/7.png)
 
-Resume returns to an unfinished attempt. Retry repeats the setup; New position randomizes it. Use **Save** explicitly to put a drill in Recent games. Returning from background resumes automatically. See the [drill guide](ENDGAME_DRILLS_27.md).
+See [Drills](DRILLS.md) for the families and continuation behavior.
 
 ## Scan a board
 

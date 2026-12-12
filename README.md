@@ -34,7 +34,7 @@ explains installation and optional offline saving.
 
 ## Contents
 
-[Features](#feature-guide) · [Mobile Maia 2.7](#mobile-maia-27) ·
+[Features](#feature-guide) · [Mobile Maia 2.8 candidate](#mobile-maia-28-candidate) ·
 [User guide](docs/USER_GUIDE.md) · [Electronic boards](#electronic-board-support) ·
 [Contributing](#support-and-contributing) · [Build](#build) ·
 [Credits](#credits-and-attributions) · [Documentation](docs/README.md)
@@ -43,7 +43,7 @@ explains installation and optional offline saving.
 
 The 2.8 candidate adds [paged Recent games and PGN collections](docs/PGN_AND_RECENT_GAMES.md), [Book markers and expanded computer analysis](docs/ANALYSIS_AND_REVIEW.md), [reorganized settings](docs/MAIA_SETTINGS.md), and [improved draw claims and position input](docs/PLAY_AND_CLOCKS.md). These changes are prepared for Stable; the latest published Stable download remains 2.7.1 until qualification and publication complete.
 
-Mobile Maia 2.7 adds [endgame drills](docs/USER_GUIDE.md#endgame-drills), [offline board scanning](docs/USER_GUIDE.md#scan-a-board), a multi-game PGN chooser, readable annotations and tappable Stockfish lines. [Startup/save behavior](docs/USER_GUIDE.md#startup-saving-and-draw-claims) changes: launch opens Home and Analysis is memory-only.
+Endgame drills, offline board scanning, editable PGN annotations and tappable Stockfish lines remain available. Launch opens Home; standalone Analysis is kept in memory, while saved-game review retains your edits.
 
 - Play Maia with configurable ratings, move variety, human timing, clocks, takebacks and multiple premoves.
 - Compare Maia's human move probabilities with Stockfish's best moves and review complete games with evaluation graphs and move-quality markings.
@@ -59,7 +59,13 @@ record version-specific changes.
 <a id="planned-mobile-maia-26"></a>
 <a id="mobile-maia-26"></a>
 
-## Mobile Maia 2.7
+<a id="mobile-maia-27"></a>
+
+## Mobile Maia 2.8 candidate
+
+See the [draft 2.8 release notes](docs/release-notes/v2.8.0.md), [analysis guide](docs/ANALYSIS_AND_REVIEW.md), [Recent games guide](docs/PGN_AND_RECENT_GAMES.md) and [seven screenshot drafts](docs/screenshots/20261212_stable_2_8_gallery.md). The source is prepared for promotion; the published Stable version remains 2.7.1.
+
+These established capabilities from 2.7 remain available:
 
 - A cleaner Home layout.
 - Endgame drills against Maia, including checkmates, pawn endings, and Lucena and Philidor rook endings. Practice premoves and converting under time pressure.
