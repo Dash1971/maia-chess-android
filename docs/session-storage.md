@@ -90,7 +90,9 @@ historical recovery where the original evidence no longer exists.
 Retain the existing serialized operations, detached save snapshots, flushed
 pending writes, previous-generation recovery, and authoritative tombstones.
 Returned game maps must not alias the cached checkpoint. New history metadata
-must not weaken delete/reset or interrupted-write recovery.
+must not weaken delete/reset or interrupted-write recovery. A failed Recent-game
+switch retains the cached active identity until its replacement checkpoint is
+written, including when the checkpoint path is temporarily unreadable.
 
 The December 4 owner policy in [#369](https://github.com/Dash1971/maia-chess-android-preview/issues/369)
 supersedes the earlier global future-format rejection. Reads skip an unsupported

@@ -201,45 +201,57 @@ void main() {
     }
   }
 
-  test(
-    'failed archive open does not change the active game identity',
-    () async {
-      final directory = await Directory.systemTemp.createTemp(
-        'maia-open-failure-',
-      );
-      addTearDown(() => directory.delete(recursive: true));
-      final store = SessionRepository(directory);
-      await store.save({'type': 'game', 'pgn': '1. e4 *'});
-      final firstId = (await store.recent()).single.id;
-      await store.startNew();
-      await store.save({'type': 'game', 'pgn': '1. d4 *'});
-      final secondId = (await store.recent()).first.id;
-      expect(secondId, isNot(firstId));
-      await store.open(firstId);
-      // The live game is replaced through a temporary file; a directory in its
-      // place makes the switch's write fail, as a full disk would.
-      final blocker = Directory('${directory.path}/active.json.tmp');
-      await blocker.create();
-      await expectLater(
-        store.open(secondId),
-        throwsA(isA<FileSystemException>()),
-      );
-      await blocker.delete();
-      expect((await SessionRepository(directory).load())!['pgn'], '1. e4 *');
-      // Loading in a different repository must not be needed to repair the live
-      // repository's identity after a failed open. Resume the original game.
-      await store.save({'type': 'game', 'pgn': '1. e4 e5 *'});
-      final recent = await store.recent();
-      expect(
-        recent.singleWhere((game) => game.id == firstId).data['pgn'],
-        '1. e4 e5 *',
-      );
-      expect(
-        recent.singleWhere((game) => game.id == secondId).data['pgn'],
-        '1. d4 *',
-      );
-    },
-  );
+  for (final unreadableActive in [false, true]) {
+    test(
+      'failed archive open does not change the active game identity with ${unreadableActive ? 'unreadable' : 'readable'} checkpoint',
+      () async {
+        final directory = await Directory.systemTemp.createTemp(
+          'maia-open-failure-',
+        );
+        addTearDown(() => directory.delete(recursive: true));
+        final store = SessionRepository(directory);
+        await store.save({'type': 'game', 'pgn': '1. e4 *'});
+        final firstId = (await store.recent()).single.id;
+        await store.startNew();
+        await store.save({'type': 'game', 'pgn': '1. d4 *'});
+        final secondId = (await store.recent()).first.id;
+        expect(secondId, isNot(firstId));
+        await store.open(firstId);
+        // The live game is replaced through a temporary file; a directory in its
+        // place makes the switch's write fail, as a full disk would.
+        final active = File('${directory.path}/active.json');
+        if (unreadableActive) await active.delete();
+        final blocker = Directory(
+          unreadableActive ? active.path : '${active.path}.tmp',
+        );
+        await blocker.create();
+        await expectLater(
+          store.open(secondId),
+          throwsA(isA<FileSystemException>()),
+        );
+        await blocker.delete();
+        if (!unreadableActive) {
+          expect(
+            (await SessionRepository(directory).load())!['pgn'],
+            '1. e4 *',
+          );
+        }
+        // Loading in a different repository must not be needed to repair the live
+        // repository's identity after a failed open. Resume the original game.
+        await store.save({'type': 'game', 'pgn': '1. e4 e5 *'});
+        final recent = await store.recent();
+        expect(recent, hasLength(2));
+        expect(
+          recent.singleWhere((game) => game.id == firstId).data['pgn'],
+          '1. e4 e5 *',
+        );
+        expect(
+          recent.singleWhere((game) => game.id == secondId).data['pgn'],
+          '1. d4 *',
+        );
+      },
+    );
+  }
 
   test('a failed checkpoint write does not block later saves', () async {
     final directory = await Directory.systemTemp.createTemp(

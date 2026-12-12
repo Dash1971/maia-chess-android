@@ -1988,8 +1988,8 @@ class SessionRepository {
     // Refuse an unreadable selected tree before copying it into the active slot.
     // Repeated Recent attempts leave both the saved game and active game alone.
     readSessionTree(data, _sessionPgn(data) as String?);
-    _rememberActive(selectedActive ? entry : active);
     await _archive();
+    // Commit the cached identity only when the replacement file is written.
     await _writeActive(_withHistory({...entry, 'data': data}));
     return Map<String, dynamic>.from(_detach(data) as Map);
   });
