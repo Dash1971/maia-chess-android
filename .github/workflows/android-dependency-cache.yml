@@ -1,20 +1,6 @@
 name: Android dependency cache
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'android/**'
-      - 'pubspec.lock'
-      - '.fvmrc'
-      - 'tool/warm_gradle_cache.init.gradle'
-      - '.github/workflows/android-dependency-cache.yml'
-  pull_request:
-    paths:
-      - 'android/**'
-      - 'pubspec.lock'
-      - '.fvmrc'
-      - 'tool/warm_gradle_cache.init.gradle'
-      - '.github/workflows/android-dependency-cache.yml'
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,7 +9,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   warm:
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -43,8 +28,9 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
-          # Only main writes the reusable cache. PRs exercise resolution read-only.
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          # GitHub scopes PR caches to their merge ref; they cannot overwrite main.
+          # This is the sole writer, after full artifact resolution succeeds.
+          cache-read-only: false
           cache-dependency-path: |
             android/**/*.gradle*
             android/gradle.properties

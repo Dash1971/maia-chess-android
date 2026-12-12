@@ -66,6 +66,11 @@ Port applicable shared fixes with a linked Preview companion; document inventory
 differences while features await promotion. An empty inventory or a bootstrap
 comparison is not a completed core sync. The qualification gates below still apply.
 
+Checks first calls the reusable dependency-cache workflow. Its sole writer
+saves fully resolved artifacts on success; the audit and Android jobs wait for
+it and restore read-only. GitHub isolates PR caches from main. A read-only PR
+warmup does not populate a cache, so it must not be used as the producer.
+
 The `dependencies` job runs on pull requests, pushes and manual release runs.
 It resolves the **release** Android Maven graph without building the APK, then
 queries OSV for locked Pub packages, resolved Maven packages, declared AGP/Kotlin

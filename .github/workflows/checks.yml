@@ -22,6 +22,10 @@ on:
 permissions:
   contents: read
 jobs:
+  dependency-cache:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
+    uses: ./.github/workflows/android-dependency-cache.yml
   changes:
     runs-on: ubuntu-24.04
     outputs:
@@ -103,8 +107,8 @@ jobs:
           "$RUNNER_TEMP/release-checks-venv/bin/python" tool/release_test_preflight.py --check-dependencies
           "$RUNNER_TEMP/release-checks-venv/bin/python" -m unittest discover -s tool -p '*_test.py'
   dependencies:
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
+    needs: [changes, dependency-cache]
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' && needs.dependency-cache.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -150,7 +154,8 @@ jobs:
           path: release-checks/
           retention-days: 90
   android:
-    if: github.event_name == 'workflow_dispatch' && inputs.build_android
+    needs: dependency-cache
+    if: github.event_name == 'workflow_dispatch' && inputs.build_android && needs.dependency-cache.result == 'success'
     runs-on: ubuntu-24.04
     steps:
       - name: Check Android job disk budget

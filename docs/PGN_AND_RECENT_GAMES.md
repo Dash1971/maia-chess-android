@@ -100,3 +100,10 @@ Maia-specific choices: [saved content](LICHESS_DIFFERENCES.md#d15),
 [paging](LICHESS_DIFFERENCES.md#d82),
 [unreadable items](LICHESS_DIFFERENCES.md#d65) and [decoding](LICHESS_DIFFERENCES.md#d68).
 Implementation: [Architecture](ARCHITECTURE.md#pgn-entry-and-resource-boundaries).
+
+## Updating from 2.7
+
+Export games you want to keep as PGN before updating. Existing files move
+automatically into SQLite and are checked during the move. Older versions such
+as 2.7.1 cannot read those database games after a downgrade. The migration
+checks do not provide a backup against later database damage.

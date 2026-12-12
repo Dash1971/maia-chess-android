@@ -2,7 +2,7 @@
 
 This guide describes **Stable 2.7**. See the [2.7 release notes](release-notes/v2.7.0.md). Downloads are listed on the [published release page](https://github.com/Dash1971/maia-chess-android/releases/latest).
 
-The Stable 2.8 candidate's current workflows are documented in [Analysis and review](ANALYSIS_AND_REVIEW.md), [Recent games and PGN](PGN_AND_RECENT_GAMES.md), [Settings](MAIA_SETTINGS.md), [Play and clocks](PLAY_AND_CLOCKS.md), [Drills](DRILLS.md) and [Board scanner](BOARD_SCANNER.md). The gallery draft is being refreshed for owner review; older screenshots below retain their dated provenance and are not 2.8 captures.
+The Stable 2.8 candidate's current workflows are documented in [Analysis and review](ANALYSIS_AND_REVIEW.md), [Recent games and PGN](PGN_AND_RECENT_GAMES.md), [Settings](MAIA_SETTINGS.md), [Play and clocks](PLAY_AND_CLOCKS.md), [Drills](DRILLS.md) and [Board scanner](BOARD_SCANNER.md). The gallery draft is ready for owner review; older screenshots below retain their dated provenance and are not 2.8 captures.
 
 ## Contents
 
@@ -434,7 +434,10 @@ Starting a new game resets Recent to the top. Speed icons follow Lichess's
 estimated-duration rule; drills use a target and imports use an upload icon.
 Filters and long-press selection support managing collections.
 
-Saved games use SQLite. Existing game files migrate automatically. Imports keep
+Saved games use SQLite. Existing game files move automatically and are checked
+during the move. Before updating from 2.7, export games you want to keep as PGN.
+An older app cannot read games moved into the new database after a downgrade.
+The migration checks are not a backup against later database damage. Imports keep
 supported comments, glyphs, clocks and variations and skip duplicates. Selected
 exports are read-only and can include or omit analysis. A large selection splits
 into numbered PGN files of at most 5 MiB each, so each file imports again. Save asks
@@ -457,6 +460,8 @@ See [Drills](DRILLS.md) for the families and continuation behavior.
 ## Scan a board
 
 Open **Home → Scan board** or the camera button in **Board Editor**, then **Take a photo** or **Choose a photo**. Recognition runs offline. Correct the detected pieces and position settings in the shared editor before Analysis or Continue from here. Scan orientation and manual flip carry into Analysis; placement-only scans retain the editor's side, castling choices, counters and en-passant selection.
+
+![Current Board scanner draft](../fastlane/metadata/android/en-US/images/phoneScreenshots/3.png)
 
 The scanner targets printed or onscreen 2D diagrams. It does not promise general photographed-board accuracy. Training sources and licensing limits are [disclosed](BOARD_SCANNER_27.md); Stable inclusion was [accepted on that basis](decisions/2026-11-30-board-scanner-stable.md).
 
