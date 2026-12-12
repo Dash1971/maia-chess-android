@@ -111,13 +111,13 @@ publication gate is removed, and Android APK builds remain manual-only.
 
 ## Android dependency cache
 
-The `Android dependency cache` workflow resolves release Maven artifacts on
-`main` after dependency/toolchain changes, without compiling an APK or fetching
-model files. Release and audit jobs restore that cache read-only with the same
-fingerprint; PR runs validate resolution without writing disposable caches.
-GitHub lets future branches read default-branch caches, but not sibling release
-branches' caches. Only the warmer writes this new cache generation, so a metadata-only
-audit cannot fill its immutable key before artifact downloads finish.
+Checks calls the reusable `Android dependency cache` workflow before release
+Maven auditing or APK building. One warmer resolves release artifacts and saves
+the cache only on success. Consumers wait for that job and restore read-only.
+GitHub scopes PR caches to the PR merge ref, so they cannot overwrite main's
+cache; main produces the cache reusable by future branches. A read-only PR
+warmup previously discarded its downloads and ran concurrently with consumers.
+The single writer and explicit job dependencies prevent that cold-download race.
 
 The fingerprint covers Android build scripts, Gradle properties/wrapper, the Pub
 lockfile, Flutter pin and shared warming script. Cache eviction or a new

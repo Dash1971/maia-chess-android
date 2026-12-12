@@ -6,8 +6,8 @@ connection is needed to play or analyze. Choose a Maia rating from 600 to 2600,
 explore human move probabilities, and review complete games without daily limits.
 
 <p align="center">
-  <img src="docs/screenshots/20261205_stable_2_7_home.png" width="360" alt="Stable 2.7 Home with Play, Analysis Board, Recent games, Endgame drills and Scan board">
-  <img src="docs/screenshots/20261003_v1_stable_2_2_analysis_board.png" width="360" alt="Portrait Analysis Board from Byrne–Fischer, 1956, with Stockfish and Maia lines and move arrows">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="360" alt="Stable 2.8 Recent games with start times, openings and speed icons">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="360" alt="Stable 2.8 Analysis Board with Stockfish and Maia arrows and Brilliant annotations">
   <br><sub>Stable 2.7 Home (left; host-widget render). Analysis Board from Byrne–Fischer, 1956 (right; screenshot from Stable 2.2).</sub>
 </p>
 
@@ -34,14 +34,14 @@ explains installation and optional offline saving.
 
 ## Contents
 
-[Features](#feature-guide) · [Mobile Maia 2.8 candidate](#mobile-maia-28-candidate) ·
+[Features](#feature-guide) · [Mobile Maia 2.8](#mobile-maia-28) ·
 [User guide](docs/USER_GUIDE.md) · [Electronic boards](#electronic-board-support) ·
 [Contributing](#support-and-contributing) · [Build](#build) ·
 [Credits](#credits-and-attributions) · [Documentation](docs/README.md)
 
 ## Feature guide
 
-The 2.8 candidate adds [paged Recent games and PGN collections](docs/PGN_AND_RECENT_GAMES.md), [Book markers and expanded computer analysis](docs/ANALYSIS_AND_REVIEW.md), [reorganized settings](docs/MAIA_SETTINGS.md), and [improved draw claims and position input](docs/PLAY_AND_CLOCKS.md). These changes are prepared for Stable; the latest published Stable download remains 2.7.1 until qualification and publication complete.
+Mobile Maia 2.8 adds [paged Recent games and PGN collections](docs/PGN_AND_RECENT_GAMES.md), [Book markers and expanded computer analysis](docs/ANALYSIS_AND_REVIEW.md), [reorganized settings](docs/MAIA_SETTINGS.md), and [improved draw claims and position input](docs/PLAY_AND_CLOCKS.md). These changes are merged into Stable source; the latest published Stable download remains 2.7.1 until qualification and publication complete.
 
 Endgame drills, offline board scanning, editable PGN annotations and tappable Stockfish lines remain available. Launch opens Home; standalone Analysis is kept in memory, while saved-game review retains your edits.
 
@@ -61,9 +61,11 @@ record version-specific changes.
 
 <a id="mobile-maia-27"></a>
 
-## Mobile Maia 2.8 candidate
+<a id="mobile-maia-28-candidate"></a>
 
-See the [draft 2.8 release notes](docs/release-notes/v2.8.0.md), [analysis guide](docs/ANALYSIS_AND_REVIEW.md), [Recent games guide](docs/PGN_AND_RECENT_GAMES.md) and [seven screenshot drafts](docs/screenshots/20261212_stable_2_8_gallery.md). The source is prepared for promotion; the published Stable version remains 2.7.1.
+## Mobile Maia 2.8
+
+See the [2.8 release notes](docs/release-notes/v2.8.0.md), [analysis guide](docs/ANALYSIS_AND_REVIEW.md), [Recent games guide](docs/PGN_AND_RECENT_GAMES.md) and [seven store screenshots](docs/screenshots/20261212_stable_2_8_gallery.md). The promotion is merged; the published Stable version remains 2.7.1.
 
 These established capabilities from 2.7 remain available:
 

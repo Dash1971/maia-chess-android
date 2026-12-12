@@ -1,8 +1,8 @@
 # Mobile Maia user guide
 
-This guide describes **Stable 2.7**. See the [2.7 release notes](release-notes/v2.7.0.md). Downloads are listed on the [published release page](https://github.com/Dash1971/maia-chess-android/releases/latest).
+This guide describes **Stable 2.8**. See the [2.8 release notes](release-notes/v2.8.0.md). Downloads are listed on the [published release page](https://github.com/Dash1971/maia-chess-android/releases/latest).
 
-The Stable 2.8 candidate's current workflows are documented in [Analysis and review](ANALYSIS_AND_REVIEW.md), [Recent games and PGN](PGN_AND_RECENT_GAMES.md), [Settings](MAIA_SETTINGS.md), [Play and clocks](PLAY_AND_CLOCKS.md), [Drills](DRILLS.md) and [Board scanner](BOARD_SCANNER.md). The gallery draft is ready for owner review; older screenshots below retain their dated provenance and are not 2.8 captures.
+Stable 2.8 workflows are documented in [Analysis and review](ANALYSIS_AND_REVIEW.md), [Recent games and PGN](PGN_AND_RECENT_GAMES.md), [Settings](MAIA_SETTINGS.md), [Play and clocks](PLAY_AND_CLOCKS.md), [Drills](DRILLS.md) and [Board scanner](BOARD_SCANNER.md). The approved gallery is ready for publication; older screenshots below retain their dated provenance and are not 2.8 captures.
 
 ## Contents
 
@@ -102,9 +102,9 @@ contains the primary Maia rating, optional second Maia and analysis quality.
 Chessnut controls board sounds; Diagnostics provides reset and copy actions.
 Reset keeps saved games, resumable drills and sampling data.
 
-![Stable 2.8 Settings draft](../fastlane/metadata/android/en-US/images/phoneScreenshots/5.png)
+![Stable 2.8 Settings example](../fastlane/metadata/android/en-US/images/phoneScreenshots/5.png)
 
-See the [settings guide](MAIA_SETTINGS.md) for behavior and limits. This draft
+See the [settings guide](MAIA_SETTINGS.md) for behavior and limits. This example
 demonstrates enabled multiple premoves; it is not a fresh-defaults screenshot.
 
 ## Maia sampling and help
@@ -188,9 +188,9 @@ the board and can be canceled. Moves execute in order when legal; an illegal
 premove cancels the remaining sequence. Timed games can enable the fixed 100 ms
 premove charge. Electronic-board games retain their separate input policy.
 
-![Queued ladder-mate draft](../fastlane/metadata/android/en-US/images/phoneScreenshots/6.png)
+![Queued ladder-mate example](../fastlane/metadata/android/en-US/images/phoneScreenshots/6.png)
 
-The draft shows Ra5 followed by queued Rb6, Ra7 and Rb8 in a configured ladder-mate
+The example shows Ra5 followed by queued Rb6, Ra7 and Rb8 in a configured ladder-mate
 position. It uses a held test evaluator for capture, not an engine benchmark.
 
 ## Navigation, takebacks, resignation, and draw offers
@@ -380,7 +380,7 @@ metadata, not a fabricated PGN quality NAG. Brilliant and other move markings
 retain the recorded analysis semantics. Completed game analysis is kept in that
 saved game; standalone Analysis remains in memory.
 
-![Expanded Computer analysis draft](../fastlane/metadata/android/en-US/images/phoneScreenshots/2.png)
+![Expanded Computer analysis example](../fastlane/metadata/android/en-US/images/phoneScreenshots/2.png)
 
 See [Analysis and review](ANALYSIS_AND_REVIEW.md).
 
@@ -443,7 +443,7 @@ exports are read-only and can include or omit analysis. A large selection splits
 into numbered PGN files of at most 5 MiB each, so each file imports again. Save asks
 for each file; Share sends the parts together through Android's normal dialogs.
 
-![Recent games draft](../fastlane/metadata/android/en-US/images/phoneScreenshots/4.png)
+![Recent games example](../fastlane/metadata/android/en-US/images/phoneScreenshots/4.png)
 
 See [PGN and Recent games](PGN_AND_RECENT_GAMES.md) for limits and recovery.
 
@@ -453,7 +453,7 @@ Open Endgame drills from Home. Choose a drill, Maia's rating and the player's
 time. Checkmate, pawn and rook-ending families use the normal game board and
 controls. Drill clocks start on the first move; Maia receives 30 seconds extra.
 
-![Drill setup draft](../fastlane/metadata/android/en-US/images/phoneScreenshots/7.png)
+![Drill setup example](../fastlane/metadata/android/en-US/images/phoneScreenshots/7.png)
 
 See [Drills](DRILLS.md) for the families and continuation behavior.
 
@@ -461,7 +461,7 @@ See [Drills](DRILLS.md) for the families and continuation behavior.
 
 Open **Home → Scan board** or the camera button in **Board Editor**, then **Take a photo** or **Choose a photo**. Recognition runs offline. Correct the detected pieces and position settings in the shared editor before Analysis or Continue from here. Scan orientation and manual flip carry into Analysis; placement-only scans retain the editor's side, castling choices, counters and en-passant selection.
 
-![Current Board scanner draft](../fastlane/metadata/android/en-US/images/phoneScreenshots/3.png)
+![Current Board scanner example](../fastlane/metadata/android/en-US/images/phoneScreenshots/3.png)
 
 The scanner targets printed or onscreen 2D diagrams. It does not promise general photographed-board accuracy. Training sources and licensing limits are [disclosed](BOARD_SCANNER_27.md); Stable inclusion was [accepted on that basis](decisions/2026-11-30-board-scanner-stable.md).
 

@@ -1,7 +1,7 @@
-# Stable 2.8 screenshot drafts
+# Stable 2.8 store screenshots
 
-These seven images are prepared for owner review for Zapstore and F-Droid.
-They are not published store media or signed-APK qualification. The same ordered
+These seven images are approved for Stable 2.8 on Zapstore and F-Droid.
+They illustrate the current UI; signed-APK qualification is recorded separately. The same ordered
 Fastlane files are proposed for both stores. Each PNG is below 500,000 bytes.
 
 All seven captures render the promoted production Flutter widgets at 412×892 logical
@@ -14,7 +14,7 @@ not a product patch and no screenshot pixels are retouched.
 The analysis PGN is the recorded real Stockfish/Open Brilly Finder analysis of
 Byrne–Fischer 1956 from the verified Stable 2.7 capture archive (archive SHA256
 69701b66e056ed697398ee214b479b09c32e428ef2f046eedcc8ba2b77c6802c).
-Its recorded evaluations/NAGs are reused; awards were not added for these drafts.
+Its recorded evaluations/NAGs are reused; awards were not added for these captures.
 The current renderer computes Book markers from the bundled opening table.
 The live engine suggestions and Maia probabilities are frozen illustrative layout
 inputs, not new inference measurements. Recent uses a synthetic mixed library.
@@ -30,7 +30,7 @@ They use the same 412×892 logical viewport and
 production Board Editor route and photo/progress dialog with the pinned public
 [book-photo fixture](https://github.com/Dash1971/open-board-scanner/blob/5c2b9bea9788ba8b8daeb48d22b98c665c34f4ef/docs/integration/book-photo.png)
 (SHA256 `d2266562db16af63f9e09d86372eaed8b9eb5ee3bc89c4e2b37ac2a1e06d2664`).
-The scanner draft shows the recognized placement in the current Board Editor,
+The scanner image shows the recognized placement in the current Board Editor,
 not the loading dialog. Placement `8/1k6/4n2p/4P2P/N2P4/3R3P/3N4/2KR4`
 was reconstructed from all 64 square labels in the verified Stable 2.7 native
 scanner handoff (`scanner-no-animation-capture.json` in the same archive cited
@@ -48,7 +48,7 @@ changes are documentation/tooling only; app widgets are unchanged.
 Before publication, compare the approved drafts with the qualified Stable APK
 and complete the separate media delivery/readback checks.
 
-| Slot | Draft | Dimensions | Bytes | SHA256 |
+| Slot | Image | Dimensions | Bytes | SHA256 |
 | --- | --- | --- | --- | --- |
 | 1 | [Analysis: colored arrows and Brilliant moves](../../fastlane/metadata/android/en-US/images/phoneScreenshots/1.png) | 824×1784 | 180196 | `e2919d368f82dd3f2e098dd4c373a7161ed6083ff845510e7c22ddbd8fa109a8` |
 | 2 | [Computer analysis: Book and Brilliant counts](../../fastlane/metadata/android/en-US/images/phoneScreenshots/2.png) | 824×1784 | 104012 | `a43d4f871629d16f00fa76981d811dee0efa773e79ae92f6383ebcd641cd4d90` |
