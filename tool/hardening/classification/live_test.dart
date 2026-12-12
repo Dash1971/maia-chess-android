@@ -97,36 +97,13 @@ void main() {
           );
         }
         final searchMs = watch.elapsedMilliseconds;
-        var materialCache = <String, int>{};
-        var provisional = <ClassifiedMove>[];
-        {
-          final preflight = MoveClassifier.startOffMainIsolate(
-            scores: raw,
-            positions: positions,
-            uciMoves: moves,
-            requireReliableComparisons: false,
-          );
-          provisional = await preflight.result;
-          materialCache = Map.of(preflight.materialCache);
-          await preflight.terminated;
-        }
-        final preflightMs = watch.elapsedMilliseconds - searchMs;
-        final candidates = MoveClassifier.confirmationPlies(
-          scores: raw,
-          positions: positions,
-          uciMoves: moves,
-          classifiedMoves: provisional,
-        );
-        final scores = await analyzer.confirmAnnotations(
-          scores: raw,
-          positions: positions,
-          uciMoves: moves,
-          classifiedMoves: provisional,
-          scope: scope,
-          isCurrent: () => true,
-          quality: quality,
-        );
-        final confirmedMs = watch.elapsedMilliseconds - searchMs - preflightMs;
+        // The promoted pipeline classifies the achieved scores directly;
+        // the separate legacy standout-confirmation pass was removed in Preview.
+        final materialCache = <String, int>{};
+        const preflightMs = 0;
+        const confirmedMs = 0;
+        const candidates = <int>[];
+        final scores = raw;
         final job = MoveClassifier.startOffMainIsolate(
           scores: scores,
           positions: positions,
@@ -214,7 +191,6 @@ void main() {
           positions: positions,
           uciMoves: moves,
           materialCache: materialCache,
-          requireReliableComparisons: false,
         );
         final ungatedSymbols = symbols(ungated, moves.length);
         expect(ungatedSymbols, oracle, reason: '${quality.name} EC every ply');
