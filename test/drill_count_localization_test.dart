@@ -11,15 +11,15 @@ void main() {
         ('es', '1 segundo por', '2 segundos por'),
       ]) {
         final strings = await AppLocalizations.delegate.load(Locale(code));
-        expect(strings.analysisQualityDetails('12', 1.0, 1.0), contains(one));
-        expect(strings.analysisQualityDetails('12', 2, 3), contains(many));
+        expect(strings.analysisQualityDetails('12', 1.0), contains(one));
+        expect(strings.analysisQualityDetails('12', 2), contains(many));
         expect(
-          strings.analysisQualityDetails('12', 1.5, 3),
+          strings.analysisQualityDetails('12', 1.5),
           contains(code == 'en' ? '1.5 seconds per' : '1,5 segundos por'),
         );
       }
       final german = await AppLocalizations.delegate.load(const Locale('de'));
-      expect(german.analysisQualityDetails('12', 0.5, 3), contains('0,5 s'));
+      expect(german.analysisQualityDetails('12', 0.5), contains('0,5 s'));
       for (final (code, duration) in [
         ('en', '30\u00a0s'),
         ('de', '30\u00a0s'),

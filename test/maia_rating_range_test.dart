@@ -8,6 +8,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
+import 'package:maia_chess/src/lichess/widgets/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/launch_game.dart';
@@ -50,16 +51,17 @@ void main() {
     }
   }
 
-  Slider ratingSlider(WidgetTester tester, String label) =>
-      tester.widget<Slider>(
-        find.descendant(
-          of: find.ancestor(
-            of: find.text(label),
-            matching: find.byType(ListTile),
-          ),
-          matching: find.byType(Slider),
-        ),
-      );
+  const analysisRatings = [
+    'analysis-rating-setting',
+    'second-maia-rating-setting',
+  ];
+  SliderSettingsTile ratingTile(WidgetTester tester, String id) =>
+      tester.widget<SliderSettingsTile>(find.byKey(ValueKey(id)));
+  void expectSteps(SliderSettingsTile tile) {
+    expect(tile.values.first, 600);
+    expect(tile.values.last, 2600);
+    expect(tile.values, hasLength(21));
+  }
 
   testWidgets('2600 reaches both analysis engines through the real channel', (
     tester,
@@ -147,12 +149,9 @@ void main() {
         expectRange(play);
         expect(play.value, expected);
         await openSettings(tester);
-        for (final label in [
-          'Maia analysis rating: $expected',
-          'Second Maia analysis rating: $expected',
-        ]) {
-          expectRange(ratingSlider(tester, label));
-          expect(ratingSlider(tester, label).value, expected);
+        for (final id in analysisRatings) {
+          expectSteps(ratingTile(tester, id));
+          expect(ratingTile(tester, id).value, expected);
         }
         final preferences = await SharedPreferences.getInstance();
         for (final key in [
@@ -181,8 +180,8 @@ void main() {
       await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
       expect(find.text('Maia rating · 1500'), findsOneWidget);
       await openSettings(tester);
-      expect(find.text('Maia analysis rating: 1500'), findsOneWidget);
-      expect(find.text('Second Maia analysis rating: 2600'), findsOneWidget);
+      expect(ratingTile(tester, analysisRatings.first).value, 1500);
+      expect(ratingTile(tester, analysisRatings.last).value, 2600);
       final preferences = await SharedPreferences.getInstance();
       for (final key in [
         maiaPlayEloPreferenceKey,
@@ -208,21 +207,17 @@ void main() {
     play.onChangeEnd!(2600);
     await tester.pumpAndSettle();
     await openSettings(tester);
-    for (final label in [
-      'Maia analysis rating: 1500',
-      'Second Maia analysis rating: 2600',
-    ]) {
-      final slider = ratingSlider(tester, label);
-      slider.onChanged!(2600);
-      slider.onChangeEnd!(2600);
+    for (final id in analysisRatings) {
+      ratingTile(tester, id).onChangeEnd!(2600);
       await tester.pumpAndSettle();
     }
     await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
     expect(find.text('Maia rating · 2600'), findsOneWidget);
     await openSettings(tester);
-    expect(find.text('Maia analysis rating: 2600'), findsOneWidget);
-    expect(find.text('Second Maia analysis rating: 2600'), findsOneWidget);
+    for (final id in analysisRatings) {
+      expect(ratingTile(tester, id).value, 2600);
+    }
   });
 
   for (final rating in [500, 2600]) {
@@ -292,12 +287,12 @@ void main() {
     );
     await tester.tapAndSettle(find.byKey(const ValueKey('game-home-button')));
     expect(find.text('Leave current game?'), findsOneWidget);
-    await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Continue'));
+    await tester.tapAndSettle(find.widgetWithText(TextButton, 'Yes'));
     expect(find.text('Maia rating · 600'), findsOneWidget);
     expectRange(tester.widget<Slider>(find.byType(Slider).first));
     final retained = (await loadActiveSession())!;
     expect(retained['elo'], 500);
-    expect(retained['pgn'], legacy['pgn']);
+    expect(savedGamePgn(retained), savedGamePgn(legacy));
     expect(retained['recentState'], 'incomplete');
     expect((await ActiveSessionStore.recent()).single.id, legacyId);
     await openSettings(tester);
@@ -307,7 +302,10 @@ void main() {
     );
     await tester.tapAndSettle(find.text('Play'));
     expect((await loadActiveSession())?['elo'], 600);
-    expect((await loadActiveSession())?['pgn'], contains('Maia-3 79M (600)'));
+    expect(
+      savedGamePgn((await loadActiveSession())!),
+      contains('Maia-3 79M (600)'),
+    );
     expect(tester.takeException(), isNull);
   });
 }

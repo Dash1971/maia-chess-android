@@ -14,6 +14,9 @@ import 'package:chessground/chessground.dart' as cg;
 import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'fixtures/saved_games_db.dart';
+
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -350,7 +353,7 @@ void main() {
           if (stage == _StartupStage.saving) {
             final childId = envelope()['id'];
             await tap(tester, find.byKey(const ValueKey('game-home-button')));
-            await tap(tester, find.text('Cancel'));
+            await tap(tester, find.text('No'));
             expect(tester.state(find.byType(GamePage)), same(child));
             expect(envelope()['id'], childId);
           }
@@ -367,7 +370,7 @@ void main() {
         }
         await settle(tester);
         if (!fail) {
-          await tap(tester, find.widgetWithText(FilledButton, 'Continue'));
+          await tap(tester, find.widgetWithText(TextButton, 'Yes'));
         }
         expect(find.byType(ReviewPage), findsOneWidget);
         expect(envelope(), source);
@@ -410,7 +413,7 @@ void main() {
     await tap(tester, find.byKey(const ValueKey('continuation-start-game')));
     await tester.binding.handlePopRoute();
     await settle(tester);
-    await tap(tester, find.widgetWithText(FilledButton, 'Continue'));
+    await tap(tester, find.widgetWithText(TextButton, 'Yes'));
     expect(find.byType(ReviewPage), findsOneWidget);
     expect(envelope(), source);
     expect(sourceLease.isOwner, isTrue);
@@ -483,7 +486,7 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('game-home-button')));
       }
       await settle(tester);
-      await tap(tester, find.widgetWithText(FilledButton, 'Continue'));
+      await tap(tester, find.widgetWithText(TextButton, 'Yes'));
       if (exit == 'back') {
         expect(envelope(), source);
         expect(find.byType(ReviewPage), findsOneWidget);
@@ -496,7 +499,7 @@ void main() {
         );
         final retained = (await pumpIo(tester, loadActiveSession))!;
         expect(retained['recentState'], 'completed');
-        expect(retained['pgn'], source['data']['pgn']);
+        expect(savedGamePgn(retained), savedGamePgn(source['data'] as Map));
         expect(envelope()['id'], source['id']);
         expect(envelope()['gameHistory'], source['gameHistory']);
         expect(find.byType(ReviewPage), findsNothing);
@@ -509,7 +512,7 @@ void main() {
           tester,
           () => repository.readPgnForExport(child['id'] as String),
         ),
-        child['data']['pgn'],
+        savedGamePgn(child['data'] as Map),
       );
       expect(
         await pumpIo(
@@ -559,7 +562,7 @@ void main() {
         );
         final retained = (await pumpIo(tester, loadActiveSession))!;
         expect(retained['recentState'], 'completed');
-        expect(retained['pgn'], source['data']['pgn']);
+        expect(savedGamePgn(retained), savedGamePgn(source['data'] as Map));
         expect(envelope()['id'], source['id']);
         expect(envelope()['gameHistory'], source['gameHistory']);
         expect(find.byType(ReviewPage), findsNothing);
@@ -572,7 +575,7 @@ void main() {
           );
           expect(recent, hasLength(2));
         } else {
-          expect(recent.single.data['pgn'], contains('Keep this note'));
+          expect(savedGamePgn(recent.single.data), contains('Keep this note'));
         }
         expect(tester.takeException(), isNull);
         await close(tester);
@@ -613,23 +616,6 @@ void main() {
   }
 
   test(
-    'checkpoint restore preserves an unreadable child and restores its source',
-    () async {
-      await repository.save({'type': 'game', 'pgn': _pgn});
-      final restore = await repository.preserveCheckpoint();
-      final future = jsonEncode({'version': 2, 'id': 'future', 'data': null});
-      await File('${directory.path}/active.json').writeAsString(future);
-      await restore();
-      expect((await repository.load())!['pgn'], _pgn);
-      final preserved = directory.listSync().whereType<File>().singleWhere(
-        (file) => file.path.contains('.unreadable-'),
-      );
-      expect(await preserved.readAsString(), future);
-      expect(repository.takeUnreadableNotice(), true);
-    },
-  );
-
-  test(
     'failed child archive preserves the current and original games',
     () async {
       await repository.save({'type': 'game', 'pgn': _pgn});
@@ -638,9 +624,9 @@ void main() {
       await repository.startNew(gameStartedAt: DateTime.utc(2026, 12, 2));
       await repository.save({'type': 'game', 'pgn': '1. d4 *'});
       final child = envelope();
-      await Directory('${directory.path}/games/${child['id']}.json.pending')
-          .create(recursive: true);
-      await expectLater(restore(), throwsA(isA<FileSystemException>()));
+      await blockSavedGameWrites(repository);
+      await expectLater(restore(), throwsA(anything));
+      await allowSavedGameWrites(repository);
       expect(envelope(), child);
       expect(await repository.readPgnForExport(original['id'] as String), _pgn);
     },

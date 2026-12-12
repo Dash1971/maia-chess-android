@@ -24,9 +24,6 @@ class BoardScannerAssetsTest(unittest.TestCase):
             data = (ROOT / 'assets/board_scanner' / name).read_bytes()
             self.assertEqual(len(data), size, name)
             self.assertEqual(hashlib.sha256(data).hexdigest(), digest, name)
-            self.assertIn(digest, source)
-            self.assertIn(str(size), source)
-            self.assertRegex(source, r'model\("' + re.escape(name) + r'",\s*' + str(size) + r',')
         self.assertIn('assets/board_scanner/', (ROOT / 'pubspec.yaml').read_text())
         self.assertIn('AGPL-3.0-only', (ROOT / 'assets/board_scanner/MODEL-LICENSE.md').read_text())
         self.assertIn('training', (ROOT / 'assets/board_scanner/MODEL-LICENSE.md').read_text())
@@ -37,12 +34,9 @@ class BoardScannerAssetsTest(unittest.TestCase):
         for permission in ['CAMERA', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE',
                            'READ_MEDIA_IMAGES', 'ACCESS_MEDIA_LOCATION', 'INTERNET']:
             self.assertNotIn('android.permission.' + permission, permissions)
-        provider = manifest.find("./application/provider[@" + ANDROID + "name='androidx.core.content.FileProvider']")
-        self.assertEqual(provider.get(ANDROID + 'exported'), 'false')
-        self.assertEqual(provider.get(ANDROID + 'grantUriPermissions'), 'true')
-        paths = ET.parse(ROOT / 'android/app/src/main/res/xml/file_paths.xml').getroot()
-        scoped = [p for p in paths if p.get('name') == 'board-scan']
-        self.assertEqual(scoped, [])  # image_picker owns camera grants; inference files stay private.
+        # Platform plugins own their FileProviders; there is no custom image/PGN provider.
+        self.assertIsNone(manifest.find("./application/provider[@" + ANDROID + "name='androidx.core.content.FileProvider']"))
+
 
 
 if __name__ == '__main__':

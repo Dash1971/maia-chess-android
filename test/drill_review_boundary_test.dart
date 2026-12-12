@@ -8,7 +8,6 @@ import 'package:maia_chess/l10n/app_localizations.dart';
 
 import 'drill_board_interaction_test.dart'
     show DrillBoardFixture, DelayedDrillStore;
-import 'drill_gamepage_parity_test.dart' show action;
 import 'endgame_drill_controller_test.dart'
     show MemoryDrillStore, FixedPositions, policy;
 import 'fixtures/immediate_maia_preferences.dart';
@@ -71,7 +70,7 @@ void main() {
     );
   }
 
-  for (final exit in ['back', 'home', 'save', 'new']) {
+  for (final exit in ['back', 'home', 'new']) {
     testWidgets('successful save recovers the storage flag before $exit', (
       tester,
     ) async {
@@ -89,9 +88,6 @@ void main() {
           await tester.tap(find.byKey(const ValueKey('game-home-button')));
           await tester.pumpAndSettle();
           expect(find.byType(GamePage), findsNothing);
-        } else if (exit == 'save') {
-          await action(tester, strings(tester).drillSaveGame);
-          expect(f.store.archives.length, 1);
         } else {
           await tester.tap(find.byKey(const ValueKey('new-game-button')));
           await tester.pumpAndSettle();

@@ -52,9 +52,9 @@ void main() {
       ),
     );
     await tester.tapAndSettle(find.text('Recent'));
-    await tester.tap(find.text('Player — Maia 500'));
+    await tester.tap(find.textContaining('vs Maia 500'));
     // A second tap can arrive before a new frame disables the controls.
-    await tester.tap(find.text('Player — Maia 1500'));
+    await tester.tap(find.textContaining('vs Maia 1500'));
     final requests = List<String>.of(opened);
     await tester.pump();
     await tester.binding.handlePopRoute();
@@ -85,7 +85,7 @@ void main() {
       ),
     );
     for (var attempt = 1; attempt <= 2; attempt++) {
-      await tester.tapAndSettle(find.text('Player — Maia 500'));
+      await tester.tapAndSettle(find.textContaining('vs Maia 500'));
       expect(tester.takeException(), isNull);
       expect(
         find.text('Could not open saved game. Please try again.'),
@@ -127,10 +127,10 @@ void main() {
           find.text('Could not delete saved games. Please try again.'),
           findsOneWidget,
         );
-        expect(find.text('Player — Maia 500'), findsOneWidget);
+        expect(find.textContaining('vs Maia 500'), findsOneWidget);
       } else {
-        expect(find.text('Player — Maia 500'), findsNothing);
-        expect(find.text('Player — Maia 1500'), findsOneWidget);
+        expect(find.textContaining('vs Maia 500'), findsNothing);
+        expect(find.textContaining('vs Maia 1500'), findsOneWidget);
       }
     }
   });

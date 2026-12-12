@@ -683,19 +683,14 @@ class _DrillResultDialogState extends State<_DrillResultDialog> {
   @override
   Widget build(BuildContext context) {
     final s = l10n(context);
-    Widget secondary(String action, IconData icon, String label) => Expanded(
-      child: TextButton(
-        onPressed: () => Navigator.pop(context, action),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon),
-            const SizedBox(height: 4),
-            Text(label, textAlign: TextAlign.center),
-          ],
-        ),
-      ),
-    );
+    // One stack of full-width buttons, like Lichess's game result dialog
+    // (lib/src/view/game/game_result_dialog.dart), each with an icon.
+    Widget action(String action, IconData icon, String label) =>
+        FilledButton.tonalIcon(
+          onPressed: () => Navigator.pop(context, action),
+          icon: Icon(icon),
+          label: Text(label, textAlign: TextAlign.center),
+        );
 
     return AlertDialog(
       key: const ValueKey('game-conclusion-dialog'),
@@ -727,44 +722,18 @@ class _DrillResultDialogState extends State<_DrillResultDialog> {
             maintainAnimation: true,
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
               children: [
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.pop(context, 'retry'),
-                          child: Text(s.retry, textAlign: TextAlign.center),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: FilledButton(
-                          onPressed: () => Navigator.pop(context, 'new'),
-                          child: Text(
-                            s.drillNewPosition,
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                FilledButton.icon(
+                  onPressed: () => Navigator.pop(context, 'new'),
+                  icon: const Icon(Icons.arrow_forward),
+                  label: Text(s.drillNewPosition, textAlign: TextAlign.center),
                 ),
-                const SizedBox(height: 16),
-                const Divider(),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    secondary(
-                      'analysis',
-                      Icons.analytics_outlined,
-                      s.analysisBoard,
-                    ),
-                    secondary('save', Icons.save_outlined, s.drillSaveGame),
-                    secondary('menu', Icons.list, s.drillReturnToMenu),
-                  ],
-                ),
+                action('retry', Icons.replay, s.retry),
+                action('analysis', Icons.analytics_outlined, s.analysisBoard),
+                action('save', Icons.save_outlined, s.drillSaveGame),
+                action('menu', Icons.list, s.drillReturnToMenu),
               ],
             ),
           ),

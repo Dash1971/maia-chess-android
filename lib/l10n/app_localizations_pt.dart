@@ -206,10 +206,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get leaveCurrentGame => 'Sair da partida atual?';
 
   @override
-  String get yourGameWillBeKeptInRecentGames =>
-      'Sua partida será mantida em Partidas recentes.';
-
-  @override
   String get cancel => 'Cancelar';
 
   @override
@@ -593,16 +589,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pieceKnight => 'Cavalo';
 
   @override
-  String recentPlayerMaia(String rating) {
-    return 'Jogador — Maia $rating';
-  }
-
-  @override
-  String recentMaiaPlayer(String rating) {
-    return 'Maia $rating — Jogador';
-  }
-
-  @override
   String get recentIncomplete => 'Incompleta';
 
   @override
@@ -693,11 +679,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'As partidas concluídas e as partidas incompletas salvas ao voltar ao Início aparecerão aqui.';
 
   @override
-  String recentGameSummary(String result, String date) {
-    return '$result · $date';
-  }
-
-  @override
   String get diagnosticsScreenError =>
       'O Mobile Maia encontrou um erro nesta tela.';
 
@@ -707,6 +688,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pgnSaved => 'PGN salvo';
+
+  @override
+  String pgnFilesSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count arquivos PGN salvos',
+      one: '$count arquivo PGN salvo',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get pgnExportFailed =>
@@ -865,9 +857,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get checkCheckmateIllegalMoves => 'Xeque, xeque-mate e lances ilegais';
 
   @override
-  String get resignEndsImmediately => 'Isso encerrará a partida imediatamente.';
-
-  @override
   String get premoveLimit => 'É possível programar até 64 pré-movimentos.';
 
   @override
@@ -930,24 +919,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get couldNotOpenPgn => 'Não foi possível abrir o PGN.';
 
   @override
-  String temperatureValue(String value) {
-    return 'Temperatura: $value';
-  }
+  String get analysisRating => 'Rating do Maia na análise';
 
   @override
-  String topPValue(String value) {
-    return 'Top-P: $value';
-  }
-
-  @override
-  String analysisRatingValue(String rating) {
-    return 'Rating do Maia na análise: $rating';
-  }
-
-  @override
-  String secondAnalysisRatingValue(String rating) {
-    return 'Rating do segundo Maia na análise: $rating';
-  }
+  String get secondAnalysisRating => 'Rating do segundo Maia na análise';
 
   @override
   String premovesList(String moves) {
@@ -960,17 +935,12 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String analysisQualityDetails(String depth, num seconds, num extraSeconds) {
+  String analysisQualityDetails(String depth, num seconds) {
     final intl.NumberFormat secondsNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String secondsString = secondsNumberFormat.format(seconds);
-    final intl.NumberFormat extraSecondsNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String extraSecondsString = extraSecondsNumberFormat.format(
-      extraSeconds,
-    );
 
-    return 'Profundidade $depth · até $secondsString s por posição, mais até $extraSecondsString s para verificar lances que se destacam.';
+    return 'Profundidade $depth · até $secondsString s por posição.';
   }
 
   @override
@@ -1007,6 +977,17 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get gameStorageFailed =>
       'Não foi possível acessar o armazenamento das partidas salvas. Tente novamente.';
+
+  @override
+  String get savedGamesUpdating => 'Atualizando suas partidas salvas…';
+
+  @override
+  String get savedGamesUpdateFailed =>
+      'Não foi possível atualizar algumas partidas salvas. Elas estão seguras e uma nova tentativa será feita na próxima vez.';
+
+  @override
+  String get savedGamesSetAside =>
+      'Não foi possível atualizar algumas partidas salvas. Os arquivos delas foram mantidos.';
 
   @override
   String recentWinResult(String result) {
@@ -1328,9 +1309,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Maia pode jogar mais forte com temperatura ou Top-P em 0. Boa sorte!';
 
   @override
-  String get topPNotUsed => 'Top-P: Não utilizado';
-
-  @override
   String get topPNotUsedTitle => 'Por que Top-P não é utilizado';
 
   @override
@@ -1342,7 +1320,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Maia pode jogar mais forte com uma temperatura ou um Top-P mais baixos.';
 
   @override
-  String get appearance => 'Aparência';
+  String get appearance => 'Tema';
 
   @override
   String get appearanceSystemColors => 'Usar cores do sistema';
@@ -1365,7 +1343,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'A aparência foi alterada, mas não foi possível salvá-la. Tente novamente.';
 
   @override
-  String get appearanceTheme => 'Tema';
+  String get appearanceTheme => 'Cor tema';
 
   @override
   String get appearanceLight => 'Claro';
@@ -1465,9 +1443,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get editorShareFen => 'Compartilhar FEN';
 
   @override
-  String get editorFenMetadata => 'Metadados FEN';
-
-  @override
   String get editorHalfmoveClock => 'Contador de meios-lances';
 
   @override
@@ -1561,10 +1536,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recentExportGames => 'Exportar partidas';
 
   @override
-  String get recentExportTooLarge =>
-      'As partidas selecionadas ultrapassam o limite de exportação de 5 MB. Selecione menos partidas e tente novamente.';
-
-  @override
   String pgnCollectionImported(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1581,17 +1552,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Uma partida selecionada excede o limite de 5 MB por partida.';
 
   @override
+  String recentExportGameFailed(String game, String date) {
+    return 'Não foi possível exportar “$game” ($date). As partidas salvas não foram alteradas.';
+  }
+
+  @override
   String get recentExportFailed =>
       'Não foi possível exportar as partidas selecionadas. As partidas salvas não foram alteradas.';
-
-  @override
-  String get recentDateColumn => 'Data';
-
-  @override
-  String get recentGameColumn => 'Partida';
-
-  @override
-  String get recentResultColumn => 'Resultado';
 
   @override
   String get settingsDiagnostics => 'Diagnóstico';
@@ -1616,6 +1583,18 @@ class AppLocalizationsPt extends AppLocalizations {
       zero: '$duplicates duplicatas ignoradas',
     );
     return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String pgnCollectionSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count partidas não puderam ser importadas',
+      one: '$count partida não pôde ser importada',
+      zero: '$count partidas não puderam ser importadas',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1901,10 +1880,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'O processamento continua no seu dispositivo…';
 
   @override
-  String get scanFinishingPrevious =>
-      'Finalizando a leitura anterior. Tente novamente em instantes.';
-
-  @override
   String get claimADraw => 'Reivindicar empate';
 
   @override
@@ -2000,9 +1975,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get importAction => 'Importar';
 
   @override
-  String get continuePlaying => 'Continuar jogando';
-
-  @override
   String get clearAnalysisConfirmation => 'Limpar todos os lances e variantes?';
 
   @override
@@ -2012,4 +1984,70 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get aboutScannerCredits =>
       'O reconhecimento de tabuleiros offline usa código e modelos do Open Board Scanner (AGPL-3.0-only). As informações sobre os modelos e as fontes de treinamento estão em Ver licenças.';
+
+  @override
+  String get classificationBook => 'Teórico';
+
+  @override
+  String get classificationBookHelp =>
+      'Um lance conhecido da teoria de aberturas.';
+
+  @override
+  String bookMoveCountAction(String side, String count) {
+    return 'Próximo lance teórico ($side, $count)';
+  }
+
+  @override
+  String get expandAnalysis => 'Ampliar análise';
+
+  @override
+  String get yes => 'Sim';
+
+  @override
+  String get no => 'Não';
+
+  @override
+  String get mobileAreYouSure => 'Você tem certeza?';
+
+  @override
+  String get recentImported => 'Importada';
+
+  @override
+  String recentVsMaia(String rating) {
+    return 'x Maia $rating';
+  }
+
+  @override
+  String get filterGames => 'Filtrar partidas';
+
+  @override
+  String get side => 'Cor';
+
+  @override
+  String get apply => 'Aplicar';
+
+  @override
+  String get wins => 'Vitórias';
+
+  @override
+  String get losses => 'Derrotas';
+
+  @override
+  String get draws => 'Empates';
+
+  @override
+  String get games => 'Partidas';
+
+  @override
+  String get noGameFound => 'Nenhuma partida encontrada';
+
+  @override
+  String get results => 'Resultados';
+
+  @override
+  String get recentFinished => 'Terminadas';
+
+  @override
+  String get claimDrawOnThreefoldRepetitionAutomatically =>
+      'Reivindicar empate automaticamente após uma repetição tripla';
 }

@@ -11,6 +11,77 @@ class ComputerAnalysisLine {
   final List<String> uciMoves;
 }
 
+// Behavior port of Mute native PR #19 (236891dc): display metadata, not a NAG.
+const bookReviewColor = Color(0xffd5a47d);
+
+class BookReview {
+  const BookReview._(this.positions, this.lastPly);
+  static const none = BookReview._(<String>[], 0);
+
+  factory BookReview.fromPositions(List<String> positions) => BookReview._(
+    List.unmodifiable(positions),
+    max(0, OpeningNames.lastNamedIndex(positions)),
+  );
+
+  final List<String> positions;
+  final int lastPly;
+  bool contains(int ply) => ply > 0 && ply <= lastPly;
+  List<int> pliesFor(bool white) => [
+    for (var ply = 1; ply <= lastPly; ply++)
+      if ((positions[ply - 1].split(' ')[1] == 'w') == white) ply,
+  ];
+}
+
+/// Same book outline as Mute; also used inside the board's circular badge.
+class BookReviewIcon extends StatelessWidget {
+  const BookReviewIcon({
+    this.size = 18,
+    this.color = bookReviewColor,
+    super.key,
+  });
+  final double size;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(
+      size: Size.square(size),
+      painter: _BookIconPainter(color),
+    ),
+  );
+}
+
+class _BookIconPainter extends CustomPainter {
+  const _BookIconPainter(this.color);
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100, size.height / 100);
+    final path = Path()
+      ..moveTo(50, 29)
+      ..cubicTo(40, 23, 29, 23, 18, 27)
+      ..lineTo(18, 72)
+      ..cubicTo(29, 68, 40, 68, 50, 74)
+      ..cubicTo(60, 68, 71, 68, 82, 72)
+      ..lineTo(82, 27)
+      ..cubicTo(71, 23, 60, 23, 50, 29)
+      ..lineTo(50, 74);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_BookIconPainter oldDelegate) =>
+      color != oldDelegate.color;
+}
+
 enum MoveClassification {
   brilliant('!!', 'Brilliant', Color(0xff15aabf)),
   good('!', 'Good', Color(0xff12b886)),
@@ -40,16 +111,12 @@ class ClassifiedMove {
     required this.ply,
     required this.classification,
     this.moverIsWhite,
-    this.annotationReliable,
   });
 
   final int ply;
   final MoveClassification classification;
   final bool? moverIsWhite;
 
-  /// Worker-computed reliability for a provisional Mute Exchange award.
-  /// Null retains the legacy/reference confidence policy.
-  final bool? annotationReliable;
   bool get whiteMoved => moverIsWhite ?? ply.isOdd;
 }
 
@@ -63,18 +130,18 @@ class _MoveClassificationRequest {
     this.scores,
     this.positions,
     this.uciMoves,
-    this.requireReliableComparisons,
     this.materialCache,
     this.exchangeModelJson,
+    this.excludedPlies,
   );
 
   final SendPort reply;
   final List<StockfishReview> scores;
   final List<String> positions;
   final List<String> uciMoves;
-  final bool requireReliableComparisons;
   final Map<String, int> materialCache;
   final String? exchangeModelJson;
+  final Set<int> excludedPlies;
 }
 
 void _runMoveClassification(_MoveClassificationRequest request) {
@@ -83,9 +150,9 @@ void _runMoveClassification(_MoveClassificationRequest request) {
     scores: request.scores,
     positions: request.positions,
     uciMoves: request.uciMoves,
-    requireReliableComparisons: request.requireReliableComparisons,
     materialCache: materialCache,
     exchangeModelJson: request.exchangeModelJson,
+    excludedPlies: request.excludedPlies,
   );
   request.reply.send([0, result, materialCache]);
 }
@@ -128,9 +195,9 @@ class MoveClassificationJob {
     required List<StockfishReview> scores,
     required List<String> positions,
     required List<String> uciMoves,
-    bool requireReliableComparisons = true,
     Map<String, int>? materialCache,
     String? exchangeModelJson,
+    Set<int> excludedPlies = const {},
   }) {
     final job = MoveClassificationJob._(ReceivePort());
     unawaited(
@@ -138,9 +205,9 @@ class MoveClassificationJob {
         scores,
         positions,
         uciMoves,
-        requireReliableComparisons,
         Map.of(materialCache ?? const {}),
         exchangeModelJson,
+        excludedPlies,
       ),
     );
     return job;
@@ -150,9 +217,9 @@ class MoveClassificationJob {
     List<StockfishReview> scores,
     List<String> positions,
     List<String> uciMoves,
-    bool requireReliableComparisons,
     Map<String, int> materialCache,
     String? exchangeModelJson,
+    Set<int> excludedPlies,
   ) async {
     try {
       final port = _messages!.sendPort;
@@ -163,9 +230,9 @@ class MoveClassificationJob {
           scores,
           positions,
           uciMoves,
-          requireReliableComparisons,
           materialCache,
           exchangeModelJson,
+          excludedPlies,
         ),
         onError: port,
         onExit: port,
@@ -268,9 +335,9 @@ class MoveClassifier {
     required List<StockfishReview> scores,
     required List<String> positions,
     required List<String> uciMoves,
-    bool requireReliableComparisons = true,
     Map<String, int>? materialCache,
     String? exchangeModelJson,
+    Set<int> excludedPlies = const {},
   }) {
     // Threshold-only classification is cheap and common in injected tests or
     // engines without MultiPV. The sacrifice heuristic is the expensive part.
@@ -281,8 +348,8 @@ class MoveClassifier {
           scores: scores,
           positions: positions,
           uciMoves: uciMoves,
-          requireReliableComparisons: requireReliableComparisons,
           materialCache: materialCache,
+          excludedPlies: excludedPlies,
         ),
         materialCache: materialCache,
       );
@@ -291,9 +358,9 @@ class MoveClassifier {
       scores: scores,
       positions: positions,
       uciMoves: uciMoves,
-      requireReliableComparisons: requireReliableComparisons,
       materialCache: materialCache,
       exchangeModelJson: exchangeModelJson,
+      excludedPlies: excludedPlies,
     );
   }
 
@@ -305,9 +372,9 @@ class MoveClassifier {
     required List<String> positions,
     required List<String> uciMoves,
     void Function(Map<String, Object?>)? trace,
-    bool requireReliableComparisons = true,
     Map<String, int>? materialCache,
     String? exchangeModelJson,
+    Set<int> excludedPlies = const {},
   }) {
     if (exchangeModelJson == null) {
       return _legacy(
@@ -315,8 +382,8 @@ class MoveClassifier {
         positions: positions,
         uciMoves: uciMoves,
         trace: trace,
-        requireReliableComparisons: requireReliableComparisons,
         materialCache: materialCache,
+        excludedPlies: excludedPlies,
       );
     }
     final exchange = BrilliantExchange(
@@ -327,8 +394,8 @@ class MoveClassifier {
         scores: scores,
         positions: positions,
         uciMoves: uciMoves,
-        requireReliableComparisons: false,
         materialCache: materialCache,
+        excludedPlies: excludedPlies,
       ))
         m.ply: m,
     };
@@ -338,6 +405,7 @@ class MoveClassifier {
     );
     final result = <ClassifiedMove>[];
     for (var ply = 1; ply <= count; ply++) {
+      if (excludedPlies.contains(ply)) continue;
       final white = positions[ply - 1].split(' ')[1] == 'w';
       var label = prior[ply]?.classification;
       // Rejected legacy Brilliants may retain the existing Interesting grade;
@@ -347,45 +415,15 @@ class MoveClassifier {
             ? MoveClassification.interesting
             : null;
       }
-      if (label == MoveClassification.good &&
-          requireReliableComparisons &&
-          !hasReliableAnnotation(
-            scores: scores,
-            positions: positions,
-            uciMoves: uciMoves,
-            ply: ply,
-            classification: MoveClassification.good,
-          )) {
-        label = null;
-      }
-      var decision = ExchangeDecision.none;
-      bool? reliable;
-      final error =
-          label == MoveClassification.blunder ||
-          label == MoveClassification.mistake ||
-          label == MoveClassification.dubious;
-      if (!error) {
-        decision = exchangeDecision(
-          exchange,
-          positions,
-          uciMoves,
-          ply,
-          scores[ply - 1],
-          scores[ply],
-        );
-        if (decision.brilliant) {
-          reliable = _reliableExchange(
-            exchange,
-            scores,
-            positions,
-            uciMoves,
-            ply,
-          );
-          if (!requireReliableComparisons || reliable) {
-            label = MoveClassification.brilliant;
-          }
-        }
-      }
+      final decision = exchangeDecision(
+        exchange,
+        positions,
+        uciMoves,
+        ply,
+        scores[ply - 1],
+        scores[ply],
+      );
+      if (decision.brilliant) label = MoveClassification.brilliant;
       trace?.call({
         'ply': ply,
         'move': uciMoves[ply - 1],
@@ -393,18 +431,10 @@ class MoveClassifier {
         'brilliantPolicy': 'mute-exchange',
         'brilliantCandidate': decision.candidate,
         'brilliantScore': decision.score,
-        'comparisonReliable': reliable,
       });
       if (label != null) {
         result.add(
-          ClassifiedMove(
-            ply: ply,
-            classification: label,
-            moverIsWhite: white,
-            annotationReliable: label == MoveClassification.brilliant
-                ? reliable
-                : null,
-          ),
+          ClassifiedMove(ply: ply, classification: label, moverIsWhite: white),
         );
       }
     }
@@ -491,60 +521,13 @@ class MoveClassifier {
     );
   }
 
-  static bool _reliableExchange(
-    BrilliantExchange exchange,
-    List<StockfishReview> scores,
-    List<String> positions,
-    List<String> moves,
-    int ply,
-  ) {
-    final before = scores[ply - 1], after = scores[ply];
-    final quality = before.evidence?.quality;
-    if (quality == null) {
-      return true; // Raw differential fixtures, same as the existing oracle.
-    }
-    bool complete(StockfishReview r) =>
-        _complete(r) && r.evidence!.quality == quality;
-    if (!complete(before) || !complete(after)) return false;
-    final confirmation = before.annotationConfirmation;
-    if (confirmation != null) {
-      if (!complete(confirmation.before) ||
-          !complete(confirmation.after) ||
-          confirmation.before.evidence!.depth < before.evidence!.depth ||
-          confirmation.after.evidence!.depth < after.evidence!.depth) {
-        return false;
-      }
-      return exchangeDecision(
-        exchange,
-        positions,
-        moves,
-        ply,
-        confirmation.before,
-        confirmation.after,
-      ).brilliant;
-    }
-    final previousBefore = _previousIteration(before),
-        previousAfter = _previousIteration(after);
-    return previousBefore != null &&
-        previousAfter != null &&
-        exchangeDecision(
-          exchange,
-          positions,
-          moves,
-          ply,
-          previousBefore,
-          previousAfter,
-        ).brilliant;
-  }
-
   static List<ClassifiedMove> _legacy({
     required List<StockfishReview> scores,
     required List<String> positions,
     required List<String> uciMoves,
     void Function(Map<String, Object?>)? trace,
-    // Only the unpublished provisional pass disables annotation verification.
-    bool requireReliableComparisons = true,
     Map<String, int>? materialCache,
+    Set<int> excludedPlies = const {},
   }) {
     final count = min(
       uciMoves.length,
@@ -553,6 +536,7 @@ class MoveClassifier {
     final result = <ClassifiedMove>[];
     final materialEvaluator = _NaiveMaterialEvaluator(cache: materialCache);
     for (var ply = 1; ply <= count; ply++) {
+      if (excludedPlies.contains(ply)) continue;
       final whiteMoved = positions[ply - 1].split(' ')[1] == 'w';
       final previous = _normalized(scores[ply - 1], whiteMoved);
       final next = _normalized(scores[ply], whiteMoved);
@@ -597,21 +581,6 @@ class MoveClassifier {
           }
         }
       }
-      final standout =
-          classification == MoveClassification.brilliant ||
-          classification == MoveClassification.good;
-      final annotationReliable =
-          !standout ||
-          hasReliableAnnotation(
-            scores: scores,
-            positions: positions,
-            uciMoves: uciMoves,
-            ply: ply,
-            classification: classification!,
-          );
-      if (requireReliableComparisons && !annotationReliable) {
-        classification = null;
-      }
       trace?.call({
         'ply': ply,
         'move': uciMoves[ply - 1],
@@ -623,7 +592,6 @@ class MoveClassifier {
         'materialBefore': materialBefore,
         'materialAfter': materialAfter,
         'classification': classification?.name,
-        'comparisonReliable': annotationReliable,
       });
       if (classification != null) {
         result.add(
@@ -636,205 +604,6 @@ class MoveClassifier {
       }
     }
     return List.unmodifiable(result);
-  }
-
-  /// A quality setting or a stable best-move gap alone does not establish
-  /// an annotation: loss and, for Good, the preceding score also participate.
-  /// Raw reference inputs without engine evidence retain upstream semantics.
-  static bool hasReliableAnnotation({
-    required List<StockfishReview> scores,
-    required List<String> positions,
-    required List<String> uciMoves,
-    required int ply,
-    required MoveClassification classification,
-  }) {
-    if (classification != MoveClassification.brilliant &&
-        classification != MoveClassification.good) {
-      return true;
-    }
-    final before = scores[ply - 1];
-    if (before.evidence?.quality == null) return true;
-    final whiteMoved = positions[ply - 1].split(' ')[1] == 'w';
-    final needsPrevious = classification == MoveClassification.good && ply > 1;
-    final terminalAfter =
-        scores[ply].evidence == null &&
-        dc.Chess.fromSetup(dc.Setup.parseFen(positions[ply])).isGameOver;
-    final quality = before.evidence!.quality;
-    bool matchingQuality(StockfishReview review) =>
-        review.evidence?.quality == quality;
-    if ((!terminalAfter && !matchingQuality(scores[ply])) ||
-        (needsPrevious && !matchingQuality(scores[ply - 2]))) {
-      return false;
-    }
-    bool terminalMatches(StockfishReview review) =>
-        terminalAfter &&
-        review.evidence == null &&
-        review.evaluation == scores[ply].evaluation &&
-        review.mate == scores[ply].mate;
-    bool sufficient(StockfishReview checked, StockfishReview original) =>
-        _complete(checked) &&
-        matchingQuality(checked) &&
-        checked.evidence!.depth >= (original.evidence?.depth ?? 0);
-    bool agrees(
-      StockfishReview candidateBefore,
-      StockfishReview candidateAfter,
-      StockfishReview? candidatePrevious,
-    ) {
-      if (!_complete(candidateBefore) ||
-          !matchingQuality(candidateBefore) ||
-          (!terminalMatches(candidateAfter) &&
-              (!_complete(candidateAfter) ||
-                  !matchingQuality(candidateAfter))) ||
-          (needsPrevious &&
-              (candidatePrevious == null ||
-                  !_complete(candidatePrevious) ||
-                  !matchingQuality(candidatePrevious)))) {
-        return false;
-      }
-      return _standoutPredicate(
-            before: candidateBefore,
-            after: candidateAfter,
-            beforePrevious: candidatePrevious,
-            whiteMoved: whiteMoved,
-            move: uciMoves[ply - 1],
-            isSacrifice: classification == MoveClassification.brilliant,
-          ) ==
-          classification;
-    }
-
-    final confirmation = before.annotationConfirmation;
-    // An explicit counterexample overrides apparent iterative stability.
-    if (confirmation != null) {
-      if (!sufficient(confirmation.before, before) ||
-          (!terminalMatches(confirmation.after) &&
-              !sufficient(confirmation.after, scores[ply])) ||
-          (needsPrevious &&
-              (confirmation.beforePrevious == null ||
-                  !sufficient(
-                    confirmation.beforePrevious!,
-                    scores[ply - 2],
-                  )))) {
-        return false;
-      }
-      return agrees(
-        confirmation.before,
-        confirmation.after,
-        confirmation.beforePrevious,
-      );
-    }
-    final previousBefore = _previousIteration(before);
-    final previousAfter = terminalAfter
-        ? scores[ply]
-        : _previousIteration(scores[ply]);
-    final previousPrevious = needsPrevious
-        ? _previousIteration(scores[ply - 2])
-        : null;
-    return _complete(before) &&
-        (terminalAfter || _complete(scores[ply])) &&
-        (!needsPrevious || _complete(scores[ply - 2])) &&
-        previousBefore != null &&
-        previousAfter != null &&
-        agrees(previousBefore, previousAfter, previousPrevious);
-  }
-
-  static bool _complete(StockfishReview review) =>
-      review.evidence?.complete == true &&
-      review.lines.isNotEmpty &&
-      review.lines[0].moves.isNotEmpty;
-
-  static StockfishReview? _previousIteration(StockfishReview review) {
-    final lines = review.evidence?.previousLines;
-    if (lines == null || lines.isEmpty || lines[0].moves.isEmpty) return null;
-    return StockfishReview(
-      lines[0].evaluation,
-      lines[0].moves.first,
-      mate: lines[0].mate,
-      lines: lines,
-      evidence: StockfishSearchEvidence(
-        depth: 0,
-        nodes: null,
-        timeMs: null,
-        complete: true,
-        reset: false,
-        quality: review.evidence?.quality,
-      ),
-    );
-  }
-
-  // Pure upstream standout predicate; sacrifice is deterministic for a fixed
-  // move/position and was already calculated once by the owned worker.
-  static MoveClassification? _standoutPredicate({
-    required StockfishReview before,
-    required StockfishReview after,
-    StockfishReview? beforePrevious,
-    required bool whiteMoved,
-    required String move,
-    required bool isSacrifice,
-  }) {
-    final loss =
-        _winChance(_normalized(before, whiteMoved)) -
-        _winChance(_normalized(after, whiteMoved));
-    final lines = before.lines;
-    if (loss > 5 ||
-        lines.length < 2 ||
-        lines[0].moves.isEmpty ||
-        lines[1].moves.isEmpty ||
-        lines[0].moves.first != move ||
-        _winChance(_normalizedLine(lines[0], whiteMoved)) -
-                _winChance(_normalizedLine(lines[1], whiteMoved)) <=
-            10) {
-      return null;
-    }
-    if (isSacrifice) return MoveClassification.brilliant;
-    final prior = beforePrevious == null
-        ? 0
-        : _normalized(beforePrevious, whiteMoved);
-    return _winChance(_normalizedLine(lines[0], whiteMoved)) -
-                _winChance(prior) >
-            5
-        ? MoveClassification.good
-        : null;
-  }
-
-  /// Six search units per run: Brilliant needs before/after, Good also needs
-  /// the predecessor except on the first ply. Skip a costly window when a
-  /// later cheaper candidate can still fit; never change baseline scores.
-  static List<int> confirmationPlies({
-    required List<StockfishReview> scores,
-    required List<String> positions,
-    required List<String> uciMoves,
-    required List<ClassifiedMove> classifiedMoves,
-  }) {
-    final candidates = <int>[];
-    var remaining = 6;
-    for (final classified in classifiedMoves) {
-      final label = classified.classification;
-      final ply = classified.ply;
-      if (label != MoveClassification.brilliant &&
-          label != MoveClassification.good) {
-        continue;
-      }
-      if (ply < 1 ||
-          ply >= scores.length ||
-          ply >= positions.length ||
-          ply > uciMoves.length ||
-          scores[ply - 1].evidence?.quality == null ||
-          (classified.annotationReliable ??
-              hasReliableAnnotation(
-                scores: scores,
-                positions: positions,
-                uciMoves: uciMoves,
-                ply: ply,
-                classification: label,
-              ))) {
-        continue;
-      }
-      final cost = label == MoveClassification.good && ply > 1 ? 3 : 2;
-      if (cost > remaining) continue;
-      candidates.add(ply);
-      remaining -= cost;
-    }
-    return candidates;
   }
 
   static int _normalized(StockfishReview review, bool whiteMoved) {
@@ -938,9 +707,13 @@ class MoveClassificationSummary extends StatelessWidget {
     required this.moves,
     required this.selectedPly,
     required this.onSelected,
+    this.book = BookReview.none,
+    this.compact = false,
     super.key,
   });
 
+  final BookReview book;
+  final bool compact;
   final List<ClassifiedMove> moves;
   final int selectedPly;
   final ValueChanged<int> onSelected;
@@ -948,19 +721,23 @@ class MoveClassificationSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget countButton(
-      List<ClassifiedMove> matches,
+      List<int> matches,
       String side,
-      MoveClassification classification,
+      MoveClassification? classification,
     ) {
-      final selected = matches.any((move) => move.ply == selectedPly);
+      final selected = matches.contains(selectedPly);
       final next =
-          matches.where((move) => move.ply > selectedPly).firstOrNull ??
+          matches.where((ply) => ply > selectedPly).firstOrNull ??
           matches.firstOrNull;
-      final label = l10n(context).classificationCount(
-        matches.length,
-        side,
-        classification.localizedLabel(context),
-      );
+      final label = classification == null
+          ? l10n(
+              context,
+            ).bookMoveCountAction(side, displayNumber(context, matches.length))
+          : l10n(context).classificationCount(
+              matches.length,
+              side,
+              classification.localizedLabel(context),
+            );
       return SizedBox(
         width: 48,
         height: 48,
@@ -973,11 +750,13 @@ class MoveClassificationSummary extends StatelessWidget {
             message: matches.isEmpty ? label : l10n(context).tapForNext(label),
             child: InkWell(
               borderRadius: BorderRadius.circular(4),
-              onTap: next == null ? null : () => onSelected(next.ply),
+              onTap: next == null ? null : () => onSelected(next),
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: selected
-                      ? classification.color.withValues(alpha: 0.18)
+                      ? (classification?.color ?? bookReviewColor).withValues(
+                          alpha: 0.18,
+                        )
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(4),
                 ),
@@ -994,7 +773,10 @@ class MoveClassificationSummary extends StatelessWidget {
     return Card(
       key: const ValueKey('move-classification-summary'),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: compact ? 4 : 8,
+        ),
         child: Column(
           children: [
             Row(
@@ -1016,41 +798,64 @@ class MoveClassificationSummary extends StatelessWidget {
                 ),
               ],
             ),
-            for (final classification in MoveClassification.values)
+            for (final classification in <MoveClassification?>[
+              MoveClassification.brilliant,
+              null,
+              ...MoveClassification.values.skip(1),
+            ])
               Builder(
                 builder: (context) {
-                  final white = moves
-                      .where(
-                        (move) =>
-                            move.whiteMoved &&
-                            move.classification == classification,
-                      )
-                      .toList(growable: false);
-                  final black = moves
-                      .where(
-                        (move) =>
-                            !move.whiteMoved &&
-                            move.classification == classification,
-                      )
-                      .toList(growable: false);
+                  final white = classification == null
+                      ? book.pliesFor(true)
+                      : moves
+                            .where(
+                              (move) =>
+                                  !book.contains(move.ply) &&
+                                  move.whiteMoved &&
+                                  move.classification == classification,
+                            )
+                            .map((m) => m.ply)
+                            .toList(growable: false);
+                  final black = classification == null
+                      ? book.pliesFor(false)
+                      : moves
+                            .where(
+                              (move) =>
+                                  !book.contains(move.ply) &&
+                                  !move.whiteMoved &&
+                                  move.classification == classification,
+                            )
+                            .map((m) => m.ply)
+                            .toList(growable: false);
                   return DefaultTextStyle.merge(
                     style: TextStyle(
-                      color: chessTextColor(context, classification.color),
+                      color: chessTextColor(
+                        context,
+                        classification?.color ?? bookReviewColor,
+                      ),
                     ),
                     child: Row(
+                      key: ValueKey(
+                        'classification-row-${classification?.name ?? 'book'}',
+                      ),
                       children: [
                         countButton(white, l10n(context).white, classification),
                         SizedBox(
                           width: 42,
-                          child: Text(
-                            classification.symbol,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontWeight: FontWeight.w800),
-                          ),
+                          child: classification == null
+                              ? const Center(child: BookReviewIcon())
+                              : Text(
+                                  classification.symbol,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
                         ),
                         Expanded(
                           child: Text(
-                            classification.localizedLabel(context),
+                            classification?.localizedLabel(context) ??
+                                l10n(context).classificationBook,
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                         ),
@@ -1202,12 +1007,14 @@ class ReviewBoardOverlayPainter extends CustomPainter {
     required this.orientation,
     this.agreementArrows = const [],
     this.annotationSquare,
+    this.book = false,
     this.classification,
   });
 
   final dc.Side orientation;
   final List<ReviewAgreementArrow> agreementArrows;
   final String? annotationSquare;
+  final bool book;
   final MoveClassification? classification;
 
   Offset _squareCenter(String square, double squareSize) {
@@ -1295,11 +1102,12 @@ class ReviewBoardOverlayPainter extends CustomPainter {
 
     final square = annotationSquare;
     final moveClass = classification;
-    if (square == null || moveClass == null) return;
+    if (square == null || (moveClass == null && !book)) return;
+    final color = book ? bookReviewColor : moveClass!.color;
     final center = _squareCenter(square, squareSize);
     canvas.drawRect(
       Rect.fromCenter(center: center, width: squareSize, height: squareSize),
-      Paint()..color = moveClass.color.withValues(alpha: 0.22),
+      Paint()..color = color.withValues(alpha: 0.22),
     );
     final badgeCenter = center + Offset(squareSize * 0.34, -squareSize * 0.34);
     canvas.drawCircle(
@@ -1307,14 +1115,21 @@ class ReviewBoardOverlayPainter extends CustomPainter {
       squareSize * 0.24,
       Paint()..color = Colors.black38,
     );
-    canvas.drawCircle(
-      badgeCenter,
-      squareSize * 0.23,
-      Paint()..color = moveClass.color,
-    );
+    canvas.drawCircle(badgeCenter, squareSize * 0.23, Paint()..color = color);
+    if (book) {
+      canvas.save();
+      canvas.translate(
+        badgeCenter.dx - squareSize * 0.23,
+        badgeCenter.dy - squareSize * 0.23,
+      );
+      const _BookIconPainter(Colors.white)
+          .paint(canvas, Size.square(squareSize * 0.46));
+      canvas.restore();
+      return;
+    }
     final text = TextPainter(
       text: TextSpan(
-        text: moveClass.symbol,
+        text: moveClass!.symbol,
         style: TextStyle(
           color: Colors.white,
           fontSize: squareSize * (moveClass.symbol.length > 1 ? 0.25 : 0.32),
@@ -1331,6 +1146,7 @@ class ReviewBoardOverlayPainter extends CustomPainter {
       oldDelegate.orientation != orientation ||
       !listEquals(oldDelegate.agreementArrows, agreementArrows) ||
       oldDelegate.annotationSquare != annotationSquare ||
+      oldDelegate.book != book ||
       oldDelegate.classification != classification;
 }
 
@@ -1348,7 +1164,8 @@ class GameAccuracy {
       return const GameAccuracy(white: null, black: null);
     }
     final winPercents = scores.map((score) => score.whiteWinPercent).toList();
-    final windowSize = (scores.length ~/ 10).clamp(2, 8);
+    // lila AccuracyPercent.gameAccuracy: ((positions - 1) / 10) in 2..8.
+    final windowSize = ((scores.length - 1) ~/ 10).clamp(2, 8);
     final windows = <List<double>>[
       ...List.generate(
         min(windowSize, winPercents.length) - 2,
@@ -1401,10 +1218,11 @@ class GameAccuracy {
     final weighted =
         moves.fold<double>(0, (total, move) => total + move.$1 * move.$2) /
         totalWeight;
-    final harmonic = moves.any((move) => move.$1 == 0)
-        ? 0.0
-        : moves.length /
-              moves.fold<double>(0, (total, move) => total + 1 / move.$1);
+    // lila scalalib Maths.harmonicMean: each move counts as at least 1%, so
+    // one 0% move can't zero the side's accuracy.
+    final harmonic =
+        moves.length /
+        moves.fold<double>(0, (total, move) => total + 1 / max(1, move.$1));
     return (weighted + harmonic) / 2;
   }
 }
@@ -1413,10 +1231,12 @@ class AccuracySummary extends StatelessWidget {
   const AccuracySummary({
     required this.scores,
     this.startsWithWhite = true,
+    this.compact = false,
     super.key,
   });
 
   final bool startsWithWhite;
+  final bool compact;
 
   final List<StockfishReview> scores;
 
@@ -1448,7 +1268,10 @@ class AccuracySummary extends StatelessWidget {
       label: l10n(context).accuracy,
       child: Card(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: compact ? 4 : 12,
+          ),
           child: Row(
             children: [
               const Icon(Icons.gps_fixed),
@@ -1487,6 +1310,7 @@ class AnalysisGraph extends StatelessWidget {
     required this.classifications,
     required this.selectedPly,
     required this.onSelected,
+    this.height = 130,
     super.key,
   });
 
@@ -1495,12 +1319,13 @@ class AnalysisGraph extends StatelessWidget {
   final List<ClassifiedMove> classifications;
   final int selectedPly;
   final ValueChanged<int> onSelected;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     final selected = scores[selectedPly.clamp(0, scores.length - 1)];
     final scoreLabel = selected.mate == null
-        ? '${selected.evaluation >= 0 ? '+' : ''}${displayNumber(context, selected.evaluation / 100, decimalDigits: 1)}'
+        ? signedPawns(context, selected.evaluation)
         : '#${selected.mate}';
     final boundedPly = selectedPly.clamp(0, scores.length - 1);
     return Semantics(
@@ -1530,7 +1355,7 @@ class AnalysisGraph extends StatelessWidget {
             ),
           ),
           SizedBox(
-            height: 130,
+            height: height,
             width: double.infinity,
             child: LayoutBuilder(
               builder: (context, constraints) => GestureDetector(
@@ -1565,6 +1390,19 @@ class AnalysisGraph extends StatelessWidget {
 }
 
 class AnalysisGraphPainter extends CustomPainter {
+  /// The graph repaints on every Review update; the phases only change with
+  /// the moves, so the last line's are kept.
+  static (List<String>, GamePhases)? _lastPhases;
+  static GamePhases _phasesOf(List<String> positions) {
+    if (_lastPhases case (final cached, final phases)
+        when listEquals(cached, positions)) {
+      return phases;
+    }
+    final phases = GamePhaseDetector.detect(positions);
+    _lastPhases = (List.of(positions), phases);
+    return phases;
+  }
+
   AnalysisGraphPainter({
     required this.scores,
     this.positions = const [],
@@ -1639,7 +1477,7 @@ class AnalysisGraphPainter extends CustomPainter {
         ..strokeWidth = 2
         ..style = PaintingStyle.stroke,
     );
-    final phases = GamePhaseDetector.detect(positions);
+    final phases = _phasesOf(positions);
     void phaseLabel(double x, String label) {
       // Match Lichess AcplChart: rotate a whole single-line word clockwise.
       // Keep terminal labels inside Maia's clipped, rounded plot.
@@ -1742,7 +1580,33 @@ class AnalysisGraphPainter extends CustomPainter {
       oldDelegate.endgameLabel != endgameLabel;
 }
 
+/// Lichess `_evalString`: an even score is "0.0", never "+0.0" or "-0.0".
+String signedPawns(BuildContext context, int centipawns) {
+  final pawns = centipawns / 100;
+  if ((pawns * 10).round() == 0) {
+    return displayNumber(context, 0, decimalDigits: 1);
+  }
+  return '${pawns > 0 ? '+' : ''}${displayNumber(context, pawns, decimalDigits: 1)}';
+}
+
 class EvaluationBar extends StatelessWidget {
+  /// Seeding a scheme is costly and the bar rebuilds with every Review
+  /// update; the board color and brightness rarely change.
+  static (Color, Brightness, ColorScheme)? _lastColors;
+  static ColorScheme _colorsFor(Color seed, Brightness brightness) {
+    if (_lastColors case (final s, final b, final colors)
+        when s == seed && b == brightness) {
+      return colors;
+    }
+    final colors = ColorScheme.fromSeed(
+      seedColor: seed,
+      brightness: brightness,
+      dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+    );
+    _lastColors = (seed, brightness, colors);
+    return colors;
+  }
+
   const EvaluationBar({
     required this.evaluation,
     this.mate,
@@ -1770,59 +1634,69 @@ class EvaluationBar extends StatelessWidget {
         : score == null
         ? 0.5
         : (1 + StockfishReview(score, '').whiteWinningChances) / 2;
-    return SizedBox(
-      width: max(24.0, MediaQuery.textScalerOf(context).scale(24)),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final whiteHeight = constraints.maxHeight * whiteShare;
-          final whiteFavored = (mate ?? score ?? 0) >= 0;
-          final favoredAtBottom =
-              whiteFavored == (orientation == dc.Side.white);
-          return Stack(
-            children: [
-              Positioned.fill(
-                child: ColoredBox(
-                  color: enabled
-                      ? const Color(0xff262421)
-                      : const Color(0xff4a4d4b),
+    // Lichess EngineGauge: board-seeded colors and an 800 ms ease to each new value.
+    final colors = _colorsFor(
+      boardPreferencesOf(context).board.scheme.darkSquare,
+      Theme.of(context).brightness,
+    );
+    final whiteFavored = (mate ?? score ?? 0) >= 0;
+    final favoredAtBottom = whiteFavored == (orientation == dc.Side.white);
+    return Opacity(
+      opacity: enabled ? 1 : 0.5,
+      child: SizedBox(
+        width: max(24.0, MediaQuery.textScalerOf(context).scale(24)),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(end: enabled ? whiteShare : 0),
+          duration: const Duration(milliseconds: 800),
+          curve: Curves.ease,
+          builder: (context, share, _) => LayoutBuilder(
+            builder: (context, constraints) => Stack(
+              children: [
+                Positioned.fill(
+                  child: ColoredBox(
+                    color: Color.lerp(
+                      colors.onSecondaryFixedVariant,
+                      colors.onSecondaryFixed,
+                      0.2,
+                    )!,
+                  ),
                 ),
-              ),
-              if (enabled)
                 Positioned(
                   left: 0,
                   right: 0,
                   top: orientation == dc.Side.black ? 0 : null,
                   bottom: orientation == dc.Side.white ? 0 : null,
-                  height: whiteHeight,
-                  child: const ColoredBox(color: Color(0xfff0f0f0)),
+                  height: constraints.maxHeight * share,
+                  child: ColoredBox(color: colors.secondaryFixedDim),
                 ),
-              if (enabled && (score != null || mate != null))
-                Align(
-                  alignment: favoredAtBottom
-                      ? Alignment.bottomCenter
-                      : Alignment.topCenter,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        _scoreLabel(context, score, mate),
-                        key: const ValueKey('evaluation-score-label'),
-                        maxLines: 1,
-                        style: TextStyle(
-                          color: (mate ?? score!) < 0
-                              ? Colors.white
-                              : Colors.black,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w800,
+                if (enabled && (score != null || mate != null))
+                  Align(
+                    alignment: favoredAtBottom
+                        ? Alignment.bottomCenter
+                        : Alignment.topCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          _scoreLabel(context, score, mate),
+                          key: const ValueKey('evaluation-score-label'),
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: whiteFavored
+                                ? colors.onSecondaryFixed.withValues(alpha: 0.7)
+                                : colors.secondaryFixed,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-            ],
-          );
-        },
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1830,8 +1704,7 @@ class EvaluationBar extends StatelessWidget {
   String _scoreLabel(BuildContext context, int? score, int? mate) {
     if (mate != null) return '#$mate';
     if (score == null) return '';
-    final pawns = score / 100;
-    return '${pawns >= 0 ? '+' : ''}${displayNumber(context, pawns, decimalDigits: 1)}';
+    return signedPawns(context, score);
   }
 }
 

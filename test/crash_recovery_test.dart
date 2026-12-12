@@ -6,6 +6,9 @@ import 'dart:io';
 import 'package:chessground/chessground.dart' as cg;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'fixtures/saved_games_db.dart';
+
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -30,7 +33,7 @@ void main() {
         .setMockMethodCallHandler(maiaEngineChannel, null);
   });
 
-  for (final source in ['game', 'review', 'legacy']) {
+  for (final source in ['game', 'review']) {
     testWidgets(
       'startup archives $source once and waits for Recent selection',
       (tester) async {
@@ -43,31 +46,26 @@ void main() {
           'recentState': 'active',
           'clockPaused': false,
         };
-        if (source == 'legacy') {
-          await (await SharedPreferences.getInstance()).setString(
-            'activeSessionV1',
-            jsonEncode({'schema': 1, ...game}),
-          );
-        } else {
-          await ActiveSessionStore.save(
-            source == 'review'
-                ? {
-                    'type': 'review',
-                    'activeGame': game,
-                    'session': AnalysisSession.fromPgn('1. d4 *').toJson(),
-                  }
-                : game,
-          );
-        }
+        await ActiveSessionStore.save(
+          source == 'review'
+              ? {
+                  'type': 'review',
+                  'activeGame': game,
+                  'session': AnalysisSession.fromPgn('1. d4 *').toJson(),
+                }
+              : game,
+        );
         for (var launch = 0; launch < 2; launch++) {
-          await tester.pumpWidgetAndSettle(const MaiaChessApp());
+          await tester.pumpWidgetAndSettle(
+            MaiaChessApp(preferences: await SharedPreferences.getInstance()),
+          );
           expect(find.byKey(const ValueKey('home-start-game')), findsOneWidget);
           expect(find.byType(cg.Chessboard), findsNothing);
           expect(engineCalls, isEmpty);
           expect(await loadActiveSession(), isNull);
           final saved = (await ActiveSessionStore.recent()).single;
           expect(saved.isIncomplete, isTrue);
-          expect(saved.data['pgn'], game['pgn']);
+          expect(savedGamePgn(saved.data), savedGamePgn(game));
           expect(saved.data['whiteMillis'], 61000);
           expect(saved.data['blackMillis'], 52000);
           expect(saved.data['clockPaused'], isTrue);
@@ -101,7 +99,9 @@ void main() {
         'currentFen': '$reportedBoard w KQkq - 0 1',
       };
       await ActiveSessionStore.save(saved);
-      await tester.pumpWidgetAndSettle(const MaiaChessApp());
+      await tester.pumpWidgetAndSettle(
+        MaiaChessApp(preferences: await SharedPreferences.getInstance()),
+      );
       expect(find.byKey(const ValueKey('home-start-game')), findsOneWidget);
       expect(find.byType(AnalysisBoardPage), findsNothing);
       expect(await loadActiveSession(), isNull);
@@ -147,12 +147,15 @@ void main() {
         'tree': ?tree,
         'variations': ?variations,
       });
-      await tester.pumpWidgetAndSettle(const MaiaChessApp());
+      await tester.pumpWidgetAndSettle(
+        MaiaChessApp(preferences: await SharedPreferences.getInstance()),
+      );
       expect(await loadActiveSession(), isNull);
       final saved = (await ActiveSessionStore.recent()).single;
       expect(saved.isIncomplete, isTrue);
-      expect(saved.data['pgn'], pgn);
+      if (tree == null) expect(savedGamePgn(saved.data), pgn);
       if (tree != null) expect(saved.data['tree'], tree);
+      if (tree != null) expect(savedGameMoves(saved.data), isEmpty);
       if (variations != null) expect(saved.data['variations'], variations);
       expect(find.byKey(const ValueKey('home-start-game')), findsOneWidget);
       await tester.pumpWidgetAndSettle(const SizedBox.shrink());
@@ -166,7 +169,9 @@ void main() {
       ...gameRecord(),
       'startingFen': 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
     });
-    await tester.pumpWidgetAndSettle(const MaiaChessApp());
+    await tester.pumpWidgetAndSettle(
+      MaiaChessApp(preferences: await SharedPreferences.getInstance()),
+    );
     expect(await ActiveSessionStore.recent(), hasLength(1));
     await tester.pumpWidgetAndSettle(const SizedBox.shrink());
   });
@@ -181,11 +186,10 @@ void main() {
       final active = File('${store.directory.path}/active.json');
       final before = await active.readAsBytes();
       final id = (jsonDecode(await active.readAsString()) as Map)['id'];
-      final obstruction = Directory(
-        '${store.directory.path}/games/$id.json.pending',
+      await blockSavedGameWrites(store);
+      await tester.pumpWidgetAndSettle(
+        MaiaChessApp(preferences: await SharedPreferences.getInstance()),
       );
-      await obstruction.create(recursive: true);
-      await tester.pumpWidgetAndSettle(const MaiaChessApp());
       expect(
         find.text('Could not access saved-game storage. Please try again.'),
         findsOneWidget,
@@ -194,11 +198,13 @@ void main() {
       expect(await active.readAsBytes(), before);
       expect(find.byType(cg.Chessboard), findsNothing);
       await tester.pumpWidgetAndSettle(const SizedBox.shrink());
-      await obstruction.delete();
+      await allowSavedGameWrites(store);
       ActiveSessionStore.setTestRepository(
-        SessionRepository.forTesting(store.directory),
+        SessionRepository.forTesting(store.directory, inMemory: true),
       );
-      await tester.pumpWidgetAndSettle(const MaiaChessApp());
+      await tester.pumpWidgetAndSettle(
+        MaiaChessApp(preferences: await SharedPreferences.getInstance()),
+      );
       expect(await loadActiveSession(), isNull);
       final game = (await ActiveSessionStore.recent()).single;
       expect(game.id, id);
@@ -220,7 +226,9 @@ void main() {
       'whiteMillis': 'invalid',
     });
     final id = (await ActiveSessionStore.recent()).single.id;
-    await tester.pumpWidgetAndSettle(const MaiaChessApp());
+    await tester.pumpWidgetAndSettle(
+      MaiaChessApp(preferences: await SharedPreferences.getInstance()),
+    );
     await tester.ensureVisible(find.byKey(const ValueKey('home-recent-games')));
     await tester.tapAndSettle(find.byKey(const ValueKey('home-recent-games')));
     await tester.tapAndSettle(find.byKey(ValueKey('recent-game-$id')));

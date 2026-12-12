@@ -22,15 +22,27 @@ typedef _RawGame = ({
 });
 
 /// Native lazy headers and public parsing; no private movetext parser copy.
+/// With [onSkip], a game that can't be read is reported and the rest are
+/// still read; without it, the first such game stops the walk.
 void visitPgnGames(
   String source, {
   required void Function(PgnReadGame) onGame,
   bool parseMoves = true,
   bool importing = false,
   void Function(int offset)? onProgress,
+  void Function(FormatException error)? onSkip,
 }) {
   for (final raw in _rawGames(source, importing: importing)) {
-    onGame(_read(raw, parseMoves: parseMoves, importing: importing));
+    final PgnReadGame game;
+    try {
+      game = _read(raw, parseMoves: parseMoves, importing: importing);
+    } on FormatException catch (error) {
+      if (onSkip == null) rethrow;
+      onSkip(error);
+      onProgress?.call(raw.end);
+      continue;
+    }
+    onGame(game);
     onProgress?.call(raw.end);
   }
   onProgress?.call(source.length);

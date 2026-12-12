@@ -200,9 +200,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get leaveCurrentGame => '离开当前对局？';
 
   @override
-  String get yourGameWillBeKeptInRecentGames => '对局将保留在“最近对局”中。';
-
-  @override
   String get cancel => '取消';
 
   @override
@@ -537,16 +534,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pieceKnight => '马';
 
   @override
-  String recentPlayerMaia(String rating) {
-    return '玩家 — Maia $rating';
-  }
-
-  @override
-  String recentMaiaPlayer(String rating) {
-    return 'Maia $rating — 玩家';
-  }
-
-  @override
   String get recentIncomplete => '未完成';
 
   @override
@@ -610,11 +597,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recentEmpty => '已完成的对局，以及返回首页时保存的未完成对局，会显示在这里。';
 
   @override
-  String recentGameSummary(String result, String date) {
-    return '$result · $date';
-  }
-
-  @override
   String get diagnosticsScreenError => 'Mobile Maia 的界面出现了错误。';
 
   @override
@@ -622,6 +604,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pgnSaved => 'PGN 已保存';
+
+  @override
+  String pgnFilesSaved(int count) {
+    return '已保存 $count 个 PGN 文件';
+  }
 
   @override
   String get pgnExportFailed => '无法导出 PGN。你的对局仍保存在本机。';
@@ -768,9 +755,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checkCheckmateIllegalMoves => '将军、将杀和非法走法';
 
   @override
-  String get resignEndsImmediately => '这将立即结束对局。';
-
-  @override
   String get premoveLimit => '最多可设置 64 步预走棋。';
 
   @override
@@ -829,24 +813,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get couldNotOpenPgn => '无法打开 PGN。';
 
   @override
-  String temperatureValue(String value) {
-    return '温度：$value';
-  }
+  String get analysisRating => 'Maia 分析等级分';
 
   @override
-  String topPValue(String value) {
-    return 'Top-P：$value';
-  }
-
-  @override
-  String analysisRatingValue(String rating) {
-    return 'Maia 分析等级分：$rating';
-  }
-
-  @override
-  String secondAnalysisRatingValue(String rating) {
-    return '第二个 Maia 的分析等级分：$rating';
-  }
+  String get secondAnalysisRating => '第二个 Maia 的分析等级分';
 
   @override
   String premovesList(String moves) {
@@ -859,17 +829,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String analysisQualityDetails(String depth, num seconds, num extraSeconds) {
+  String analysisQualityDetails(String depth, num seconds) {
     final intl.NumberFormat secondsNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String secondsString = secondsNumberFormat.format(seconds);
-    final intl.NumberFormat extraSecondsNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String extraSecondsString = extraSecondsNumberFormat.format(
-      extraSeconds,
-    );
 
-    return '搜索深度 $depth · 每个局面最多分析 $secondsString 秒，另用最多 $extraSecondsString 秒复核出色着法。';
+    return '搜索深度 $depth · 每个局面最多分析 $secondsString 秒。';
   }
 
   @override
@@ -902,6 +867,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get gameStorageFailed => '无法访问对局存储。请重试。';
+
+  @override
+  String get savedGamesUpdating => '正在更新已保存的对局…';
+
+  @override
+  String get savedGamesUpdateFailed => '部分已保存的对局无法更新。它们是安全的，下次会再次尝试。';
+
+  @override
+  String get savedGamesSetAside => '部分已保存的对局无法更新。它们的文件已保留。';
 
   @override
   String recentWinResult(String result) {
@@ -1201,9 +1175,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get samplingArgmaxNotice => '温度或Top-P为0时，Maia可能更强。祝你好运！';
 
   @override
-  String get topPNotUsed => 'Top-P：不使用';
-
-  @override
   String get topPNotUsedTitle => '为什么不使用Top-P';
 
   @override
@@ -1214,7 +1185,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get samplingLowerNotice => '降低温度或Top-P后，Maia可能会下得更强。';
 
   @override
-  String get appearance => '外观';
+  String get appearance => '主题';
 
   @override
   String get appearanceSystemColors => '使用系统颜色';
@@ -1235,7 +1206,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appearancePreferenceError => '外观已更改，但无法保存。请重试。';
 
   @override
-  String get appearanceTheme => '主题';
+  String get appearanceTheme => '背景';
 
   @override
   String get appearanceLight => '浅色';
@@ -1331,9 +1302,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editorShareFen => '分享 FEN';
 
   @override
-  String get editorFenMetadata => 'FEN 元数据';
-
-  @override
   String get editorHalfmoveClock => '半回合计数';
 
   @override
@@ -1422,9 +1390,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recentExportGames => '导出对局';
 
   @override
-  String get recentExportTooLarge => '所选对局超出 5 MB 的导出上限。请选择更少的对局后重试。';
-
-  @override
   String pgnCollectionImported(int count) {
     return '已将$count局对局添加到最近的对局。';
   }
@@ -1433,16 +1398,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recentExportGameTooLarge => '所选对局超过了单局5 MB的限制。';
 
   @override
+  String recentExportGameFailed(String game, String date) {
+    return '无法导出“$game”（$date）。已保存的对局未被更改。';
+  }
+
+  @override
   String get recentExportFailed => '无法导出所选对局。已保存的对局未被更改。';
-
-  @override
-  String get recentDateColumn => '日期';
-
-  @override
-  String get recentGameColumn => '对局';
-
-  @override
-  String get recentResultColumn => '结果';
 
   @override
   String get settingsDiagnostics => '诊断';
@@ -1453,6 +1414,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String pgnCollectionImportSummary(int imported, int duplicates) {
     return '已导入 $imported 局 · 跳过 $duplicates 个重复项';
+  }
+
+  @override
+  String pgnCollectionSkipped(int count) {
+    return '$count 局无法导入';
   }
 
   @override
@@ -1707,9 +1673,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get scanStillProcessing => '仍在你的设备上处理…';
 
   @override
-  String get scanFinishingPrevious => '正在完成上一次扫描。请稍后重试。';
-
-  @override
   String get claimADraw => '宣布和棋';
 
   @override
@@ -1802,9 +1765,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importAction => '导入';
 
   @override
-  String get continuePlaying => '继续对局';
-
-  @override
   String get clearAnalysisConfirmation => '清除所有着法和变着？';
 
   @override
@@ -1814,4 +1774,68 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get aboutScannerCredits =>
       '离线棋盘识别使用 Open Board Scanner 的代码和模型（AGPL-3.0-only）。模型和训练数据来源说明见“查看许可”。';
+
+  @override
+  String get classificationBook => '定式';
+
+  @override
+  String get classificationBookHelp => '已知的开局理论着法。';
+
+  @override
+  String bookMoveCountAction(String side, String count) {
+    return '下一个定式着法（$side，$count）';
+  }
+
+  @override
+  String get expandAnalysis => '展开分析';
+
+  @override
+  String get yes => '是';
+
+  @override
+  String get no => '否';
+
+  @override
+  String get mobileAreYouSure => '您确定吗？';
+
+  @override
+  String get recentImported => '已导入';
+
+  @override
+  String recentVsMaia(String rating) {
+    return 'vs Maia $rating';
+  }
+
+  @override
+  String get filterGames => '筛选对局';
+
+  @override
+  String get side => '执棋方';
+
+  @override
+  String get apply => '应用';
+
+  @override
+  String get wins => '胜局';
+
+  @override
+  String get losses => '负局';
+
+  @override
+  String get draws => '和局';
+
+  @override
+  String get games => '对局';
+
+  @override
+  String get noGameFound => '未找到对局';
+
+  @override
+  String get results => '结果';
+
+  @override
+  String get recentFinished => '已结束';
+
+  @override
+  String get claimDrawOnThreefoldRepetitionAutomatically => '在三次重复局面时自动提和';
 }

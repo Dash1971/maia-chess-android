@@ -234,7 +234,7 @@ void main() {
     await until(() => find.text('e4').evaluate().isNotEmpty);
     await tester.pumpAndSettle();
     await _tap(tester, _key('quick-resign-button'));
-    await _tap(tester, find.widgetWithText(FilledButton, 'Resign'));
+    await _tap(tester, find.widgetWithText(TextButton, 'Yes'));
     expect(_key('game-conclusion-dialog'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

@@ -274,6 +274,20 @@ class NativeTree {
     return _exportsWithinDepth();
   });
 
+  /// Saved-game Review never puts a side line ahead of a played move (D64), so
+  /// a promotion that would reorder the played line is not offered.
+  bool promoteKeepsPlayedLine(UciPath path, {required bool toMainline}) =>
+      _withSavedOrder(path, () {
+        // Only the parents of played moves; lines after the game's end are
+        // free to reorder.
+        final parents = root.nodesOn(playedPath).toList()..removeLast();
+        final played = [for (final node in parents) node.children.first];
+        root.promoteAt(path, toMainline: toMainline);
+        return parents.indexed.every(
+          (entry) => identical(entry.$2.children.first, played[entry.$1]),
+        );
+      });
+
   /// Editable promotion adopts the affected line; game Review keeps its
   /// recorded endpoint even when its visible variations are reordered.
   void promote(
@@ -394,6 +408,19 @@ class ReviewLine {
       end == other.end;
   @override
   int get hashCode => Object.hash(identityHashCode(tree), base, end);
+}
+
+/// A saved game keeps one copy of its moves (#461). With a tree, the export
+/// PGN and a drill's move lists can be rebuilt, so they are not kept beside it.
+Map<String, dynamic> withoutMoveCopies(Map data) {
+  final result = Map<String, dynamic>.from(data);
+  if (result['tree'] is Map) {
+    result
+      ..remove('pgn')
+      ..remove('positions')
+      ..remove('uciMoves');
+  }
+  return result;
 }
 
 /// Owner-approved A (#77/#317, December 2, 2026): consume old descriptors once,
@@ -686,14 +713,9 @@ Map<String, dynamic> convertLegacySessionTrees(Map<String, dynamic> data) {
     } catch (error) {
       throw SavedTreeConversionException(error);
     }
-    result =
-        {
-            ...result,
-            'tree': tree.toJson(),
-            if (data['type'] == 'game') 'pgn': tree.exportPlayed(),
-          }
-          ..remove('variations')
-          ..remove('treeIsAuthoritative');
+    result = withoutMoveCopies({...result, 'tree': tree.toJson()})
+      ..remove('variations')
+      ..remove('treeIsAuthoritative');
   }
   if (result['tree'] is Map ||
       (result['activeGame'] as Map?)?['schema'] == 2 ||
@@ -706,7 +728,3 @@ Map<String, dynamic> convertLegacySessionTrees(Map<String, dynamic> data) {
   }
   return result;
 }
-
-Map<String, dynamic> safelyConvertLegacySessionTrees(
-  Map<String, dynamic> data,
-) => convertLegacySessionTrees(data);

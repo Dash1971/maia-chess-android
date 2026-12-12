@@ -124,7 +124,7 @@ void main() {
           expect(saved['forcedResult'], '1/2-1/2');
           expect(saved['pendingPhysicalMaiaMove'], isNull);
           expect(
-            saved['pgn'],
+            savedGamePgn(saved),
             contains('[Termination "Threefold repetition"]'),
           );
           expect(savedGameMoves(saved), [..._cycle, ..._cycle]);
@@ -181,14 +181,17 @@ void main() {
       expect(completed['forcedResult'], '1/2-1/2');
       expect(savedGamePositions(completed).last, endsWith(' 100 5'));
       expect(
-        completed['pgn'],
+        savedGamePgn(completed),
         contains('[Termination "Threefold repetition"]'),
       );
       expect(maia.requests, isEmpty);
       await disposeGame(tester);
       await mount();
       await tester.pumpAndSettle();
-      expect((await loadActiveSession())!['pgn'], completed['pgn']);
+      expect(
+        savedGamePgn((await loadActiveSession())!),
+        savedGamePgn(completed),
+      );
       expect(_ending, findsOneWidget);
       await disposeGame(tester);
       await board.close();

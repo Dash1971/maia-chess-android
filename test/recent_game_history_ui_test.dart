@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:maia_chess/main.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 
@@ -31,7 +32,8 @@ void main() {
       await tester.pumpAndSettle();
       final context = tester.element(find.byType(RecentGamesPage));
       final strings = AppLocalizations.of(context)!;
-      const day = '2020/02/29';
+      final day = DateFormat.yMMMd(strings.localeName)
+          .format(DateTime(2020, 2, 29));
       expect(find.text(day), findsOneWidget);
       expect(find.text(strings.dateUnknown), findsOneWidget);
       expect(find.text('1-0'), findsOneWidget);

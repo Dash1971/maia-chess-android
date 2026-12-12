@@ -1,3 +1,5 @@
+import 'fixtures/platform_plugins.dart';
+
 import 'package:dartchess/dartchess.dart' as dc;
 
 import 'dart:async';
@@ -7,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
+import 'package:maia_chess/src/lichess/widgets/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/saved_game.dart';
@@ -569,7 +572,7 @@ void main() {
     await tester.ensureVisible(
       find.byKey(const ValueKey('chessnut-sounds-toggle')),
     );
-    final sounds = tester.widget<SwitchListTile>(
+    final sounds = tester.widget<SwitchSettingTile>(
       find.byKey(const ValueKey('chessnut-sounds-toggle')),
     );
     expect(sounds.value, isFalse);
@@ -789,7 +792,7 @@ void main() {
     board.position(ChessnutProtocol.pieceMapFromFen(rejected.fen));
     await tester.pumpAndSettle();
     expect(requests, 0);
-    expect((await loadActiveSession())!['pgn'], tree.exportPlayed());
+    expect(savedGamePgn((await loadActiveSession())!), tree.exportPlayed());
     expect(
       board.ledCommands.last.toSet(),
       ChessnutProtocol.mismatchSquares(
@@ -809,10 +812,7 @@ void main() {
     expect(savedGameMoves((await loadActiveSession())!), [
       standardUci(dc.Chess.initial, existing),
     ]);
-    expect(
-      (await loadActiveSession())!['pendingPhysicalMaiaMove'],
-      isNull,
-    );
+    expect((await loadActiveSession())!['pendingPhysicalMaiaMove'], isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
     await board.close();
@@ -961,10 +961,7 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
       expect(replies, 1);
-      expect(
-        (await loadActiveSession())!['pendingPhysicalMaiaMove'],
-        'e8f7',
-      );
+      expect((await loadActiveSession())!['pendingPhysicalMaiaMove'], 'e8f7');
       alert.complete();
       board.beepGate = null;
       await tester.pump(const Duration(milliseconds: 250));
@@ -975,10 +972,7 @@ void main() {
       physical = physical.play(physical.parseSan('Kxf7')!);
       board.position(ChessnutProtocol.pieceMapFromFen(physical.fen));
       await tester.pumpAndSettle();
-      expect(
-        (await loadActiveSession())!['pendingPhysicalMaiaMove'],
-        isNull,
-      );
+      expect((await loadActiveSession())!['pendingPhysicalMaiaMove'], isNull);
       physical = physical.play(physical.parseSan('d3')!);
       board.position(ChessnutProtocol.pieceMapFromFen(physical.fen));
       await tester.pumpAndSettle();
@@ -1098,7 +1092,7 @@ void main() {
     expect(find.text('The game is a draw'), findsNothing);
     expect(find.text('Checkmate — Maia wins.'), findsOneWidget);
     final saved = await loadActiveSession();
-    expect(saved!['pgn'], contains('[Result "0-1"]'));
+    expect(savedGamePgn(saved!), contains('[Result "0-1"]'));
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -1141,7 +1135,7 @@ void main() {
     ]);
     expect(find.text('Checkmate — you win!'), findsOneWidget);
     final saved = await loadActiveSession();
-    expect(saved!['pgn'], contains('[Result "0-1"]'));
+    expect(savedGamePgn(saved!), contains('[Result "0-1"]'));
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -1181,7 +1175,7 @@ void main() {
     expect(find.text('Black is victorious'), findsOneWidget);
     expect(find.text('The game is a draw'), findsNothing);
     final saved = await loadActiveSession();
-    expect(saved!['pgn'], contains('[Result "0-1"]'));
+    expect(savedGamePgn(saved!), contains('[Result "0-1"]'));
   });
 
   testWidgets('unlimited mobile games keep the screen awake', (tester) async {
@@ -1190,8 +1184,8 @@ void main() {
     final values = <bool>[];
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(maiaEngineChannel, (call) async {
-      if (call.method == 'setKeepScreenOn') {
+    installPlatformActions((call) async {
+      if (call.method == 'toggle') {
         values.add(call.arguments['enabled'] as bool);
       }
       return null;

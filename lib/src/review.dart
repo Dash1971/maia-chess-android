@@ -112,7 +112,6 @@ class ReviewPage extends StatefulWidget {
     required this.onHome,
     this.returnToGame = false,
     this.returnToPrevious = false,
-    this.continuePlaying = false,
     this.evaluator,
     this.stockfishAnalyzer,
     this.maiaEvaluator,
@@ -146,7 +145,6 @@ class ReviewPage extends StatefulWidget {
   final FutureOr<bool> Function() onHome;
   final bool returnToGame;
   final bool returnToPrevious;
-  final bool continuePlaying;
   final Future<StockfishReview> Function(String fen)? evaluator;
 
   /// Injectable engine boundary; preserves the complete production pipeline.
@@ -185,6 +183,7 @@ class _ReviewPageState extends State<ReviewPage>
   bool _flipped = false;
   final _adaptiveReviewBoardKey = GlobalKey();
   List<StockfishReview>? _pendingFullScores;
+  GameAnalysisQuality? _fullAnalysisQuality;
   bool get _fullAnalysisRunning => _pendingFullScores != null;
   bool _fullAnalysisClassifying = false;
   int get _fullAnalysisCompleted => _pendingFullScores?.length ?? 0;
@@ -194,6 +193,33 @@ class _ReviewPageState extends State<ReviewPage>
   bool _pgnNeedsInitialScore = false;
   ComputerAnalysisLine? _graphLine;
   List<ClassifiedMove> _graphClassifications = const [];
+  BookReview _bookReview = BookReview.none;
+  BookReview get _displayBook => _engineEnabled ? _bookReview : BookReview.none;
+  List<ClassifiedMove> get _visibleClassifications => [
+    for (final move in _graphClassifications)
+      if (!_displayBook.contains(move.ply)) move,
+  ];
+  void _refreshBookReview() {
+    _bookReview =
+        _graphScores != null && !_pgnNeedsInitialScore && _graphLine != null
+        ? BookReview.fromPositions(_graphLine!.positions)
+        : BookReview.none;
+  }
+
+  Future<void> _loadReviewOpenings() async {
+    try {
+      await OpeningNames.load();
+      if (mounted) {
+        setState(() {
+          _opening = null; // Looked up before the table had loaded.
+          _refreshBookReview();
+        });
+      }
+    } catch (_) {
+      // Optional metadata must never prevent saved/fresh ordinary review.
+    }
+  }
+
   int _maiaContextGeneration = 0;
   late final cg.ChessboardController _boardController;
   int _boardNavigationRevision = 0;
@@ -385,6 +411,7 @@ class _ReviewPageState extends State<ReviewPage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _stockfish.retain();
     _flipped = widget.initialFlipped;
     final source = widget.source;
     final initialPath = widget.initialPath == null
@@ -406,6 +433,7 @@ class _ReviewPageState extends State<ReviewPage>
       });
     }
     _restorePgnAnalysis();
+    unawaited(_loadReviewOpenings());
     unawaited(_analyzeVariation());
   }
 
@@ -448,6 +476,8 @@ class _ReviewPageState extends State<ReviewPage>
             oldWidget.stockfishAnalyzer ?? StockfishAnalyzer.instance;
         previous.cancel(_stockfishScope);
         previous.cancel(_batchScope);
+        previous.release();
+        _stockfish.retain();
       }
       _cancelSelectedWork();
       _variationReviewCache.clear();
@@ -457,6 +487,7 @@ class _ReviewPageState extends State<ReviewPage>
       if (sourceChanged) {
         _contentChanged = false;
         _tree = widget.source.copy();
+        _opening = null; // A path in the old game names nothing here.
         _collapsedVariationKeys.clear();
         _positionActionOpen = false;
         _reviewExitAdmitted = false;
@@ -503,6 +534,7 @@ class _ReviewPageState extends State<ReviewPage>
     _refinementTimer?.cancel();
     _stockfish.cancel(_stockfishScope);
     _stockfish.cancel(_batchScope);
+    _stockfish.release();
     _cancelClassificationJob();
     _maiaInferenceScope.invalidate();
     _secondMaiaInferenceScope.invalidate();
@@ -910,16 +942,20 @@ class _ReviewPageState extends State<ReviewPage>
                 ),
                 onTap: () => Navigator.pop(context, 'collapse'),
               ),
-              ListTile(
-                leading: const Icon(Icons.expand_less),
-                title: Text(l10n(context).promoteVariation),
-                onTap: () => Navigator.pop(context, 'promote'),
-              ),
-              ListTile(
-                leading: const Icon(Icons.check),
-                title: Text(l10n(context).makeMainLine),
-                onTap: () => Navigator.pop(context, 'mainline'),
-              ),
+              if (widget.editableMainline ||
+                  _tree.promoteKeepsPlayedLine(selectedPath, toMainline: false))
+                ListTile(
+                  leading: const Icon(Icons.expand_less),
+                  title: Text(l10n(context).promoteVariation),
+                  onTap: () => Navigator.pop(context, 'promote'),
+                ),
+              if (widget.editableMainline ||
+                  _tree.promoteKeepsPlayedLine(selectedPath, toMainline: true))
+                ListTile(
+                  leading: const Icon(Icons.check),
+                  title: Text(l10n(context).makeMainLine),
+                  onTap: () => Navigator.pop(context, 'mainline'),
+                ),
             ],
             if (widget.editableMainline ||
                 !_tree.playedPath.contains(selectedPath))
@@ -1040,11 +1076,13 @@ class _ReviewPageState extends State<ReviewPage>
     _cancelClassificationJob();
     _fullAnalysisGeneration++;
     _pendingFullScores = null;
+    _fullAnalysisQuality = null;
     _fullAnalysisClassifying = false;
     _graphScores = null;
     _pgnNeedsInitialScore = false;
     _graphLine = null;
     _graphClassifications = const [];
+    _bookReview = BookReview.none;
   }
 
   void _invalidateGraphAnalysisIfLineChanged(List<String> previousMoves) {
@@ -1078,6 +1116,7 @@ class _ReviewPageState extends State<ReviewPage>
       _graphClassifications = saved.classifications;
       _graphLine = line;
       _pgnNeedsInitialScore = saved.moveScores != null;
+      _refreshBookReview();
       if (_pgnNeedsInitialScore && _engineEnabled && _foreground) {
         unawaited(
           _restorePgnInitialScore(
@@ -1132,9 +1171,10 @@ class _ReviewPageState extends State<ReviewPage>
                 gameAnalysisQuality: widget.gameAnalysisQuality,
               ));
       if (!current()) return;
-      setState(() {
+      _setGraphState(() {
         _graphScores = [initial, ...moveScores];
         _pgnNeedsInitialScore = false;
+        _refreshBookReview();
         _analysisError = null;
       });
     } on AnalysisCancelled {
@@ -1143,7 +1183,7 @@ class _ReviewPageState extends State<ReviewPage>
     } catch (error, stack) {
       if (!current()) return;
       unawaited(AppDiagnostics.record('pgn-initial-evaluation', error, stack));
-      setState(() => _analysisError = _ReviewAnalysisStatus.failed);
+      _setGraphState(() => _analysisError = _ReviewAnalysisStatus.failed);
     }
   }
 
@@ -1153,7 +1193,7 @@ class _ReviewPageState extends State<ReviewPage>
   ) {
     try {
       final line = _computerAnalysisLine;
-      setState(
+      _setGraphState(
         () => PgnAnalysisAnnotations.write(
           _tree,
           scores: scores,
@@ -1173,14 +1213,41 @@ class _ReviewPageState extends State<ReviewPage>
     }
   }
 
-  Future<void> _analyzeFullGame() async {
+  Future<void> _chooseFullAnalysisQuality(BuildContext buttonContext) async {
+    final generation = _fullAnalysisGeneration;
+    final button = buttonContext.findRenderObject()! as RenderBox;
+    final overlay =
+        Overlay.of(buttonContext).context.findRenderObject()! as RenderBox;
+    final quality = await showMenu<GameAnalysisQuality>(
+      context: buttonContext,
+      position: RelativeRect.fromRect(
+        button.localToGlobal(Offset.zero, ancestor: overlay) & button.size,
+        Offset.zero & overlay.size,
+      ),
+      items: [
+        for (final quality in GameAnalysisQuality.values)
+          CheckedPopupMenuItem(
+            value: quality,
+            checked: quality == widget.gameAnalysisQuality,
+            child: Text(localizedAnalysisQuality(context, quality)),
+          ),
+      ],
+    );
+    if (!mounted || generation != _fullAnalysisGeneration || quality == null) {
+      return;
+    }
+    await _analyzeFullGame(quality: quality);
+  }
+
+  Future<void> _analyzeFullGame({GameAnalysisQuality? quality}) async {
     if (!_engineEnabled || !_foreground || _fullAnalysisRunning) return;
+    quality ??= widget.gameAnalysisQuality;
     final line = _computerAnalysisLine;
     final previousMarks = PgnAnalysisAnnotations.read(
       _tree,
       uciMoves: line.uciMoves,
     ).classifications;
-    setState(() {
+    _setGraphState(() {
       _cancelClassificationJob();
       _fullAnalysisGeneration++;
       _pgnNeedsInitialScore = false;
@@ -1188,9 +1255,9 @@ class _ReviewPageState extends State<ReviewPage>
       _graphLine = line;
       _graphClassifications = previousMarks;
       _pendingFullScores = [];
+      _fullAnalysisQuality = quality;
       _analysisError = null;
     });
-    final quality = widget.gameAnalysisQuality;
     unawaited(
       AppDiagnostics.recordEvent(
         'stockfish-full-analysis-start quality=${quality.name} '
@@ -1206,7 +1273,7 @@ class _ReviewPageState extends State<ReviewPage>
     final generation = ++_fullAnalysisGeneration;
     final line = _computerAnalysisLine;
     final positions = line.positions;
-    final quality = widget.gameAnalysisQuality;
+    final quality = _fullAnalysisQuality!;
     final analysisSession = Object();
     final histories = StockfishHistory.line(_tree);
     Future<StockfishReview> evaluate(int index) =>
@@ -1235,7 +1302,7 @@ class _ReviewPageState extends State<ReviewPage>
                   await evaluate(i))
             : await evaluate(i);
         if (!mounted || generation != _fullAnalysisGeneration) return;
-        setState(() => scores.add(review));
+        _setGraphState(() => scores.add(review));
       } catch (error, stackTrace) {
         if (!mounted || generation != _fullAnalysisGeneration) return;
         unawaited(
@@ -1247,9 +1314,10 @@ class _ReviewPageState extends State<ReviewPage>
     }
     if (!mounted || generation != _fullAnalysisGeneration) return;
     if (scores.length != positions.length) {
-      setState(() {
+      _setGraphState(() {
         _analysisError ??= _ReviewAnalysisStatus.failed;
         _pendingFullScores = null;
+        _fullAnalysisQuality = null;
       });
       return;
     }
@@ -1257,16 +1325,22 @@ class _ReviewPageState extends State<ReviewPage>
     // Stockfish's complete graph and accuracy are already useful. Publish
     // them immediately instead of making the user wait for the separate
     // annotation heuristic, which can take a few more seconds on a phone.
-    setState(() {
+    _setGraphState(() {
       _analysisError = null;
       _graphScores = List.unmodifiable(scores);
       _graphLine = line;
+      _refreshBookReview();
       _fullAnalysisClassifying = true;
     });
     // A new graph does not replace the previous move markings. Only a
     // completed classification result (including an empty one) replaces them.
     _savePgnAnalysis(scores, null);
     try {
+      await _loadReviewOpenings();
+      if (!mounted || generation != _fullAnalysisGeneration) return;
+      final excludedPlies = {
+        for (var ply = 1; ply <= _bookReview.lastPly; ply++) ply,
+      };
       // Load only the small verified asset here; parsing, board features and
       // tree inference stay in the existing cancellable classification worker.
       final exchangeModel =
@@ -1274,46 +1348,6 @@ class _ReviewPageState extends State<ReviewPage>
           ? await OpenBrillyFinderAssets.load()
           : null;
       if (!mounted || generation != _fullAnalysisGeneration) return;
-      var materialCache = <String, int>{};
-      if (widget.evaluator == null && widget.classifier == null) {
-        // Identify actual provisional awards before spending the small engine
-        // budget. Retain only deterministic material values for the final pass;
-        // no worker or engine scores survive from a previous analysis run.
-        final provisionalJob = MoveClassifier.startOffMainIsolate(
-          scores: scores,
-          positions: positions,
-          uciMoves: line.uciMoves,
-          requireReliableComparisons: false,
-          exchangeModelJson: exchangeModel,
-        );
-        _classificationJob = provisionalJob;
-        final List<ClassifiedMove> provisional;
-        try {
-          provisional = await provisionalJob.result;
-          materialCache = provisionalJob.materialCache;
-        } finally {
-          await provisionalJob.terminated;
-          if (identical(_classificationJob, provisionalJob)) {
-            _classificationJob = null;
-          }
-        }
-        if (!mounted || generation != _fullAnalysisGeneration) return;
-        final confirmed = await _stockfish.confirmAnnotations(
-          quality: quality,
-          scores: scores,
-          positions: positions,
-          uciMoves: line.uciMoves,
-          classifiedMoves: provisional,
-          histories: histories,
-          scope: _batchScope,
-          isCurrent: () => mounted && generation == _fullAnalysisGeneration,
-        );
-        if (!mounted || generation != _fullAnalysisGeneration) return;
-        scores
-          ..clear()
-          ..addAll(confirmed);
-        setState(() => _graphScores = List.unmodifiable(scores));
-      }
       final customClassifier = widget.classifier;
       final List<ClassifiedMove> classifications;
       if (customClassifier != null) {
@@ -1327,8 +1361,8 @@ class _ReviewPageState extends State<ReviewPage>
           scores: scores,
           positions: positions,
           uciMoves: line.uciMoves,
-          materialCache: materialCache,
           exchangeModelJson: exchangeModel,
+          excludedPlies: excludedPlies,
         );
         _classificationJob = job;
         try {
@@ -1339,8 +1373,11 @@ class _ReviewPageState extends State<ReviewPage>
         }
       }
       if (!mounted || generation != _fullAnalysisGeneration) return;
-      setState(() => _graphClassifications = classifications);
-      _savePgnAnalysis(scores, classifications);
+      final computed = classifications
+          .where((move) => !excludedPlies.contains(move.ply))
+          .toList();
+      _setGraphState(() => _graphClassifications = computed);
+      _savePgnAnalysis(scores, computed);
     } on MoveClassificationCancelled {
       // Stop, navigation, or a changed graph already owns the visible state.
     } catch (error, stackTrace) {
@@ -1348,11 +1385,12 @@ class _ReviewPageState extends State<ReviewPage>
       unawaited(
         AppDiagnostics.record('move-classification', error, stackTrace),
       );
-      setState(() => _analysisError = _ReviewAnalysisStatus.failed);
+      _setGraphState(() => _analysisError = _ReviewAnalysisStatus.failed);
     }
     if (!mounted || generation != _fullAnalysisGeneration) return;
-    setState(() {
+    _setGraphState(() {
       _pendingFullScores = null;
+      _fullAnalysisQuality = null;
       _fullAnalysisClassifying = false;
     });
   }
@@ -1361,9 +1399,10 @@ class _ReviewPageState extends State<ReviewPage>
     if (!_fullAnalysisRunning) return;
     _stockfish.cancel(_batchScope);
     _cancelClassificationJob();
-    setState(() {
+    _setGraphState(() {
       _fullAnalysisGeneration++;
       _pendingFullScores = null;
+      _fullAnalysisQuality = null;
       _fullAnalysisClassifying = false;
       _analysisError = _ReviewAnalysisStatus.stopped;
     });
@@ -1455,10 +1494,13 @@ class _ReviewPageState extends State<ReviewPage>
     return agreements;
   }
 
-  MoveClassification? _classificationAt(int graphPly) => _graphClassifications
-      .where((move) => move.ply == graphPly)
-      .firstOrNull
-      ?.classification;
+  MoveClassification? _classificationAt(int graphPly) =>
+      _displayBook.contains(graphPly)
+      ? null
+      : _graphClassifications
+            .where((move) => move.ply == graphPly)
+            .firstOrNull
+            ?.classification;
 
   int get _selectedComputerAnalysisPly {
     if (_openedVariation == _rootMainline) return _variationIndex;
@@ -1467,7 +1509,7 @@ class _ReviewPageState extends State<ReviewPage>
     return _openedVariation.basePly;
   }
 
-  ({String square, MoveClassification classification})?
+  ({String square, MoveClassification? classification, bool book})?
   get _currentBoardAnnotation {
     if (_openedVariation != _rootMainline) {
       return null;
@@ -1476,10 +1518,15 @@ class _ReviewPageState extends State<ReviewPage>
     final moves = _graphLine?.uciMoves ?? const <String>[];
     if (graphPly <= 0 || graphPly > moves.length) return null;
     final classification = _classificationAt(graphPly);
-    if (classification == null) return null;
+    final book = _displayBook.contains(graphPly);
+    if (classification == null && !book) return null;
     final uci = moves[graphPly - 1];
     if (uci.length < 4) return null;
-    return (square: uci.substring(2, 4), classification: classification);
+    return (
+      square: uci.substring(2, 4),
+      classification: classification,
+      book: book,
+    );
   }
 
   cg.Arrow _arrow(String uci, Color color) => cg.Arrow(
@@ -2128,8 +2175,7 @@ class _ReviewPageState extends State<ReviewPage>
 
   String _formatLineEvaluation(StockfishLine line) {
     if (line.mate != null) return '#${line.mate}';
-    final pawns = line.evaluation / 100;
-    return '${pawns >= 0 ? '+' : ''}${displayNumber(context, pawns, decimalDigits: 1)}';
+    return signedPawns(context, line.evaluation);
   }
 
   Widget _notationMove({
@@ -2139,13 +2185,16 @@ class _ReviewPageState extends State<ReviewPage>
     VoidCallback? onLongPress,
     Key? key,
     bool variation = false,
+    bool book = false,
     MoveClassification? classification,
     nt.Branch? node,
   }) {
     final colors = Theme.of(context).colorScheme;
     final nags = node?.nags ?? const <int>[];
-    final annotations = moveAnnotationChar(nags);
-    final fallback = nags.any((nag) => nag >= 1 && nag <= 6)
+    final annotations = moveAnnotationChar(
+      book ? nags.where((n) => n < 1 || n > 6) : nags,
+    );
+    final fallback = book || nags.any((nag) => nag >= 1 && nag <= 6)
         ? ''
         : classification?.symbol ?? '';
     return KeyedSubtree(
@@ -2153,6 +2202,8 @@ class _ReviewPageState extends State<ReviewPage>
       child: Semantics(
         key: selected ? const ValueKey('analysis-selected-move') : null,
         selected: selected,
+        label: book ? '$san, ${l10n(context).classificationBook}' : null,
+        excludeSemantics: book,
         child: Material(
           key: key,
           color: selected ? colors.primaryContainer : Colors.transparent,
@@ -2166,17 +2217,36 @@ class _ReviewPageState extends State<ReviewPage>
                 horizontal: variation ? 3 : 6,
                 vertical: variation ? 3 : 7,
               ),
-              child: Text(
-                '$san$annotations$fallback',
-                style: TextStyle(
-                  fontSize: variation ? 14 : 16,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected
-                      ? colors.onPrimaryContainer
-                      : classification == null
-                      ? null
-                      : chessTextColor(context, classification.color),
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      '$san$annotations$fallback',
+                      style: TextStyle(
+                        fontSize: variation ? 14 : 16,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: selected
+                            ? colors.onPrimaryContainer
+                            : book
+                            ? chessTextColor(context, bookReviewColor)
+                            : classification == null
+                            ? null
+                            : chessTextColor(context, classification.color),
+                      ),
+                    ),
+                  ),
+                  if (book)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 3),
+                      child: Tooltip(
+                        message: l10n(context).classificationBookHelp,
+                        child: const BookReviewIcon(size: 17),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),
@@ -2537,6 +2607,7 @@ class _ReviewPageState extends State<ReviewPage>
       san: moves[index],
       node: node,
       classification: _classificationAt(index + 1),
+      book: _displayBook.contains(index + 1),
       selected:
           _openedVariation == rootMainline && _variationIndex == index + 1,
       onTap: () => _openVariation(rootMainline, index + 1),
@@ -2774,6 +2845,7 @@ class _ReviewPageState extends State<ReviewPage>
         _cancelClassificationJob();
         _fullAnalysisGeneration++;
         _pendingFullScores = null;
+        _fullAnalysisQuality = null;
         _fullAnalysisClassifying = false;
       }
     });
@@ -2892,19 +2964,6 @@ class _ReviewPageState extends State<ReviewPage>
           ? 84
           : 56,
       headerActions: [
-        if (widget.continuePlaying)
-          IconButton(
-            key: const ValueKey('continue-playing'),
-            tooltip: l10n(context).continuePlaying,
-            icon: const Icon(Icons.play_arrow),
-            onPressed: () => _withPositionAction(() {
-              final session = AnalysisSession.fromTree(widget.source);
-              return _continuePosition(
-                session.positions.last,
-                session.positions,
-              );
-            }),
-          ),
         if (withTabs) ...[
           _analysisTab(
             graph: false,
@@ -3037,6 +3096,73 @@ class _ReviewPageState extends State<ReviewPage>
     ),
   );
 
+  StateSetter? _graphSheetRefresh;
+
+  void _setGraphState(VoidCallback changes) {
+    setState(changes);
+    _graphSheetRefresh?.call(() {});
+  }
+
+  Future<void> _expandGraph() async {
+    if (_graphSheetRefresh != null) return;
+    _graphSheetRefresh = (_) {};
+    var sheetOpen = true;
+    try {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        showDragHandle: true,
+        builder: (sheetContext) => FractionallySizedBox(
+          heightFactor: .95,
+          child: StatefulBuilder(
+            builder: (context, refresh) {
+              // A popped route can rebuild during its exit transition.
+              if (sheetOpen) _graphSheetRefresh = refresh;
+              void select(int ply) {
+                Navigator.pop(sheetContext);
+                _showMainPly(ply);
+              }
+
+              return Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(left: 16, right: 4, top: 4),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n(context).computerAnalysis,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                        IconButton(
+                          key: const ValueKey('close-expanded-analysis'),
+                          tooltip: l10n(context).close,
+                          icon: const Icon(Icons.close),
+                          onPressed: () => Navigator.pop(sheetContext),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      key: const ValueKey('expanded-computer-analysis'),
+                      child: _graphContent(onSelected: select, expanded: true),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      );
+    } finally {
+      sheetOpen = false;
+      _graphSheetRefresh = null;
+    }
+  }
+
   Widget _graphTab({bool scrollable = true}) {
     final content = _graphContent();
     return scrollable
@@ -3048,27 +3174,47 @@ class _ReviewPageState extends State<ReviewPage>
         : content;
   }
 
-  Widget _graphContent() {
+  Widget _graphContent({ValueChanged<int>? onSelected, bool expanded = false}) {
+    final select = onSelected ?? _showMainPly;
     final scores = _graphScores;
     final line = _graphLine;
     if (scores != null && line != null) {
       return Padding(
-        padding: const EdgeInsets.all(8),
+        padding: EdgeInsets.symmetric(
+          horizontal: 8,
+          vertical: expanded ? 4 : 8,
+        ),
         child: Column(
           children: [
-            AccuracySummary(
-              scores: scores,
-              startsWithWhite: line.positions.first.split(' ')[1] == 'w',
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: AccuracySummary(
+                    scores: scores,
+                    compact: expanded,
+                    startsWithWhite: line.positions.first.split(' ')[1] == 'w',
+                  ),
+                ),
+                if (!expanded)
+                  IconButton(
+                    key: const ValueKey('expand-computer-analysis'),
+                    tooltip: l10n(context).expandAnalysis,
+                    icon: const Icon(Icons.open_in_full),
+                    onPressed: _expandGraph,
+                  ),
+              ],
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: expanded ? 4 : 8),
             AnalysisGraph(
               scores: scores,
               positions: line.positions,
-              classifications: _graphClassifications,
+              classifications: _visibleClassifications,
               selectedPly: _selectedComputerAnalysisPly,
-              onSelected: _showMainPly,
+              onSelected: select,
+              height: expanded ? 164 : 130,
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: expanded ? 4 : 8),
             if (_fullAnalysisRunning) ...[
               LinearProgressIndicator(
                 value: _fullAnalysisClassifying
@@ -3093,9 +3239,11 @@ class _ReviewPageState extends State<ReviewPage>
               ),
             ] else
               MoveClassificationSummary(
-                moves: _graphClassifications,
+                moves: _visibleClassifications,
+                book: _displayBook,
+                compact: expanded,
                 selectedPly: _selectedComputerAnalysisPly,
-                onSelected: _showMainPly,
+                onSelected: select,
               ),
             if (_analysisError != null) ...[
               const SizedBox(height: 8),
@@ -3108,10 +3256,16 @@ class _ReviewPageState extends State<ReviewPage>
               ),
             ],
             const SizedBox(height: 8),
-            TextButton.icon(
-              onPressed: _fullAnalysisRunning ? null : _analyzeFullGame,
-              icon: const Icon(Icons.refresh),
-              label: Text(l10n(context).runAnalysis),
+            Builder(
+              builder: (buttonContext) => TextButton.icon(
+                key: const ValueKey('rerun-computer-analysis'),
+                onPressed: _fullAnalysisRunning ? null : _analyzeFullGame,
+                onLongPress: _fullAnalysisRunning
+                    ? null
+                    : () => _chooseFullAnalysisQuality(buttonContext),
+                icon: const Icon(Icons.refresh),
+                label: Text(l10n(context).runAnalysis),
+              ),
             ),
           ],
         ),
@@ -3161,11 +3315,14 @@ class _ReviewPageState extends State<ReviewPage>
               ),
             ],
             const SizedBox(height: 12),
-            FilledButton.icon(
-              key: const ValueKey('run-computer-analysis'),
-              onPressed: _analyzeFullGame,
-              icon: const Icon(Icons.analytics_outlined),
-              label: Text(l10n(context).runAnalysis),
+            Builder(
+              builder: (buttonContext) => FilledButton.icon(
+                key: const ValueKey('run-computer-analysis'),
+                onPressed: _analyzeFullGame,
+                onLongPress: () => _chooseFullAnalysisQuality(buttonContext),
+                icon: const Icon(Icons.analytics_outlined),
+                label: Text(l10n(context).runAnalysis),
+              ),
             ),
           ],
         ],
@@ -3173,13 +3330,30 @@ class _ReviewPageState extends State<ReviewPage>
     );
   }
 
+  /// Lichess opening_explorer_mixin.dart looks up openings only to ply 30
+  /// and keeps the answer on the node; here only the plies the openings list
+  /// reaches are read, and the name is kept until the path, the game or the
+  /// openings table changes.
+  (UciPath, String?)? _opening;
+  String? _openingNameAt(UciPath path) {
+    if (_opening case (final cached, final name) when cached == path) {
+      return name;
+    }
+    final name = OpeningNames.identifyPositions(
+      _tree.root
+          .nodesOn(path)
+          .take(OpeningNames.maxPlies + 1)
+          .map((node) => node.position.fen),
+    );
+    _opening = (path, name);
+    return name;
+  }
+
   @override
   Widget build(BuildContext context) {
     final evaluation = _variationReview?.evaluation;
     final mate = _variationReview?.mate;
-    final openingName = OpeningNames.identifyPositions(
-      _tree.root.nodesOn(_selectedPath).map((node) => node.position.fen),
-    );
+    final openingName = _openingNameAt(_selectedPath);
     final boardOrientation = _flipped
         ? (widget.playerIsWhite ? dc.Side.black : dc.Side.white)
         : (widget.playerIsWhite ? dc.Side.white : dc.Side.black);
@@ -3318,6 +3492,7 @@ class _ReviewPageState extends State<ReviewPage>
                                   orientation: boardOrientation,
                                   agreementArrows: agreements,
                                   annotationSquare: boardAnnotation?.square,
+                                  book: boardAnnotation?.book ?? false,
                                   classification:
                                       boardAnnotation?.classification,
                                 ),
@@ -3359,8 +3534,7 @@ class _ReviewPageState extends State<ReviewPage>
                     MediaQuery.textScalerOf(context).scale(1) > 1.3
                     ? 84.0
                     : 56.0;
-                final actionCount =
-                    (landscape ? 5 : 3) + (widget.continuePlaying ? 1 : 0);
+                final actionCount = landscape ? 5 : 3;
                 final controlsHeight =
                     available.maxWidth >= actionWidth * actionCount + 152
                     ? 56.0
@@ -3477,7 +3651,7 @@ class _ReviewPageState extends State<ReviewPage>
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) unawaited(_leaveReview(systemBack: true));
         },
-        child: scaffold,
+        child: _WakelockWidget(child: scaffold),
       ),
     );
   }

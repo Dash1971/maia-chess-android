@@ -1,6 +1,9 @@
+import 'fixtures/platform_plugins.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -62,15 +65,23 @@ void main() {
         final strings = AppLocalizations.of(
           tester.element(find.byType(RecentGamesPage)),
         )!;
-        expect(find.text(strings.recentMaiaPlayer('500')), findsNWidgets(2));
-        expect(find.text(strings.recentIncomplete), findsNWidgets(2));
-        for (final label in tester.widgetList<Text>(
-          find.text(strings.recentIncomplete),
-        )) {
-          expect(label.semanticsLabel, strings.recentIncomplete);
-          expect(label.textAlign, TextAlign.center);
-        }
-        expect(find.text('2026/09/05'), findsNWidgets(2));
+        expect(
+          find.textContaining(strings.recentVsMaia('500')),
+          findsNWidgets(2),
+        );
+        expect(
+          find.byWidgetPredicate(
+            (w) =>
+                w is Icon &&
+                w.semanticLabel ==
+                    '${strings.black}, ${strings.recentIncomplete}',
+          ),
+          findsNWidgets(2),
+        );
+        expect(
+          find.text(DateFormat.yMMMd(strings.localeName).format(date)),
+          findsNWidgets(2),
+        );
         await tester.tapAndSettle(
           find.byKey(const ValueKey('recent-games-menu')),
         );
@@ -101,7 +112,7 @@ void main() {
       'PGN share $language passes localized native chooser title and exact PGN',
       (tester) async {
         final calls = <MethodCall>[];
-        messenger.setMockMethodCallHandler(maiaEngineChannel, (call) async {
+        installPlatformActions((call) async {
           calls.add(call);
           return null;
         });
@@ -123,11 +134,12 @@ void main() {
           tester.element(find.text('test share')),
         )!;
         await tester.tapAndSettle(find.text('test share'));
-        expect(calls.single.method, 'sharePgn');
-        expect(calls.single.arguments, {
-          'pgn': pgn,
-          'shareTitle': strings.sharePgn,
-        });
+        expect(calls.single.method, 'share');
+        expect(calls.single.arguments, containsPair('pgn', pgn));
+        expect(
+          calls.single.arguments,
+          containsPair('shareTitle', strings.sharePgn),
+        );
       },
     );
 
@@ -145,4 +157,19 @@ void main() {
       expect(find.text(strings.copyDiagnostics), findsOneWidget);
     });
   }
+  test(
+    'Russian import confirmation and game counts use plural forms',
+    () async {
+      final ru = await AppLocalizations.delegate.load(const Locale('ru'));
+      for (final (count, noun) in [
+        (2, 'партии'),
+        (5, 'партий'),
+        (21, 'партию'),
+        (22, 'партии'),
+        (25, 'партий'),
+      ]) {
+        expect(ru.confirmPgnImport(count), contains('$count $noun '));
+      }
+    },
+  );
 }

@@ -1,4 +1,4 @@
-// Local Maia game owner; behavior comparison: ../../docs/LOCAL_GAME_CONTROLLER.md.
+// Local Maia game owner; behavior comparison: ../../docs/ARCHITECTURE.md#game-ownership-and-lifecycle.
 // dart format width=100
 part of '../main.dart';
 
@@ -103,6 +103,7 @@ class GameController extends ChangeNotifier {
   bool _boardFlipped = false;
   bool _premovesEnabled = true;
   bool _premovePenalty = false;
+  bool _autoClaimThreefold = false;
   bool _multiplePremoves = false;
   final PremoveSequence _premoves = PremoveSequence();
 
@@ -129,6 +130,8 @@ class GameController extends ChangeNotifier {
   String? lastDrawOfferFen;
   bool savedAsIncomplete = false, importedPgn = false;
   String? _importFingerprint;
+  // A saved drill keeps its drill label when reopened from Recent games.
+  String? _savedDrillId;
   bool storageConversionFailed = false;
   bool storageRecovered = false;
   String? drillAttemptId;
@@ -307,7 +310,11 @@ class GameController extends ChangeNotifier {
       activated: activated,
     );
     if (ending != null) _setEnding(ending, natural: natural != null);
-    _status = natural != null ? _resultText : _PlayMessage.restore(savedStatus);
+    // Saves from 2.2 and earlier have no status code: show the result, or a neutral status.
+    _status = natural != null
+        ? _resultText
+        : _PlayMessage.restore(savedStatus) ??
+              (ending != null ? _resultText : _PlayMessage.gameRestored);
     _changed();
   }
 
@@ -452,8 +459,7 @@ class GameController extends ChangeNotifier {
   }
 
   Future<void> restoreGameRecord(Map<String, dynamic> saved, {bool paused = false}) async {
-    final savedPgn = saved['pgn'] as String;
-    final parsedTree = readSessionTree(saved, savedPgn);
+    final parsedTree = readSessionTree(saved, saved['pgn'] as String?);
     final restored = parsedTree.root.nodeAt(parsedTree.playedPath).position;
     final headers = parsedTree.headers;
     final storedResult = headers['Result'];
@@ -474,10 +480,7 @@ class GameController extends ChangeNotifier {
     final isBoardSave =
         savedBoard == 'chessnut-go' ||
         (savedBoard == 'squareOff' && BoardChannelPolicy.supports(appFlavor, BoardKind.squareOff));
-    // Removed Dev adapters still restore their saved game on the phone,
-    // without reviving a physical connection or a stale board clock.
-    final wasPhysicalBoardSave = isBoardSave || savedBoard == 'pegasus';
-    final preset = wasPhysicalBoardSave ? TimePreset.unlimited : storedPreset;
+    final preset = isBoardSave ? TimePreset.unlimited : storedPreset;
     final wasUsingChessnut = _useChessnutGo;
     cancelDrawClaim();
     presentation?.resetGameView();
@@ -523,15 +526,19 @@ class GameController extends ChangeNotifier {
             saved['maiaFailed'] == true ||
             saved['chessnutResetPending'] == true,
         activated: drill?.clockActivated ?? false,
-        savedStatus: saved['statusCode'] ?? saved['status'],
+        savedStatus: saved['statusCode'],
         recordedResult: recordedResult,
         forcedResult: saved['forcedResult'],
         maiaFailed: saved['maiaFailed'] == true,
       );
       _boardFlipped = saved['flipped'] as bool? ?? false;
       importedPgn = saved['importedPgn'] == true;
+      _savedDrillId = saved['drillAttemptId'] as String?;
       _importFingerprint = importedPgn
-          ? saved['importFingerprint'] as String? ?? SessionRepository._pgnFingerprint(savedPgn)
+          ? saved['importFingerprint'] as String? ??
+                SessionRepository._pgnFingerprint(
+                  saved['pgn'] as String? ?? parsedTree.exportPlayed(),
+                )
           : null;
       savedAsIncomplete =
           !finished &&
@@ -611,14 +618,15 @@ class GameController extends ChangeNotifier {
             : savedAsIncomplete
             ? 'incomplete'
             : 'active'),
-    'pgn': exportPgn(),
+    'drillAttemptId': ?_savedDrillId,
     if (importedPgn) ...{
       'importedPgn': true,
       'importFingerprint': _importFingerprint,
       'importedWhite': tree.headers['White'],
       'importedBlack': tree.headers['Black'],
     },
-    'tree': tree.toJson(),
+    // The tree is the one saved copy; export builds the PGN from it (#461).
+    'tree': _exportTree().toJson(),
     'playerIsWhite': playerIsWhite,
     'elo': elo,
     'samplingGameId': samplingGameId,
@@ -636,7 +644,6 @@ class GameController extends ChangeNotifier {
     'savedAt': DateTime.now().toUtc().toIso8601String(),
     'forcedResult': forcedResult,
     if (lastDrawOfferFen != null) 'lastDrawOfferFen': lastDrawOfferFen,
-    'status': _status.legacy,
     'statusCode': _status.name,
     'clockPaused': clock.paused,
     'maiaFailed': _maiaFailed,
@@ -688,6 +695,7 @@ class GameController extends ChangeNotifier {
 
   Map<String, dynamic> drillGameRecord() => {
     ...snapshot(),
+    'pgn': tree.exportPlayed(),
     'positions': positionFens.toList(),
     'uciMoves': uciMoves.toList(),
     'result': result,
@@ -764,10 +772,33 @@ class GameController extends ChangeNotifier {
     return _tree;
   }
 
-  String exportPgn() {
-    if (drill != null) _setDrillPgnHeaders();
-    return annotatedTree().exportPlayed();
+  NativeTree _exportTree() {
+    if (drill != null) {
+      _setDrillPgnHeaders();
+    } else if (!importedPgn) {
+      _setOpeningPgnHeaders();
+    }
+    return annotatedTree();
   }
+
+  /// ECO and Opening tags, as in Lichess's PGN export, for games from the
+  /// standard start. Recent shows the Opening tag under the game's title.
+  void _setOpeningPgnHeaders() {
+    final opening = _tree.root.position.fen == dc.kInitialFEN
+        ? OpeningNames.identifyOpening(positionFens.take(OpeningNames.maxPlies + 1))
+        : null;
+    if (opening == null) {
+      _tree.headers
+        ..remove('ECO')
+        ..remove('Opening');
+      return;
+    }
+    _tree.headers
+      ..['ECO'] = opening.eco
+      ..['Opening'] = opening.name;
+  }
+
+  String exportPgn() => _exportTree().exportPlayed();
 
   void _setDrillPgnHeaders() {
     final cfg = drill!.config!;
@@ -843,6 +874,9 @@ class GameController extends ChangeNotifier {
 
   void _setEnding(String result, {bool natural = false, String? termination}) {
     cancelDrawClaim();
+    // Every ending closes a pending draw offer, so the game menu never stays
+    // disabled (for example a flag in the instant Maia accepts a draw).
+    drawOfferEvaluating = false;
     clearPremoves();
     _chessnutTakebackRestoreActive = false;
     _naturalEnding = natural;

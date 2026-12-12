@@ -6,8 +6,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'stockfish_failure_test.dart' show FakeStockfish;
 
+import 'dart:async';
+
+import 'fixtures/widget_actions.dart';
+
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+
+import 'fixtures/immediate_maia_preferences.dart';
+
 const _before =
     'rn1q1bkr/4p2p/b1ppP1p1/p2n3Q/1p1P1P2/3B4/PPPN2PP/R1B1K2R w KQ - 0 12';
+
 const _after =
     'rn1q1bkr/4p2p/b1ppP1B1/p2n3Q/1p1P1P2/8/PPPN2PP/R1B1K2R b KQ - 0 12';
 
@@ -15,9 +26,6 @@ class _PipelineEngine extends FakeStockfish {
   _PipelineEngine(this.quality);
   final GameAnalysisQuality quality;
   final commands = <String>[];
-  bool holdVerification = false;
-  bool refuteVerification = true;
-  bool verificationPending = false;
   bool white = true;
   @override
   set stdin(String command) {
@@ -33,29 +41,15 @@ class _PipelineEngine extends FakeStockfish {
       }
       white = position.turn == dc.Side.white;
     }
-    if (command == 'stop' && verificationPending) {
-      verificationPending = false;
-      output.add('bestmove ${white ? 'd3g6' : 'h7g6'}');
-      return;
-    }
     if (command.startsWith('go ')) {
-      final verifying = command == quality.annotationCommand;
-      if (verifying && holdVerification) {
-        verificationPending = true;
-        return;
-      }
       final primary = white ? 'd3g6' : 'h7g6';
       final second = white ? 'h5f3' : 'a5a4';
-      final depth = verifying ? quality.depth + 2 : quality.depth;
-      final currentCp = verifying && refuteVerification
-          ? (white ? -900 : 900)
-          : 0;
-      final secondCp = verifying && refuteVerification
-          ? (white ? -910 : 890)
-          : (white ? -209 : -10);
+      final depth = quality.depth;
+      const currentCp = 0;
+      final secondCp = white ? -209 : -10;
       searchOutput = [
-        'info depth ${depth - 1} multipv 1 score cp ${!white && !verifying ? 900 : currentCp} pv $primary',
-        'info depth ${depth - 1} multipv 2 score cp ${!white && !verifying ? 890 : secondCp} pv $second',
+        'info depth ${depth - 1} multipv 1 score cp ${!white ? 900 : currentCp} pv $primary',
+        'info depth ${depth - 1} multipv 2 score cp ${!white ? 890 : secondCp} pv $second',
         'info depth $depth multipv 1 score cp $currentCp pv $primary',
         'info depth $depth multipv 2 score cp $secondCp pv $second',
         'bestmove $primary',
@@ -104,144 +98,187 @@ Future<void> _mount(
 }
 
 void main() {
-  setUpAll(OpeningNames.load);
-  setUp(() => SharedPreferences.setMockInitialValues({}));
-  for (final quality in GameAnalysisQuality.values) {
+  group('Core behavior', () {
+    setUpAll(OpeningNames.load);
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+    for (final quality in GameAnalysisQuality.values) {
+      testWidgets(
+        '${quality.name}: one classification pass publishes the Exchange award',
+        (tester) async {
+          final engine = _PipelineEngine(quality);
+          final analyzer = StockfishAnalyzer.withFactory(engine.create);
+          try {
+            await _mount(tester, analyzer, quality);
+            await _wait(
+              tester,
+              () =>
+                  find.byType(AnalysisGraph).evaluate().isNotEmpty &&
+                  tester
+                      .widget<AnalysisGraph>(find.byType(AnalysisGraph))
+                      .classifications
+                      .any(
+                        (m) => m.classification == MoveClassification.brilliant,
+                      ),
+            );
+            final graph = tester.widget<AnalysisGraph>(
+              find.byType(AnalysisGraph),
+            );
+            expect(graph.scores.map((s) => s.evaluation), [0, 0]);
+            expect(
+              engine.commands.where((c) => c == quality.stockfishCommand),
+              hasLength(2),
+            );
+            expect(
+              engine.commands.where(
+                (c) =>
+                    c ==
+                    'go depth ${quality.depth + 2} movetime ${quality.moveTimeMs}',
+              ),
+              isEmpty,
+            );
+            expect(tester.takeException(), isNull);
+          } finally {
+            await tester.pumpWidget(const SizedBox.shrink());
+            await tester.runAsync(analyzer.close);
+            await engine.output.close();
+          }
+        },
+      );
+    }
+  });
+  group('Position boundaries', () {
     testWidgets(
-      '${quality.name}: confirmed Exchange award reaches the real Review graph',
+      'audit: full analysis stops scheduling work while backgrounded',
       (tester) async {
-        final engine = _PipelineEngine(quality)..refuteVerification = false;
-        final analyzer = StockfishAnalyzer.withFactory(engine.create);
-        try {
-          await _mount(tester, analyzer, quality);
-          await _wait(
-            tester,
-            () =>
-                find.byType(AnalysisGraph).evaluate().isNotEmpty &&
-                tester
-                    .widget<AnalysisGraph>(find.byType(AnalysisGraph))
-                    .classifications
-                    .any(
-                      (m) => m.classification == MoveClassification.brilliant,
-                    ),
-          );
-          final graph = tester.widget<AnalysisGraph>(
-            find.byType(AnalysisGraph),
-          );
-          expect(graph.scores.map((s) => s.evaluation), [0, 0]);
-          expect(
-            graph.classifications.single.classification,
-            MoveClassification.brilliant,
-          );
-          expect(
-            engine.commands.where((c) => c == quality.annotationCommand),
-            hasLength(2),
-          );
-          expect(tester.takeException(), isNull);
-        } finally {
-          await tester.pumpWidget(const SizedBox.shrink());
-          await tester.runAsync(analyzer.close);
-          await engine.output.close();
-        }
-      },
-    );
-    testWidgets(
-      '${quality.name}: actual Review verifies Bxg6 and preserves graph scores',
-      (tester) async {
-        final engine = _PipelineEngine(quality);
-        final analyzer = StockfishAnalyzer.withFactory(engine.create);
-        try {
-          await _mount(tester, analyzer, quality);
+        SharedPreferences.setMockInitialValues({});
+        await tester.pumpWidgetAndSettle(
+          MaiaChessApp(preferences: await SharedPreferences.getInstance()),
+        );
+        final session = AnalysisSession.fromPgn('[Result "*"]\n\n1. e4 e5 *');
+        final gate = Completer<StockfishReview>();
+        final evaluated = <String>[];
+        unawaited(
+          Navigator.of(tester.element(find.byType(GamePage))).push(
+            MaterialPageRoute<void>(
+              builder: (_) => ReviewPage(
+                source: NativeTree.fromPgn(session.pgn),
+                playerIsWhite: true,
 
-          await _wait(
-            tester,
-            () =>
-                engine.commands
-                        .where((c) => c == quality.annotationCommand)
-                        .length ==
-                    2 &&
-                find
-                    .byKey(const ValueKey('move-classification-summary'))
-                    .evaluate()
-                    .isNotEmpty,
-          );
-          final graph = tester.widget<AnalysisGraph>(
-            find.byType(AnalysisGraph),
-          );
-          expect(graph.scores.map((score) => score.evaluation), [0, 0]);
-          expect(
-            graph.classifications.where(
-              (m) => m.classification == MoveClassification.brilliant,
+                onHome: () => true,
+                evaluator: (fen) {
+                  evaluated.add(fen);
+                  if (evaluated.length == 2) return gate.future;
+                  return Future.value(const StockfishReview(0, 'e2e4'));
+                },
+              ),
             ),
-            isEmpty,
-          );
-          expect(
-            engine.commands.where((c) => c == quality.stockfishCommand).length,
-            greaterThanOrEqualTo(2),
-          );
-          expect(
-            engine.commands.where((c) => c == quality.annotationCommand).length,
-            2,
-          );
-          expect(graph.scores.first.annotationConfirmation, isNotNull);
-          expect(
-            graph.scores.first.annotationConfirmation!.before.evaluation,
-            -900,
-          );
-          expect(find.textContaining('failed'), findsNothing);
-          expect(tester.takeException(), isNull);
-        } finally {
-          await tester.pumpWidget(const SizedBox.shrink());
-          await tester.runAsync(analyzer.close);
-          await engine.output.close();
-        }
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tapAndSettle(find.byKey(const ValueKey('graph-tab')));
+        await tester.tap(find.byKey(const ValueKey('run-computer-analysis')));
+        await tester.pump();
+        expect(evaluated, hasLength(2));
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        gate.complete(const StockfishReview(0, 'e7e5'));
+        await tester.pump();
+        await tester.pump();
+        final countWhilePaused = evaluated.length;
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        expect(countWhilePaused, 2);
       },
+    );
+  });
+  group('Lifecycle and recovery', () {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    setUpAll(() async {
+      final directory = Platform.environment['MAIA_FONT_DIR'];
+      if (directory == null) return;
+      for (final (family, path) in [
+        ('Roboto', '$directory/Roboto-Regular.ttf'),
+        ('MaterialIcons', '$directory/MaterialIcons-Regular.otf'),
+        ('LichessIcons', 'assets/fonts/LichessIcons.ttf'),
+      ]) {
+        final loader = FontLoader(family)
+          ..addFont(File(path).readAsBytes().then(ByteData.sublistView));
+        await loader.load();
+      }
+    });
+    setUp(() {
+      setImmediateMaiaPreferences({});
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(maiaEngineChannel, (_) async => null);
+    });
+    tearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(maiaEngineChannel, null),
     );
     testWidgets(
-      '${quality.name}: leaving Review during confirmation cancels without stale publication',
+      'covered review resumes its analysis only when the app is visible',
       (tester) async {
-        final engine = _PipelineEngine(quality)..holdVerification = true;
-        final analyzer = StockfishAnalyzer.withFactory(engine.create);
-        try {
-          await _mount(tester, analyzer, quality);
-          await _wait(tester, () => engine.verificationPending);
-          final graph = tester.widget<AnalysisGraph>(
-            find.byType(AnalysisGraph),
-          );
-          expect(graph.scores.map((score) => score.evaluation), [0, 0]);
-          expect(
-            graph.classifications.where(
-              (m) => m.classification == MoveClassification.brilliant,
+        final session = AnalysisSession.fromPgn('1. e4 e5 *');
+        final gate = Completer<StockfishReview>();
+        var calls = 0;
+        await tester.pumpWidgetAndSettle(
+          MaterialApp(
+            navigatorObservers: [maiaRouteObserver],
+            home: ReviewPage(
+              source: NativeTree.fromPgn(session.pgn),
+              playerIsWhite: true,
+
+              onHome: () => true,
+              classifier: ({
+                required scores,
+                required positions,
+                required uciMoves,
+              }) async => [],
+              evaluator: (_) {
+                if (++calls == 2) return gate.future;
+                return Future.value(StockfishReview(calls, 'e2e4'));
+              },
             ),
-            isEmpty,
-          );
-          // Route disposal executes the actual Review lifecycle cancellation.
-          await tester.pumpWidget(
-            const MaterialApp(home: Scaffold(body: Text('Away'))),
-          );
-          await _wait(tester, () => !engine.verificationPending);
-          expect(find.byType(AnalysisGraph), findsNothing);
-          expect(find.textContaining('failed'), findsNothing);
-          expect(tester.takeException(), isNull);
-          engine.holdVerification = false;
-          StockfishReview? restarted;
-          final restart = analyzer
-              .evaluate(
-                _before,
-                gameAnalysisQuality: quality,
-                analysisSession: Object(),
-              )
-              .then((score) => restarted = score);
-          await _wait(tester, () => restarted != null);
-          await restart;
-          expect(restarted!.evaluation, 0);
-          expect(engine.commands, contains('stop'));
-        } finally {
-          await tester.pumpWidget(const SizedBox.shrink());
-          await tester.runAsync(analyzer.close);
-          await engine.output.close();
-        }
+          ),
+        );
+        await tester.tapAndSettle(find.byKey(const ValueKey('graph-tab')));
+        await tester.tap(find.byKey(const ValueKey('run-computer-analysis')));
+        await tester.pump();
+        expect(calls, 2);
+        final navigator = Navigator.of(tester.element(find.byType(ReviewPage)));
+        unawaited(
+          navigator.push(
+            MaterialPageRoute<void>(
+              builder: (_) => const Scaffold(body: Text('Editor')),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        gate.complete(const StockfishReview(0, 'e7e5'));
+        await tester.pumpAndSettle();
+        expect(calls, 2);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        navigator.pop();
+        await tester.pumpAndSettle();
+        expect(calls, 2);
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pump();
+        await tester.pumpAndSettle();
+        final graph = tester.widget<AnalysisGraph>(find.byType(AnalysisGraph));
+        expect(graph.scores.map((s) => s.evaluation), [1, 3, 4]);
       },
     );
-  }
+  });
 }

@@ -1,3 +1,4 @@
+import 'fixtures/platform_plugins.dart';
 import 'fixtures/view.dart';
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:maia_chess/main.dart';
+import 'package:maia_chess/src/lichess/widgets/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/widget_actions.dart';
@@ -32,16 +34,13 @@ void main() {
       setTestView(tester, const Size(320, 568));
       final calls = <MethodCall>[];
       var failLink = false;
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        maiaEngineChannel,
-        (call) async {
-          calls.add(call);
-          if (failLink && call.method == 'openUrl') {
-            throw PlatformException(code: 'url_unavailable');
-          }
-          return null;
-        },
-      );
+      installPlatformActions((call) async {
+        calls.add(call);
+        if (failLink && call.method == 'launchUrl') {
+          throw PlatformException(code: 'url_unavailable');
+        }
+        return null;
+      });
       addTearDown(
         () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           maiaEngineChannel,
@@ -67,7 +66,7 @@ void main() {
       await tester.tapAndSettle(settings);
       final toggle = find.byKey(const ValueKey('maia-history-setting'));
       await tester.ensureVisible(toggle);
-      expect(tester.widget<SettingsInfoSwitch>(toggle).value, isFalse);
+      expect(tester.widget<SwitchSettingTile>(toggle).value, isFalse);
       expect(tester.takeException(), isNull);
       final help = find.byKey(const ValueKey('sampling-help'));
       await tester.ensureVisible(help);
@@ -114,14 +113,14 @@ void main() {
           await tester.tapAndSettle(historyHelp);
           expect(find.text(strings.maiaHistoryHelp), findsOneWidget);
           expect(find.text(strings.samplingHelpDefaults), findsNothing);
-          expect(tester.widget<SettingsInfoSwitch>(toggle).value, isFalse);
+          expect(tester.widget<SwitchSettingTile>(toggle).value, isFalse);
         }
         final link = find.byKey(ValueKey(key));
         await Scrollable.ensureVisible(tester.element(link), alignment: 0.5);
         await tester.pumpAndSettle();
         expect(link.hitTestable(), findsOneWidget);
         await tester.tapAndSettle(link);
-        expect(calls.lastWhere((call) => call.method == 'openUrl').arguments, {
+        expect(calls.lastWhere((call) => call.method == 'launchUrl').arguments, {
           'url':
               'https://github.com/Dash1971/mobile-maia-research/blob/main/$path',
         });

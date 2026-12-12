@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:maia_chess/main.dart';
+import 'package:maia_chess/src/lichess/widgets/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'endgame_drill_controller_test.dart' show checkpoint, queenRoot;
@@ -99,6 +100,7 @@ void main() {
         'premovesEnabled': false,
         'premovePenalty': true,
         'multiplePremoves': true,
+        'autoClaimThreefold': true,
         'humanTiming': false,
         'maiaUseMoveHistoryV1': true,
         'temperatureV2': 0.5,
@@ -145,9 +147,10 @@ void main() {
       );
       SharedPreferences.setMockInitialValues(before);
       await seedDrillCheckpoint(drillBefore);
-      final language = AppLanguageController();
+      final language = AppLanguageController(
+        stored: before[appLanguagePreferenceKey],
+      );
       addTearDown(language.dispose);
-      await language.initialize();
       await tester.pumpWidget(settingsApp(language: language));
       await openSettings(tester);
       final prefs = await SharedPreferences.getInstance();
@@ -183,15 +186,20 @@ void main() {
         'premove-penalty-setting',
         'multiple-premoves-setting',
       ]) {
-        expect(tester.widget<SwitchListTile>(key(id)).onChanged, isNull);
+        expect(tester.widget<SwitchSettingTile>(key(id)).onChanged, isNull);
       }
       await tester.ensureVisible(key('premoves-setting'));
-      await tester.tapAndSettle(key('premoves-setting'));
+      await tester.tapAndSettle(
+        find.descendant(
+          of: key('premoves-setting'),
+          matching: find.byType(Switch),
+        ),
+      );
       for (final id in [
         'premove-penalty-setting',
         'multiple-premoves-setting',
       ]) {
-        final child = tester.widget<SwitchListTile>(key(id));
+        final child = tester.widget<SwitchSettingTile>(key(id));
         expect(child.onChanged, isNotNull);
         expect(child.value, isTrue);
         expect(tester.getSize(key(id)).height, greaterThanOrEqualTo(48));
@@ -210,6 +218,7 @@ void main() {
         'premovesEnabled': true,
         'premovePenalty': false,
         'multiplePremoves': false,
+        'autoClaimThreefold': false,
         'humanTiming': true,
         'maiaUseMoveHistoryV1': false,
         'temperatureV2': 1.0,
@@ -280,15 +289,15 @@ void main() {
       await tester.pumpWidget(settingsApp(language: language));
       await openSettings(tester);
       expect(
-        tester.widget<SwitchListTile>(key('game-sounds-setting')).value,
+        tester.widget<SwitchSettingTile>(key('game-sounds-setting')).value,
         isFalse,
       );
       expect(
-        tester.widget<SwitchListTile>(key('game-haptics-setting')).value,
+        tester.widget<SwitchSettingTile>(key('game-haptics-setting')).value,
         isTrue,
       );
       expect(
-        tester.widget<SwitchListTile>(key('chessnut-sounds-toggle')).value,
+        tester.widget<SwitchSettingTile>(key('chessnut-sounds-toggle')).value,
         isTrue,
       );
       expect(key('game-analysis-quality-fast'), findsOneWidget);

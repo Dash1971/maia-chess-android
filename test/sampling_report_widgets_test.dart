@@ -136,7 +136,10 @@ void main() {
         final directory = Directory.systemTemp.createTempSync(
           'maia-report-shots',
         );
-        final capture = SamplingCapture(directory: directory);
+        final capture = SamplingCapture(
+          metadata: const {},
+          directory: directory,
+        );
         SamplingCapture.instance = capture;
         await tester.runAsync(() => capture.setEnabled(true));
         capture.records = 24;

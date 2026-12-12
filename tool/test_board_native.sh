@@ -29,13 +29,7 @@ unzip -q "$task_dir/compiler.zip" -d "$task_dir/compiler"
 "$task_dir/compiler/kotlinc/bin/kotlinc" \
   "$repo_root/android/app/src/main/kotlin/com/dash1971/maia_chess/ElectronicBoardProtocol.kt" \
   "$repo_root/android/native_test/ElectronicBoardProtocolTest.kt" \
-  "$repo_root/android/app/src/main/kotlin/com/dash1971/maia_chess/SamplingShareFiles.kt" \
-  "$repo_root/android/native_test/SamplingShareFilesTest.kt" \
-  "$repo_root/android/app/src/main/kotlin/com/dash1971/maia_chess/SamplingDocumentSnapshot.kt" \
-  "$repo_root/android/native_test/SamplingDocumentSnapshotTest.kt" \
   "$repo_root/android/app/src/main/kotlin/com/dash1971/maia_chess/DevTraceStore.kt" \
   "$repo_root/android/native_test/DevTraceStoreTest.kt" \
-  "$repo_root/android/app/src/main/kotlin/com/dash1971/maia_chess/PgnDocumentText.kt" \
-  "$repo_root/android/native_test/PgnDocumentTextTest.kt" \
   -include-runtime -d "$task_dir/native-checks.jar"
 java -jar "$task_dir/native-checks.jar"

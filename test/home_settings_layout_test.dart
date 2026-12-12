@@ -3,6 +3,7 @@ import 'fixtures/view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
+import 'package:maia_chess/src/lichess/widgets/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'board_connection_widget_test.dart' show DiscoveryBoard;
@@ -67,7 +68,7 @@ void main() {
     expect(find.byKey(const ValueKey('game-sounds-setting')), findsOneWidget);
     expect(
       tester
-          .widget<SwitchListTile>(
+          .widget<SwitchSettingTile>(
             find.byKey(const ValueKey('game-sounds-setting')),
           )
           .value,
@@ -75,7 +76,7 @@ void main() {
     );
     expect(
       tester
-          .widget<SwitchListTile>(
+          .widget<SwitchSettingTile>(
             find.byKey(const ValueKey('game-haptics-setting')),
           )
           .value,

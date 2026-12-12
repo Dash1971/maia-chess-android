@@ -202,9 +202,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get leaveCurrentGame => '対局から離れますか？';
 
   @override
-  String get yourGameWillBeKeptInRecentGames => '対局は「最近の対局」に保存されます。';
-
-  @override
   String get cancel => 'キャンセル';
 
   @override
@@ -540,16 +537,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pieceKnight => 'ナイト';
 
   @override
-  String recentPlayerMaia(String rating) {
-    return 'プレイヤー — Maia $rating';
-  }
-
-  @override
-  String recentMaiaPlayer(String rating) {
-    return 'Maia $rating — プレイヤー';
-  }
-
-  @override
   String get recentIncomplete => '未完了';
 
   @override
@@ -613,11 +600,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recentEmpty => '終了した対局と、ホームに戻る際に保存した未完了の対局がここに表示されます。';
 
   @override
-  String recentGameSummary(String result, String date) {
-    return '$result · $date';
-  }
-
-  @override
   String get diagnosticsScreenError => 'Mobile Maiaの画面でエラーが発生しました。';
 
   @override
@@ -626,6 +608,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pgnSaved => 'PGNを保存しました';
+
+  @override
+  String pgnFilesSaved(int count) {
+    return 'PGNファイルを$count件保存しました';
+  }
 
   @override
   String get pgnExportFailed => 'PGNをエクスポートできませんでした。対局は引き続き端末に保存されています。';
@@ -775,9 +762,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get checkCheckmateIllegalMoves => 'チェック・チェックメイト・反則手';
 
   @override
-  String get resignEndsImmediately => '対局は直ちに終了します。';
-
-  @override
   String get premoveLimit => 'プリムーブは64手まで予約できます。';
 
   @override
@@ -838,24 +822,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get couldNotOpenPgn => 'PGNを開けませんでした。';
 
   @override
-  String temperatureValue(String value) {
-    return '温度：$value';
-  }
+  String get analysisRating => '解析用Maiaのレーティング';
 
   @override
-  String topPValue(String value) {
-    return 'Top-P：$value';
-  }
-
-  @override
-  String analysisRatingValue(String rating) {
-    return '解析用Maiaのレーティング：$rating';
-  }
-
-  @override
-  String secondAnalysisRatingValue(String rating) {
-    return '2つ目の解析用Maiaのレーティング：$rating';
-  }
+  String get secondAnalysisRating => '2つ目の解析用Maiaのレーティング';
 
   @override
   String premovesList(String moves) {
@@ -868,17 +838,12 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String analysisQualityDetails(String depth, num seconds, num extraSeconds) {
+  String analysisQualityDetails(String depth, num seconds) {
     final intl.NumberFormat secondsNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String secondsString = secondsNumberFormat.format(seconds);
-    final intl.NumberFormat extraSecondsNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String extraSecondsString = extraSecondsNumberFormat.format(
-      extraSeconds,
-    );
 
-    return '深さ$depth・1局面あたり最大$secondsString秒、注目すべき手の確認にさらに最大$extraSecondsString秒。';
+    return '深さ $depth · 各局面最大$secondsString秒。';
   }
 
   @override
@@ -911,6 +876,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get gameStorageFailed => '対局の保存先にアクセスできませんでした。もう一度お試しください。';
+
+  @override
+  String get savedGamesUpdating => '保存した対局を更新しています…';
+
+  @override
+  String get savedGamesUpdateFailed =>
+      '一部の保存した対局を更新できませんでした。対局は安全です。次回もう一度試します。';
+
+  @override
+  String get savedGamesSetAside => '一部の保存した対局を更新できませんでした。ファイルは保持されています。';
 
   @override
   String recentWinResult(String result) {
@@ -1214,9 +1189,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get samplingArgmaxNotice => '温度またはTop-Pが0の場合、Maiaがより強くなる可能性があります。幸運を！';
 
   @override
-  String get topPNotUsed => 'Top-P：使用しません';
-
-  @override
   String get topPNotUsedTitle => 'Top-Pを使用しない理由';
 
   @override
@@ -1227,7 +1199,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get samplingLowerNotice => '温度またはTop-Pを低くすると、Maiaがより強くなる可能性があります。';
 
   @override
-  String get appearance => '外観';
+  String get appearance => 'テーマ';
 
   @override
   String get appearanceSystemColors => 'OS と同じ色設定を使う';
@@ -1249,7 +1221,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appearancePreferenceError => '外観を変更しましたが、保存できませんでした。もう一度お試しください。';
 
   @override
-  String get appearanceTheme => 'テーマ';
+  String get appearanceTheme => '背景';
 
   @override
   String get appearanceLight => 'ライト';
@@ -1346,9 +1318,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get editorShareFen => 'FENを共有';
 
   @override
-  String get editorFenMetadata => 'FENの詳細';
-
-  @override
   String get editorHalfmoveClock => '半手カウンター';
 
   @override
@@ -1439,10 +1408,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recentExportGames => '対局をエクスポートする';
 
   @override
-  String get recentExportTooLarge =>
-      '選択した対局は5 MBのエクスポート上限を超えています。対局数を減らして、もう一度お試しください。';
-
-  @override
   String pgnCollectionImported(int count) {
     return '最近の対局に$count局追加しました。';
   }
@@ -1451,16 +1416,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recentExportGameTooLarge => '選択した対局が1局あたりの上限5 MBを超えています。';
 
   @override
+  String recentExportGameFailed(String game, String date) {
+    return '「$game」（$date）をエクスポートできませんでした。保存済みの対局は変更されていません。';
+  }
+
+  @override
   String get recentExportFailed => '選択した対局をエクスポートできませんでした。保存済みの対局は変更されていません。';
-
-  @override
-  String get recentDateColumn => '日付';
-
-  @override
-  String get recentGameColumn => '対局';
-
-  @override
-  String get recentResultColumn => '結果';
 
   @override
   String get settingsDiagnostics => '診断';
@@ -1471,6 +1432,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String pgnCollectionImportSummary(int imported, int duplicates) {
     return '$imported件の棋譜をインポート · 重複$duplicates件をスキップ';
+  }
+
+  @override
+  String pgnCollectionSkipped(int count) {
+    return '$count局をインポートできませんでした';
   }
 
   @override
@@ -1739,9 +1705,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get scanStillProcessing => '端末で処理を続けています…';
 
   @override
-  String get scanFinishingPrevious => '前のスキャンを終了処理中です。少し待ってからもう一度お試しください。';
-
-  @override
   String get claimADraw => '引き分けを申し立てる';
 
   @override
@@ -1834,9 +1797,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importAction => 'インポート';
 
   @override
-  String get continuePlaying => '対局を続ける';
-
-  @override
   String get clearAnalysisConfirmation => 'すべての指し手と変化を削除しますか？';
 
   @override
@@ -1846,4 +1806,68 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get aboutScannerCredits =>
       'オフラインの盤面認識には Open Board Scanner のコードとモデルを使用しています（AGPL-3.0-only）。モデルと学習データの出典は「ライセンスを表示」で確認できます。';
+
+  @override
+  String get classificationBook => '定跡';
+
+  @override
+  String get classificationBookHelp => '定跡として知られている指し手です。';
+
+  @override
+  String bookMoveCountAction(String side, String count) {
+    return '次の定跡手（$side、$count）';
+  }
+
+  @override
+  String get expandAnalysis => '解析を拡大';
+
+  @override
+  String get yes => 'はい';
+
+  @override
+  String get no => 'いいえ';
+
+  @override
+  String get mobileAreYouSure => '本当にいいですか？';
+
+  @override
+  String get recentImported => 'インポート済み';
+
+  @override
+  String recentVsMaia(String rating) {
+    return 'vs Maia $rating';
+  }
+
+  @override
+  String get filterGames => '条件で絞り込む';
+
+  @override
+  String get side => '先手後手';
+
+  @override
+  String get apply => '適用';
+
+  @override
+  String get wins => '勝';
+
+  @override
+  String get losses => '敗';
+
+  @override
+  String get draws => 'ドロー';
+
+  @override
+  String get games => '局';
+
+  @override
+  String get noGameFound => '対局が見つかりません';
+
+  @override
+  String get results => '結果';
+
+  @override
+  String get recentFinished => '終局';
+
+  @override
+  String get claimDrawOnThreefoldRepetitionAutomatically => '同形三復を自動的にドローにする';
 }

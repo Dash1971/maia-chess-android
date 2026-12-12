@@ -37,3 +37,7 @@ Start with the [README](../README.md), [user guide](USER_GUIDE.md), [privacy](..
 - [Authoritative Stable release procedure](RELEASING.md), [Zapstore](ZAPSTORE_PUBLISHING.md) and [reproducible builds](../REPRODUCIBLE_BUILDS.md)
 - [Shared process](SHARED_BUILD_PROCESS.md), [operator setup](RELEASE_TEST_SETUP.md), [disk/cleanup](BUILD_WORKSPACE.md) and [CI retention](CI_ARTIFACTS.md)
 - [Historical records and proposals](history/README.md)
+
+## Stable 2.8 promotion draft
+
+[Release-note draft](release-notes/v2.8.0.md) · [Seven screenshot drafts](screenshots/20261212_stable_2_8_gallery.md) · [Analysis and review](ANALYSIS_AND_REVIEW.md) · [PGN and Recent](PGN_AND_RECENT_GAMES.md) · [Settings](MAIA_SETTINGS.md).

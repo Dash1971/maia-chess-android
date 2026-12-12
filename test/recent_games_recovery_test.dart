@@ -93,7 +93,7 @@ void main() {
       }
       await tester.binding.handlePopRoute(); // Cancel selection first.
       await tester.pumpAndSettle();
-      await tester.tapAndSettle(find.text('Player — Maia 1500'));
+      await tester.tapAndSettle(find.textContaining('vs Maia 1500'));
       expect(selected, games.last.data);
       expect(find.text('Open recent'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -135,8 +135,8 @@ void main() {
         await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Delete'));
         expect(tester.takeException(), isNull);
         if (attempt == 0) {
-          expect(find.text('Player — Maia 500'), findsNothing);
-          expect(find.text('Player — Maia 1500'), findsOneWidget);
+          expect(find.textContaining('vs Maia 500'), findsNothing);
+          expect(find.textContaining('vs Maia 1500'), findsOneWidget);
           expect(find.text('1 selected'), findsOneWidget);
           expect(
             find.text('Could not delete saved games. Please try again.'),
@@ -171,14 +171,14 @@ void main() {
         },
         selected: (value) => selected = value,
       );
-      await tester.tapAndSettle(find.text('Player — Maia 500'));
+      await tester.tapAndSettle(find.textContaining('vs Maia 500'));
       expect(
         find.text('Could not open saved game. Please try again.'),
         findsOneWidget,
       );
       expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(selected, isNull);
-      await tester.tapAndSettle(find.text('Player — Maia 1500'));
+      await tester.tapAndSettle(find.textContaining('vs Maia 1500'));
       expect(requested, ['first', 'second']);
       expect(selected, games.last.data);
       expect(find.text('Open recent'), findsOneWidget);

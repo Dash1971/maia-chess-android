@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:maia_chess/src/lichess/widgets/settings.dart';
 
 import 'settings_organization_test.dart' show settingsApp, openSettings, key;
 import 'fixtures/widget_actions.dart';
@@ -20,7 +21,7 @@ void main() {
       await tester.pumpWidget(settingsApp());
       await openSettings(tester);
       expect(
-        tester.widget<SwitchListTile>(key('human-timing-setting')).value,
+        tester.widget<SwitchSettingTile>(key('human-timing-setting')).value,
         enabled,
       );
       await tester.pumpWidgetAndSettle(const SizedBox.shrink());
@@ -34,9 +35,11 @@ void main() {
     await tester.pumpWidget(settingsApp());
     await openSettings(tester);
     final toggle = key('human-timing-setting');
-    expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+    expect(tester.widget<SwitchSettingTile>(toggle).value, isTrue);
     await tester.ensureVisible(toggle);
-    await tester.tapAndSettle(toggle);
+    await tester.tapAndSettle(
+      find.descendant(of: toggle, matching: find.byType(Switch)),
+    );
     expect(
       (await SharedPreferences.getInstance()).getBool('humanTiming'),
       isFalse,
@@ -44,7 +47,7 @@ void main() {
     await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     await tester.pumpWidget(settingsApp());
     await openSettings(tester);
-    expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+    expect(tester.widget<SwitchSettingTile>(toggle).value, isFalse);
     await tester.pumpWidgetAndSettle(const SizedBox.shrink());
   });
 }

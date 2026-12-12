@@ -1,13 +1,10 @@
 package com.dash1971.maia_chess
 
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.app.ActivityManager
 import android.os.Bundle
 import android.os.Build
-import android.view.WindowManager
 import android.system.Os
 import android.system.OsConstants
 import ai.onnxruntime.OnnxTensor
@@ -155,11 +152,9 @@ class MainActivity : FlutterActivity() {
     private val channelName = "maia_chess/engine"
     private var methodChannel: MethodChannel? = null
     private var chessnutBridge: ChessnutBridge? = null
-    private var soundEffectBridge: SoundEffectBridge? = null
-    private var restoredSamplingDocument: String? = null
-    private val boardScanWorker by lazy { BoardScanWorker(this) }
-    private val samplingDocuments by lazy { SamplingDocuments(this, restoredSamplingDocument) }
-    private val documents by lazy { PgnDocuments(this) }
+    private val boardScanWorker by lazy { BoardScanWorker(this) { stage ->
+        runOnUiThread { methodChannel?.invokeMethod("boardScanStage", stage) }
+    } }
 
     @Volatile
     private var engineAttached = false
@@ -288,11 +283,7 @@ class MainActivity : FlutterActivity() {
         methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName).also {
             it.setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "boardScanBusy" -> result.success(boardScanWorker.busy())
-                    "prepareBoardScanImage" -> boardScanWorker.prepare(call.argument<String>("path"), result)
-                    "recognizeBoardScanImage" -> boardScanWorker.recognize(call.argument<String>("token"), result)
-                    "boardScanProgress" -> result.success(boardScanWorker.progress(call.argument<String>("token")))
-                    "discardBoardScanImage" -> { boardScanWorker.discard(call.argument<String>("token")); result.success(null) }
+                    "scanBoard" -> boardScanWorker.scan(call.argument<String>("path"), result)
                     "samplingMetadata" -> result.success(mapOf(
                         "appVersion" to BuildConfig.VERSION_NAME,
                         "versionCode" to BuildConfig.VERSION_CODE,
@@ -303,68 +294,12 @@ class MainActivity : FlutterActivity() {
                         "runtimeVersion" to BuildConfig.MAIA_RUNTIME_VERSION,
                         "provider" to "CPU"
                     ))
-                    "saveSamplingData" -> samplingDocuments.save(result,
-                        call.argument<Boolean>("readable") == true,
-                        call.argument<Boolean>("share") == true,
-                        call.argument<String>("shareTitle") ?: "")
                     "dataDirectory" -> result.success(filesDir.absolutePath)
                     "systemDiagnostics" -> result.success(systemDiagnostics())
                     "devTraceContext", "devTraceReport", "saveDevDiagnostics" -> {
                         val trace = devDiagnostics
                         if (trace == null) result.error("unsupported", "Dev only", null) else trace.handle(call, result)
                     }
-                    "openPgnFile" -> documents.open(result)
-                    "savePgnFile" -> documents.save(call.argument<String>("pgn") ?: "", result)
-                    "sharePgn" -> documents.share(call.argument<String>("pgn") ?: "", result, call.argument<String>("shareTitle") ?: "Share PGN")
-                    "shareFen" -> {
-                        val fen = call.argument<String>("fen")
-                        if (fen.isNullOrBlank() || fen.length > 512) {
-                            result.error("bad_arguments", "Expected a FEN position", null)
-                        } else {
-                            try {
-                                val intent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, fen)
-                                }
-                                startActivity(Intent.createChooser(intent, call.argument<String>("shareTitle") ?: "FEN"))
-                                result.success(null)
-                            } catch (error: Exception) {
-                                result.error("share_failed", error.javaClass.simpleName, null)
-                            }
-                        }
-                    }
-                    "openUrl" -> {
-                        val uri = call.argument<String>("url")?.let(Uri::parse)
-                        if (uri == null || uri.scheme?.lowercase() !in setOf("http", "https")) {
-                            result.error("bad_arguments", "Expected an HTTP or HTTPS URL", null)
-                            return@setMethodCallHandler
-                        }
-                        try {
-                            startActivity(
-                                Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
-                            )
-                            result.success(null)
-                        } catch (error: ActivityNotFoundException) {
-                            result.error("url_unavailable", "No app can open this URL", null)
-                        } catch (error: SecurityException) {
-                            result.error("url_blocked", error.message, null)
-                        }
-                    }
-
-                    "setKeepScreenOn" -> {
-                        val enabled = call.argument<Boolean>("enabled")
-                        if (enabled == null) {
-                            result.error("bad_arguments", "Expected enabled", null)
-                        } else {
-                            if (enabled) {
-                                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                            } else {
-                                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                            }
-                            result.success(null)
-                        }
-                    }
-
                     "release" -> {
                         MaiaEngine.release()
                         result.success(null)
@@ -376,36 +311,26 @@ class MainActivity : FlutterActivity() {
             }
         }
         chessnutBridge = ChessnutBridge(this, flutterEngine.dartExecutor.binaryMessenger, devDiagnostics)
-        soundEffectBridge = SoundEffectBridge(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         setProcessPhase("app-ready")
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        restoredSamplingDocument = savedInstanceState?.getString("samplingDocumentSnapshot")
         super.onCreate(savedInstanceState)
-        boardScanWorker // Initialize cleanup of abandoned private scanner files.
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        samplingDocuments.saveState()?.let { outState.putString("samplingDocumentSnapshot", it) }
-        super.onSaveInstanceState(outState)
     }
 
     override fun onStart() {
         super.onStart()
         devDiagnostics?.record("activity.start")
-        soundEffectBridge?.resume()
     }
 
     override fun onStop() {
         devDiagnostics?.record("activity.stop")
-        soundEffectBridge?.pause()
         super.onStop()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (devDiagnostics?.onResult(requestCode, resultCode, data) == true) return
-        if (!samplingDocuments.onResult(requestCode, resultCode, data) && !documents.onResult(requestCode, resultCode, data)) super.onActivityResult(requestCode, resultCode, data)
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onRequestPermissionsResult(
@@ -427,8 +352,6 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         devDiagnostics?.record("activity.destroy")
         devDiagnostics?.close()
-        samplingDocuments.close()
-        documents.close()
         boardScanWorker.close()
         super.onDestroy()
     }
@@ -508,8 +431,6 @@ class MainActivity : FlutterActivity() {
         engineAttached = false
         chessnutBridge?.close()
         chessnutBridge = null
-        soundEffectBridge?.close()
-        soundEffectBridge = null
         methodChannel?.setMethodCallHandler(null)
         methodChannel = null
         super.cleanUpFlutterEngine(flutterEngine)

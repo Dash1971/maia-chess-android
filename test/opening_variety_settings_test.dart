@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:maia_chess/main.dart';
+import 'package:maia_chess/src/lichess/widgets/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'settings_organization_test.dart' show settingsApp, openSettings, key;
@@ -24,8 +25,8 @@ class _OpeningScreenshotCapture extends SamplingCapture {
 Finder get variety => key('opening-variety-setting');
 Finder get varietySwitch =>
     find.descendant(of: variety, matching: find.byType(Switch));
-SettingsInfoSwitch varietyWidget(WidgetTester tester) =>
-    tester.widget<SettingsInfoSwitch>(variety);
+SwitchSettingTile varietyWidget(WidgetTester tester) =>
+    tester.widget<SwitchSettingTile>(variety);
 
 Future<void> setSamplingSlider(
   WidgetTester tester,

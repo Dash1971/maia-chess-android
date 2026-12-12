@@ -8,12 +8,15 @@ import 'package:maia_chess/main.dart';
 Future<Map> readJson(File file) async =>
     jsonDecode(await file.readAsString()) as Map;
 
+/// Every file except the saved-game database, whose rows tests read through
+/// the repository.
 Map<String, List<int>> snapshot(
   Directory directory, {
   bool recursive = false,
 }) => {
   for (final file in directory.listSync(recursive: recursive).whereType<File>())
-    file.path: file.readAsBytesSync(),
+    if (!file.path.split('/').last.startsWith('games.db'))
+      file.path: file.readAsBytesSync(),
 };
 
 Future<void> expectUnchanged(Map<String, List<int>> before) async {

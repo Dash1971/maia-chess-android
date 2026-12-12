@@ -1,7 +1,7 @@
 part of '../main.dart';
 
 /// Standard-chess draft state. Illegal/incomplete positions remain editable.
-/// Interaction reference: Lichess mobile v0.30.1 (see docs/BOARD_EDITOR.md).
+/// Interaction reference: Lichess mobile v0.30.1 (see docs/LICHESS_DIFFERENCES.md).
 class BoardEditorDraft {
   BoardEditorDraft(String fen) {
     load(fen);
@@ -15,15 +15,19 @@ class BoardEditorDraft {
   void load(String value) {
     final fields = value.trim().split(RegExp(r'\s+'));
     if (value.length > 512 ||
-        ![1, 6].contains(fields.length) ||
         !RegExp(r'^[pnbrqkPNBRQK1-8/]+$').hasMatch(fields.first)) {
       throw const FormatException('Expected a standard-chess FEN');
     }
     final setup = dc.Setup.parseFen(value.trim());
     final next = cg.readFen(fields.first);
-    if (fields.length == 6) {
-      if (!RegExp(r'^(-|K?Q?k?q?)$').hasMatch(fields[2]) ||
-          !RegExp(r'^(-|[a-h][36])$').hasMatch(fields[3]) ||
+    // Lichess board_editor_controller.dart loadFen: placement alone keeps
+    // the rest; otherwise take whatever Setup.parseFen read, with its
+    // defaults for missing fields (4-field EPD) and castling in any order.
+    if (fields.length > 1) {
+      final ep = setup.epSquare;
+      if ((ep != null &&
+              ep.rank != dc.Rank.third &&
+              ep.rank != dc.Rank.sixth) ||
           setup.fullmoves < 1) {
         throw const FormatException('Invalid FEN metadata');
       }
@@ -38,7 +42,7 @@ class BoardEditorDraft {
         if (castles.rookOf(dc.Side.black, dc.CastlingSide.king) != null) 'k',
         if (castles.rookOf(dc.Side.black, dc.CastlingSide.queen) != null) 'q',
       };
-      enPassant = fields[3];
+      enPassant = ep?.name ?? '-';
       halfmoves = setup.halfmoves;
       fullmoves = setup.fullmoves;
     }
@@ -92,6 +96,37 @@ class BoardEditorDraft {
         pieces[rook] == dc.Piece(color: side, role: dc.Role.rook);
   }
 
+  /// The squares where an en passant capture could be possible, as in
+  /// Lichess's board editor (`_calculateEnPassantOptions`): a pawn of the side
+  /// to move beside an enemy pawn that could have just moved two squares.
+  List<String> get enPassantOptions {
+    final options = <dc.Square>{};
+    final forward = turn == dc.Side.white ? 1 : -1;
+    for (final MapEntry(key: square, value: piece) in pieces.entries) {
+      if (piece != dc.Piece(color: turn, role: dc.Role.pawn) ||
+          square.rank !=
+              (turn == dc.Side.white ? dc.Rank.fifth : dc.Rank.fourth)) {
+        continue;
+      }
+      for (final offset in [-1, 1]) {
+        final file = square.file.offset(offset);
+        if (file == null) continue;
+        final target = dc.Square.fromCoords(file, square.rank.offset(forward)!);
+        final origin = dc.Square.fromCoords(
+          file,
+          square.rank.offset(2 * forward)!,
+        );
+        if (pieces[dc.Square.fromCoords(file, square.rank)] ==
+                dc.Piece(color: turn.opposite, role: dc.Role.pawn) &&
+            pieces[target] == null &&
+            pieces[origin] == null) {
+          options.add(target);
+        }
+      }
+    }
+    return (options.toList()..sort()).map((square) => square.name).toList();
+  }
+
   String get fen {
     final rights = [
       'K',
@@ -134,7 +169,7 @@ class BoardEditorPage extends StatefulWidget {
   final Future<void> Function(String fen)? onContinue;
   final BoardScanner scanner;
   final bool scanOnOpen;
-  final BoardScanImage? recoveredScan;
+  final File? recoveredScan;
   @override
   State<BoardEditorPage> createState() => _BoardEditorPageState();
 }
@@ -263,11 +298,8 @@ class _BoardEditorPageState extends State<BoardEditorPage> {
     }
   }
 
-  Future<void> _scanBoard({
-    bool closeOnCancel = false,
-    BoardScanImage? recovered,
-  }) async {
-    if (_scanning) return;
+  Future<void> _scanBoard({bool closeOnCancel = false, File? recovered}) async {
+    if (_scanning || widget.scanner.busy) return;
     final camera = recovered != null
         ? null
         : await showModalBottomSheet<bool>(
@@ -294,7 +326,7 @@ class _BoardEditorPageState extends State<BoardEditorPage> {
       return;
     }
     setState(() => _scanning = true);
-    BoardScanImage? image;
+    File? image;
     DialogRoute<void>? progress;
     NavigatorState? navigator;
     Future<void>? dialogClosed;
@@ -336,7 +368,6 @@ class _BoardEditorPageState extends State<BoardEditorPage> {
       if (mounted) {
         final strings = l10n(context);
         final message = switch (error) {
-          PlatformException(code: 'scan_busy') => strings.scanFinishingPrevious,
           PlatformException(code: 'scan_no_board') => strings.scanNoBoard,
           PlatformException(code: 'scan_too_large') =>
             strings.scanImageTooLarge,
@@ -389,10 +420,10 @@ class _BoardEditorPageState extends State<BoardEditorPage> {
     if (action == null || !mounted) return;
     if (action == 'share') {
       try {
-        await maiaEngineChannel.invokeMethod<void>('shareFen', {
-          'fen': _draft.fen,
-          'shareTitle': l10n(context).editorShareFen,
-        });
+        await launchShareDialog(
+          context,
+          ShareParams(text: _draft.fen, title: l10n(context).editorShareFen),
+        );
         return;
       } catch (error, stack) {
         unawaited(AppDiagnostics.record('share-fen', error, stack));
@@ -490,168 +521,169 @@ class _BoardEditorPageState extends State<BoardEditorPage> {
                           l10n(context).editorPositionSettings,
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
-                        RadioGroup<dc.Side>(
-                          groupValue: _draft.turn,
-                          onChanged: (side) {
-                            if (side != null) {
-                              update(() {
-                                _draft.turn = side;
-                              });
-                            }
-                          },
+                        // Chips as in Lichess's BoardEditorFilters
+                        // (view/board_editor/board_editor_filters.dart).
+                        Padding(
+                          padding: _kGroupPadding,
+                          child: Filter<dc.Side>(
+                            filterType: FilterType.singleChoice,
+                            choices: dc.Side.values,
+                            choiceLabel: (side) => Text(
+                              side == dc.Side.white
+                                  ? l10n(context).whiteToMove
+                                  : l10n(context).blackToMove,
+                            ),
+                            choiceSelected: (side) => _draft.turn == side,
+                            onSelected: (side, selected) {
+                              if (selected) update(() => _draft.turn = side);
+                            },
+                          ),
+                        ),
+                        Padding(
+                          padding: _kGroupPadding,
                           child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              FilterTitle(l10n(context).castlingRights),
+                              // Wrap, not Lichess's Row, so large text fits.
                               for (final side in dc.Side.values)
-                                RadioListTile<dc.Side>(
-                                  key: ValueKey('editor-turn-${side.name}'),
-                                  value: side,
-                                  title: Text(
-                                    side == dc.Side.white
-                                        ? l10n(context).whiteToMove
-                                        : l10n(context).blackToMove,
-                                  ),
+                                Wrap(
+                                  spacing: 8.0,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    SizedBox(
+                                      width: 100.0,
+                                      child: Text(
+                                        side == dc.Side.white
+                                            ? l10n(context).white
+                                            : l10n(context).black,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    for (final kingSide in [true, false])
+                                      Builder(
+                                        builder: (context) {
+                                          final right = side == dc.Side.white
+                                              ? (kingSide ? 'K' : 'Q')
+                                              : (kingSide ? 'k' : 'q');
+                                          final possible = _draft.canCastle(
+                                            right,
+                                          );
+                                          return Semantics(
+                                            label: side == dc.Side.white
+                                                ? (kingSide
+                                                      ? l10n(context)
+                                                            .whiteKingside
+                                                      : l10n(context)
+                                                            .whiteQueenside)
+                                                : (kingSide
+                                                      ? l10n(context)
+                                                            .blackKingside
+                                                      : l10n(context)
+                                                            .blackQueenside),
+                                            child: ChoiceChip(
+                                              key: ValueKey(
+                                                'editor-castle-$right',
+                                              ),
+                                              label: Text(
+                                                kingSide ? 'O-O' : 'O-O-O',
+                                              ),
+                                              selected:
+                                                  possible &&
+                                                  _draft.castling.contains(
+                                                    right,
+                                                  ),
+                                              onSelected: possible
+                                                  ? (selected) => update(() {
+                                                      if (selected) {
+                                                        _draft.castling.add(
+                                                          right,
+                                                        );
+                                                      } else {
+                                                        _draft.castling.remove(
+                                                          right,
+                                                        );
+                                                      }
+                                                    })
+                                                  : null,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                  ],
                                 ),
                             ],
                           ),
                         ),
-                        Text(
-                          l10n(context).castlingRights,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        Table(
-                          columnWidths: const {
-                            0: FlexColumnWidth(1.5),
-                            1: FlexColumnWidth(),
-                            2: FlexColumnWidth(),
-                          },
-                          defaultVerticalAlignment:
-                              TableCellVerticalAlignment.middle,
-                          children: [
-                            const TableRow(
-                              children: [
-                                SizedBox(),
-                                Center(child: Text('O-O')),
-                                Center(child: Text('O-O-O')),
-                              ],
+                        if (_draft.enPassantOptions case final options
+                            when options.isNotEmpty)
+                          Padding(
+                            padding: _kGroupPadding,
+                            child: Filter<String>(
+                              filterName: l10n(context).enPassantTarget,
+                              filterType: FilterType.singleChoice,
+                              choices: options,
+                              choiceLabel: Text.new,
+                              choiceSelected: (square) =>
+                                  _draft.enPassant == square,
+                              onSelected: (square, _) => update(
+                                () => _draft.enPassant =
+                                    _draft.enPassant == square ? '-' : square,
+                              ),
                             ),
-                            for (final side in dc.Side.values)
-                              TableRow(
-                                children: [
-                                  Text(
-                                    side == dc.Side.white
-                                        ? l10n(context).white
-                                        : l10n(context).black,
-                                  ),
-                                  for (final kingSide in [true, false])
-                                    Builder(
-                                      builder: (context) {
-                                        final right = side == dc.Side.white
-                                            ? (kingSide ? 'K' : 'Q')
-                                            : (kingSide ? 'k' : 'q');
-                                        final label = side == dc.Side.white
-                                            ? (kingSide
-                                                  ? l10n(context).whiteKingside
-                                                  : l10n(context)
-                                                        .whiteQueenside)
-                                            : (kingSide
-                                                  ? l10n(context).blackKingside
-                                                  : l10n(context)
-                                                        .blackQueenside);
-                                        return Semantics(
-                                          label: label,
-                                          child: Checkbox(
-                                            key: ValueKey(
-                                              'editor-castle-$right',
-                                            ),
-                                            value:
-                                                _draft.castling.contains(
-                                                  right,
-                                                ) &&
-                                                _draft.canCastle(right),
-                                            onChanged: _draft.canCastle(right)
-                                                ? (enabled) => update(() {
-                                                    if (enabled == true) {
-                                                      _draft.castling.add(
-                                                        right,
-                                                      );
-                                                    } else {
-                                                      _draft.castling.remove(
-                                                        right,
-                                                      );
-                                                    }
-                                                  })
-                                                : null,
-                                          ),
-                                        );
-                                      },
+                          ),
+                        // Mobile Maia's own move counters (D38), which
+                        // scanned positions need; Lichess has none.
+                        Padding(
+                          padding: _kGroupPadding,
+                          child: Row(
+                            spacing: 12,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (final isFull in [false, true])
+                                Expanded(
+                                  child: TextFormField(
+                                    key: ValueKey(
+                                      isFull
+                                          ? 'editor-fullmove'
+                                          : 'editor-halfmove',
                                     ),
-                                ],
-                              ),
-                          ],
-                        ),
-                        ExpansionTile(
-                          title: Text(l10n(context).editorFenMetadata),
-                          children: [
-                            DropdownButtonFormField<String>(
-                              initialValue: _draft.enPassant,
-                              decoration: InputDecoration(
-                                labelText: l10n(context).enPassantTarget,
-                              ),
-                              items: [
-                                for (final square in [
-                                  '-',
-                                  for (final rank in [3, 6])
-                                    for (final file in 'abcdefgh'.split(''))
-                                      '$file$rank',
-                                ])
-                                  DropdownMenuItem(
-                                    value: square,
-                                    child: Text(square),
-                                  ),
-                              ],
-                              onChanged: (value) =>
-                                  update(() => _draft.enPassant = value ?? '-'),
-                            ),
-                            for (final isFull in [false, true])
-                              TextFormField(
-                                key: ValueKey(
-                                  isFull
-                                      ? 'editor-fullmove'
-                                      : 'editor-halfmove',
-                                ),
-                                controller: isFull ? full : half,
-                                keyboardType: TextInputType.number,
-                                decoration: InputDecoration(
-                                  labelText: isFull
-                                      ? l10n(context).editorFullmoveNumber
-                                      : l10n(context).editorHalfmoveClock,
-                                ),
-                                autovalidateMode:
-                                    AutovalidateMode.onUserInteraction,
-                                validator: (value) {
-                                  final n = int.tryParse(value ?? '');
-                                  return n == null ||
-                                          n < (isFull ? 1 : 0) ||
-                                          n > 9999
-                                      ? l10n(context).invalidPosition
-                                      : null;
-                                },
-                                onChanged: (value) {
-                                  final n = int.tryParse(value);
-                                  if (n != null &&
-                                      n >= (isFull ? 1 : 0) &&
-                                      n <= 9999) {
-                                    update(() {
-                                      if (isFull) {
-                                        _draft.fullmoves = n;
-                                      } else {
-                                        _draft.halfmoves = n;
+                                    controller: isFull ? full : half,
+                                    keyboardType: TextInputType.number,
+                                    decoration: InputDecoration(
+                                      labelText: isFull
+                                          ? l10n(context).editorFullmoveNumber
+                                          : l10n(context).editorHalfmoveClock,
+                                    ),
+                                    autovalidateMode:
+                                        AutovalidateMode.onUserInteraction,
+                                    validator: (value) {
+                                      final n = int.tryParse(value ?? '');
+                                      return n == null ||
+                                              n < (isFull ? 1 : 0) ||
+                                              n > 9999
+                                          ? l10n(context).invalidPosition
+                                          : null;
+                                    },
+                                    onChanged: (value) {
+                                      final n = int.tryParse(value);
+                                      if (n != null &&
+                                          n >= (isFull ? 1 : 0) &&
+                                          n <= 9999) {
+                                        update(() {
+                                          if (isFull) {
+                                            _draft.fullmoves = n;
+                                          } else {
+                                            _draft.halfmoves = n;
+                                          }
+                                        });
                                       }
-                                    });
-                                  }
-                                },
-                              ),
-                          ],
+                                    },
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                         TextButton(
                           onPressed: () {
@@ -700,9 +732,10 @@ class _BoardEditorPageState extends State<BoardEditorPage> {
           width: size,
           height: 44,
           child: Material(
+            // Lichess's backing: black pieces stay visible on a black theme.
             color: selected
                 ? colors.secondaryContainer
-                : colors.surfaceContainerHighest,
+                : Theme.of(context).disabledColor,
             child: InkWell(
               onTap: press,
               child: Center(child: child),
@@ -725,8 +758,8 @@ class _BoardEditorPageState extends State<BoardEditorPage> {
           dc.Role.knight,
           dc.Role.bishop,
           dc.Role.rook,
-          dc.Role.king,
           dc.Role.queen,
+          dc.Role.king,
         ])
           Builder(
             builder: (context) {
@@ -951,3 +984,6 @@ class _BoardEditorPageState extends State<BoardEditorPage> {
     },
   );
 }
+
+/// The padding of each group of chips (Lichess board_editor_filters.dart).
+const _kGroupPadding = EdgeInsets.symmetric(vertical: 8.0);

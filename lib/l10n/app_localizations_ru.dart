@@ -206,10 +206,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get leaveCurrentGame => 'Выйти из текущей партии?';
 
   @override
-  String get yourGameWillBeKeptInRecentGames =>
-      'Ваша партия сохранится в разделе «Недавние игры».';
-
-  @override
   String get cancel => 'Отменить';
 
   @override
@@ -598,16 +594,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pieceKnight => 'Конь';
 
   @override
-  String recentPlayerMaia(String rating) {
-    return 'Игрок — Maia $rating';
-  }
-
-  @override
-  String recentMaiaPlayer(String rating) {
-    return 'Maia $rating — Игрок';
-  }
-
-  @override
   String get recentIncomplete => 'Не завершена';
 
   @override
@@ -703,11 +689,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Здесь появятся завершённые партии и незавершённые партии, сохранённые при переходе на главную.';
 
   @override
-  String recentGameSummary(String result, String date) {
-    return '$result · $date';
-  }
-
-  @override
   String get diagnosticsScreenError =>
       'В Mobile Maia произошла ошибка отображения экрана.';
 
@@ -717,6 +698,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pgnSaved => 'PGN сохранён';
+
+  @override
+  String pgnFilesSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count файла PGN сохранено',
+      many: '$count файлов PGN сохранено',
+      few: '$count файла PGN сохранено',
+      one: '$count файл PGN сохранён',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get pgnExportFailed =>
@@ -875,9 +869,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get checkCheckmateIllegalMoves => 'Шах, мат и невозможные ходы';
 
   @override
-  String get resignEndsImmediately => 'Это немедленно завершит партию.';
-
-  @override
   String get premoveLimit => 'Можно задать до 64 предварительных ходов.';
 
   @override
@@ -941,24 +932,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get couldNotOpenPgn => 'Не удалось открыть PGN.';
 
   @override
-  String temperatureValue(String value) {
-    return 'Температура: $value';
-  }
+  String get analysisRating => 'Рейтинг Maia для анализа';
 
   @override
-  String topPValue(String value) {
-    return 'Top-P: $value';
-  }
-
-  @override
-  String analysisRatingValue(String rating) {
-    return 'Рейтинг Maia для анализа: $rating';
-  }
-
-  @override
-  String secondAnalysisRatingValue(String rating) {
-    return 'Второй рейтинг Maia для анализа: $rating';
-  }
+  String get secondAnalysisRating => 'Второй рейтинг Maia для анализа';
 
   @override
   String premovesList(String moves) {
@@ -971,17 +948,12 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String analysisQualityDetails(String depth, num seconds, num extraSeconds) {
+  String analysisQualityDetails(String depth, num seconds) {
     final intl.NumberFormat secondsNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String secondsString = secondsNumberFormat.format(seconds);
-    final intl.NumberFormat extraSecondsNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String extraSecondsString = extraSecondsNumberFormat.format(
-      extraSeconds,
-    );
 
-    return 'Глубина $depth · до $secondsString с на позицию и ещё до $extraSecondsString с на проверку выдающихся ходов.';
+    return 'Глубина $depth · до $secondsString с на позицию.';
   }
 
   @override
@@ -1018,6 +990,17 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get gameStorageFailed =>
       'Не удалось получить доступ к хранилищу сохранённых партий. Повторите попытку.';
+
+  @override
+  String get savedGamesUpdating => 'Обновляем сохранённые партии…';
+
+  @override
+  String get savedGamesUpdateFailed =>
+      'Некоторые сохранённые партии не удалось обновить. Они в безопасности, попытка повторится в следующий раз.';
+
+  @override
+  String get savedGamesSetAside =>
+      'Некоторые сохранённые партии не удалось обновить. Их файлы сохранены.';
 
   @override
   String recentWinResult(String result) {
@@ -1339,9 +1322,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'При температуре или Top-P 0 Maia может играть сильнее. Удачи!';
 
   @override
-  String get topPNotUsed => 'Top-P: не используется';
-
-  @override
   String get topPNotUsedTitle => 'Почему Top-P не используется';
 
   @override
@@ -1378,7 +1358,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Оформление изменено, но сохранить его не удалось. Попробуйте ещё раз.';
 
   @override
-  String get appearanceTheme => 'Оформление';
+  String get appearanceTheme => 'Тема';
 
   @override
   String get appearanceLight => 'Светлая';
@@ -1479,9 +1459,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get editorShareFen => 'Поделиться FEN';
 
   @override
-  String get editorFenMetadata => 'Параметры FEN';
-
-  @override
   String get editorHalfmoveClock => 'Счётчик полуходов';
 
   @override
@@ -1575,10 +1552,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recentExportGames => 'Скачать игры';
 
   @override
-  String get recentExportTooLarge =>
-      'Выбранные партии превышают ограничение экспорта в 5 МБ. Выберите меньше партий и повторите попытку.';
-
-  @override
   String pgnCollectionImported(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1596,17 +1569,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Выбранная партия превышает лимит 5 МБ на партию.';
 
   @override
+  String recentExportGameFailed(String game, String date) {
+    return 'Не удалось экспортировать «$game» ($date). Сохранённые партии не изменены.';
+  }
+
+  @override
   String get recentExportFailed =>
       'Не удалось экспортировать выбранные партии. Сохранённые партии не изменены.';
-
-  @override
-  String get recentDateColumn => 'Дата';
-
-  @override
-  String get recentGameColumn => 'Партия';
-
-  @override
-  String get recentResultColumn => 'Результат';
 
   @override
   String get settingsDiagnostics => 'Диагностика';
@@ -1633,6 +1602,19 @@ class AppLocalizationsRu extends AppLocalizations {
       one: 'пропущен $duplicates дубликат',
     );
     return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String pgnCollectionSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count партии не удалось импортировать',
+      many: '$count партий не удалось импортировать',
+      few: '$count партии не удалось импортировать',
+      one: '$count партию не удалось импортировать',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1917,10 +1899,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Обработка на вашем устройстве продолжается…';
 
   @override
-  String get scanFinishingPrevious =>
-      'Предыдущее сканирование ещё завершается. Повторите попытку чуть позже.';
-
-  @override
   String get claimADraw => 'Потребовать ничью';
 
   @override
@@ -2012,14 +1990,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String confirmPgnImport(int count) {
-    return 'Импортировать $count партий в недавние партии?';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Импортировать $count партии в недавние партии?',
+      many: 'Импортировать $count партий в недавние партии?',
+      few: 'Импортировать $count партии в недавние партии?',
+      one: 'Импортировать $count партию в недавние партии?',
+    );
+    return '$_temp0';
   }
 
   @override
   String get importAction => 'Импортировать';
-
-  @override
-  String get continuePlaying => 'Продолжить игру';
 
   @override
   String get clearAnalysisConfirmation => 'Удалить все ходы и варианты?';
@@ -2031,4 +2014,69 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get aboutScannerCredits =>
       'Распознавание доски без интернета использует код и модели Open Board Scanner (AGPL-3.0-only). Сведения о моделях и источниках обучающих данных доступны в разделе «Лицензии».';
+
+  @override
+  String get classificationBook => 'Теория';
+
+  @override
+  String get classificationBookHelp => 'Известный ход из теории дебютов.';
+
+  @override
+  String bookMoveCountAction(String side, String count) {
+    return 'Следующий теоретический ход ($side, $count)';
+  }
+
+  @override
+  String get expandAnalysis => 'Развернуть анализ';
+
+  @override
+  String get yes => 'Да';
+
+  @override
+  String get no => 'Нет';
+
+  @override
+  String get mobileAreYouSure => 'Вы уверены?';
+
+  @override
+  String get recentImported => 'Импортирована';
+
+  @override
+  String recentVsMaia(String rating) {
+    return 'против Maia $rating';
+  }
+
+  @override
+  String get filterGames => 'Фильтр партий';
+
+  @override
+  String get side => 'Сторона';
+
+  @override
+  String get apply => 'Сохранить';
+
+  @override
+  String get wins => 'Победы';
+
+  @override
+  String get losses => 'Поражения';
+
+  @override
+  String get draws => 'Ничьих';
+
+  @override
+  String get games => 'Игры';
+
+  @override
+  String get noGameFound => 'Партий не найдено';
+
+  @override
+  String get results => 'Результаты';
+
+  @override
+  String get recentFinished => 'Завершённые';
+
+  @override
+  String get claimDrawOnThreefoldRepetitionAutomatically =>
+      'Автоматически запрашивать ничью при трёхкратном повторении хода';
 }

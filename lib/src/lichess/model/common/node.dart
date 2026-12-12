@@ -13,9 +13,7 @@ final _logger = Logger('Node');
 
 /// A local historical reading, independent of imported PGN mover-clock comments.
 /// Null on a node means absent; `(reading: null)` means explicitly unknown.
-typedef LocalClockCheckpoint = ({
-  ({int whiteMillis, int blackMillis})? reading,
-});
+typedef LocalClockCheckpoint = ({({int whiteMillis, int blackMillis})? reading});
 
 /// A node in a game tree.
 ///

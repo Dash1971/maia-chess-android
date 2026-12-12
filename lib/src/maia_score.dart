@@ -48,23 +48,11 @@ class MaiaInferenceResult {
 const maiaScorePreferenceKey = 'maiaScoreVisibleV1';
 
 class MaiaScoreController extends ChangeNotifier {
-  bool enabled = false, persistenceFailed = false, _disposed = false;
+  /// [stored] is read before the first frame (Lichess bootstrap.dart).
+  MaiaScoreController({Object? stored}) : enabled = stored == true;
+  bool enabled, persistenceFailed = false, _disposed = false;
   int _revision = 0;
   Future<void> _tail = Future<void>.value();
-  Future<void> initialize() async {
-    final revision = _revision;
-    try {
-      final value = (await SharedPreferences.getInstance()).get(
-        maiaScorePreferenceKey,
-      );
-      if (!_disposed && revision == _revision) {
-        enabled = value == true;
-        notifyListeners();
-      }
-    } catch (error, stack) {
-      _failure(revision, error, stack);
-    }
-  }
 
   static Future<void> writePreference(bool value) async {
     if (!await (await SharedPreferences.getInstance()).setBool(
@@ -128,26 +116,29 @@ class MaiaScoreSetting extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SettingsInfoSwitch(
+        SwitchSettingTile(
           key: const ValueKey('show-maia-score'),
-          title: l10n(context).showMaiaScore,
-          value: controller.enabled,
-          helpKey: const ValueKey('maia-score-help'),
-          onChanged: (value) => unawaited(controller.select(value)),
-          onHelp: () => showDialog<void>(
-            context: context,
-            builder: (context) => AlertDialog(
-              scrollable: true,
-              title: Text(l10n(context).showMaiaScore),
-              content: const MaiaScoreHelpContent(),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(l10n(context).close),
-                ),
-              ],
+          title: settingsTitleWithHelp(
+            context,
+            l10n(context).showMaiaScore,
+            onHelp: () => showDialog<void>(
+              context: context,
+              builder: (context) => AlertDialog(
+                scrollable: true,
+                title: Text(l10n(context).showMaiaScore),
+                content: const MaiaScoreHelpContent(),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(l10n(context).close),
+                  ),
+                ],
+              ),
             ),
+            helpKey: const ValueKey('maia-score-help'),
           ),
+          value: controller.enabled,
+          onChanged: (value) => unawaited(controller.select(value)),
         ),
         if (controller.persistenceFailed)
           Padding(

@@ -72,8 +72,11 @@ void main() {
               .byKey(const ValueKey('draw-claim-dialog'))
               .evaluate()
               .isNotEmpty) {
-            await tester.tapAndSettle(find.text('Continue'));
+            await tester.tapAndSettle(find.text('No'));
           }
+          // The claim popup cancels Maia's restored request and a decline
+          // asks again (D86), so count from here.
+          final requests = maia.requests.length;
           await queueMove(tester, scenario.$4);
           if (multiple) {
             expect(find.byKey(const ValueKey('premove-queue')), findsOneWidget);
@@ -86,7 +89,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(
             maia.requests.length,
-            1,
+            requests,
             reason: 'No inference after a terminal reply',
           );
           expect(find.byKey(const ValueKey('premove-queue')), findsNothing);
@@ -120,7 +123,7 @@ void main() {
             ],
             scenario.$3,
           ]);
-          expect(saved['pgn'], contains('[Result "${scenario.$5}"]'));
+          expect(savedGamePgn(saved), contains('[Result "${scenario.$5}"]'));
           await disposeGame(tester);
         },
       );

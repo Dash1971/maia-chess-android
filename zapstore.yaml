@@ -10,9 +10,10 @@ description: |
 
   Choose a Maia rating from 600 to 2600 to play against human-like moves or compare analysis at different ratings.
 
-  - Full-game review with evaluation graphs, accuracy and move annotations, including Brilliant moves powered by Open Brilly Finder.
+  - Full-game review with evaluation graphs, accuracy, Book markers and move annotations, including Brilliant moves powered by Open Brilly Finder. Open Computer analysis in a larger pop-out view.
   - Keep completed analysis in saved-game PGNs. Explore positions in a separate Analysis Board.
-  - Import and export PGN collections inside the app, with or without analysis. Read comments, glyphs and variations.
+  - Import and export PGN collections with standard Android file and share dialogs, with or without analysis. Keep comments, glyphs and variations; large exports split into reusable files.
+  - Browse paged Recent games with time-control, drill and import icons, and keep your place when returning from a game.
   - Practice endgames against Maia.
   - Use Open Board Scanner to scan 2D chess diagrams offline into Board Editor, correct the position, then analyze or play.
   - Tap Stockfish lines, compare Maia probabilities, edit positions and continue from a chosen point.

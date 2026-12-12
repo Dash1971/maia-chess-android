@@ -5,6 +5,17 @@ const maiaMaximumRating = 2600;
 const maiaRatingStep = 100;
 const maiaRatingDivisions =
     (maiaMaximumRating - maiaMinimumRating) ~/ maiaRatingStep;
+final _maiaRatingSteps = [
+  for (
+    var rating = maiaMinimumRating;
+    rating <= maiaMaximumRating;
+    rating += maiaRatingStep
+  )
+    rating.toDouble(),
+];
+
+/// Temperature and Top-P steps in Settings: 0.00 to 1.00 by 0.05.
+final _samplingSteps = [for (var step = 0; step <= 20; step++) step / 20];
 
 int normalizeMaiaRating(int rating) =>
     rating.clamp(maiaMinimumRating, maiaMaximumRating);

@@ -33,30 +33,24 @@ class GameHistory {
 
   factory GameHistory.fromLegacy(Object? data) {
     final game = gameData(data);
-    final pgn = game?['pgn'];
+    final tree = game?['tree'];
+    final pgn = game?['pgn'] ?? (tree is Map ? tree['pgn'] : null);
     if (pgn is! String) return const GameHistory();
-    final header = RegExp(r'\s*\[([A-Za-z0-9_]+)\s+"((?:[^"\\]|\\.)*)"\s*\]');
-    var offset = pgn.startsWith('\uFEFF') ? 1 : 0;
+    // dartchess headers, as Lichess reads them; movetext is not parsed.
     String? date;
-    var count = 0;
-    while (offset < pgn.length) {
-      final match = header.matchAsPrefix(pgn, offset);
-      if (match == null) {
-        break; // Never interpret tags inside movetext/comments.
-      }
-      offset = match.end;
-      if (offset > 8192) return const GameHistory();
-      if (match[1] == 'Date') {
-        count++;
-        date = match[2];
-      }
-    }
-    if (count != 1 ||
-        date == null ||
-        !RegExp(r'^\d{4}\.\d{2}\.\d{2}$').hasMatch(date)) {
+    try {
+      pg.visitPgnGames(
+        pgn,
+        parseMoves: false,
+        onGame: (record) => date ??= record.game.headers['Date'],
+      );
+    } on Object {
       return const GameHistory();
     }
-    final parsed = _calendarDate(date.replaceAll('.', '-'));
+    if (date == null || !RegExp(r'^\d{4}\.\d{2}\.\d{2}$').hasMatch(date!)) {
+      return const GameHistory();
+    }
+    final parsed = _calendarDate(date!.replaceAll('.', '-'));
     return GameHistory(playedOn: parsed == null ? null : _dateText(parsed));
   }
 
@@ -95,8 +89,10 @@ class GameHistory {
   };
 }
 
-/// A newer format is not corruption: neither overwrite it nor roll back to an
-/// older backup. The caller's existing storage-error UI can report the failure.
+/// Data in a newer format than this build reads. A saved game in a newer format
+/// is skipped and left in place, with a notice; the live game file follows
+/// Lichess (no live game, and the next game replaces it). See D65 in
+/// docs/LICHESS_DIFFERENCES.md.
 class UnsupportedSessionFormatException implements Exception {
   const UnsupportedSessionFormatException(this.area, this.version);
   final String area;

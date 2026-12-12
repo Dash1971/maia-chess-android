@@ -2,7 +2,12 @@ part of '../main.dart';
 
 Future<void> _openExternalLink(BuildContext context, String url) async {
   try {
-    await maiaEngineChannel.invokeMethod<void>('openUrl', {'url': url});
+    if (!await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    )) {
+      throw PlatformException(code: 'url_unavailable');
+    }
   } on PlatformException {
     if (!context.mounted) return;
     await showDialog<void>(
@@ -113,6 +118,7 @@ class GamePage extends StatefulWidget {
   const GamePage({
     this.returnToPrevious = false,
     this.recoverScannerOnStartup = false,
+    this.preferences,
     this.scanner = const BoardScanner(),
     this.onHome,
     this.startingFen,
@@ -141,6 +147,10 @@ class GamePage extends StatefulWidget {
   final GameFeedbackService? gameFeedbackService;
   final bool returnToPrevious;
   final bool recoverScannerOnStartup;
+
+  /// The app's preferences, read before the first frame; null in screens
+  /// opened later, which read them as they start.
+  final SharedPreferences? preferences;
   final BoardScanner scanner;
   final FutureOr<bool> Function()? onHome;
   final Stopwatch Function()? clockFactory;
@@ -204,7 +214,6 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
   PageStorageBucket? _recentGamesPosition;
   final _adaptiveBoardKey = GlobalKey();
   bool _playEloChangedSinceLoad = false;
-  bool _screenWakeLockEnabled = false;
   bool _resultDialogShown = false;
   bool _gameSoundsEnabled = false;
   bool _gameHapticsEnabled = true;
@@ -212,8 +221,6 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
   int _feedbackEpoch = 0;
   DialogRoute<bool>? _claimRoute;
   int? _viewedPly;
-  final ScrollController _liveMovesController = ScrollController();
-  final Map<int, GlobalKey> _liveMoveKeys = {};
   VoidCallback? _homeBoardRefresh;
   BuildContext? _boardDialogContext;
   int get _displayPly => _viewedPly ?? max(0, _controller.ply);
@@ -282,8 +289,13 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
         }
       },
       cancelClaim: _cancelDrawClaimRoute,
-      resetGameView: ({bool home = false}) {
-        if (home) _recentGamesPosition = null;
+      resetGameView: ({bool home = false, bool newGame = false}) {
+        if (home) {
+          _recentGamesPosition = null;
+        } else if (newGame && _recentGamesPosition != null) {
+          // After another game, Back opens Recent fresh at the top (D41).
+          _recentGamesPosition = PageStorageBucket();
+        }
         _resultDialogShown = false;
         _viewedPly = null;
       },
@@ -308,6 +320,9 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
     if (widget.startingElo != null) {
       _controller.elo = normalizeMaiaRating(widget.startingElo!);
     }
+    if (widget.preferences case final preferences?) {
+      _readEnginePreferences(preferences);
+    }
     unawaited(_initialize());
   }
 
@@ -328,10 +343,13 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
         ),
       );
     } else {
+      final stopUpdatingNotice = ActiveSessionStore.showWhileUpdating(context);
       try {
         await ActiveSessionStore.prepareHome();
+        stopUpdatingNotice();
         if (mounted) await ActiveSessionStore.showUnreadableNotice(context);
       } catch (error, stackTrace) {
+        stopUpdatingNotice();
         _controller.handleStorageFailure(error, stackTrace);
       }
       if (!mounted ||
@@ -385,23 +403,14 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
     final t = l10n(context);
     final route = DialogRoute<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => YesNoDialog(
         key: const ValueKey('draw-claim-dialog'),
-        scrollable: true,
         title: Text(
           fiftyMove ? t.fiftyMovesWithoutProgress : t.threefoldRepetition,
         ),
         content: Text(t.claimADraw),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(t.continueAction),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(t.claimADraw),
-          ),
-        ],
+        onYes: () => Navigator.pop(context, true),
+        onNo: () => Navigator.pop(context, false),
       ),
     );
     _claimRoute = route;
@@ -429,7 +438,16 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
   Future<void> _loadEnginePreferences() async {
     final preferences = await SharedPreferences.getInstance();
     await SamplingCapture.instance.initialize();
-    if (!mounted) return;
+    if (!mounted || _enginePreferencesRead) return;
+    setState(() => _readEnginePreferences(preferences));
+  }
+
+  /// Lichess bootstrap.dart reads settings before the first frame; with the
+  /// app's preloaded preferences this runs in initState, so Home's rating,
+  /// side and time never start at the defaults.
+  bool _enginePreferencesRead = false;
+  void _readEnginePreferences(SharedPreferences preferences) {
+    _enginePreferencesRead = true;
     final savedPlayElo = _readMaiaRatingPreference(
       preferences,
       maiaPlayEloPreferenceKey,
@@ -467,123 +485,125 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
       decode: (value) =>
           value is int && value >= 0 && value <= 30 ? value : null,
     );
-    setState(() {
-      if (widget.startingElo == null && !_playEloChangedSinceLoad) {
-        _controller.elo = savedPlayElo;
-      }
-      if (widget.startingSide == null) {
-        _controller.sideChoice = savedSide;
-      }
-      _controller.preferredTimePreset = savedTimePreset;
-      _controller.preferredCustomMinutes = savedCustomMinutes;
-      _controller.preferredCustomIncrement = savedCustomIncrement;
-      _controller.timePreset = _controller._useChessnutGo
-          ? TimePreset.unlimited
-          : (widget.startingTimePreset ?? _controller.preferredTimePreset);
-      _controller.customMinutes =
-          widget.startingCustomMinutes ?? _controller.preferredCustomMinutes;
-      _controller.customIncrement =
-          widget.startingCustomIncrement ??
-          _controller.preferredCustomIncrement;
-      _controller.humanTiming = _readValidatedPreference<bool>(
-        preferences,
-        'humanTiming',
-        fallback: defaultHumanMoveTiming,
-      );
-      _clockTenths = _readValidatedPreference<ClockTenths>(
-        preferences,
-        'clockTenths',
-        fallback: ClockTenths.lessThan10s,
-        decode: (value) => value is String
-            ? ClockTenths.values.where((mode) => mode.name == value).firstOrNull
-            : null,
-      );
-      _controller.useMoveHistoryPreference = _readValidatedPreference<bool>(
-        preferences,
-        'maiaUseMoveHistoryV1',
-        fallback: false,
-      );
-      _controller._premovesEnabled = _readValidatedPreference<bool>(
-        preferences,
-        'premovesEnabled',
-        fallback: true,
-      );
-      _controller._premovePenalty = _readValidatedPreference<bool>(
-        preferences,
-        'premovePenalty',
-        fallback: false,
-      );
-      _controller._multiplePremoves = _readValidatedPreference<bool>(
-        preferences,
-        'multiplePremoves',
-        fallback: false,
-      );
-      _controller.temperature = _readValidatedPreference<double>(
-        preferences,
-        'temperatureV2',
-        fallback: defaultMaiaTemperature,
-        decode: (value) =>
-            value is double && value.isFinite && value >= 0.0 && value <= 1.0
-            ? value
-            : null,
-      );
-      _controller.topP = _readValidatedPreference<double>(
-        preferences,
-        'topPV2',
-        fallback: defaultMaiaTopP,
-        decode: (value) =>
-            value is double && value.isFinite && value >= 0.0 && value <= 1.0
-            ? value
-            : null,
-      );
-      _controller.maxOpeningVariety =
-          _readValidatedPreference<bool>(
-            preferences,
-            'maxOpeningVarietyV1',
-            fallback: defaultMaxOpeningVariety,
-          ) &&
-          (_controller.temperature != 1.0 || _controller.topP != 1.0);
-      _analysisElo = _readMaiaRatingPreference(
-        preferences,
-        'analysisElo',
-        fallback: defaultMaiaAnalysisElo,
-      );
-      _secondMaiaEnabled = _readValidatedPreference<bool>(
-        preferences,
-        secondMaiaEnabledPreferenceKey,
-        fallback: false,
-      );
-      _secondMaiaElo = _readMaiaRatingPreference(
-        preferences,
-        secondMaiaEloPreferenceKey,
-        fallback: defaultSecondMaiaElo,
-      );
-      _gameAnalysisQuality = _readValidatedPreference<GameAnalysisQuality>(
-        preferences,
-        gameAnalysisQualityPreferenceKey,
-        fallback: GameAnalysisQuality.fast,
-        decode: (value) => value is String
-            ? GameAnalysisQuality.values
-                  .where((quality) => quality.name == value)
-                  .firstOrNull
-            : null,
-      );
-      _gameSoundsEnabled = _readValidatedPreference<bool>(
-        preferences,
-        gameSoundsPreferenceKey,
-        fallback: false,
-      );
-      _gameHapticsEnabled = _readValidatedPreference<bool>(
-        preferences,
-        gameHapticsPreferenceKey,
-        fallback: true,
-      );
-      _controller._chessnutSoundsEnabled = _readValidatedPreference<bool>(
-        preferences,
-        'chessnutBoardSounds',
-        fallback: true,
-      );
-    });
+    if (widget.startingElo == null && !_playEloChangedSinceLoad) {
+      _controller.elo = savedPlayElo;
+    }
+    if (widget.startingSide == null) {
+      _controller.sideChoice = savedSide;
+    }
+    _controller.preferredTimePreset = savedTimePreset;
+    _controller.preferredCustomMinutes = savedCustomMinutes;
+    _controller.preferredCustomIncrement = savedCustomIncrement;
+    _controller.timePreset = _controller._useChessnutGo
+        ? TimePreset.unlimited
+        : (widget.startingTimePreset ?? _controller.preferredTimePreset);
+    _controller.customMinutes =
+        widget.startingCustomMinutes ?? _controller.preferredCustomMinutes;
+    _controller.customIncrement =
+        widget.startingCustomIncrement ?? _controller.preferredCustomIncrement;
+    _controller.humanTiming = _readValidatedPreference<bool>(
+      preferences,
+      'humanTiming',
+      fallback: defaultHumanMoveTiming,
+    );
+    _clockTenths = _readValidatedPreference<ClockTenths>(
+      preferences,
+      'clockTenths',
+      fallback: ClockTenths.lessThan10s,
+      decode: (value) => value is String
+          ? ClockTenths.values.where((mode) => mode.name == value).firstOrNull
+          : null,
+    );
+    _controller.useMoveHistoryPreference = _readValidatedPreference<bool>(
+      preferences,
+      'maiaUseMoveHistoryV1',
+      fallback: false,
+    );
+    _controller._premovesEnabled = _readValidatedPreference<bool>(
+      preferences,
+      'premovesEnabled',
+      fallback: true,
+    );
+    _controller._premovePenalty = _readValidatedPreference<bool>(
+      preferences,
+      'premovePenalty',
+      fallback: false,
+    );
+    _controller._autoClaimThreefold = _readValidatedPreference<bool>(
+      preferences,
+      'autoClaimThreefold',
+      fallback: false,
+    );
+    _controller._multiplePremoves = _readValidatedPreference<bool>(
+      preferences,
+      'multiplePremoves',
+      fallback: false,
+    );
+    _controller.temperature = _readValidatedPreference<double>(
+      preferences,
+      'temperatureV2',
+      fallback: defaultMaiaTemperature,
+      decode: (value) =>
+          value is double && value.isFinite && value >= 0.0 && value <= 1.0
+          ? value
+          : null,
+    );
+    _controller.topP = _readValidatedPreference<double>(
+      preferences,
+      'topPV2',
+      fallback: defaultMaiaTopP,
+      decode: (value) =>
+          value is double && value.isFinite && value >= 0.0 && value <= 1.0
+          ? value
+          : null,
+    );
+    _controller.maxOpeningVariety =
+        _readValidatedPreference<bool>(
+          preferences,
+          'maxOpeningVarietyV1',
+          fallback: defaultMaxOpeningVariety,
+        ) &&
+        (_controller.temperature != 1.0 || _controller.topP != 1.0);
+    _analysisElo = _readMaiaRatingPreference(
+      preferences,
+      'analysisElo',
+      fallback: defaultMaiaAnalysisElo,
+    );
+    _secondMaiaEnabled = _readValidatedPreference<bool>(
+      preferences,
+      secondMaiaEnabledPreferenceKey,
+      fallback: false,
+    );
+    _secondMaiaElo = _readMaiaRatingPreference(
+      preferences,
+      secondMaiaEloPreferenceKey,
+      fallback: defaultSecondMaiaElo,
+    );
+    _gameAnalysisQuality = _readValidatedPreference<GameAnalysisQuality>(
+      preferences,
+      gameAnalysisQualityPreferenceKey,
+      fallback: GameAnalysisQuality.fast,
+      decode: (value) => value is String
+          ? GameAnalysisQuality.values
+                .where((quality) => quality.name == value)
+                .firstOrNull
+          : null,
+    );
+    _gameSoundsEnabled = _readValidatedPreference<bool>(
+      preferences,
+      gameSoundsPreferenceKey,
+      fallback: false,
+    );
+    _gameHapticsEnabled = _readValidatedPreference<bool>(
+      preferences,
+      gameHapticsPreferenceKey,
+      fallback: true,
+    );
+    _controller._chessnutSoundsEnabled = _readValidatedPreference<bool>(
+      preferences,
+      'chessnutBoardSounds',
+      fallback: true,
+    );
   }
 
   void _changePlayElo(int elo, {required bool persist}) {
@@ -631,6 +651,10 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
       preferences.setBool('premovesEnabled', _controller._premovesEnabled),
       preferences.setBool('premovePenalty', _controller._premovePenalty),
       preferences.setBool('multiplePremoves', _controller._multiplePremoves),
+      preferences.setBool(
+        'autoClaimThreefold',
+        _controller._autoClaimThreefold,
+      ),
       preferences.setBool(
         'maiaUseMoveHistoryV1',
         _controller.useMoveHistoryPreference,
@@ -724,6 +748,7 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
       _controller._premovesEnabled = true;
       _controller._premovePenalty = false;
       _controller._multiplePremoves = false;
+      _controller._autoClaimThreefold = false;
       _controller.temperature = defaultMaiaTemperature;
       _controller.topP = defaultMaiaTopP;
       _controller.maxOpeningVariety = defaultMaxOpeningVariety;
@@ -1048,7 +1073,7 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
       if (selected == null || !mounted) return;
       final importedId = selected['importedSessionId'];
       if (importedId is String) {
-        final source = readSessionTree(selected, selected['pgn'] as String);
+        final source = readSessionTree(selected, selected['pgn'] as String?);
         var returnToRecent = true;
         await Navigator.of(context).push<void>(
           MaterialPageRoute(
@@ -1057,7 +1082,6 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
               playerIsWhite: true,
               title: l10n(context).gameReview,
               returnToPrevious: true,
-              continuePlaying: selected['recentState'] == 'incomplete',
               editableMainline: false,
               maiaElo: _analysisElo,
               secondMaiaElo: _secondMaiaEnabled ? _secondMaiaElo : null,
@@ -1117,8 +1141,9 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
     return true;
   }
 
-  Future<void> _scanBoardFromHome({BoardScanImage? recoveredImage}) async {
-    if (!_controller.initialized ||
+  Future<void> _scanBoardFromHome({File? recoveredImage}) async {
+    if (widget.scanner.busy ||
+        !_controller.initialized ||
         _controller._storageBlocked ||
         _controller._startingGame) {
       if (recoveredImage != null) await widget.scanner.discard(recoveredImage);
@@ -1722,7 +1747,6 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
       resetPremove: resetPremove,
     );
     _updateScreenWakeLock();
-    _scrollLiveMovesToEnd();
   }
 
   void _stepGameHistory(int delta) => _showGamePly(_displayPly + delta);
@@ -1739,43 +1763,6 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
       animate: true,
       resetPremove: true,
     );
-    _scrollDisplayedMoveIntoView(next);
-  }
-
-  void _scrollDisplayedMoveIntoView(int ply) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_liveMovesController.hasClients) return;
-      if (ply == 0) {
-        _liveMovesController.animateTo(
-          _liveMovesController.position.minScrollExtent,
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-        );
-        return;
-      }
-      final moveContext = _liveMoveKeys[ply - 1]?.currentContext;
-      if (moveContext == null) return;
-      final scrollable = Scrollable.maybeOf(moveContext);
-      final renderObject = moveContext.findRenderObject();
-      if (scrollable == null || renderObject == null) return;
-      scrollable.position.ensureVisible(
-        renderObject,
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOut,
-        alignment: 0.5,
-      );
-    });
-  }
-
-  void _scrollLiveMovesToEnd() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_liveMovesController.hasClients) return;
-      _liveMovesController.animateTo(
-        _liveMovesController.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOut,
-      );
-    });
   }
 
   void _onGameChanged() {
@@ -1789,17 +1776,12 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
     final foreground =
         (lifecycleState ?? WidgetsBinding.instance.lifecycleState) ==
         AppLifecycleState.resumed;
-    final enabled = foreground && _controller._started && !_controller.finished;
-    if (_screenWakeLockEnabled == enabled) return;
-    _screenWakeLockEnabled = enabled;
-    unawaited(
-      maiaEngineChannel
-          .invokeMethod<void>('setKeepScreenOn', {'enabled': enabled})
-          .catchError(
-            (Object error, StackTrace stackTrace) =>
-                AppDiagnostics.record('screen-wake-lock', error, stackTrace),
-          ),
-    );
+    final enabled =
+        foreground &&
+        _controller._focused &&
+        _controller._started &&
+        !_controller.finished;
+    _keepScreenOn(this, enabled);
   }
 
   dc.NormalMove? _takeSinglePremove() {
@@ -1847,18 +1829,11 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
     if (!_controller.canOfferDraw) return;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => YesNoDialog(
         title: Text(l10n(context).offerDraw),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n(context).cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n(context).offerDraw),
-          ),
-        ],
+        content: Text(l10n(context).mobileAreYouSure),
+        onYes: () => Navigator.pop(context, true),
+        onNo: () => Navigator.pop(context, false),
       ),
     );
     if (confirmed != true || !mounted || !_controller.canOfferDraw) return;
@@ -1868,28 +1843,17 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
 
   Future<void> _resign() async {
     if (_controller._startingGame) return;
-    if (!_controller._started ||
-        _controller.finished ||
-        _controller._thinking ||
-        _controller.drawOfferEvaluating) {
-      return;
-    }
+    // Lichess offline_computer_game_screen.dart: resign whenever the game
+    // is on, even while Maia thinks; resign() drops Maia's pending move.
+    if (!_controller._started || _controller.finished) return;
     final generation = _controller._generation;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => YesNoDialog(
         title: Text(l10n(context).resign),
-        content: Text(l10n(context).resignEndsImmediately),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n(context).cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n(context).resign),
-          ),
-        ],
+        content: Text(l10n(context).mobileAreYouSure),
+        onYes: () => Navigator.pop(context, true),
+        onNo: () => Navigator.pop(context, false),
       ),
     );
     if (confirmed != true ||
@@ -1909,19 +1873,11 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
   Future<bool> _confirmEraseCurrentGame() async =>
       await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (context) => YesNoDialog(
           title: Text(l10n(context).leaveCurrentGame),
-          content: Text(l10n(context).yourGameWillBeKeptInRecentGames),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n(context).cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n(context).continueAction),
-            ),
-          ],
+          content: Text(l10n(context).mobileAreYouSure),
+          onYes: () => Navigator.pop(context, true),
+          onNo: () => Navigator.pop(context, false),
         ),
       ) ??
       false;
@@ -2081,16 +2037,10 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
                   onTap: () => Navigator.pop(context, 'draw'),
                 ),
               ListTile(
-                enabled:
-                    !_controller.finished &&
-                    !_controller._thinking &&
-                    !_controller.drawOfferEvaluating,
+                enabled: !_controller.finished,
                 leading: const Icon(Icons.flag_outlined),
                 title: Text(l10n(context).resign),
-                onTap:
-                    !_controller.finished &&
-                        !_controller._thinking &&
-                        !_controller.drawOfferEvaluating
+                onTap: !_controller.finished
                     ? () => Navigator.pop(context, 'resign')
                     : null,
               ),
@@ -2108,11 +2058,13 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
                   title: Text(l10n(context).retry),
                   onTap: () => Navigator.pop(context, 'retry'),
                 ),
-                ListTile(
-                  leading: const Icon(Icons.save_outlined),
-                  title: Text(l10n(context).drillSaveGame),
-                  onTap: () => Navigator.pop(context, 'save-drill'),
-                ),
+                // Only a finished drill is saved, so a saved drill is never continued.
+                if (_controller.finished)
+                  ListTile(
+                    leading: const Icon(Icons.save_outlined),
+                    title: Text(l10n(context).drillSaveGame),
+                    onTap: () => Navigator.pop(context, 'save-drill'),
+                  ),
               ],
               ListTile(
                 leading: const Icon(Icons.refresh),
@@ -2284,8 +2236,14 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => FocusDetector(
-    onFocusLost: () => _controller.focusChanged(false),
-    onFocusRegained: () => _controller.focusChanged(true),
+    onFocusLost: () {
+      _controller.focusChanged(false);
+      _updateScreenWakeLock();
+    },
+    onFocusRegained: () {
+      _controller.focusChanged(true);
+      _updateScreenWakeLock();
+    },
     onForegroundLost: () => unawaited(_controller.saveGame()),
     child: _buildPage(context),
   );
@@ -2780,29 +2738,36 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
                 widget.startingFen != null &&
                 !_controller._started &&
                 !_controller._storageFailed));
-    return PopScope<void>(
-      canPop:
-          !showingSettings &&
-          !starting &&
-          (!_controller._started ||
-              (widget.returnToPrevious && _controller._storageFailed)),
-      onPopInvokedWithResult: (didPop, _) async {
-        if (didPop) {
-          // The source can restore before this child's pop animation ends.
-          if (widget.returnToPrevious) _controller._clearingGameSession = true;
-          return;
-        }
-        if (_gameBoardController.pendingPromotion != null) {
-          _gameBoardController.pendingPromotion = null;
-          return;
-        }
-        if (starting) return;
-        if (showingSettings) {
-          setState(() => _controller._settingsOpen = false);
-        } else if (_controller._started) {
-          await _requestHome(returnToRecentGames: true);
-        }
-      },
+    return ValueListenableBuilder<bool>(
+      valueListenable: SessionRepository.movingSavedGames,
+      builder: (context, moving, page) => PopScope<void>(
+        canPop:
+            !moving &&
+            !showingSettings &&
+            !starting &&
+            (!_controller._started ||
+                (widget.returnToPrevious && _controller._storageFailed)),
+        onPopInvokedWithResult: (didPop, _) async {
+          if (didPop) {
+            // The source can restore before this child's pop animation ends.
+            if (widget.returnToPrevious) {
+              _controller._clearingGameSession = true;
+            }
+            return;
+          }
+          if (_gameBoardController.pendingPromotion != null) {
+            _gameBoardController.pendingPromotion = null;
+            return;
+          }
+          if (starting) return;
+          if (showingSettings) {
+            setState(() => _controller._settingsOpen = false);
+          } else if (_controller._started) {
+            await _requestHome(returnToRecentGames: true);
+          }
+        },
+        child: page!,
+      ),
       child: page,
     );
   }
@@ -3048,32 +3013,16 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
     required IconData icon,
     required List<Widget> children,
     Widget? trailing,
-    bool excludeTitleSemantics = false,
+    bool showHeader = true,
   }) {
     return AdaptiveSettingsSection(
       title: title,
       icon: icon,
-      child: Card(
-        key: key,
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            ListTile(
-              leading: Icon(icon),
-              title: Semantics(
-                excludeSemantics: excludeTitleSemantics,
-                header: !excludeTitleSemantics,
-                child: Text(
-                  title,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
-              trailing: trailing,
-            ),
-            const Divider(height: 1),
-            ...children,
-          ],
-        ),
+      child: ListSection(
+        cardKey: key,
+        header: showHeader ? Text(title) : null,
+        headerTrailing: trailing,
+        children: children,
       ),
     );
   }
@@ -3083,36 +3032,33 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
       if (AppLanguageSettings.maybeOf(context) case final language?) ...[
         _settingsSection(
           title: l10n(context).language,
-          excludeTitleSemantics: true,
+          showHeader: false,
           icon: Icons.language,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-              child: DropdownButtonFormField<String>(
-                key: ValueKey(
-                  'app-language-${language.selectedCode ?? 'system'}',
-                ),
-                isExpanded: true,
-                // Native language names may wrap at large text sizes.
-                itemHeight: null,
-                isDense: false,
-                initialValue: language.selectedCode ?? 'system',
-                decoration: InputDecoration(
-                  labelText: l10n(context).language,
-                  border: const OutlineInputBorder(),
-                ),
-                items: [
-                  DropdownMenuItem(
-                    value: 'system',
-                    child: Text(l10n(context).systemDefault),
-                  ),
-                  for (final choice in sortedAppLanguageChoices())
-                    DropdownMenuItem(
-                      value: choice.key,
-                      child: Text(choice.value),
-                    ),
+            SettingsListTile(
+              key: ValueKey(
+                'app-language-${language.selectedCode ?? 'system'}',
+              ),
+              icon: const Icon(Icons.language),
+              settingsLabel: Text(l10n(context).language),
+              settingsValue: language.selectedCode == null
+                  ? l10n(context).systemDefault
+                  : appLanguageNativeNames[language.selectedCode] ??
+                        language.selectedCode!,
+              onTap: () => showChoicePicker<String>(
+                context,
+                title: Text(l10n(context).language),
+                choices: [
+                  'system',
+                  for (final choice in sortedAppLanguageChoices()) choice.key,
                 ],
-                onChanged: (value) =>
+                selectedItem: language.selectedCode ?? 'system',
+                labelBuilder: (code) => Text(
+                  code == 'system'
+                      ? l10n(context).systemDefault
+                      : appLanguageNativeNames[code] ?? code,
+                ),
+                onSelectedItemChanged: (value) =>
                     language.onChanged(value == 'system' ? null : value),
               ),
             ),
@@ -3126,7 +3072,6 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
               ),
           ],
         ),
-        const SizedBox(height: 8),
       ],
       if (AppAppearanceSettings.maybeOf(context) != null) ...[
         AdaptiveSettingsSection(
@@ -3134,27 +3079,25 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
           icon: Icons.palette_outlined,
           child: const AppearanceSettingsSection(),
         ),
-        const SizedBox(height: 8),
       ],
       AdaptiveSettingsSection(
         title: l10n(context).boardSettings,
         icon: Icons.grid_on_outlined,
         child: const BoardSettingsSection(),
       ),
-      const SizedBox(height: 8),
       _settingsSection(
         key: const ValueKey('game-settings-section'),
         title: l10n(context).gameSettings,
         icon: Icons.sports_esports_outlined,
         children: [
-          SwitchListTile(
+          SwitchSettingTile(
             key: const ValueKey('game-sounds-setting'),
             title: Text(l10n(context).gameSounds),
             subtitle: Text(l10n(context).movesCapturesErrorsAndGameEnd),
             value: _gameSoundsEnabled,
             onChanged: (value) => unawaited(_setGameSoundsEnabled(value)),
           ),
-          SwitchListTile(
+          SwitchSettingTile(
             key: const ValueKey('game-haptics-setting'),
             title: Text(l10n(context).hapticFeedback),
             subtitle: Text(
@@ -3163,42 +3106,23 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
             value: _gameHapticsEnabled,
             onChanged: (value) => unawaited(_setGameHapticsEnabled(value)),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: DropdownButtonFormField<ClockTenths>(
-              key: const ValueKey('clock-tenths-setting'),
-              initialValue: _clockTenths,
-              isExpanded: true,
-              itemHeight: null,
-              decoration: InputDecoration(
-                labelText: l10n(context).tenthsOfSeconds,
-              ),
-              items: ClockTenths.values
-                  .map(
-                    (mode) => DropdownMenuItem(
-                      value: mode,
-                      child: Text(
-                        switch (mode) {
-                          ClockTenths.never => l10n(context).never,
-                          ClockTenths.lessThan10s => l10n(
-                            context,
-                          ).whenTimeRemainingLessThanTenSeconds,
-                          ClockTenths.always => l10n(context).always,
-                        },
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  )
-                  .toList(growable: false),
-              onChanged: (mode) {
-                if (mode == null) return;
+          SettingsListTile(
+            key: const ValueKey('clock-tenths-setting'),
+            settingsLabel: Text(l10n(context).tenthsOfSeconds),
+            settingsValue: _clockTenthsLabel(_clockTenths),
+            onTap: () => showChoicePicker<ClockTenths>(
+              context,
+              title: Text(l10n(context).tenthsOfSeconds),
+              choices: ClockTenths.values,
+              selectedItem: _clockTenths,
+              labelBuilder: (mode) => Text(_clockTenthsLabel(mode)),
+              onSelectedItemChanged: (mode) {
                 setState(() => _clockTenths = mode);
                 unawaited(_saveEnginePreferences());
               },
             ),
           ),
-          SwitchListTile(
+          SwitchSettingTile(
             key: const ValueKey('premoves-setting'),
             title: Text(l10n(context).premoves),
             subtitle: Text(l10n(context).queueAMoveWhileMaiaIsThinking),
@@ -3208,47 +3132,56 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
               unawaited(_saveEnginePreferences());
             },
           ),
-          SwitchListTile(
-            key: const ValueKey('premove-penalty-setting'),
-            contentPadding: const EdgeInsetsDirectional.only(
-              start: 32,
-              end: 24,
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 16),
+            child: SwitchSettingTile(
+              key: const ValueKey('premove-penalty-setting'),
+              title: Text(
+                l10n(context).oneHundredMsPremovePenalty,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              subtitle: Text(l10n(context).use01SecondsPerPremoveInTimedGames),
+              value: _controller._premovePenalty,
+              onChanged: _controller._premovesEnabled
+                  ? (value) {
+                      setState(() => _controller._premovePenalty = value);
+                      unawaited(_saveEnginePreferences());
+                    }
+                  : null,
             ),
-            title: Text(
-              l10n(context).oneHundredMsPremovePenalty,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            subtitle: Text(l10n(context).use01SecondsPerPremoveInTimedGames),
-            value: _controller._premovePenalty,
-            onChanged: _controller._premovesEnabled
-                ? (value) {
-                    setState(() => _controller._premovePenalty = value);
-                    unawaited(_saveEnginePreferences());
-                  }
-                : null,
           ),
-          SwitchListTile(
-            key: const ValueKey('multiple-premoves-setting'),
-            contentPadding: const EdgeInsetsDirectional.only(
-              start: 32,
-              end: 24,
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 16),
+            child: SwitchSettingTile(
+              key: const ValueKey('multiple-premoves-setting'),
+              title: Text(
+                l10n(context).allowMultiplePremoves,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              subtitle: Text(
+                l10n(context).queueASequenceAnIllegalMoveCancelsTheRest,
+              ),
+              value: _controller._multiplePremoves,
+              onChanged: _controller._premovesEnabled
+                  ? (value) {
+                      setState(() => _controller._multiplePremoves = value);
+                      unawaited(_saveEnginePreferences());
+                    }
+                  : null,
             ),
-            title: Text(
-              l10n(context).allowMultiplePremoves,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            subtitle: Text(
-              l10n(context).queueASequenceAnIllegalMoveCancelsTheRest,
-            ),
-            value: _controller._multiplePremoves,
-            onChanged: _controller._premovesEnabled
-                ? (value) {
-                    setState(() => _controller._multiplePremoves = value);
-                    unawaited(_saveEnginePreferences());
-                  }
-                : null,
           ),
-          SwitchListTile(
+          SwitchSettingTile(
+            key: const ValueKey('auto-threefold-setting'),
+            title: Text(
+              l10n(context).claimDrawOnThreefoldRepetitionAutomatically,
+            ),
+            value: _controller._autoClaimThreefold,
+            onChanged: (value) {
+              setState(() => _controller._autoClaimThreefold = value);
+              unawaited(_saveEnginePreferences());
+            },
+          ),
+          SwitchSettingTile(
             key: const ValueKey('human-timing-setting'),
             value: _controller.humanTiming,
             title: Text(l10n(context).humanMoveTiming),
@@ -3260,7 +3193,6 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
           ),
         ],
       ),
-      const SizedBox(height: 8),
       _settingsSection(
         key: const ValueKey('engine-settings-section'),
         title: l10n(context).engineSettings,
@@ -3272,55 +3204,33 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
           icon: const Icon(Icons.info_outline),
         ),
         children: [
-          ListTile(
+          SliderSettingsTile(
             key: const ValueKey('temperature-setting'),
-            title: Text(
-              l10n(context).temperatureValue(
-                displayNumber(
-                  context,
-                  _controller.temperature,
-                  decimalDigits: 2,
-                ),
-              ),
-            ),
-            subtitle: Slider(
-              min: 0.00,
-              max: 1.00,
-              divisions: 20,
-              value: _controller.temperature,
-              label: displayNumber(
-                context,
-                _controller.temperature,
-                decimalDigits: 2,
-              ),
-              onChanged: (value) => setState(() {
+            title: Text(l10n(context).temperature),
+            value: _controller.temperature,
+            values: _samplingSteps,
+            labelBuilder: (value) =>
+                displayNumber(context, value, decimalDigits: 2),
+            onChangeEnd: (value) {
+              setState(() {
                 _controller.temperature = value;
                 if (_controller.temperature == 1.0 && _controller.topP == 1.0) {
                   _controller.maxOpeningVariety = false;
                 }
-              }),
-              onChangeEnd: (_) => unawaited(_saveEnginePreferences()),
-            ),
+              });
+              unawaited(_saveEnginePreferences());
+            },
           ),
-          ListTile(
+          SliderSettingsTile(
             key: const ValueKey('top-p-setting'),
-            title: Text(
-              _controller.temperature == 0
-                  ? l10n(context).topPNotUsed
-                  : l10n(context).topPValue(
-                      displayNumber(
-                        context,
-                        _controller.topP,
-                        decimalDigits: 2,
-                      ),
-                    ),
-            ),
-            trailing: _controller.temperature == 0
-                ? IconButton(
-                    key: const ValueKey('top-p-unused-help'),
+            // At Temperature 0 Top-P has no effect: lock it and offer why.
+            title: _controller.temperature == 0
+                ? settingsTitleWithHelp(
+                    context,
+                    l10n(context).topP,
+                    helpKey: const ValueKey('top-p-unused-help'),
                     tooltip: l10n(context).topPNotUsedTitle,
-                    icon: const Icon(Icons.info_outline),
-                    onPressed: () => showDialog<void>(
+                    onHelp: () => showDialog<void>(
                       context: context,
                       builder: (context) => AlertDialog(
                         scrollable: true,
@@ -3335,24 +3245,23 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
                       ),
                     ),
                   )
-                : null,
-            subtitle: Slider(
-              min: 0.00,
-              max: 1.00,
-              divisions: 20,
-              value: _controller.topP,
-              label: displayNumber(context, _controller.topP, decimalDigits: 2),
-              onChanged: _controller.temperature == 0
-                  ? null
-                  : (value) => setState(() {
+                : Text(l10n(context).topP),
+            value: _controller.topP,
+            values: _samplingSteps,
+            labelBuilder: (value) =>
+                displayNumber(context, value, decimalDigits: 2),
+            onChangeEnd: _controller.temperature == 0
+                ? null
+                : (value) {
+                    setState(() {
                       _controller.topP = value;
                       if (_controller.temperature == 1.0 &&
                           _controller.topP == 1.0) {
                         _controller.maxOpeningVariety = false;
                       }
-                    }),
-              onChangeEnd: (_) => unawaited(_saveEnginePreferences()),
-            ),
+                    });
+                    unawaited(_saveEnginePreferences());
+                  },
           ),
           if (samplingSettingsNotices(
             l10n(context),
@@ -3375,12 +3284,15 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
                 ),
               ),
             ),
-          SettingsInfoSwitch(
+          SwitchSettingTile(
             key: const ValueKey('opening-variety-setting'),
+            title: settingsTitleWithHelp(
+              context,
+              l10n(context).maxOpeningVariety,
+              onHelp: _showOpeningVarietyHelp,
+              helpKey: const ValueKey('opening-variety-help'),
+            ),
             value: _controller.maxOpeningVariety,
-            title: l10n(context).maxOpeningVariety,
-            helpKey: const ValueKey('opening-variety-help'),
-            onHelp: _showOpeningVarietyHelp,
             onChanged: _controller.temperature == 1.0 && _controller.topP == 1.0
                 ? null
                 : (value) {
@@ -3388,12 +3300,15 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
                     unawaited(_saveEnginePreferences());
                   },
           ),
-          SettingsInfoSwitch(
+          SwitchSettingTile(
             key: const ValueKey('maia-history-setting'),
+            title: settingsTitleWithHelp(
+              context,
+              l10n(context).maiaHistorySetting,
+              onHelp: _showMoveHistoryHelp,
+              helpKey: const ValueKey('maia-history-help'),
+            ),
             value: _controller.useMoveHistoryPreference,
-            title: l10n(context).maiaHistorySetting,
-            helpKey: const ValueKey('maia-history-help'),
-            onHelp: _showMoveHistoryHelp,
             onChanged: (value) {
               setState(() => _controller.useMoveHistoryPreference = value);
               unawaited(_saveEnginePreferences());
@@ -3402,30 +3317,23 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
           const SamplingCaptureSettings(),
         ],
       ),
-      const SizedBox(height: 8),
       _settingsSection(
         key: const ValueKey('analysis-settings-section'),
         title: l10n(context).analysisSettings,
         icon: Icons.analytics_outlined,
         children: [
-          ListTile(
+          SliderSettingsTile(
             key: const ValueKey('analysis-rating-setting'),
-            title: Text(
-              l10n(context)
-                  .analysisRatingValue(displayNumber(context, _analysisElo)),
-            ),
-            subtitle: Slider(
-              min: maiaMinimumRating.toDouble(),
-              max: maiaMaximumRating.toDouble(),
-              divisions: maiaRatingDivisions,
-              value: _analysisElo.toDouble(),
-              label: displayNumber(context, _analysisElo),
-              onChanged: (value) =>
-                  setState(() => _analysisElo = value.round()),
-              onChangeEnd: (_) => unawaited(_saveEnginePreferences()),
-            ),
+            title: Text(l10n(context).analysisRating),
+            value: _analysisElo.toDouble(),
+            values: _maiaRatingSteps,
+            labelBuilder: (value) => displayNumber(context, value.round()),
+            onChangeEnd: (value) {
+              setState(() => _analysisElo = value.round());
+              unawaited(_saveEnginePreferences());
+            },
           ),
-          SwitchListTile(
+          SwitchSettingTile(
             key: const ValueKey('second-maia-engine-setting'),
             title: Text(l10n(context).addSecondMaiaEngine),
             subtitle: Text(
@@ -3438,89 +3346,49 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
             },
           ),
           if (_secondMaiaEnabled)
-            ListTile(
+            SliderSettingsTile(
               key: const ValueKey('second-maia-rating-setting'),
-              title: Text(
-                l10n(context).secondAnalysisRatingValue(
-                  displayNumber(context, _secondMaiaElo),
-                ),
-              ),
-              subtitle: Slider(
-                min: maiaMinimumRating.toDouble(),
-                max: maiaMaximumRating.toDouble(),
-                divisions: maiaRatingDivisions,
-                value: _secondMaiaElo.toDouble(),
-                label: displayNumber(context, _secondMaiaElo),
-                onChanged: (value) =>
-                    setState(() => _secondMaiaElo = value.round()),
-                onChangeEnd: (_) => unawaited(_saveEnginePreferences()),
-              ),
+              title: Text(l10n(context).secondAnalysisRating),
+              value: _secondMaiaElo.toDouble(),
+              values: _maiaRatingSteps,
+              labelBuilder: (value) => displayNumber(context, value.round()),
+              onChangeEnd: (value) {
+                setState(() => _secondMaiaElo = value.round());
+                unawaited(_saveEnginePreferences());
+              },
             ),
           const MaiaScoreSetting(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ExcludeSemantics(
-                  child: Text(l10n(context).gameAnalysisQuality),
-                ),
-                const SizedBox(height: 8),
-                Semantics(
-                  label: l10n(context).gameAnalysisQuality,
-                  child: DropdownButtonFormField<GameAnalysisQuality>(
-                    key: ValueKey(
-                      'game-analysis-quality-${_gameAnalysisQuality.name}',
-                    ),
-                    isExpanded: true,
-                    itemHeight: null,
-                    isDense: false,
-                    initialValue: _gameAnalysisQuality,
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 4,
-                      ),
-                    ),
-                    items: GameAnalysisQuality.values
-                        .map(
-                          (quality) => DropdownMenuItem(
-                            value: quality,
-                            child: Text(
-                              localizedAnalysisQuality(context, quality),
-                            ),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: (value) {
-                      if (value == null) return;
-                      setState(() => _gameAnalysisQuality = value);
-                      unawaited(_saveEnginePreferences());
-                    },
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  localizedAnalysisQualityDescription(
-                    context,
-                    _gameAnalysisQuality,
-                  ),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
+          SettingsListTile(
+            key: ValueKey('game-analysis-quality-${_gameAnalysisQuality.name}'),
+            settingsLabel: Text(l10n(context).gameAnalysisQuality),
+            settingsValue: localizedAnalysisQuality(
+              context,
+              _gameAnalysisQuality,
+            ),
+            explanation: localizedAnalysisQualityDescription(
+              context,
+              _gameAnalysisQuality,
+            ),
+            onTap: () => showChoicePicker<GameAnalysisQuality>(
+              context,
+              title: Text(l10n(context).gameAnalysisQuality),
+              choices: GameAnalysisQuality.values,
+              selectedItem: _gameAnalysisQuality,
+              labelBuilder: (quality) =>
+                  Text(localizedAnalysisQuality(context, quality)),
+              onSelectedItemChanged: (quality) {
+                setState(() => _gameAnalysisQuality = quality);
+                unawaited(_saveEnginePreferences());
+              },
             ),
           ),
         ],
       ),
-      const SizedBox(height: 8),
       _settingsSection(
         title: 'Chessnut',
         icon: Icons.bluetooth_outlined,
         children: [
-          SwitchListTile(
+          SwitchSettingTile(
             key: const ValueKey('chessnut-sounds-toggle'),
             value: _controller._chessnutSoundsEnabled,
             title: Text(l10n(context).boardSounds),
@@ -3531,69 +3399,81 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
           ),
         ],
       ),
-      const SizedBox(height: 16),
       AdaptiveSettingsSection(
         title: l10n(context).settingsDiagnostics,
         icon: Icons.bug_report_outlined,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ListenableBuilder(
-              listenable: SamplingCapture.instance,
-              builder: (context, _) => Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  key: const ValueKey('reset-settings-defaults'),
-                  onPressed: _resettingSettings || SamplingCapture.instance.busy
-                      ? null
-                      : _confirmResetSettings,
-                  child: Text(l10n(context).resetSettingsDefaults),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ListSectionHeader(title: Text(l10n(context).settingsDiagnostics)),
+              ListenableBuilder(
+                listenable: SamplingCapture.instance,
+                builder: (context, _) => Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    key: const ValueKey('reset-settings-defaults'),
+                    onPressed:
+                        _resettingSettings || SamplingCapture.instance.busy
+                        ? null
+                        : _confirmResetSettings,
+                    child: Text(l10n(context).resetSettingsDefaults),
+                  ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: Text(
-                l10n(context).resetSettingsDefaultsScope,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-            if (appFlavor == 'dev') ...[
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(l10n(context).devDiagnosticsHelp),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Text(
+                  l10n(context).resetSettingsDefaultsScope,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ),
-              OutlinedButton.icon(
-                key: const ValueKey('save-dev-diagnostics'),
-                onPressed: () => DevDiagnostics.save(context),
-                icon: const Icon(Icons.save_alt),
-                label: Text(l10n(context).saveDevDiagnostics),
-              ),
-              const SizedBox(height: 8),
-            ],
+              if (appFlavor == 'dev') ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(l10n(context).devDiagnosticsHelp),
+                ),
+                OutlinedButton.icon(
+                  key: const ValueKey('save-dev-diagnostics'),
+                  onPressed: () => DevDiagnostics.save(context),
+                  icon: const Icon(Icons.save_alt),
+                  label: Text(l10n(context).saveDevDiagnostics),
+                ),
+                const SizedBox(height: 8),
+              ],
 
-            OutlinedButton.icon(
-              key: const ValueKey('copy-diagnostics'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
+              OutlinedButton.icon(
+                key: const ValueKey('copy-diagnostics'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                onPressed: () async {
+                  await AppDiagnostics.copyToClipboard();
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(l10n(context).copied)));
+                },
+                icon: const Icon(Icons.copy),
+                label: Text(l10n(context).copyDiagnostics),
               ),
-              onPressed: () async {
-                await AppDiagnostics.copyToClipboard();
-                if (!mounted) return;
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(l10n(context).copied)));
-              },
-              icon: const Icon(Icons.copy),
-              label: Text(l10n(context).copyDiagnostics),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     ],
   );
+
+  String _clockTenthsLabel(ClockTenths mode) => switch (mode) {
+    ClockTenths.never => l10n(context).never,
+    ClockTenths.lessThan10s => l10n(
+      context,
+    ).whenTimeRemainingLessThanTenSeconds,
+    ClockTenths.always => l10n(context).always,
+  };
 
   String _playerLabel(dc.Side color) => color == _controller._playerColor
       ? l10n(context).you
@@ -3602,56 +3482,15 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
 
   Widget _liveMoveStrip() {
     final moves = _controller.sanMoves.toList(growable: false);
-    final children = <Widget>[];
-    for (var index = 0; index < moves.length; index++) {
-      final selected = index == _displayPly - 1;
-      final root = _controller.tree.root.position.fen.split(' ');
-      final absolute =
-          ((int.tryParse(root[5]) ?? 1) - 1) * 2 +
-          (root[1] == 'b' ? 1 : 0) +
-          index;
-      if (index == 0 || absolute.isEven) {
-        children.add(
-          Padding(
-            padding: const EdgeInsets.only(left: 10, right: 4),
-            child: Text(
-              '${absolute ~/ 2 + 1}${absolute.isOdd ? '...' : '.'}',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-        );
-      }
-      children.add(
-        AnimatedContainer(
-          key: _liveMoveKeys.putIfAbsent(
-            index,
-            () => GlobalKey(debugLabel: 'live-move-$index'),
-          ),
-          duration: const Duration(milliseconds: 140),
-          curve: Curves.easeOut,
-          margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-          decoration: BoxDecoration(
-            color: selected
-                ? Theme.of(context).colorScheme.primaryContainer
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(
-            moves[index],
-            style: TextStyle(
-              color: selected
-                  ? Theme.of(context).colorScheme.onPrimaryContainer
-                  : null,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      );
-    }
+    final root = _controller.tree.root.position;
+    final blackFirst = root.turn == dc.Side.black;
+    final entries = moves.asMap().entries.toList(growable: false);
+    final rest = entries.skip(blackFirst ? 1 : 0).toList(growable: false);
+    final slicedMoves = <List<MapEntry<int, String>>>[
+      if (blackFirst && entries.isNotEmpty) [entries.first],
+      for (var i = 0; i < rest.length; i += 2)
+        rest.sublist(i, min(i + 2, rest.length)),
+    ];
     return Container(
       key: const ValueKey('live-move-strip'),
       height: 40,
@@ -3697,12 +3536,13 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
                     ),
                   ),
                 Expanded(
-                  child: SingleChildScrollView(
-                    key: const ValueKey('live-move-scroll'),
-                    controller: _liveMovesController,
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.only(right: 12),
-                    child: Row(children: children),
+                  child: MoveList(
+                    scrollKey: const ValueKey('live-move-scroll'),
+                    slicedMoves: slicedMoves,
+                    currentMoveIndex: _displayPly,
+                    firstMoveNumber: root.fullmoves,
+                    firstMoveIsBlack: blackFirst,
+                    onSelectMove: _showGamePly,
                   ),
                 ),
               ],
@@ -3731,12 +3571,7 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
       ),
       IconButton(
         key: const ValueKey('quick-resign-button'),
-        onPressed:
-            !_controller.finished &&
-                !_controller._thinking &&
-                !_controller.drawOfferEvaluating
-            ? _resign
-            : null,
+        onPressed: !_controller.finished ? _resign : null,
         icon: const Icon(CupertinoIcons.flag),
         tooltip: l10n(context).resign,
       ),
@@ -3954,7 +3789,6 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
     _updateScreenWakeLock(AppLifecycleState.detached);
     _controller.removeListener(_onGameChanged);
     _controller.dispose();
-    _liveMovesController.dispose();
     _gameBoardController.premoveNotifier.removeListener(_onPremoveChanged);
     _gameBoardController.dispose();
     super.dispose();

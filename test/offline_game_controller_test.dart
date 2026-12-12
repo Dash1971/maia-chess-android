@@ -82,7 +82,7 @@ void main() {
           expect(recent.single.data, archived.data);
         }
         if (kind == 'takeback') {
-          expect(recent.single.data['pgn'], contains('e4'));
+          expect(savedGamePgn(recent.single.data), contains('e4'));
         }
         controller.dispose();
       },

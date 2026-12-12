@@ -5,6 +5,7 @@ import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
+import 'package:maia_chess/src/lichess/widgets/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/widget_actions.dart';
@@ -118,32 +119,53 @@ void main() {
       find.byKey(const ValueKey('home-settings-button')),
     );
 
-    DropdownButtonFormField<GameAnalysisQuality> field() => tester.widget(
-      find.byType(DropdownButtonFormField<GameAnalysisQuality>),
-    );
-    expect(field().initialValue, GameAnalysisQuality.fast);
-    await tester.ensureVisible(
-      find.byType(DropdownButtonFormField<GameAnalysisQuality>),
-    );
-    await tester.tapAndSettle(
-      find.byType(DropdownButtonFormField<GameAnalysisQuality>),
-    );
-    await tester.tapAndSettle(find.text('Fast').last);
-    expect(
-      (await SharedPreferences.getInstance()).getString(
-        gameAnalysisQualityPreferenceKey,
-      ),
-      'fast',
-    );
+    Finder row(GameAnalysisQuality quality) =>
+        find.byKey(ValueKey('game-analysis-quality-${quality.name}'));
+    Future<void> choose(GameAnalysisQuality from, String label) async {
+      await tester.ensureVisible(row(from));
+      await tester.tapAndSettle(row(from));
+      await tester.tapAndSettle(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(label),
+        ),
+      );
+      expect(find.byType(AlertDialog), findsNothing);
+    }
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
-    await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
-    await tester.tapAndSettle(
-      find.byKey(const ValueKey('home-settings-button')),
+    Future<void> reopen() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
+      await tester.tapAndSettle(
+        find.byKey(const ValueKey('home-settings-button')),
+      );
+    }
+
+    Future<String?> stored() async => (await SharedPreferences.getInstance())
+        .getString(gameAnalysisQualityPreferenceKey);
+
+    expect(row(GameAnalysisQuality.fast), findsOneWidget);
+    expect(
+      find.text('Depth 12 · up to 0.5 seconds per position.'),
+      findsOneWidget,
     );
-    expect(field().initialValue, GameAnalysisQuality.fast);
-    expect(find.textContaining('checking standout moves'), findsOneWidget);
+    await choose(GameAnalysisQuality.fast, 'Balanced');
+    expect(row(GameAnalysisQuality.balanced), findsOneWidget);
+    expect(await stored(), 'balanced');
+
+    await reopen();
+    expect(row(GameAnalysisQuality.balanced), findsOneWidget);
+    await choose(GameAnalysisQuality.balanced, 'Fast');
+    expect(row(GameAnalysisQuality.fast), findsOneWidget);
+    expect(await stored(), 'fast');
+
+    await reopen();
+    expect(row(GameAnalysisQuality.fast), findsOneWidget);
+    expect(
+      find.text('Depth 12 · up to 0.5 seconds per position.'),
+      findsOneWidget,
+    );
 
     await tester.tapAndSettle(
       find.byKey(const ValueKey('settings-back-button')),
@@ -169,12 +191,8 @@ void main() {
       find.byKey(const ValueKey('home-settings-button')),
     );
     expect(
-      tester
-          .widget<DropdownButtonFormField<GameAnalysisQuality>>(
-            find.byType(DropdownButtonFormField<GameAnalysisQuality>),
-          )
-          .initialValue,
-      GameAnalysisQuality.thorough,
+      find.byKey(const ValueKey('game-analysis-quality-thorough')),
+      findsOneWidget,
     );
     await tester.ensureVisible(find.text('Reset settings to default'));
     await tester.tapAndSettle(find.text('Reset settings to default'));
@@ -203,8 +221,8 @@ void main() {
       find.byKey(const ValueKey('home-settings-button')),
     );
 
-    SwitchListTile setting(String key) =>
-        tester.widget<SwitchListTile>(find.byKey(ValueKey(key)));
+    SwitchSettingTile setting(String key) =>
+        tester.widget<SwitchSettingTile>(find.byKey(ValueKey(key)));
     expect(setting('game-sounds-setting').value, isFalse);
     expect(setting('game-haptics-setting').value, isTrue);
     setting('game-sounds-setting').onChanged!(true);
@@ -286,13 +304,13 @@ void main() {
       tester.widget<AlertDialog>(find.byType(AlertDialog)).title,
       isA<Text>().having((title) => title.data, 'title', 'Offer draw'),
     );
-    await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Offer draw'));
+    await tester.tapAndSettle(find.widgetWithText(TextButton, 'Yes'));
 
     expect(find.text('The game is a draw'), findsOneWidget);
     final saved = await loadActiveSession();
     expect(saved!['forcedResult'], '1/2-1/2');
-    expect(saved['pgn'], contains('[Termination "Draw by agreement"]'));
-    expect(saved['pgn'], contains('[Result "1/2-1/2"]'));
+    expect(savedGamePgn(saved), contains('[Termination "Draw by agreement"]'));
+    expect(savedGamePgn(saved), contains('[Result "1/2-1/2"]'));
   });
 
   testWidgets('a declined offer cannot repeat in the unchanged position', (
@@ -312,7 +330,7 @@ void main() {
     );
     await tester.tapAndSettle(find.byKey(const ValueKey('game-actions-menu')));
     await tester.tapAndSettle(find.text('Offer draw'));
-    await tester.tapAndSettle(find.widgetWithText(FilledButton, 'Offer draw'));
+    await tester.tapAndSettle(find.widgetWithText(TextButton, 'Yes'));
     expect(find.text('Maia declined the draw.'), findsWidgets);
 
     await tester.pump(const Duration(seconds: 5));

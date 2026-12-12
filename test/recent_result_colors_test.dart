@@ -1,9 +1,8 @@
 import 'fixtures/view.dart';
 
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:maia_chess/main.dart';
 
@@ -191,35 +190,19 @@ void main() {
   });
 
   for (final brightness in Brightness.values) {
-    test('result colors have 4.5:1 subtitle contrast in $brightness', () {
-      final t = theme(brightness);
-      for (final outcome in RecentGameOutcome.values) {
-        final color = outcome.colorFor(brightness);
-        if (outcome == RecentGameOutcome.unknown) {
-          expect(color, isNull);
-          continue;
-        }
-        if (outcome == RecentGameOutcome.draw) {
-          expect(color!.r, color.g);
-          expect(color.g, color.b);
-        }
-        // Include the selected-row fill as well as the normal background.
-        for (final background in [
-          t.scaffoldBackgroundColor,
-          Color.alphaBlend(
-            t.colorScheme.primary.withValues(alpha: .12),
-            t.scaffoldBackgroundColor,
-          ),
-        ]) {
-          final a = color!.computeLuminance();
-          final b = background.computeLuminance();
-          expect(
-            (math.max(a, b) + .05) / (math.min(a, b) + .05),
-            greaterThanOrEqualTo(4.5),
-            reason: '$outcome $background',
-          );
-        }
-      }
+    test('wins and losses use Lichess\'s green and red in $brightness', () {
+      expect(
+        RecentGameOutcome.win.colorFor(brightness),
+        const Color(0xff629924),
+      );
+      expect(
+        RecentGameOutcome.loss.colorFor(brightness),
+        const Color(0xffcc3333),
+      );
+      final draw = RecentGameOutcome.draw.colorFor(brightness)!;
+      expect(draw.r, draw.g);
+      expect(draw.g, draw.b);
+      expect(RecentGameOutcome.unknown.colorFor(brightness), isNull);
     });
   }
 
@@ -254,36 +237,60 @@ void main() {
         await showGames(tester, games, locale: locale, brightness: brightness);
         final context = tester.element(find.byType(RecentGamesPage));
         final strings = AppLocalizations.of(context)!;
-        const date = '2020/02/29';
+        final date = DateFormat.yMMMd(strings.localeName)
+            .format(DateTime(2020, 2, 29));
         for (final game in games) {
           final tile = tester.widget<ListTile>(
             find.byKey(ValueKey('recent-game-${game.id}')),
           );
           final result = game.localizedResult(context);
+          if (game.id == 'import-*') {
+            // An imported game without a result shows nothing, as in Lichess.
+            expect(tile.trailing, isNull);
+            continue;
+          }
+          if (game.isIncomplete && game.data['importedPgn'] != true) {
+            // An unfinished game shows a pause icon in the result box.
+            final pause = tester.widget<Icon>(
+              find.descendant(
+                of: find.byWidget(tile.trailing!),
+                matching: find.byIcon(Icons.pause),
+              ),
+            );
+            expect(
+              pause.semanticLabel,
+              '${game.data['playerIsWhite'] == false ? strings.black : strings.white}, $result',
+            );
+            continue;
+          }
           final resultWidget = tester.widget<Text>(
             find.descendant(
-              of: find.byKey(ValueKey('recent-game-${game.id}')),
-              matching: find.text(result),
+              of: find.byWidget(tile.trailing!),
+              matching: find.byType(Text),
             ),
+          );
+          expect(
+            resultWidget.data,
+            game.resultLabel == '1/2-1/2' ? '½-½' : game.resultLabel,
           );
           expect(
             resultWidget.style?.color,
             game.data['importedPgn'] == true
-                ? Theme.of(context).textTheme.bodyMedium?.color
-                : game.isIncomplete
-                ? Theme.of(context).colorScheme.onSurfaceVariant
-                : game.outcome.colorFor(brightness) ??
-                      Theme.of(context).textTheme.bodyMedium?.color,
-          );
-          final dateWidget = tester.widget<Text>(
-            find.descendant(
-              of: find.byKey(ValueKey('recent-game-${game.id}')),
-              matching: find.text(date),
-            ),
+                ? Theme.of(context).textTheme.bodySmall?.color
+                // The result sits in a white or black box for your side.
+                : (game.isIncomplete ? RecentGameOutcome.draw : game.outcome)
+                          .colorFor(
+                            game.data['playerIsWhite'] == false
+                                ? Brightness.dark
+                                : Brightness.light,
+                          ) ??
+                      Theme.of(context).textTheme.bodySmall?.color,
           );
           expect(
-            dateWidget.style?.color,
-            Theme.of(context).textTheme.bodySmall?.color,
+            ((tile.subtitle! as Column).children.first as Text).data,
+            game.data['importedPgn'] == true
+                ? '${strings.recentImported} · $date'
+                : date,
           );
           expect(tile.tileColor, isNull);
           final description = switch (game.outcome) {
@@ -292,7 +299,12 @@ void main() {
             RecentGameOutcome.draw => strings.recentDrawResult(result),
             _ => result,
           };
-          expect(resultWidget.semanticsLabel, description);
+          expect(
+            resultWidget.semanticsLabel,
+            game.data['importedPgn'] == true
+                ? description
+                : '${game.data['playerIsWhite'] == false ? strings.black : strings.white}, $description',
+          );
           expect(
             find.bySemanticsLabel(RegExp(RegExp.escape(description))),
             findsWidgets,

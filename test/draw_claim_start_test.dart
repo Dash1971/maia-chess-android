@@ -35,7 +35,7 @@ void main() {
         findsOneWidget,
       );
       final saved = (await loadActiveSession())!;
-      expect(saved['pgn'], contains('[Result "$result"]'));
+      expect(savedGamePgn(saved), contains('[Result "$result"]'));
       expect(saved['clockPaused'], isTrue);
       expect(savedGameMoves(saved), isEmpty);
       expect(maia.requests, isEmpty);

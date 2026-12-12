@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
+import 'package:maia_chess/src/lichess/widgets/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fixtures/immediate_maia_preferences.dart';
@@ -223,7 +224,7 @@ void main() {
     );
     expect(
       tester
-          .widget<SettingsInfoSwitch>(
+          .widget<SwitchSettingTile>(
             find.byKey(const ValueKey('maia-history-setting')),
           )
           .value,
@@ -236,7 +237,7 @@ void main() {
     );
     expect(
       tester
-          .widget<SettingsInfoSwitch>(
+          .widget<SwitchSettingTile>(
             find.byKey(const ValueKey('maia-history-setting')),
           )
           .value,
@@ -258,7 +259,7 @@ void main() {
       );
       expect(
         tester
-            .widget<SettingsInfoSwitch>(
+            .widget<SwitchSettingTile>(
               find.byKey(const ValueKey('maia-history-setting')),
             )
             .value,

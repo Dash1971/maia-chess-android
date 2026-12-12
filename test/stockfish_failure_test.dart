@@ -32,8 +32,10 @@ class FakeStockfish implements StockfishEngineHandle {
     running = false;
   }
 
+  final sent = <String>[];
   @override
   set stdin(String command) {
+    sent.add(command);
     if (command == 'isready') {
       if (failReady) throw StateError('native readiness write failed');
       if (!ignoreReady) output.add('readyok');
@@ -60,6 +62,50 @@ class FakeStockfish implements StockfishEngineHandle {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  test('switching between full analysis and browsing keeps 1 thread', () async {
+    final engine = FakeStockfish();
+    final analyzer = StockfishAnalyzer.withFactory(engine.create);
+    final session = Object();
+    await analyzer.evaluate(dc.kInitialFEN, analysisSession: session);
+    await analyzer.evaluate(dc.kInitialFEN);
+    await analyzer.evaluate(dc.kInitialFEN, analysisSession: session);
+    expect(engine.sent.where((command) => command.contains('Threads')), [
+      'setoption name Threads value 1',
+    ]);
+    // The table is still cleared when the search changes hands.
+    expect(
+      engine.sent.where((command) => command == 'ucinewgame').length,
+      greaterThanOrEqualTo(2),
+    );
+  });
+
+  test(
+    'Stockfish quits 2 s after its last user leaves, as on Lichess',
+    () async {
+      final engine = FakeStockfish();
+      final analyzer = StockfishAnalyzer.withFactory(engine.create)..retain();
+      await analyzer.evaluate(dc.kInitialFEN);
+      expect(engine.running, true);
+      // A second user (another Review) keeps it.
+      analyzer
+        ..retain()
+        ..release();
+      // The last user leaves and a new one comes within 2 s: same engine.
+      analyzer.release();
+      await Future<void>.delayed(const Duration(seconds: 1));
+      analyzer.retain();
+      await Future<void>.delayed(const Duration(milliseconds: 2500));
+      expect(engine.quits, 0);
+      // Gone for 2 s: Stockfish quits.
+      analyzer.release();
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      expect(engine.quits, 0);
+      await Future<void>.delayed(const Duration(seconds: 1));
+      expect(engine.quits, 1);
+      expect(engine.running, false);
+    },
+  );
+
   for (final black in [false, true]) {
     test('Stockfish scores and both PVs use White perspective (${black ? 'Black' : 'White'} to move)', () async {
       final engine = FakeStockfish()

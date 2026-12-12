@@ -1,12 +1,12 @@
 import 'fixtures/saved_game.dart';
 
-import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:io';
 
 import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -76,16 +76,6 @@ void main() {
     });
     final source =
         '[Result "*"]\n\n1. e4 {Human note\n\n [FEN "${unsupported.first}"]\nStill just text} *';
-    final prefs = await SharedPreferences.getInstance();
-    final original = jsonEncode({'schema': 1, 'type': 'game', 'pgn': source});
-    await prefs.setString('activeSessionV1', original);
-    await ActiveSessionStore.prepareHome();
-    expect(prefs.getString('activeSessionV1'), isNull);
-    expect(await loadActiveSession(), isNull);
-    final archived = (await ActiveSessionStore.recent()).single;
-    expect(archived.data['pgn'], source);
-    expect((await ActiveSessionStore.open(archived.id))!['pgn'], source);
-    expect((await loadActiveSession())!['pgn'], source);
     await store.save({'schema': 1, 'type': 'game', 'pgn': source});
     expect((await store.load())!['pgn'], source);
   });
@@ -116,58 +106,6 @@ void main() {
       }
     },
   );
-  test('legacy mutation paths preserve unsupported original and skip future preferences', () async {
-    final directory = await Directory.systemTemp.createTemp('castling-legacy-');
-    final store = SessionRepository(directory);
-    ActiveSessionStore.setTestRepository(store);
-    addTearDown(() async {
-      ActiveSessionStore.setTestRepository(null);
-      await directory.delete(recursive: true);
-    });
-    final prefs = await SharedPreferences.getInstance();
-    final original = jsonEncode({
-      'schema': 1,
-      'type': 'game',
-      'pgn': pgn(unsupported.last),
-    });
-    await prefs.setString('activeSessionV1', original);
-    await ActiveSessionStore.prepareHome();
-    expect(prefs.getString('activeSessionV1'), isNull);
-    expect(await loadActiveSession(), isNull);
-    final archived = (await ActiveSessionStore.recent()).single;
-    expect(archived.data, jsonDecode(original));
-    final archive = File('${directory.path}/games/${archived.id}.json');
-    final originalBytes = await archive.readAsBytes();
-    await expectLater(
-      ActiveSessionStore.open(archived.id),
-      throwsFormatException,
-    );
-    expect(await archive.readAsBytes(), originalBytes);
-    expect(await loadActiveSession(), isNull);
-    for (final operation in <Future<dynamic> Function()>[
-      ActiveSessionStore.startNew,
-      ActiveSessionStore.discardActive,
-      ActiveSessionStore.clear,
-      () => ActiveSessionStore.save({'type': 'game', 'pgn': '1. e4 *'}),
-    ]) {
-      await prefs.setString('activeSessionV1', original);
-      await expectLater(operation(), throwsFormatException);
-      expect(prefs.getString('activeSessionV1'), original);
-    }
-    final future = jsonEncode({
-      'schema': 99,
-      'type': 'game',
-      'pgn': pgn(unsupported.last),
-    });
-    await prefs.setString('activeSessionV1', future);
-    await ActiveSessionStore.prepareHome();
-    expect(await loadActiveSession(), isNull);
-    expect(prefs.getString('activeSessionV1'), future);
-    await ActiveSessionStore.save({'type': 'game', 'pgn': '1. e4 *'});
-    expect((await loadActiveSession())!['pgn'], '1. e4 *');
-    expect(prefs.getString('activeSessionV1'), future);
-    expect(await archive.readAsBytes(), originalBytes);
-  });
   for (final history in [false, true]) {
     testWidgets(
       'direct invalid Play ${history ? 'history' : 'setup'} never calls Maia or overwrites a source save',

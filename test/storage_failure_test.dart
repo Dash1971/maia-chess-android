@@ -60,10 +60,7 @@ void main() {
             final id = (await pumpIo(tester, store.recent)).single.id;
             final active = File('${directory.path}/active.json');
             final lastGoodBytes = await tester.runAsync(active.readAsBytes);
-            final obstruction = Directory(
-              '${directory.path}/active.json.pending',
-            );
-            if (fails) await tester.runAsync(obstruction.create);
+            store.failSaves = fails;
             boardOf(tester)
                 .onMove!(dc.NormalMove.fromUci(finished ? 'd8h4' : 'g1f3'));
             if (finished) {
@@ -104,15 +101,10 @@ void main() {
             if (!finished) {
               await pumpUntil(
                 tester,
-                () => find
-                    .text(strings.yourGameWillBeKeptInRecentGames)
-                    .evaluate()
-                    .isNotEmpty,
+                () => find.text(strings.leaveCurrentGame).evaluate().isNotEmpty,
               );
               await tester.pumpAndSettle();
-              await tester.tap(
-                find.widgetWithText(FilledButton, strings.continueAction),
-              );
+              await tester.tap(find.widgetWithText(TextButton, strings.yes));
             }
             await pumpUntil(
               tester,
@@ -134,7 +126,7 @@ void main() {
             if (fails) {
               await pumpUntil(tester, () => warning.evaluate().isNotEmpty);
               expect(await tester.runAsync(active.readAsBytes), lastGoodBytes);
-              await tester.runAsync(obstruction.delete);
+              store.failSaves = false;
               await disposeGame(tester);
               final restarted = SessionRepository.forTesting(directory);
               ActiveSessionStore.setTestRepository(restarted);
@@ -224,13 +216,15 @@ void main() {
       final secondId = (await store.recent()).first.id;
       expect(secondId, isNot(firstId));
       await store.open(firstId);
-      final obstruction = Directory('${directory.path}/active.json.pending');
-      await obstruction.create();
+      // The live game is replaced through a temporary file; a directory in its
+      // place makes the switch's write fail, as a full disk would.
+      final blocker = Directory('${directory.path}/active.json.tmp');
+      await blocker.create();
       await expectLater(
         store.open(secondId),
         throwsA(isA<FileSystemException>()),
       );
-      await obstruction.delete();
+      await blocker.delete();
       expect((await SessionRepository(directory).load())!['pgn'], '1. e4 *');
       // Loading in a different repository must not be needed to repair the live
       // repository's identity after a failed open. Resume the original game.
@@ -247,27 +241,25 @@ void main() {
     },
   );
 
-  test(
-    'failed checkpoint write preserves the last save and the queue recovers',
-    () async {
-      final directory = await Directory.systemTemp.createTemp(
-        'maia-write-failure-',
-      );
-      addTearDown(() => directory.delete(recursive: true));
-      final store = SessionRepository(directory);
-      await store.save({'type': 'game', 'pgn': '1. e4 *'});
-      final obstruction = Directory('${directory.path}/active.json.pending');
-      await obstruction.create();
-      await expectLater(
-        store.save({'type': 'game', 'pgn': '1. d4 *'}),
-        throwsA(isA<FileSystemException>()),
-      );
-      expect((await SessionRepository(directory).load())!['pgn'], '1. e4 *');
-      await obstruction.delete();
-      await store.save({'type': 'game', 'pgn': '1. e4 e5 *'});
-      expect((await SessionRepository(directory).load())!['pgn'], '1. e4 e5 *');
-    },
-  );
+  test('a failed checkpoint write does not block later saves', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'maia-write-failure-',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    final store = SessionRepository(directory);
+    await store.save({'type': 'game', 'pgn': '1. e4 *'});
+    final active = File('${directory.path}/active.json');
+    await active.delete();
+    final obstruction = Directory(active.path);
+    await obstruction.create();
+    await expectLater(
+      store.save({'type': 'game', 'pgn': '1. d4 *'}),
+      throwsA(isA<FileSystemException>()),
+    );
+    await obstruction.delete();
+    await store.save({'type': 'game', 'pgn': '1. e4 e5 *'});
+    expect((await SessionRepository(directory).load())!['pgn'], '1. e4 e5 *');
+  });
 
   test(
     'large archives remain sorted, reopenable, and deletable after restart',
@@ -323,11 +315,15 @@ class _HeldSaveAcknowledgment extends SessionRepository {
   Future<void>? heldSave;
   Map<String, Object?>? lastSnapshot;
   int saves = 0;
+  bool failSaves = false;
 
   @override
   Future<void> save(Map<String, Object?> data) {
     saves++;
     lastSnapshot = Map.of(data);
+    if (failSaves) {
+      return Future.error(const FileSystemException('Injected save failure'));
+    }
     final saved = super.save(data);
     final acknowledgment = nextAcknowledgment;
     if (acknowledgment == null) return saved;

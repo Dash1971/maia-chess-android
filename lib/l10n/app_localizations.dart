@@ -336,13 +336,13 @@ abstract class AppLocalizations {
   /// **'About Temperature and Top-P'**
   String get aboutTemperatureAndTopP;
 
-  /// AI sampling temperature: rescales legal-move logits before softmax; not physical device temperature. At zero Maia selects an argmax. Use the same localized term in help, value announcements and HTML reports. Official localized AI terminology sources: docs/TRANSLATION_QUALITY_REVIEW.md.
+  /// AI sampling temperature: rescales legal-move logits before softmax; not physical device temperature. At zero Maia selects an argmax. Use the same localized term in help, value announcements and HTML reports. Use the established localized AI sampling term in context.
   ///
   /// In en, this message translates to:
   /// **'Temperature'**
   String get temperature;
 
-  /// Top-P (nucleus sampling): retain the smallest highest-probability candidate set whose cumulative probability reaches P, including the crossing move. Keep the conventional Top-P identifier. Not a per-move percentage cutoff. Official AI terminology sources: docs/TRANSLATION_QUALITY_REVIEW.md.
+  /// Top-P (nucleus sampling): retain the smallest highest-probability candidate set whose cumulative probability reaches P, including the crossing move. Keep the conventional Top-P identifier. Not a per-move percentage cutoff. Use the established localized AI sampling term in context.
   ///
   /// In en, this message translates to:
   /// **'Top-P'**
@@ -485,12 +485,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leave current game?'**
   String get leaveCurrentGame;
-
-  /// Live game: Your game will be kept in Recent games.
-  ///
-  /// In en, this message translates to:
-  /// **'Your game will be kept in Recent games.'**
-  String get yourGameWillBeKeptInRecentGames;
 
   /// Live game: Cancel
   ///
@@ -1095,19 +1089,7 @@ abstract class AppLocalizations {
   /// Recent Games display only; preserve canonical game/PGN data.
   ///
   /// In en, this message translates to:
-  /// **'Player — Maia {rating}'**
-  String recentPlayerMaia(String rating);
-
-  /// Recent Games display only; preserve canonical game/PGN data.
-  ///
-  /// In en, this message translates to:
-  /// **'Maia {rating} — Player'**
-  String recentMaiaPlayer(String rating);
-
-  /// Recent Games display only; preserve canonical game/PGN data.
-  ///
-  /// In en, this message translates to:
-  /// **'Incomplete'**
+  /// **'Unfinished'**
   String get recentIncomplete;
 
   /// Fallback result label for an archived record without an unambiguous canonical final result. Preserve the established local wording; this label does not assert that chess play ended. Underlying status and saved game data stay unchanged.
@@ -1194,12 +1176,6 @@ abstract class AppLocalizations {
   /// **'Completed games and incomplete games saved from Home will appear here.'**
   String get recentEmpty;
 
-  /// Recent Games display only; preserve canonical game/PGN data.
-  ///
-  /// In en, this message translates to:
-  /// **'{result} · {date}'**
-  String recentGameSummary(String result, String date);
-
   /// User-facing diagnostic or PGN operation text. Diagnostic logs remain canonical.
   ///
   /// In en, this message translates to:
@@ -1217,6 +1193,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PGN saved'**
   String get pgnSaved;
+
+  /// Recent Games export was split into several PGN files of at most 5 MB each (so each imports back); count is how many the user saved. Shown after the last save dialog, or after a cancel with the files saved so far.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} PGN file saved} other{{count} PGN files saved}}'**
+  String pgnFilesSaved(int count);
 
   /// User-facing diagnostic or PGN operation text. Diagnostic logs remain canonical.
   ///
@@ -1494,12 +1476,6 @@ abstract class AppLocalizations {
   /// **'Check, checkmate, and illegal moves'**
   String get checkCheckmateIllegalMoves;
 
-  /// Play screen: This will end the game immediately.
-  ///
-  /// In en, this message translates to:
-  /// **'This will end the game immediately.'**
-  String get resignEndsImmediately;
-
   /// Play screen: Up to 64 premoves can be queued.
   ///
   /// In en, this message translates to:
@@ -1608,29 +1584,17 @@ abstract class AppLocalizations {
   /// **'Could not open PGN.'**
   String get couldNotOpenPgn;
 
-  /// Localized play label with numeric display values or canonical chess moves.
+  /// Settings slider label; the rating is shown at the right of the row, as in Lichess's SliderSettingsTile.
   ///
   /// In en, this message translates to:
-  /// **'Temperature: {value}'**
-  String temperatureValue(String value);
+  /// **'Maia analysis rating'**
+  String get analysisRating;
 
-  /// Localized play label with numeric display values or canonical chess moves.
+  /// Settings slider label; the rating is shown at the right of the row, as in Lichess's SliderSettingsTile.
   ///
   /// In en, this message translates to:
-  /// **'Top-P: {value}'**
-  String topPValue(String value);
-
-  /// Localized play label with numeric display values or canonical chess moves.
-  ///
-  /// In en, this message translates to:
-  /// **'Maia analysis rating: {rating}'**
-  String analysisRatingValue(String rating);
-
-  /// Localized play label with numeric display values or canonical chess moves.
-  ///
-  /// In en, this message translates to:
-  /// **'Second Maia analysis rating: {rating}'**
-  String secondAnalysisRatingValue(String rating);
+  /// **'Second Maia analysis rating'**
+  String get secondAnalysisRating;
 
   /// Localized play label with numeric display values or canonical chess moves.
   ///
@@ -1647,8 +1611,8 @@ abstract class AppLocalizations {
   /// Localized play label with numeric display values or canonical chess moves.
   ///
   /// In en, this message translates to:
-  /// **'Depth {depth} · up to {seconds, plural, one{{seconds} second} other{{seconds} seconds}} per position, plus up to {extraSeconds, plural, one{{extraSeconds} second} other{{extraSeconds} seconds}} checking standout moves.'**
-  String analysisQualityDetails(String depth, num seconds, num extraSeconds);
+  /// **'Depth {depth} · up to {seconds, plural, one{{seconds} second} other{{seconds} seconds}} per position.'**
+  String analysisQualityDetails(String depth, num seconds);
 
   /// Localized play label with numeric display values or canonical chess moves.
   ///
@@ -1703,6 +1667,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not access saved-game storage. Please try again.'**
   String get gameStorageFailed;
+
+  /// Shown on Home while the one-time move of saved games into the new storage takes longer than about a second.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating your saved games…'**
+  String get savedGamesUpdating;
+
+  /// Shown once when some saved games could not be moved into the new storage. The old copies are kept and the move is retried at the next launch.
+  ///
+  /// In en, this message translates to:
+  /// **'Some saved games couldn\'t be updated. They\'re safe and will be tried again next time.'**
+  String get savedGamesUpdateFailed;
+
+  /// Shown once after the update from 2.7: some old saved-game files could not be read (or were too large to store) and were moved aside instead of into Recent. The files are kept on the device; they are not retried.
+  ///
+  /// In en, this message translates to:
+  /// **'Some saved games couldn\'t be updated. Their files are kept.'**
+  String get savedGamesSetAside;
 
   /// Screen-reader description of a saved game result, from the human player's perspective. Only spoken; visible text remains standard chess result notation.
   ///
@@ -2229,12 +2211,6 @@ abstract class AppLocalizations {
   /// Maia-specific sampling guidance for the 2.5 default proposal. Preserve probability mass versus individual move probability, the five-full-move boundary and conditional direct-match strength claims. Not a Lichess equivalent. Explanation selector changes prose only.
   ///
   /// In en, this message translates to:
-  /// **'Top-P: Not used'**
-  String get topPNotUsed;
-
-  /// Maia-specific sampling guidance for the 2.5 default proposal. Preserve probability mass versus individual move probability, the five-full-move boundary and conditional direct-match strength claims. Not a Lichess equivalent. Explanation selector changes prose only.
-  ///
-  /// In en, this message translates to:
   /// **'Why Top-P is not used'**
   String get topPNotUsedTitle;
 
@@ -2250,10 +2226,10 @@ abstract class AppLocalizations {
   /// **'Maia may play stronger with lower Temperature or Top-P.'**
   String get samplingLowerNotice;
 
-  /// Appearance setting: Appearance
+  /// Settings section for theme, board and pieces. Lichess mobileTheme.
   ///
   /// In en, this message translates to:
-  /// **'Appearance'**
+  /// **'Theme'**
   String get appearance;
 
   /// Appearance setting: Use system colors
@@ -2292,25 +2268,25 @@ abstract class AppLocalizations {
   /// **'Appearance changed, but could not be saved. Please try again.'**
   String get appearancePreferenceError;
 
-  /// Appearance mode label, following Lichess.
+  /// Light, dark or system row. Lichess background.
   ///
   /// In en, this message translates to:
-  /// **'Theme'**
+  /// **'Background'**
   String get appearanceTheme;
 
-  /// Light appearance mode, not brightness intensity or piece color. Lichess baseline with documented Google platform-wording adaptations in docs/TRANSLATION_QUALITY_REVIEW.md.
+  /// Light appearance mode, not brightness intensity or piece color. Follow the Lichess theme action in its platform context.
   ///
   /// In en, this message translates to:
   /// **'Light'**
   String get appearanceLight;
 
-  /// Dark appearance mode, not literal black or piece color. Pure-black backgrounds are a separate setting. Lichess baseline with documented Google platform-wording adaptations in docs/TRANSLATION_QUALITY_REVIEW.md.
+  /// Dark appearance mode, not literal black or piece color. Pure-black backgrounds are a separate setting. Follow the Lichess theme action in its platform context.
   ///
   /// In en, this message translates to:
   /// **'Dark'**
   String get appearanceDark;
 
-  /// System-default option in the THEME selector only. Follow device light/dark brightness; independent of language, Android accent colors and pure-black backgrounds. Lichess deviceTheme where available; sourced fallback in docs/TRANSLATION_QUALITY_REVIEW.md.
+  /// System-default option in the THEME selector only. Follow device light/dark brightness; independent of language, Android accent colors and pure-black backgrounds. Use Lichess deviceTheme wording where available.
   ///
   /// In en, this message translates to:
   /// **'System default'**
@@ -2478,12 +2454,6 @@ abstract class AppLocalizations {
   /// **'Share FEN'**
   String get editorShareFen;
 
-  /// Standard-chess board editor: FEN metadata. Tool labels must distinguish moving existing pieces, repeated placement and erasure. Manual edits preserve FEN counters. Scanning replaces piece placement and orientation while preserving editor position settings; castling rights are filtered by the king and rook squares.
-  ///
-  /// In en, this message translates to:
-  /// **'FEN metadata'**
-  String get editorFenMetadata;
-
   /// Standard-chess board editor: Halfmove clock. Tool labels must distinguish moving existing pieces, repeated placement and erasure. Manual edits preserve FEN counters. Scanning replaces piece placement and orientation while preserving editor position settings; castling rights are filtered by the king and rook squares.
   ///
   /// In en, this message translates to:
@@ -2646,17 +2616,11 @@ abstract class AppLocalizations {
   /// **'The motors are stopped, I replaced the pawn, and every piece matches.'**
   String get boardPromotionReplaced;
 
-  /// Recent Games selection toolbar: export the selected games into one PGN file using Save or Share. Reuses pinned Lichess exportGames.
+  /// Recent Games selection toolbar: export the selected games as PGN using Save or Share (split into files of at most 5 MB when larger). Reuses pinned Lichess exportGames.
   ///
   /// In en, this message translates to:
   /// **'Export games'**
   String get recentExportGames;
-
-  /// Recent Games export exceeds the 5 MiB UTF-8 limit, shown as 5 MB. Nothing is saved/shared; keep selection and ask the user to select fewer games and retry. Import also allows 5 MiB.
-  ///
-  /// In en, this message translates to:
-  /// **'Selected games exceed the 5 MB export limit. Select fewer games and try again.'**
-  String get recentExportTooLarge;
 
   /// A whole PGN collection was validated and added to Recent games without replacing the current game. Reuse the existing localized Recent games screen name.
   ///
@@ -2670,29 +2634,17 @@ abstract class AppLocalizations {
   /// **'A selected game exceeds the 5 MB limit per game.'**
   String get recentExportGameTooLarge;
 
+  /// Recent Games export error naming the one selected game that could not be read or converted: game is its title as shown in the list (players), date the day it was played. Nothing is saved or shared and stored games are not modified.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not export “{game}” ({date}). Saved games were not changed.'**
+  String recentExportGameFailed(String game, String date);
+
   /// Recent Games multi-game export error: one selected record could not be read/validated, or Android save/share failed. No selected game is silently omitted and stored games are not modified.
   ///
   /// In en, this message translates to:
   /// **'Could not export the selected games. Saved games were not changed.'**
   String get recentExportFailed;
-
-  /// Adaptive layout: Recent games table column
-  ///
-  /// In en, this message translates to:
-  /// **'Date'**
-  String get recentDateColumn;
-
-  /// Adaptive layout: Recent games table column
-  ///
-  /// In en, this message translates to:
-  /// **'Game'**
-  String get recentGameColumn;
-
-  /// Adaptive layout: Recent games table column
-  ///
-  /// In en, this message translates to:
-  /// **'Result'**
-  String get recentResultColumn;
 
   /// Adaptive layout: settings category for existing reset and diagnostic actions
   ///
@@ -2711,6 +2663,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{imported, plural, one{{imported} game imported} other{{imported} games imported}} · {duplicates, plural, one{{duplicates} duplicate skipped} other{{duplicates} duplicates skipped}}'**
   String pgnCollectionImportSummary(int imported, int duplicates);
+
+  /// Second line of the import summary: games left out because they couldn't be read (another variant, an illegal move, too long) or were too large to save. The rest of the file is imported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} game couldn’t be imported} other{{count} games couldn’t be imported}}'**
+  String pgnCollectionSkipped(int count);
 
   /// Checkbox inside existing PGN Save/Share/Copy menus. Include saved evaluation comments and the six !/? move-quality symbols. Ordinary comments, clocks and variations remain in either export.
   ///
@@ -3192,12 +3150,6 @@ abstract class AppLocalizations {
   /// **'Still processing on your device…'**
   String get scanStillProcessing;
 
-  /// Board scanner: a previous native image/recognition job still owns the scanner after its UI was dismissed. Re-entry is temporarily busy; this is not a failure of a newly selected photo. No estimated remaining time.
-  ///
-  /// In en, this message translates to:
-  /// **'Finishing the previous scan. Try again shortly.'**
-  String get scanFinishingPrevious;
-
   /// Claim the draw in the current position, including after your own move.
   ///
   /// In en, this message translates to:
@@ -3360,12 +3312,6 @@ abstract class AppLocalizations {
   /// **'Import'**
   String get importAction;
 
-  /// Imported unfinished game Review: start a separate game at the recorded endpoint using the Continue from here settings.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue playing'**
-  String get continuePlaying;
-
   /// Analysis confirmation before replacing a tree that contains moves, variations or analysis. Cancel preserves the entire tree.
   ///
   /// In en, this message translates to:
@@ -3383,6 +3329,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offline board recognition uses Open Board Scanner code and models (AGPL-3.0-only). Model and training-source disclosures are in View licenses.'**
   String get aboutScannerCredits;
+
+  /// Book opening-theory review metadata; translated from Mute PR #19; not a PGN quality NAG.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get classificationBook;
+
+  /// Book opening-theory review metadata; translated from Mute PR #19; not a PGN quality NAG.
+  ///
+  /// In en, this message translates to:
+  /// **'A known opening theory move.'**
+  String get classificationBookHelp;
+
+  /// Accessible action for the next Book move for one side, with wraparound. Count is localized before interpolation.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Book move ({side}, {count})'**
+  String bookMoveCountAction(String side, String count);
+
+  /// Computer analysis: open its overview in a modal sheet; owner-approved addition in #435.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand analysis'**
+  String get expandAnalysis;
+
+  /// Confirm dialog: Yes button, from Lichess (YesNoDialog).
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// Confirm dialog: No button, from Lichess (YesNoDialog).
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// Confirm dialog body, from Lichess (YesNoDialog).
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure?'**
+  String get mobileAreYouSure;
+
+  /// Recent games: label before the date of a game imported from a PGN file (#465).
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get recentImported;
+
+  /// Recent games title after a white or black dot showing the player's side (#465).
+  ///
+  /// In en, this message translates to:
+  /// **'vs Maia {rating}'**
+  String recentVsMaia(String rating);
+
+  /// Recent games filter (#466), from Lichess (filterGames).
+  ///
+  /// In en, this message translates to:
+  /// **'Filter games'**
+  String get filterGames;
+
+  /// Recent games filter (#466), from Lichess (side).
+  ///
+  /// In en, this message translates to:
+  /// **'Side'**
+  String get side;
+
+  /// Recent games filter (#466), from Lichess (apply).
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get apply;
+
+  /// Recent games filter (#466), from Lichess (wins).
+  ///
+  /// In en, this message translates to:
+  /// **'Wins'**
+  String get wins;
+
+  /// Recent games filter (#466), from Lichess (losses).
+  ///
+  /// In en, this message translates to:
+  /// **'Losses'**
+  String get losses;
+
+  /// Recent games filter (#466), from Lichess (draws).
+  ///
+  /// In en, this message translates to:
+  /// **'Draws'**
+  String get draws;
+
+  /// Recent games filter (#466), from Lichess (games).
+  ///
+  /// In en, this message translates to:
+  /// **'Games'**
+  String get games;
+
+  /// Recent games filter (#466), from Lichess (noGameFound).
+  ///
+  /// In en, this message translates to:
+  /// **'No games found'**
+  String get noGameFound;
+
+  /// Recent games filter (#466), from Lichess (studyShowResults).
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get results;
+
+  /// Recent games filter chip for finished games against Maia (#466).
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get recentFinished;
+
+  /// Settings switch, off by default: a threefold repetition ends the game as a draw without the claim popup. Lichess preferencesClaimDrawOnThreefoldRepetitionAutomatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim draw on threefold repetition automatically'**
+  String get claimDrawOnThreefoldRepetitionAutomatically;
 }
 
 class _AppLocalizationsDelegate

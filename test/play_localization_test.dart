@@ -1,3 +1,4 @@
+import 'fixtures/platform_plugins.dart';
 import 'fixtures/saved_game.dart';
 
 import 'package:chessground/chessground.dart' as cg;
@@ -32,8 +33,7 @@ void main() {
       'type': 'game',
       'recentState': 'incomplete',
       'pgn': '1. e4 e5 2. Nf3 Nc6 *',
-      'status':
-          'Your move on Chessnut.', // Canonical status from a legacy save.
+      'statusCode': 'yourMoveChessnut',
       'electronicBoard': 'chessnut-go',
       'clockPaused': true,
     });
@@ -72,10 +72,10 @@ void main() {
       find.widgetWithText(ListTile, 'Jugar en la aplicación'),
     );
     final saved = await loadActiveSession();
-    expect(saved!['pgn'], contains('1. e4 e5 2. Nf3 Nc6'));
-    expect(saved['status'], 'Your move.');
+    expect(savedGamePgn(saved!), contains('1. e4 e5 2. Nf3 Nc6'));
     expect(saved['statusCode'], 'yourMove');
-    expect(saved['pgn'], isNot(contains('Juega')));
+    expect(saved.containsKey('status'), isFalse);
+    expect(savedGamePgn(saved), isNot(contains('Juega')));
     expect(tester.takeException(), isNull);
     await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     await board.close();
@@ -126,7 +126,7 @@ void main() {
       findsOneWidget,
     );
     final after = await loadActiveSession();
-    expect(after!['pgn'], before!['pgn']);
+    expect(savedGamePgn(after!), savedGamePgn(before!));
     expect(after['statusCode'], before['statusCode']);
     expect(tester.takeException(), isNull);
     await tester.pumpWidgetAndSettle(const SizedBox.shrink());
@@ -237,13 +237,12 @@ void main() {
         ),
         findsOneWidget,
       );
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(maiaEngineChannel, (call) async {
-            if (call.method == 'openUrl') {
-              throw PlatformException(code: 'url_unavailable');
-            }
-            return null;
-          });
+      installPlatformActions((call) async {
+        if (call.method == 'launchUrl') {
+          throw PlatformException(code: 'url_unavailable');
+        }
+        return null;
+      });
       await tester.ensureVisible(find.text('Open Brilly Finder'));
       await tester.tapAndSettle(find.text('Open Brilly Finder'));
       expect(find.text(english.noAppCanOpenLink), findsOneWidget);
@@ -282,8 +281,8 @@ void main() {
       );
       final links = <String>[];
       final messenger = tester.binding.defaultBinaryMessenger;
-      messenger.setMockMethodCallHandler(maiaEngineChannel, (call) async {
-        if (call.method == 'openUrl') {
+      installPlatformActions((call) async {
+        if (call.method == 'launchUrl') {
           links.add((call.arguments as Map)['url'] as String);
         }
         return null;

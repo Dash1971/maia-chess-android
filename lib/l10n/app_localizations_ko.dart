@@ -203,9 +203,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get leaveCurrentGame => '현재 대국을 나가시겠습니까?';
 
   @override
-  String get yourGameWillBeKeptInRecentGames => '대국은 최근 대국에 보관됩니다.';
-
-  @override
   String get cancel => '취소';
 
   @override
@@ -541,16 +538,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pieceKnight => '나이트';
 
   @override
-  String recentPlayerMaia(String rating) {
-    return '플레이어 — Maia $rating';
-  }
-
-  @override
-  String recentMaiaPlayer(String rating) {
-    return 'Maia $rating — 플레이어';
-  }
-
-  @override
   String get recentIncomplete => '미완료';
 
   @override
@@ -614,11 +601,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recentEmpty => '완료된 대국과 홈으로 돌아갈 때 저장한 미완료 대국이 여기에 표시됩니다.';
 
   @override
-  String recentGameSummary(String result, String date) {
-    return '$result · $date';
-  }
-
-  @override
   String get diagnosticsScreenError => 'Mobile Maia 화면에 오류가 발생했습니다.';
 
   @override
@@ -627,6 +609,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pgnSaved => 'PGN 저장됨';
+
+  @override
+  String pgnFilesSaved(int count) {
+    return 'PGN 파일 $count개를 저장했습니다';
+  }
 
   @override
   String get pgnExportFailed => 'PGN을 내보내지 못했습니다. 대국은 기기에 계속 저장되어 있습니다.';
@@ -776,9 +763,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get checkCheckmateIllegalMoves => '체크, 체크메이트, 규칙에 맞지 않는 수';
 
   @override
-  String get resignEndsImmediately => '대국이 즉시 종료됩니다.';
-
-  @override
   String get premoveLimit => '최대 64수까지 미리 입력할 수 있습니다.';
 
   @override
@@ -840,24 +824,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get couldNotOpenPgn => 'PGN을 열 수 없습니다.';
 
   @override
-  String temperatureValue(String value) {
-    return '온도: $value';
-  }
+  String get analysisRating => 'Maia 분석 레이팅';
 
   @override
-  String topPValue(String value) {
-    return 'Top-P: $value';
-  }
-
-  @override
-  String analysisRatingValue(String rating) {
-    return 'Maia 분석 레이팅: $rating';
-  }
-
-  @override
-  String secondAnalysisRatingValue(String rating) {
-    return '두 번째 Maia 분석 레이팅: $rating';
-  }
+  String get secondAnalysisRating => '두 번째 Maia 분석 레이팅';
 
   @override
   String premovesList(String moves) {
@@ -870,17 +840,12 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String analysisQualityDetails(String depth, num seconds, num extraSeconds) {
+  String analysisQualityDetails(String depth, num seconds) {
     final intl.NumberFormat secondsNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
     final String secondsString = secondsNumberFormat.format(seconds);
-    final intl.NumberFormat extraSecondsNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String extraSecondsString = extraSecondsNumberFormat.format(
-      extraSeconds,
-    );
 
-    return '깊이 $depth · 포지션당 최대 $secondsString초, 눈에 띄는 수 확인에 추가로 최대 $extraSecondsString초.';
+    return '깊이 $depth · 포지션당 최대 $secondsString초.';
   }
 
   @override
@@ -913,6 +878,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get gameStorageFailed => '저장된 대국에 접근할 수 없습니다. 다시 시도해 주세요.';
+
+  @override
+  String get savedGamesUpdating => '저장된 대국을 업데이트하는 중…';
+
+  @override
+  String get savedGamesUpdateFailed =>
+      '일부 저장된 대국을 업데이트하지 못했습니다. 대국은 안전하며 다음에 다시 시도합니다.';
+
+  @override
+  String get savedGamesSetAside => '일부 저장된 대국을 업데이트하지 못했습니다. 파일은 보관되어 있습니다.';
 
   @override
   String recentWinResult(String result) {
@@ -1219,9 +1194,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '온도 또는 Top-P가 0이면 Maia가 더 강해질 수 있습니다. 행운을 빕니다!';
 
   @override
-  String get topPNotUsed => 'Top-P: 사용 안 함';
-
-  @override
   String get topPNotUsedTitle => 'Top-P를 사용하지 않는 이유';
 
   @override
@@ -1232,7 +1204,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get samplingLowerNotice => '온도나 Top-P를 낮추면 Maia가 더 강하게 둘 수 있습니다.';
 
   @override
-  String get appearance => '화면 모양';
+  String get appearance => '테마';
 
   @override
   String get appearanceSystemColors => '시스템 색상 사용';
@@ -1255,7 +1227,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '화면 모양을 변경했지만 저장하지 못했습니다. 다시 시도해 주세요.';
 
   @override
-  String get appearanceTheme => '테마';
+  String get appearanceTheme => '배경';
 
   @override
   String get appearanceLight => '밝게';
@@ -1352,9 +1324,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get editorShareFen => 'FEN 공유';
 
   @override
-  String get editorFenMetadata => 'FEN 메타데이터';
-
-  @override
   String get editorHalfmoveClock => '반수 카운터';
 
   @override
@@ -1445,10 +1414,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recentExportGames => '대국 내보내기';
 
   @override
-  String get recentExportTooLarge =>
-      '선택한 대국이 5 MB 내보내기 제한을 초과합니다. 대국을 더 적게 선택한 후 다시 시도하세요.';
-
-  @override
   String pgnCollectionImported(int count) {
     return '최근 대국에 $count개 대국을 추가했습니다.';
   }
@@ -1457,16 +1422,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recentExportGameTooLarge => '선택한 대국이 대국당 5 MB 제한을 초과합니다.';
 
   @override
+  String recentExportGameFailed(String game, String date) {
+    return '“$game”($date)을(를) 내보낼 수 없습니다. 저장된 대국은 변경되지 않았습니다.';
+  }
+
+  @override
   String get recentExportFailed => '선택한 대국을 내보낼 수 없습니다. 저장된 대국은 변경되지 않았습니다.';
-
-  @override
-  String get recentDateColumn => '날짜';
-
-  @override
-  String get recentGameColumn => '대국';
-
-  @override
-  String get recentResultColumn => '결과';
 
   @override
   String get settingsDiagnostics => '진단';
@@ -1477,6 +1438,11 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String pgnCollectionImportSummary(int imported, int duplicates) {
     return '기보 $imported개 가져옴 · 중복 $duplicates개 건너뜀';
+  }
+
+  @override
+  String pgnCollectionSkipped(int count) {
+    return '대국 $count개를 가져오지 못했습니다';
   }
 
   @override
@@ -1746,9 +1712,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get scanStillProcessing => '기기에서 계속 처리하고 있습니다…';
 
   @override
-  String get scanFinishingPrevious => '이전 스캔을 마무리하고 있습니다. 잠시 후 다시 시도하세요.';
-
-  @override
   String get claimADraw => '무승부 처리';
 
   @override
@@ -1841,9 +1804,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get importAction => '가져오기';
 
   @override
-  String get continuePlaying => '계속 플레이';
-
-  @override
   String get clearAnalysisConfirmation => '모든 수와 변화 수순을 지울까요?';
 
   @override
@@ -1853,4 +1813,69 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get aboutScannerCredits =>
       '오프라인 체스판 인식은 Open Board Scanner의 코드와 모델을 사용합니다(AGPL-3.0-only). 모델 및 학습 데이터 출처는 라이선스 보기에서 확인할 수 있습니다.';
+
+  @override
+  String get classificationBook => '정석';
+
+  @override
+  String get classificationBookHelp => '알려진 오프닝 이론의 수입니다.';
+
+  @override
+  String bookMoveCountAction(String side, String count) {
+    return '다음 정석 수 ($side, $count)';
+  }
+
+  @override
+  String get expandAnalysis => '분석 확대';
+
+  @override
+  String get yes => '예';
+
+  @override
+  String get no => '아니오';
+
+  @override
+  String get mobileAreYouSure => '확실하십니까?';
+
+  @override
+  String get recentImported => '가져옴';
+
+  @override
+  String recentVsMaia(String rating) {
+    return 'vs Maia $rating';
+  }
+
+  @override
+  String get filterGames => '대국 필터';
+
+  @override
+  String get side => '색';
+
+  @override
+  String get apply => '저장';
+
+  @override
+  String get wins => '승리';
+
+  @override
+  String get losses => '패배';
+
+  @override
+  String get draws => '무승부';
+
+  @override
+  String get games => '대국';
+
+  @override
+  String get noGameFound => '대국을 찾을 수 없습니다';
+
+  @override
+  String get results => '결과';
+
+  @override
+  String get recentFinished => '종료됨';
+
+  @override
+  String get claimDrawOnThreefoldRepetitionAutomatically =>
+      '3회 동형반복 시 자동으로 무승부 요청';
 }
