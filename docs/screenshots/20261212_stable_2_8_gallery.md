@@ -44,7 +44,8 @@ and a legacy imported game with only its original PGN date. Its sample clock
 format is English 12-hour time and its capture timezone is UTC.
 
 The other five app-layout captures use checkpoint `5efbe763`. Later promotion
-changes are documentation/tooling only; app widgets are unchanged.
+changes affect documentation, tooling and save-failure recovery; the captured
+app widgets are unchanged.
 Before publication, compare the approved drafts with the qualified Stable APK
 and complete the separate media delivery/readback checks.
 

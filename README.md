@@ -13,10 +13,10 @@ explore human move probabilities, and review complete games without daily limits
 
 ## Download and install
 
-Stable **2.7.1** is available: camera-photo recovery, imported-game results,
-repetition-aware Stockfish analysis and clearer About credits.
+Stable **2.8.0** is available: larger Recent-game libraries, Book markers,
+expanded computer analysis, easier PGN handling and reorganized settings.
 
-[Release notes](https://github.com/Dash1971/maia-chess-android/releases/tag/v2.7.1) · [Verification and store status](docs/release-notes/v2.7.1-verification.md).
+[Release notes](https://github.com/Dash1971/maia-chess-android/releases/tag/v2.8.0) · [Verification and store status](docs/release-notes/v2.8.0-verification.md).
 
 [<img src="https://f-droid.org/badge/get-it-on.svg" alt="Get it on F-Droid" height="80">](https://f-droid.org/packages/com.dash1971.maia_chess/)
 
@@ -41,7 +41,7 @@ explains installation and optional offline saving.
 
 ## Feature guide
 
-Mobile Maia 2.8 adds [paged Recent games and PGN collections](docs/PGN_AND_RECENT_GAMES.md), [Book markers and expanded computer analysis](docs/ANALYSIS_AND_REVIEW.md), [reorganized settings](docs/MAIA_SETTINGS.md), and [improved draw claims and position input](docs/PLAY_AND_CLOCKS.md). These changes are merged into Stable source; the latest published Stable download remains 2.7.1 until qualification and publication complete.
+Mobile Maia 2.8 adds [paged Recent games and PGN collections](docs/PGN_AND_RECENT_GAMES.md), [Book markers and expanded computer analysis](docs/ANALYSIS_AND_REVIEW.md), [reorganized settings](docs/MAIA_SETTINGS.md), and [improved draw claims and position input](docs/PLAY_AND_CLOCKS.md). Stable 2.8.0 is published on GitHub and Zapstore; F-Droid catalog publication follows its upstream build process.
 
 Endgame drills, offline board scanning, editable PGN annotations and tappable Stockfish lines remain available. Launch opens Home; standalone Analysis is kept in memory, while saved-game review retains your edits.
 
@@ -65,7 +65,7 @@ record version-specific changes.
 
 ## Mobile Maia 2.8
 
-See the [2.8 release notes](docs/release-notes/v2.8.0.md), [analysis guide](docs/ANALYSIS_AND_REVIEW.md), [Recent games guide](docs/PGN_AND_RECENT_GAMES.md) and [seven store screenshots](docs/screenshots/20261212_stable_2_8_gallery.md). The promotion is merged; the published Stable version remains 2.7.1.
+See the [2.8 release notes](docs/release-notes/v2.8.0.md), [analysis guide](docs/ANALYSIS_AND_REVIEW.md), [Recent games guide](docs/PGN_AND_RECENT_GAMES.md) and [seven store screenshots](docs/screenshots/20261212_stable_2_8_gallery.md). Stable 2.8.0 is published. The production-signed 2.7.1 → 2.8.0 migration test passed; export PGNs before upgrading if you are concerned about the small chance of data loss.
 
 These established capabilities from 2.7 remain available:
 

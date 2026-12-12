@@ -19,4 +19,4 @@ a new release. Use [channel status](../BUILD_CHANNELS.md) for current publicatio
 - [v2.7.0](v2.7.0.md) — published December 5, 2026; [qualification and distribution](v2.7.0-verification.md).
 - [v2.7.1](v2.7.1.md) — published December 7, 2026; [qualification and distribution](v2.7.1-verification.md).
 
-- [v2.8.0 promotion draft](v2.8.0.md) — prepared for review; not published.
+- [v2.8.0](v2.8.0.md) — published December 12, 2026; [qualification and distribution](v2.8.0-verification.md).
