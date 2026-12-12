@@ -118,6 +118,26 @@ a different machine.
 
 ## Verify a saved-game upgrade
 
+For the Stable **2.7.1 → 2.8 SQLite migration**, use
+[`verify_json_to_sqlite_upgrade.py`](../verify_json_to_sqlite_upgrade.py) with the
+same verified APKs, task-owned ARM64 emulator and temporary test signer. It
+checks all migrated records (including saved evaluation/NAG/variation payloads),
+legacy-file removal, app UID, unfinished/completed/analysed game reopening,
+restart, untouched records and nondefault saved preferences. Supply the recorded
+analysis PGN and the compiled FastDump JAR. This is Stable-specific transition
+verification; Preview has already migrated and has no copy of this legacy gate.
+
+```sh
+/absolute/task/bulk/release-test-venv/bin/python tool/verify_json_to_sqlite_upgrade.py \
+  --baseline-apk /path/to/2.7.1.apk --candidate-apk /path/to/2.8.0.apk \
+  --analysis-pgn /path/to/recorded-analysis.pgn --ui-jar /path/to/FastDump.jar \
+  --serial emulator-5554 --allow-reset-test-app --output /path/to/evidence/upgrade
+```
+
+The older checker below compares JSON archive files and must not be used to
+claim that the SQLite migration passed. Production-signature continuity and
+full exact-source publication qualification remain separate gates.
+
 Use two release APKs: the previous supported version and the candidate. They
 can be signed or unsigned. The candidate's Android version code must be at
 least the baseline's. Verify both APKs above before this check.

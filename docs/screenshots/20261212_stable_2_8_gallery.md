@@ -23,8 +23,9 @@ The ladder-mate position is set up in the normal GamePage: Ra5 is played, then
 Rb6, Ra7 and Rb8 are queued while a test evaluator holds the reply for the frame.
 Drills shows the production setup screen.
 
-The scanner and Recent images were refreshed after review on December 12 from
-app-layout checkpoint `bae13b7a`. They use the same 412×892 logical viewport and
+The Recent image was refreshed from app-layout checkpoint `bae13b7a`; the
+recognized-board scanner image was rendered from `2c03cf9b`, both on December 12.
+They use the same 412×892 logical viewport and
 2× export as the other five, without Android system bars. Scanner uses the
 production Board Editor route and photo/progress dialog with the pinned public
 [book-photo fixture](https://github.com/Dash1971/open-board-scanner/blob/5c2b9bea9788ba8b8daeb48d22b98c665c34f4ef/docs/integration/book-photo.png)
