@@ -11,102 +11,84 @@ on:
       qualification_sha256:
         required: true
         type: string
+      validation_sha256:
+        required: true
+        type: string
 permissions: {}
 concurrency:
-  group: qualified-channel-${{ github.repository }}-${{ inputs.release_id }}
+  group: qualified-channel-${{ github.repository }}
   cancel-in-progress: false
 jobs:
-  validate:
+  publish:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       (github.repository == 'Dash1971/maia-chess-android-preview' ||
        github.repository == 'Dash1971/maia-chess-android-preview-dev')
     runs-on: ubuntu-24.04
     permissions:
-      contents: read
-    outputs:
-      validated: ${{ steps.validate.outputs.validated }}
+      contents: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: Dash1971/maia-chess-android
-          ref: ${{ inputs.source_sha }}
-          persist-credentials: false
-      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Prepare bounded read-only qualification
-        run: |
-          python3 tool/build_workspace.py init --scratch "$RUNNER_TEMP/channel-publication/bulk"
-          python3 tool/setup_release_tests.py --scratch "$RUNNER_TEMP/channel-publication/bulk" \
-            --output "$RUNNER_TEMP/channel-publication/environment.json"
-      - name: Verify exact staged artifact and qualification
-        id: validate
+      # Full APK/evidence validation runs locally with the existing release
+      # operator. GitHub cannot read private drafts with contents:read.
+      # This existing scoped finalization job executes only the reviewed
+      # pinned inline code: no checkout or execution of supplied source.
+      - name: Recheck sealed local validation and publish prerelease
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_ID: ${{ inputs.release_id }}
           SOURCE_SHA: ${{ inputs.source_sha }}
           QUALIFICATION_SHA256: ${{ inputs.qualification_sha256 }}
+          VALIDATION_SHA256: ${{ inputs.validation_sha256 }}
         run: |
-          "$RUNNER_TEMP/channel-publication/bulk/release-test-venv/bin/python" tool/validate_channel_draft.py \
-            --repository "$GITHUB_REPOSITORY" --release-id "$RELEASE_ID" \
-            --source-sha "$SOURCE_SHA" --qualification-sha256 "$QUALIFICATION_SHA256" \
-            --scratch "$RUNNER_TEMP/channel-publication/bulk" \
-            --output "$RUNNER_TEMP/channel-publication/validated.json"
-      - name: Retire validation downloads
-        if: always()
-        run: |
-          if test -f "$RUNNER_TEMP/channel-publication/bulk/.maia-release-scratch.json"; then
-            printf '%s\n' '{"stage":"read-only draft validation finished; no publication by this job"}' > "$RUNNER_TEMP/channel-publication/cleanup-evidence.json"
-            python3 tool/build_workspace.py clean --scratch "$RUNNER_TEMP/channel-publication/bulk" \
-              --apply --abandoned --builds-stopped \
-              --evidence "$RUNNER_TEMP/channel-publication/cleanup-evidence.json" \
-              --report "$RUNNER_TEMP/channel-publication/cleanup.json"
-          fi
-  publish:
-    needs: validate
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      # No checkout or execution of the supplied source with a write token.
-      # Only this reviewed, pinned workflow can perform the final API mutation.
-      - name: Recheck immutable draft and publish prerelease
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VALIDATED: ${{ needs.validate.outputs.validated }}
-          SOURCE_SHA: ${{ inputs.source_sha }}
-          QUALIFICATION_SHA256: ${{ inputs.qualification_sha256 }}
-        run: |
-          python3 - <<'PY'
+          python3 - <<'PYCODE'
           import hashlib,json,os,re,subprocess
           def require(ok,message):
               if not ok: raise SystemExit(message)
-          def api(*args):
+          def call(*args):
               r=subprocess.run(['gh','api',*args],capture_output=True,check=False)
               require(r.returncode==0,'GitHub operation failed; inspect draft separately.')
-              return json.loads(r.stdout)
-          p=json.loads(os.environ['VALIDATED']);repo=os.environ['GITHUB_REPOSITORY']
+              return r.stdout
+          def api(*args): return json.loads(call(*args))
+          def assets(r):
+              return sorted([{'id':a['id'],'name':a['name'],'size':a['size'],'digest':a.get('digest')} for a in r['assets']],key=lambda a:a['id'])
+          def metadata(r):
+              d={k:r.get(k) for k in ('id','tag_name','target_commitish','name','body','draft','prerelease')}
+              return hashlib.sha256(json.dumps(d,sort_keys=True).encode()).hexdigest()
+          repo=os.environ['GITHUB_REPOSITORY'];release_id=os.environ['RELEASE_ID']
           require(repo in ('Dash1971/maia-chess-android-preview','Dash1971/maia-chess-android-preview-dev'),'Stable/unknown destination forbidden.')
-          require(p['repository']==repo and p['status']=='passed','Invalid validated destination/status.')
-          require(type(p['release_id']) is int and p['release_id']>0,'Invalid release ID.')
-          require(re.fullmatch('[0-9a-f]{40}',os.environ['SOURCE_SHA']) and p['source_commit']==os.environ['SOURCE_SHA'],'Source changed.')
-          require(re.fullmatch('[0-9a-f]{64}',os.environ['QUALIFICATION_SHA256']) and p['qualification_sha256']==os.environ['QUALIFICATION_SHA256'],'Qualification changed.')
-          endpoint=f'repos/{repo}/releases/{p["release_id"]}';r=api(endpoint)
+          require(re.fullmatch('[1-9][0-9]*',release_id),'Invalid release ID.')
+          require(re.fullmatch('[0-9a-f]{40}',os.environ['SOURCE_SHA']),'Invalid source.')
+          require(all(re.fullmatch('[0-9a-f]{64}',os.environ[k]) for k in ('QUALIFICATION_SHA256','VALIDATION_SHA256')),'Invalid evidence hash.')
+          endpoint=f'repos/{repo}/releases/{release_id}';r=api(endpoint)
           require(r['draft'] is True and r['prerelease'] is True,'Refusing to alter a public release.')
-          assets=sorted([{'id':a['id'],'name':a['name'],'size':a['size'],'digest':a.get('digest')} for a in r['assets']],key=lambda a:a['id'])
-          require(assets==p['assets'],'Draft assets changed after validation.')
-          require(any(a['name']=='CHANNEL_QUALIFICATION.json' and a['digest']=='sha256:'+os.environ['QUALIFICATION_SHA256'] for a in assets),'Reviewed qualification asset missing.')
-          metadata={k:r.get(k) for k in ('id','tag_name','target_commitish','name','body','draft','prerelease')}
-          require(hashlib.sha256(json.dumps(metadata,sort_keys=True).encode()).hexdigest()==p['metadata_sha256'],'Draft metadata changed.')
+          records=[a for a in r['assets'] if a['name']=='CHANNEL_PUBLICATION.json']
+          require(len(records)==1,'Missing sealed local validation record.')
+          record_asset=records[0]
+          require(record_asset.get('digest')=='sha256:'+os.environ['VALIDATION_SHA256'],'Validation asset changed.')
+          raw=call(f'repos/{repo}/releases/assets/{record_asset["id"]}','-H','Accept: application/octet-stream')
+          require(len(raw)<=1024*1024 and hashlib.sha256(raw).hexdigest()==os.environ['VALIDATION_SHA256'],'Local validation hash mismatch.')
+          p=json.loads(raw)
+          require(p['repository']==repo and p['status']=='passed' and p['release_id']==int(release_id),'Invalid validated destination/status.')
+          require(p['source_commit']==os.environ['SOURCE_SHA'] and p['qualification_sha256']==os.environ['QUALIFICATION_SHA256'],'Source/qualification changed.')
+          before=[a for a in assets(r) if a['id']!=record_asset['id']]
+          require(before==p['assets'] and metadata(r)==p['metadata_sha256'],'Draft changed after local validation.')
+          require(any(a['name']=='CHANNEL_QUALIFICATION.json' and a['digest']=='sha256:'+os.environ['QUALIFICATION_SHA256'] for a in before),'Qualification asset missing.')
           require(re.fullmatch(r'v\d+\.\d+\.\d+-[A-Za-z0-9][A-Za-z0-9.-]*',p['tag']),'Invalid prerelease tag.')
           tag=api(f'repos/{repo}/git/ref/tags/{p["tag"]}')['object']
           for _ in range(5):
               if tag['type']!='tag': break
               tag=api(f'repos/{repo}/git/tags/{tag["sha"]}')['object']
           require(tag['type']=='commit' and tag['sha']==os.environ['SOURCE_SHA'],'Source tag changed after validation.')
+          releases=[]
+          for page in range(1,21):
+              rows=api(f'repos/{repo}/releases?per_page=100&page={page}');releases.extend(rows)
+              if len(rows)<100: break
+          else: raise SystemExit('Release inventory exceeded bounded scan.')
+          public=[x for x in releases if x.get('draft') is False and x.get('published_at') and any(a['name'].endswith('.apk') for a in x.get('assets',[]))]
+          require(public,'Published baseline unavailable.')
+          latest=max(public,key=lambda x:(x['published_at'],x['id']));b=p['baseline']
+          require(latest['id']==b['release_id'] and latest['tag_name']==b['tag'] and metadata(latest)==b['metadata_sha256'] and assets(latest)==b['assets'],'Live published baseline changed; requalify before publication.')
           result=api('--method','PATCH',endpoint,'-F','draft=false','-F','prerelease=true','-f','make_latest=false')
           require(result['draft'] is False and result['prerelease'] is True and result['tag_name']==p['tag'],'Publication result mismatch.')
           print(result['html_url'])
-          PY
+          PYCODE

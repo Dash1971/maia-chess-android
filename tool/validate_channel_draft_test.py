@@ -1,12 +1,17 @@
 import copy
+import hashlib
+import json
 from pathlib import Path
+import tempfile
 import unittest
+import zipfile
 
 import yaml
 
 from channel_build import configuration
 from validate_channel_draft import (BASE_CHECKS, FEEDS, PREVIEW_CHECKS,
-                                    assets_snapshot, metadata_digest, validate_manifest)
+                                    assets_snapshot, check_live_version, metadata_digest,
+                                    newest_published, validate_ci_provenance, validate_manifest)
 
 SOURCE = 'a' * 40
 APK_HASH = 'b' * 64
@@ -23,6 +28,7 @@ def record(channel='preview'):
             'model_sha256': config['model_sha256'],
             'canonical_unsigned_sha256': 'c' * 64, 'independent_unsigned_sha256': 'c' * 64,
             'ci_run_id': 123,
+            'ci_artifact_id': 456, 'additional_assets': {'CI_PROVENANCE.zip': 'd' * 64},
             'checks': {name: {'status': 'passed', 'source_commit': SOURCE,
                              'signed_apk_sha256': APK_HASH} for name in names}}
 
@@ -88,20 +94,70 @@ class ChannelDraftTest(unittest.TestCase):
         changed['body'] = 'Changed after review'
         self.assertNotEqual(metadata_digest(release), metadata_digest(changed))
 
+    def test_live_feed_is_ordered_by_publication_and_ignores_empty_drafts(self):
+        latest = {'id': 7, 'tag_name': 'v2.8.0-beta.7', 'draft': False,
+                  'published_at': '2026-12-11T16:00:00Z', 'assets': [{'name': 'app.apk'}]}
+        older = dict(latest, id=8, published_at='2026-12-09T12:00:00Z')
+        draft = dict(latest, id=9, draft=True, published_at='2026-12-13T12:00:00Z')
+        self.assertEqual(newest_published([older, draft, latest]), latest)
+        config = configuration('preview')
+        baseline = {'identity': {'name': config['package'], 'versionCode': '2807', 'versionName': '2.8.0-beta.7'}}
+        self.assertEqual(check_live_version(record(), latest, baseline, config), 2807)
+        for changed_latest, changed_baseline in [
+            (dict(latest, tag_name='v2.8.0-beta.8'), baseline),
+            (latest, {'identity': dict(baseline['identity'], versionCode='2810')}),
+        ]:
+            with self.assertRaises(ValueError):
+                check_live_version(record(), changed_latest, changed_baseline, config)
+        candidate = record()
+        candidate['version_code'] = 2807
+        with self.assertRaises(ValueError):
+            check_live_version(candidate, latest, baseline, config)
+
+    def test_official_ci_digest_binds_unsigned_hash_channel_source_and_version(self):
+        candidate = record()
+        report = {'status': 'passed', 'channel': 'preview', 'apk_sha256': 'c' * 64,
+                  'identity': {'name': candidate['package'], 'versionName': candidate['version_name'], 'versionCode': '2901'}}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'CI_PROVENANCE.zip'
+
+            def write(info):
+                with zipfile.ZipFile(path, 'w') as archive:
+                    archive.writestr('apk.json', json.dumps(info))
+                    archive.writestr('build-environment.txt', 'source_commit=' + SOURCE + '\nbuild_channel=preview\nrunner_os=Linux\n')
+                    archive.writestr('chess-upstream-review.json', '{}')
+                return {'id': 456, 'name': 'channel-provenance-preview-' + SOURCE, 'expired': False,
+                        'digest': 'sha256:' + hashlib.sha256(path.read_bytes()).hexdigest(),
+                        'workflow_run': {'id': 123, 'head_sha': SOURCE}}
+
+            artifact = write(report)
+            validate_ci_provenance(path, candidate, artifact)
+            with self.assertRaises(ValueError):
+                validate_ci_provenance(path, candidate, dict(artifact, digest='sha256:' + 'e' * 64))
+            for key, value in [('channel', 'stable'), ('apk_sha256', 'e' * 64)]:
+                bad = dict(report, **{key: value})
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    validate_ci_provenance(path, candidate, write(bad))
+            bad = copy.deepcopy(report)
+            bad['identity']['versionCode'] = '2809'
+            with self.assertRaises(ValueError):
+                validate_ci_provenance(path, candidate, write(bad))
+
     def test_write_job_cannot_execute_the_supplied_source(self):
         root = Path(__file__).resolve().parents[1]
         workflow = yaml.safe_load((root / '.github/workflows/publish-qualified-channel.yml').read_text())
         jobs = workflow['jobs']
         self.assertEqual(workflow['permissions'], {})
-        self.assertEqual(jobs['validate']['permissions'], {'contents': 'read'})
         self.assertEqual(jobs['publish']['permissions'], {'contents': 'write'})
-        self.assertEqual(jobs['publish']['needs'], 'validate')
+        self.assertEqual(set(jobs), {'publish'})
         self.assertFalse(any('uses' in step for step in jobs['publish']['steps']))
         code = jobs['publish']['steps'][0]['run']
         self.assertNotIn('checkout', code)
         self.assertNotIn('validate_channel_draft.py', code)
         self.assertIn('Source tag changed after validation', code)
         self.assertIn('Refusing to alter a public release', code)
+        self.assertIn('Live published baseline changed', code)
+        self.assertIn('Local validation hash mismatch', code)
 
 
 if __name__ == '__main__':
