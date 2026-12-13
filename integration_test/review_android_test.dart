@@ -189,7 +189,7 @@ void main() {
     await sound.release();
   });
 
-  final useDevModel = appFlavor == 'dev';
+  final useDevModel = maiaBuildChannel == 'dev';
   testWidgets(
     useDevModel
         ? 'real Maia bridge returns a typed 5M policy vector'
@@ -197,7 +197,7 @@ void main() {
     (tester) async {
       // Fail closed for unknown flavors: release qualification must never
       // accidentally run only the cheaper Dev smoke check.
-      expect(appFlavor, anyOf(isNull, '', 'stable'));
+      expect(maiaBuildChannel, anyOf(isNull, '', 'stable', 'preview'));
       final references = useDevModel
           ? maia3ReferenceCases.take(1)
           : maia3ReferenceCases;
@@ -1199,10 +1199,7 @@ void main() {
         () =>
             find.byKey(ValueKey('recent-game-$secondId')).evaluate().isNotEmpty,
       );
-      expect(
-        find.widgetWithText(ListTile, 'vs Maia 1600'),
-        findsNWidgets(2),
-      );
+      expect(find.widgetWithText(ListTile, 'vs Maia 1600'), findsNWidgets(2));
       await tester.tap(find.byKey(ValueKey('recent-game-$secondId')));
       await waitFor(
         tester,

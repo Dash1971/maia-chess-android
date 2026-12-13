@@ -17,7 +17,7 @@ The package IDs preserve each app's separate saved games and settings. Artwork
 and model references come from the existing channel source; no new model export
 or signing key is introduced. `tool/build_channels.json` records the expected
 identities/model hashes. Android checks that its explicit channel matches
-Flutter's `FLUTTER_APP_FLAVOR` define; a mismatch fails before compilation.
+Flutter's `MOBILE_MAIA_CHANNEL` define; a mismatch fails before compilation.
 Git branch names are not Android build inputs.
 
 The default remains exactly the unflavored Stable command sequence:

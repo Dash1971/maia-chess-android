@@ -31,7 +31,7 @@ class ChannelBuildTest(unittest.TestCase):
     def test_prerelease_versions_are_explicit_and_dart_native_channel_agree(self):
         for channel, name in [('preview', '2.9.0-beta.1'), ('dev', '2.9.0-beta.1-dev')]:
             args = flutter_arguments(channel, name, '2901')
-            self.assertIn('--dart-define=FLUTTER_APP_FLAVOR=' + channel, args)
+            self.assertIn('--dart-define=MOBILE_MAIA_CHANNEL=' + channel, args)
             self.assertIn('--android-project-arg=mobileMaiaChannel=' + channel, args)
         for channel, name, number in [
             ('preview', None, None), ('preview', '2.9.0', '2901'),

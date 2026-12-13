@@ -3431,7 +3431,7 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
                   ),
                 ),
               ),
-              if (appFlavor == 'dev') ...[
+              if (maiaBuildChannel == 'dev') ...[
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(l10n(context).devDiagnosticsHelp),

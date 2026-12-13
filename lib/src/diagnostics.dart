@@ -201,7 +201,7 @@ class AppDiagnostics {
       ...platform,
       if (entries.isEmpty) 'No recorded diagnostic events.',
       ...entries,
-      if (appFlavor == 'dev' && includeDevTrace)
+      if (maiaBuildChannel == 'dev' && includeDevTrace)
         await DevDiagnostics.recentTrace(),
     ].join('\n\n');
   }

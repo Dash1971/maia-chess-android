@@ -175,7 +175,7 @@ extension _GameControllerBoard on GameController {
   void _handleChessnutEvent(ElectronicBoardEvent event) {
     if (_disposed || !_useChessnutGo) return;
     if (!BoardChannelPolicy.supports(
-      appFlavor,
+      maiaBuildChannel,
       event.boardKind ?? BoardKind.chessnut,
     )) {
       return;
@@ -671,7 +671,7 @@ extension _GameControllerBoard on GameController {
     candidates = candidates
         .where(
           (candidate) =>
-              BoardChannelPolicy.supports(appFlavor, candidate.kind) &&
+              BoardChannelPolicy.supports(maiaBuildChannel, candidate.kind) &&
               (!_legacyChessnutSelection ||
                   candidate.kind == BoardKind.chessnut),
         )
@@ -791,7 +791,7 @@ extension _GameControllerBoard on GameController {
   }
 
   void _traceGrandKingdom(String event, {String? uci}) {
-    if (appFlavor != 'dev' || _boardKind != BoardKind.squareOff) return;
+    if (maiaBuildChannel != 'dev' || _boardKind != BoardKind.squareOff) return;
     DevDiagnostics.record('grand-kingdom.$event', {
       'fen': position.fen,
       'uci': ?uci,

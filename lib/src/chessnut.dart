@@ -113,7 +113,7 @@ class ChessnutPlatformTransport implements DiscoverableBoardTransport {
     controller,
   ) {
     final decoder = ChessnutEventDecoder(
-      detailed: appFlavor == 'dev' || appFlavor == 'preview',
+      detailed: maiaBuildChannel == 'dev' || maiaBuildChannel == 'preview',
     );
     final subscription = _rawEvents.listen(
       (value) => controller.addSync(decoder.decode(value)),

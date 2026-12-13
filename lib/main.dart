@@ -199,9 +199,14 @@ Future<void> main() async {
 
 final maiaRouteObserver = RouteObserver<PageRoute<dynamic>>();
 
-const mobileMaiaAppName = appFlavor == 'dev'
+const String? maiaBuildChannel =
+    String.fromEnvironment('MOBILE_MAIA_CHANNEL') == ''
+    ? appFlavor
+    : String.fromEnvironment('MOBILE_MAIA_CHANNEL');
+
+const mobileMaiaAppName = maiaBuildChannel == 'dev'
     ? 'Mobile Maia Preview Dev'
-    : appFlavor == 'preview'
+    : maiaBuildChannel == 'preview'
     ? 'Mobile Maia Preview'
     : 'Mobile Maia';
 

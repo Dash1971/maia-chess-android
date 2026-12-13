@@ -111,8 +111,8 @@ class StableBuildContractTest(unittest.TestCase):
         self.assertIn('MaiaInferenceQueue.predict', integration)
         self.assertIn('closeTo(expected.value, 0.002)', integration)
         self.assertNotIn('integration_test/fixtures', pubspec)
-        self.assertIn("appFlavor == 'dev'", integration)
-        self.assertIn("expect(appFlavor, anyOf(isNull, '', 'stable'))", integration)
+        self.assertIn("maiaBuildChannel == 'dev'", integration)
+        self.assertIn("expect(maiaBuildChannel, anyOf(isNull, '', 'stable', 'preview'))", integration)
         self.assertIn('maia3ReferenceCases.take(1)', integration)
         self.assertIn('if (useDevModel) continue;', integration)
 

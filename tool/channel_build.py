@@ -53,7 +53,7 @@ def flutter_arguments(channel, name, number, arm64_only=False):
     if channel == 'stable':
         return []
     args = [f'--build-name={name}', f'--build-number={number}',
-            f'--dart-define=FLUTTER_APP_FLAVOR={channel}',
+            f'--dart-define=MOBILE_MAIA_CHANNEL={channel}',
             f'--android-project-arg=mobileMaiaChannel={channel}']
     if arm64_only:
         args += ['--target-platform=android-arm64',
@@ -90,7 +90,7 @@ def native_checks(root):
         args = [str(root / 'android/gradlew'), '--no-daemon', '--console=plain',
                 f'-PmobileMaiaChannel={channel}', ':app:printMaiaChannel']
         if channel != 'stable':
-            defines = base64.b64encode(f'FLUTTER_APP_FLAVOR={channel}'.encode()).decode()
+            defines = base64.b64encode(f'MOBILE_MAIA_CHANNEL={channel}'.encode()).decode()
             args.append('-Pdart-defines=' + defines)
         result = subprocess.run(args, cwd=root / 'android', capture_output=True, text=True)
         if result.returncode:

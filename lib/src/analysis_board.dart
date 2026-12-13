@@ -387,7 +387,7 @@ class _ContinueFromHereDialogState extends State<_ContinueFromHereDialog>
         .where(
           (c) =>
               c.kind == BoardKind.chessnut &&
-              BoardChannelPolicy.supports(appFlavor, c.kind),
+              BoardChannelPolicy.supports(maiaBuildChannel, c.kind),
         )
         .toList();
     if (supported.isEmpty) {

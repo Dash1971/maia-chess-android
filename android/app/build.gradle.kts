@@ -18,7 +18,7 @@ val channels = JsonSlurper().parse(channelFile) as Map<*, *>
 val channelConfig = channels[maiaChannel] as Map<*, *>
 val dartDefines = (providers.gradleProperty("dart-defines").orNull ?: "")
     .split(',').filter { it.isNotEmpty() }.map { String(Base64.getDecoder().decode(it), Charsets.UTF_8) }
-val dartChannel = dartDefines.firstOrNull { it.startsWith("FLUTTER_APP_FLAVOR=") }?.substringAfter('=')
+val dartChannel = dartDefines.firstOrNull { it.startsWith("MOBILE_MAIA_CHANNEL=") }?.substringAfter('=')
 require(if (maiaChannel == "stable") dartChannel in listOf(null, "", "stable") else dartChannel == maiaChannel) {
     "Dart and Android channels disagree; use tool/build_android_release.sh --channel $maiaChannel."
 }
