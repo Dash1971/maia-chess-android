@@ -5,6 +5,27 @@ and Stockfish running locally. No account, ads, subscriptions or Internet
 connection is needed to play or analyze. Choose a Maia rating from 600 to 2600,
 explore human move probabilities, and review complete games without daily limits.
 
+## Source, branches and releases
+
+This is the canonical repository for Mobile Maia code, issues, pull requests and
+current documentation across channels. Develop features and fixes on the
+`preview` branch. Stable `main` receives tested Preview code only after promotion
+approval; a feature PR or Preview build does not authorize a Stable release.
+
+Historically, the [Preview repository](https://github.com/Dash1971/maia-chess-android-preview)
+hosted upcoming development, issues and PRs, with reviewed changes promoted here.
+It now serves Preview build releases and preserves its historical source and
+discussions. [Report issues here](https://github.com/Dash1971/maia-chess-android/issues),
+including bugs in Preview builds. Existing Preview download and Obtainium URLs
+stay the same, and Stable, Preview and Dev keep separate app identities and data.
+
+The [repository migration](https://github.com/Dash1971/maia-chess-android/issues/139)
+tracks branch/build/publication setup and its validation. The branch name alone
+does not select Preview packaging: the canonical unflavored build still uses
+Stable's identity until channel-build changes are reviewed and qualified. These
+documentation changes do not qualify a new build or change a published tag, APK
+or update feed.
+
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="360" alt="Stable 2.8 Recent games with start times, openings and speed icons">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="360" alt="Stable 2.8 Analysis Board with Stockfish and Maia arrows and Brilliant annotations">
@@ -92,14 +113,15 @@ download. See the [model provenance](MODEL_PROVENANCE.md),
 ## Community
 
 Join the [Mobile Maia forum on Mute Chess](https://mutechess.org/forum/mobile-maia)
-for settings, games and testing discussions. Use the appropriate GitHub issue
-tracker for bugs and feature requests.
+for settings, games and testing discussions. Use [this repository's issue tracker](https://github.com/Dash1971/maia-chess-android/issues)
+for bugs and feature requests in any channel.
 
 ## Support and contributing
 
 Start with [Contributing](CONTRIBUTING.md), [Security](SECURITY.md),
 [Privacy](PRIVACY.md) and the [documentation index](docs/README.md).
-Features are developed in Preview before Stable promotion. Include the app and
+Feature PRs target the `preview` branch here; Stable `main` receives tested,
+promotion-approved changes. Include the app and
 Android versions, device and reproduction steps in bug reports. Use private
 vulnerability reporting for security issues.
 

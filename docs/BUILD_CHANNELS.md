@@ -7,8 +7,22 @@ packages and publication records.
 | Channel | Published release | Package / model | Source policy |
 | --- | --- | --- | --- |
 | Stable | [Published Stable releases](https://github.com/Dash1971/maia-chess-android/releases/latest) | `com.dash1971.maia_chess`, blue icon, 79M | 2.8.0 / code 87; full Stable release procedure. |
-| Preview | [Current Preview and Dev status](https://github.com/Dash1971/maia-chess-android-preview/blob/main/docs/BUILD_CHANNELS.md) | Gold icon; 79M | Preview owns its current version, testing scope and release history. |
-| Dev | [Dev releases](https://github.com/Dash1971/maia-chess-android-preview-dev/releases) | `com.dash1971.maia_chess.preview.dev`, red icon, 5M | Canonical Preview source, separate Dev procedure; automatic detailed diagnostics remain Dev-only. |
+| Preview | [Current Preview and Dev status](https://github.com/Dash1971/maia-chess-android-preview/blob/main/docs/BUILD_CHANNELS.md) | Gold icon; 79M | Canonical `preview` source; this release feed retains Preview versions and release history. |
+| Dev | [Dev releases](https://github.com/Dash1971/maia-chess-android-preview-dev/releases) | `com.dash1971.maia_chess.preview.dev`, red icon, 5M | Canonical repository's `preview` source, separate Dev procedure; automatic detailed diagnostics remain Dev-only. |
+
+## Repository and branch ownership
+
+[The canonical repository](https://github.com/Dash1971/maia-chess-android) owns
+source, current documentation, issues and PRs for every channel. Development
+targets its `preview` branch; Stable `main` receives tested Preview changes after
+promotion approval. The separate Preview repository retains Preview build
+releases and historical source/discussions, rather than a second development
+stream. Existing app identities, signing, data separation, release gates and
+Obtainium/download URLs stay in place. Branch/build/publication consolidation
+and its validation are tracked in [#139](https://github.com/Dash1971/maia-chess-android/issues/139).
+The branch name does not select Android packaging: the current unflavored build
+is Stable. Preview release preparation must preserve its existing channel
+configuration until the unified build settings are reviewed and qualified.
 
 ## Stable 2.8.0 distribution — December 12, 2026
 

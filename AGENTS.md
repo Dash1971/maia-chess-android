@@ -1,8 +1,19 @@
-# Mobile Maia Stable repository
+# Mobile Maia canonical repository
 
-Read the workspace AGENTS.md as well as this file. This checkout is the Stable,
-blue-icon, unflavored `com.dash1971.maia_chess` app. Preview/Dev have separate
-identities and release procedures; tooling work does not authorize promotion.
+Read the workspace AGENTS.md as well as this file. Source, issues, feature PRs
+and current documentation for every channel live in this repository. Develop on
+`preview`; Stable `main` receives tested Preview code only after explicit promotion
+approval. The separate Preview repository is a build-release feed and historical
+reference. This owner decision supersedes repository-level Preview-first routing;
+it preserves Preview testing and Stable promotion gates. See
+[the migration](https://github.com/Dash1971/maia-chess-android/issues/139) for the
+branch/workflow implementation status.
+
+The default unflavored build remains the blue-icon Stable
+`com.dash1971.maia_chess` app. Preview/Dev retain separate identities, signing,
+versions, data and release procedures. Do not publish Preview/Dev/test tags in
+the Stable repository. Tooling work and feature PRs do not authorize promotion
+or publication. Leave fix PRs for owner/chosen-reviewer review before merging.
 
 ## Required references
 
