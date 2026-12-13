@@ -1,9 +1,10 @@
 # Repeatable release verification
 
-For the release sequence, required Preview upstream review and documentation
-pass, use [Stable release procedure](../../docs/RELEASING.md).
+For the release sequence, upstream review and documentation pass, use
+[Preview/Dev publication](../../docs/PREVIEW_RELEASING.md) or the separate
+[Stable release procedure](../../docs/RELEASING.md).
 This guide describes full Preview/Stable qualification tools. Dev publication
-uses the lightweight [Dev procedure](https://github.com/Dash1971/maia-chess-android-preview/blob/main/docs/RELEASING.md#dev), which requires
+uses the lightweight [Dev procedure](../../docs/PREVIEW_RELEASING.md#lighter-dev-qualification), which requires
 neither a second matching build nor a published-download check.
 
 Follow [build storage and cleanup](../../docs/BUILD_WORKSPACE.md) before creating
@@ -40,6 +41,10 @@ unexpected upstream source must fail before the build begins.
 The default target is the unflavored Stable app, `com.dash1971.maia_chess`. Both APKs
 in an upgrade test must have the same package ID: Preview-to-stable installation
 is not an in-place upgrade and cannot establish stable-app data compatibility.
+Pass `--package com.dash1971.maia_chess.preview` to parameterized Android/upgrade
+helpers when qualifying Preview, or the `.preview.dev` package for Dev. Use the
+explicit canonical channel/version inputs for APK builds; historical Flutter
+flavors do not select current canonical packaging.
 
 ## Run regressions and build
 
