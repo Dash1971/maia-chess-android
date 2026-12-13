@@ -5,27 +5,6 @@ and Stockfish running locally. No account, ads, subscriptions or Internet
 connection is needed to play or analyze. Choose a Maia rating from 600 to 2600,
 explore human move probabilities, and review complete games without daily limits.
 
-## Source, branches and releases
-
-This is the canonical repository for Mobile Maia code, issues, pull requests and
-current documentation across channels. Develop features and fixes on the
-`preview` branch. Stable `main` receives tested Preview code only after promotion
-approval; a feature PR or Preview build does not authorize a Stable release.
-
-Historically, the [Preview repository](https://github.com/Dash1971/maia-chess-android-preview)
-hosted upcoming development, issues and PRs, with reviewed changes promoted here.
-It now serves Preview build releases and preserves its historical source and
-discussions. [Report issues here](https://github.com/Dash1971/maia-chess-android/issues),
-including bugs in Preview builds. Existing Preview download and Obtainium URLs
-stay the same, and Stable, Preview and Dev keep separate app identities and data.
-
-The [repository migration](https://github.com/Dash1971/maia-chess-android/issues/139)
-tracks branch/build/publication setup and its validation. The branch name alone
-does not select Preview packaging: the canonical unflavored build still uses
-Stable's identity until channel-build changes are reviewed and qualified. These
-documentation changes do not qualify a new build or change a published tag, APK
-or update feed.
-
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="360" alt="Stable 2.8 Recent games with start times, openings and speed icons">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="360" alt="Stable 2.8 Analysis Board with Stockfish and Maia arrows and Brilliant annotations">
@@ -57,7 +36,8 @@ explains installation and optional offline saving.
 
 [Features](#feature-guide) · [Mobile Maia 2.8](#mobile-maia-28) ·
 [User guide](docs/USER_GUIDE.md) · [Electronic boards](#electronic-board-support) ·
-[Contributing](#support-and-contributing) · [Build](#build) ·
+[Contributing](#support-and-contributing) ·
+[Repositories](#repositories-and-branches) · [Build](#build) ·
 [Credits](#credits-and-attributions) · [Documentation](docs/README.md)
 
 ## Feature guide
@@ -120,10 +100,23 @@ for bugs and feature requests in any channel.
 
 Start with [Contributing](CONTRIBUTING.md), [Security](SECURITY.md),
 [Privacy](PRIVACY.md) and the [documentation index](docs/README.md).
-Feature PRs target the `preview` branch here; Stable `main` receives tested,
-promotion-approved changes. Include the app and
-Android versions, device and reproduction steps in bug reports. Use private
-vulnerability reporting for security issues.
+Include the app and Android versions, device and reproduction steps in bug
+reports. Use private vulnerability reporting for security issues.
+
+## Repositories and branches
+
+This repository holds the code, issues and pull requests for every channel.
+
+- **`preview`**: where features and fixes are developed. Open pull requests
+  against this branch.
+- **`main`**: Stable. It only receives Preview code that has been tested and
+  approved for release.
+
+The [Preview repository](https://github.com/Dash1971/maia-chess-android-preview)
+now only publishes Preview builds and keeps its older history and discussions.
+[Report bugs here](https://github.com/Dash1971/maia-chess-android/issues) for
+any channel, including Preview. Download and Obtainium links are unchanged, and
+Stable, Preview and Dev install side by side with separate data.
 
 ## Build
 
