@@ -20,9 +20,9 @@
     "model_file": "maia3-79m-3454b03a-sha256.onnx",
     "model_bytes": 316034244,
     "model_sha256": "3454b03ae78baa64a87b345fdb1a457265d912caec531039b074f07eda0d8010",
-    "last_published_version_code": 2807,
-    "minimum_version_code": 2808,
-    "last_published_release": "https://github.com/Dash1971/maia-chess-android-preview/releases/tag/v2.8.0-beta.7"
+    "last_published_version_code": 2901,
+    "minimum_version_code": 2902,
+    "last_published_release": "https://github.com/Dash1971/maia-chess-android-preview/releases/tag/v2.9.0-beta.1"
   },
   "dev": {
     "package": "com.dash1971.maia_chess.preview.dev",

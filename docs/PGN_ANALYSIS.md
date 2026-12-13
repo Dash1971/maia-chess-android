@@ -40,7 +40,7 @@ that line using the new classifier. Include analysis keeps its existing behavior
 
 ## Save, share or copy
 
-In the 2.9 Preview source, one saved/shared game is named
+Published in [Preview 2.9.0-beta.1](https://github.com/Dash1971/maia-chess-android-preview/releases/tag/v2.9.0-beta.1), one saved/shared game is named
 `mobile-maia_pgn_<game date>_<White>_vs_<Black>.pgn`, using its PGN date and
 player names. Missing dates use today's date and missing players use
 `Anonymous`. Unsafe characters become underscores, and long Unicode names

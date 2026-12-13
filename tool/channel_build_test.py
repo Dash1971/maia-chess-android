@@ -24,25 +24,25 @@ class ChannelBuildTest(unittest.TestCase):
 
     def test_default_stable_cannot_acquire_prerelease_or_arm64_overrides(self):
         self.assertEqual(flutter_arguments('stable', None, None), [])
-        for name, number, arm in [('2.9.0-beta.1', '2901', False), (None, None, True)]:
+        for name, number, arm in [('2.9.0-beta.2', '2902', False), (None, None, True)]:
             with self.assertRaises(ValueError):
                 flutter_arguments('stable', name, number, arm)
 
     def test_prerelease_versions_are_explicit_and_dart_native_channel_agree(self):
-        for channel, name in [('preview', '2.9.0-beta.1'), ('dev', '2.9.0-beta.1-dev')]:
-            args = flutter_arguments(channel, name, '2901')
+        for channel, name in [('preview', '2.9.0-beta.2'), ('dev', '2.9.0-beta.2-dev')]:
+            args = flutter_arguments(channel, name, '2902')
             self.assertIn('--dart-define=MOBILE_MAIA_CHANNEL=' + channel, args)
             self.assertIn('--android-project-arg=mobileMaiaChannel=' + channel, args)
         for channel, name, number in [
-            ('preview', None, None), ('preview', '2.9.0', '2901'),
-            ('preview', '2.9.0-beta.1-dev', '2901'), ('dev', '2.9.0-beta.1', '2901'),
-            ('preview', '2.9.0-beta.1', '2074'), ('preview', '2.9.0-beta.1', '2901\nBAD=x'),
+            ('preview', None, None), ('preview', '2.9.0', '2902'),
+            ('preview', '2.9.0-beta.2-dev', '2902'), ('dev', '2.9.0-beta.2', '2902'),
+            ('preview', '2.9.0-beta.2', '2074'), ('preview', '2.9.0-beta.2', '2902\nBAD=x'),
         ]:
             with self.subTest(channel=channel, name=name, number=number), self.assertRaises(ValueError):
                 validate_version(channel, name, number)
 
     def test_published_preview_and_dev_codes_cannot_be_reused_or_downgraded(self):
-        for channel, name in [('preview', '2.9.0-beta.1'), ('dev', '2.9.0-beta.1-dev')]:
+        for channel, name in [('preview', '2.9.0-beta.2'), ('dev', '2.9.0-beta.2-dev')]:
             config = configuration(channel)
             minimum = config['minimum_version_code']
             self.assertGreater(minimum, config['last_published_version_code'])
@@ -72,12 +72,12 @@ class ChannelBuildTest(unittest.TestCase):
 
     def test_branch_auto_selection_does_not_choose_stable_for_preview(self):
         self.assertEqual(resolve('auto', 'refs/heads/main'), 'stable')
-        self.assertEqual(resolve('auto', 'refs/heads/preview', '2.9.0-beta.1', '2901'), 'preview')
+        self.assertEqual(resolve('auto', 'refs/heads/preview', '2.9.0-beta.2', '2902'), 'preview')
         with self.assertRaises(ValueError):
             resolve('auto', 'refs/heads/preview')
         with self.assertRaises(ValueError):
             resolve('auto', 'refs/heads/feature')
-        self.assertEqual(resolve('preview', 'refs/heads/qualification', '2.9.0-beta.1', '2901'), 'preview')
+        self.assertEqual(resolve('preview', 'refs/heads/qualification', '2.9.0-beta.2', '2902'), 'preview')
 
     def test_asset_manifest_is_restored_after_failure_and_rejects_dirty_source(self):
         with tempfile.TemporaryDirectory() as folder:

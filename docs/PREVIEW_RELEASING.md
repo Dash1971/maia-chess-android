@@ -29,12 +29,14 @@ No ARM-only Stable work is part of that migration; it is tracked separately.
    ```sh
    gh workflow run checks.yml --repo Dash1971/maia-chess-android --ref preview \
      -f build_android=true -f channel=preview \
-     -f channel_build_name=2.9.0-beta.1 -f channel_build_number=2901 \
+     -f channel_build_name=2.9.0-beta.2 -f channel_build_number=2902 \
      -f expected_source_sha=FULL_FROZEN_SHA
    ```
 
-   These version inputs describe the first 2.9 Preview preparation; always
-   check whether they have already been published before reusing the example.
+   Preview 2.9.0-beta.1 / 2901 is published from `9c609b90`. These inputs
+   illustrate a possible next Preview, not a release assignment; always check
+   whether they have already been published before reusing the example.
+   Reproduce older artifacts from their immutable qualified source and inputs.
    Download the `unsigned-android-release-preview-<sha>` and
    `release-verification-preview-<sha>` artifacts and retain compact provenance.
    Record the CI run/artifact IDs and verify downloaded archives against their

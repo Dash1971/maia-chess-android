@@ -35,12 +35,12 @@ Preview and Dev require an explicit prerelease name and version code. Examples
 below are illustrative future versions, not a release/version assignment:
 
 ```sh
-tool/build_android_release.sh --channel preview --build-name 2.9.0-beta.1 --build-number 2901
+tool/build_android_release.sh --channel preview --build-name 2.9.0-beta.2 --build-number 2902
 tool/build_android_release.sh --channel dev --build-name 2.9.0-beta.1-dev --build-number 2901 --arm64-only
 ```
 
 Preview/Dev codes must exceed their pinned last-published code in
-`tool/build_channels.json`: Preview's `2.8.0-beta.7 / 2807` requires **2808 or
+`tool/build_channels.json`: Preview's `2.9.0-beta.1 / 2901` requires **2902 or
 higher**, and Dev's `2.6.0-alpha.2-dev / 2602` requires **2603 or higher**. These
 baselines are verified from each public release's compact verification asset.
 Update the baseline, release URL and minimum after every publication; before

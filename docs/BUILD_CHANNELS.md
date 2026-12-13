@@ -7,7 +7,7 @@ packages and publication records.
 | Channel | Published release | Package / model | Source policy |
 | --- | --- | --- | --- |
 | Stable | [Published Stable releases](https://github.com/Dash1971/maia-chess-android/releases/latest) | `com.dash1971.maia_chess`, blue icon, 79M | 2.8.0 / code 87; full Stable release procedure. |
-| Preview | [Current Preview and Dev status](https://github.com/Dash1971/maia-chess-android-preview/blob/main/docs/BUILD_CHANNELS.md) | Gold icon; 79M | Canonical `preview` source; this release feed retains Preview versions and release history. |
+| Preview | [2.9.0-beta.1 / code 2901](https://github.com/Dash1971/maia-chess-android-preview/releases/tag/v2.9.0-beta.1) | Gold icon; 79M | Canonical `preview` source; this release feed retains Preview versions and release history. |
 | Dev | [Dev releases](https://github.com/Dash1971/maia-chess-android-preview-dev/releases) | `com.dash1971.maia_chess.preview.dev`, red icon, 5M | Canonical repository's `preview` source, separate Dev procedure; automatic detailed diagnostics remain Dev-only. |
 
 ## Repository and branch ownership
@@ -25,6 +25,24 @@ Stable. Use [explicit channel inputs](CHANNEL_BUILDS.md) and the
 [canonical Preview/Dev release flow](PREVIEW_RELEASING.md). The 2.9 development
 cycle begins with Preview; Stable promotion/publication is a later owner-approved
 milestone. ARM-only Stable builds are outside this migration.
+
+## Preview 2.9.0-beta.1 — December 13, 2026
+
+[Preview 2.9.0-beta.1 / code 2901](https://github.com/Dash1971/maia-chess-android-preview/releases/tag/v2.9.0-beta.1)
+is published from canonical source `9c609b9049142afca71f1b53f7118b5db9afe9ca`.
+The actual public APK, original signer/model and matching independent Linux
+payloads are verified. Signed upgrade preserved 34 records, nondefault settings
+and the unfinished archive. Real gameplay/restart/analysis, single-game and
+35-game Save/Share, and all three scanner images passed on ARM64.
+
+The required native Flutter suite passed 19 checks, including four 79M
+references; scanner JVM checks passed 30. The two extra Java instrumentation
+tests did not execute because of the runner conflict in
+[#162](https://github.com/Dash1971/maia-chess-android/issues/162).
+Affected physical ARM32 hardware remains unverified in #138. Temporary build,
+APK/model and emulator output is retired on every task host; compact evidence
+is retained. See the release's BUILD_VERIFICATION.json and UPSTREAM_REVIEW.md.
+Stable remains 2.8.0; #139 stays open through the later approved 2.9 promotion.
 
 ## Stable 2.8.0 distribution — December 12, 2026
 
