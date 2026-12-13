@@ -4,14 +4,29 @@ Build, CI, verification and cleanup improvements must be assessed in both
 repositories in the same task. This is not authorization to promote app features
 or publish another channel.
 
+## Repository migration and branch gates
+
+Source, development issues, feature PRs and current documentation now belong in
+`Dash1971/maia-chess-android`. Feature work targets `preview`; Stable `main`
+receives tested Preview code after explicit promotion approval. The separate
+Preview repository retains its build-release feed and historical records. This
+replaces the old two-repository app-development/promotion loop, not Preview
+qualification or Stable release approval.
+
+[Migration #139](https://github.com/Dash1971/maia-chess-android/issues/139) tracks
+the branch/build/publication implementation and validation. Until that work is
+reviewed and qualified, assess shared tooling still used by either release
+process and retain applicable checks in both; do not duplicate app development.
+Historical release procedures remain authoritative for their published sources.
+
 ## Ownership
 
 | Documentation | Authority | Other repository |
 | --- | --- | --- |
 | Stable releases and distribution status | Stable `docs/RELEASING.md`, Stable release pages and their distribution evidence | Link to Stable; do not claim that Preview publication updates Stable, F-Droid or Zapstore. |
-| Preview/Dev releases and planned work | Preview `docs/RELEASING.md`, release pages and roadmap | Link to Preview; keep published Stable behavior distinct. |
+| Preview/Dev releases and planned work | Canonical `preview` source/docs and issues; separate Preview/Dev release feeds | Preserve channel publication records and historical release procedures; keep Stable delivery distinct. |
 | Build storage, operator setup and counterpart rules | Shared files below, maintained together | Keep complete synchronized local copies so a checked-out release remains usable. |
-| Feature behavior | Stable owns released behavior; Preview owns upcoming changes | Keep equivalent local copies synchronized at promotion; document channel/version differences explicitly. |
+| Feature behavior | Canonical `preview` owns upcoming changes; Stable `main` owns approved promotions | Promote tested changes between branches, with explicit approval; preserve historical source and channel/version differences. |
 | Historical qualification, proposals and decisions | The dated source record | Link to its immutable source or retained record; do not rewrite it as current acceptance. |
 
 ## Counterpart review
