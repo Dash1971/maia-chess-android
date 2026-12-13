@@ -88,6 +88,8 @@ jobs:
           require(public,'Published baseline unavailable.')
           latest=max(public,key=lambda x:(x['published_at'],x['id']));b=p['baseline']
           require(latest['id']==b['release_id'] and latest['tag_name']==b['tag'] and metadata(latest)==b['metadata_sha256'] and assets(latest)==b['assets'],'Live published baseline changed; requalify before publication.')
+          final=api(endpoint)
+          require(final['draft'] is True and final['prerelease'] is True and assets(final)==assets(r) and metadata(final)==metadata(r),'Draft changed during finalization.')
           result=api('--method','PATCH',endpoint,'-F','draft=false','-F','prerelease=true','-f','make_latest=false')
           require(result['draft'] is False and result['prerelease'] is True and result['tag_name']==p['tag'],'Publication result mismatch.')
           print(result['html_url'])
