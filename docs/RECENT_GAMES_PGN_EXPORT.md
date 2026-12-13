@@ -2,6 +2,12 @@
 
 # PGN import and export
 
+The canonical 2.9 Preview source adds date/player filenames for one game and
+date/part filenames for Recent exports. See
+[Save, share or copy](PGN_ANALYSIS.md#save-share-or-copy) and
+[current Recent export behavior](PGN_AND_RECENT_GAMES.md#export-and-analysis).
+The dated implementation records below retain their original version scope.
+
 Preview beta.9 and Stable 2.7 import/export collections through Recent games and offer the Analysis game chooser described below. Earlier Stable 2.6 retains its first-game-only Analysis path. Both directions allow 5 MiB.
 See [saved analysis](PGN_ANALYSIS.md) for optional evaluation/quality annotations
 and [Stable qualification](release-notes/v2.7.0-verification.md) for the released APK checks.

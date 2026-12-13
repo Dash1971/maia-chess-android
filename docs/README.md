@@ -38,6 +38,7 @@ Start with the [README](../README.md), [user guide](USER_GUIDE.md), [privacy](..
 ## Contributors and release operators
 
 - [Explicit Stable, Preview and Dev channel builds](CHANNEL_BUILDS.md), identities, signing and CI inputs.
+- [Canonical Preview/Dev publication](PREVIEW_RELEASING.md), qualification, restricted release-feed workflow and cleanup.
 
 - [Contributing](../CONTRIBUTING.md), [security](../SECURITY.md), [localization](l10n/README.md) and [US English](US_ENGLISH.md)
 - [Canonical feature tests](TEST_COVERAGE.md) and [hardening](../tool/hardening/README.md)

@@ -160,9 +160,12 @@ tool/build_android_release.sh
 
 Substitute the actual emulator ID. Stable is unflavored: omit `--flavor` and
 use its verified 79M model. The Stable test requires all four numerical 79M
-reference cases, reusing one model session. Preview/Dev flavor commands belong
-to the separate Preview repository. Dev's 5M smoke check is supplementary and
-does not qualify Stable.
+reference cases, reusing one model session. Canonical Preview tests use matching
+Dart/native channel inputs from [channel builds](../../docs/CHANNEL_BUILDS.md);
+old flavor commands apply only to historical source tags. Run debug/test apps
+only on the task-owned emulator, preserving release-signed installations on
+personal phones. Dev's 5M smoke check is supplementary and does not qualify
+Preview or Stable.
 
 Before publishing, require a passing full Stable native suite for the exact
 candidate source commit and retain its log with the unflavored configuration

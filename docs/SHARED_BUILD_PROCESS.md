@@ -19,6 +19,45 @@ reviewed and qualified, assess shared tooling still used by either release
 process and retain applicable checks in both; do not duplicate app development.
 Historical release procedures remain authoritative for their published sources.
 
+### Current convergence choices
+
+- Keep the canonical app/controller/native implementation. The retained Preview
+  app tree differs in channel names, source URLs and old flavor gates; explicit
+  canonical channels supersede those differences. Kotlin app sources agree.
+  Migrate open candidate PRs individually with attribution, not a bulk merge of
+  the historical Preview tree. The 2.9 renderer/runtime/filename changes remain
+  separately reviewed app work.
+- Keep canonical release-source/archive checks, localization context/CSV checks,
+  dependency/provenance guards, bounded Android drivers, cleanup and independent
+  reproduction helpers. The retained Preview tree has trimmed/older copies;
+  deleting stronger canonical checks would lose required Stable safeguards.
+  Its flavor-specific wrapper/cache/runtime defaults are historical; current
+  Preview/Dev use the canonical channel builder and parameterized verifier.
+- Keep canonical current feature/operator pages and their Stable-only F-Droid/
+  store gates. Preview's concise topic pages, older layout and measurements stay
+  available at their existing historical paths/tags. Feed READMEs and release
+  instructions point current development to the canonical pages, rather than
+  copying a second changing application/manual tree.
+- New release tags in Preview/Dev preserve the exact qualified canonical commit.
+  Existing feed `main`, tags, source and discussion history are not rewritten.
+  No full historical merge is needed to build current canonical channels.
+- Retain the established operator-led publication process and existing signing
+  host. Current release instructions live here; the feed companions update
+  routing documentation only. The proposed publisher is deferred; no new
+  workflow permission, token or report system is introduced. Historical helper
+  implementations remain with their tagged source.
+
+See [Preview/Dev publication](PREVIEW_RELEASING.md) for the complete current
+handoff. These source/tooling choices do not qualify an APK or remove a channel
+gate; retain exact-source checks and record each companion's merge/CI state.
+
+For this routing-only migration, the Preview #533 and Dev #2 companions link
+the canonical runbook. Canonical channel command examples and convergence notes
+apply to the new source tree; copying them into historical build helpers would
+misdescribe older tags. No executable shared helper changes in this migration.
+The historical files below remain authoritative for their tagged checkouts;
+future changes to helpers still used on both sides retain the counterpart rule.
+
 ## Ownership
 
 | Documentation | Authority | Other repository |

@@ -40,6 +40,13 @@ that line using the new classifier. Include analysis keeps its existing behavior
 
 ## Save, share or copy
 
+In the 2.9 Preview source, one saved/shared game is named
+`mobile-maia_pgn_<game date>_<White>_vs_<Black>.pgn`, using its PGN date and
+player names. Missing dates use today's date and missing players use
+`Anonymous`. Unsafe characters become underscores, and long Unicode names
+are shortened to fit the filename limit. A Recent export uses the export date,
+with part numbers when split. Save and Share use the same filenames.
+
 The existing export menu has an **Include analysis** checkbox, checked by default.
 It applies to **Save PGN file**, **Share PGN** and **Copy PGN**, with no additional
 dialog. Recent games offers the same checkbox above Save/Share for selected-game

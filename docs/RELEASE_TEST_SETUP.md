@@ -169,16 +169,17 @@ owned emulator during the normal immediate cleanup.
 For the optional VM-service classification audit, use the checked command:
 
 ```sh
-# Preview checkout:
-tool/run_classification_vm_audit.sh --flavor preview --reporter expanded
-# Stable checkout:
-tool/run_classification_vm_audit.sh --flavor stable --reporter expanded
-# Stable's unflavored configuration, when that is the configuration being audited:
-tool/run_classification_vm_audit.sh --flavor '' --reporter expanded
+# Canonical Preview host test:
+tool/run_classification_vm_audit.sh --dart-define=MOBILE_MAIA_CHANNEL=preview --reporter expanded
+# Canonical Dev host test:
+tool/run_classification_vm_audit.sh --dart-define=MOBILE_MAIA_CHANNEL=dev --reporter expanded
+# Default unflavored Stable:
+tool/run_classification_vm_audit.sh --reporter expanded
 ```
 
-Choose the command for the checkout/configuration under test. The wrapper preserves
-the supplied flavor (including an empty value) and always adds the required
+Choose the command for the source/configuration under test. Historical tagged
+builders retain their own flavor instructions. The wrapper preserves the
+supplied arguments and always adds the required
 `--enable-vmservice`; calling this fixture as an ordinary Flutter test cannot
 observe VM workers. Driver fixes require the affected checks again on unchanged
 app bytes, with failed diagnostics retained. They do not waive release gates or
