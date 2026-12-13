@@ -20,7 +20,8 @@ require(releaseSigningValues.all { it == null } || releaseSigningValues.all { it
         "MOBILE_MAIA_KEY_PASSWORD together."
 }
 
-val maiaRuntimeVersion = "1.24.3"
+// Includes the ARM32 tensor-attribute alignment fix (microsoft/onnxruntime#27312).
+val maiaRuntimeVersion = "1.25.1"
 
 dependencies {
     implementation("com.microsoft.onnxruntime:onnxruntime-android:$maiaRuntimeVersion")

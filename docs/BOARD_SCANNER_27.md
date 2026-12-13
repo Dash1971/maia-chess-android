@@ -289,11 +289,11 @@ Official APK/ARM64 qualification is recorded above. Physical-camera, camera proc
 Related: [#179](https://github.com/Dash1971/maia-chess-android-preview/issues/179).
 
 Run the JVM checks with the existing cached Kotlin compiler, an installed JDK,
-and the official desktop ONNX Runtime 1.24.3 JAR (not the Android AAR):
+and the official desktop ONNX Runtime 1.25.1 JAR (not the Android AAR):
 
 ```sh
 python3 tool/run_board_scan_jvm.py --java "$JAVA_HOME/bin/java" \
-  --runtime /path/to/onnxruntime-1.24.3.jar --scratch /path/to/owned/bulk \
+  --runtime /path/to/onnxruntime-1.25.1.jar --scratch /path/to/owned/bulk \
   --fixtures /path/to/upstream/docs/integration
 ```
 
