@@ -1,7 +1,7 @@
-# Mobile Maia's filtered Chessground 11.1.0 package
+# Mobile Maia's filtered Chessground 11.1.1 package
 
 Upstream: https://github.com/lichess-org/flutter-chessground
-Tag v11.1.0, commit 6acd24eeec642c146a26b414ecb9211008ddf6a2.
+Tag v11.1.1, commit d1289c49ad24dadf88cbd5a8bc8cf838308ab547.
 
 The `lib/` renderer and included artwork are byte-identical to that commit. The
 manifest in `../../docs/board-style-assets.json` records their upstream Git blobs
@@ -25,3 +25,7 @@ When updating, repeat the provenance/rights audit, preserve license notices,
 update the recorded hashes, then run `python3 tool/check_board_style_assets.py`
 from the app root, widget/input checks, and the APK form of the same checker.
 Do not restore `assets/piece_sets/` wholesale or enumerate all PieceSet values.
+
+The 11.1.1 upgrade fixes selection when dragging a second friendly piece with
+move-on-release enabled. Approved artwork and notices are unchanged. Mobile
+Maia keeps the upstream moveOnRelease=false default. See canonical issue #159.

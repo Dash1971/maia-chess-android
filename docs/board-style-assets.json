@@ -1,7 +1,7 @@
 {
   "renderer_repository": "https://github.com/lichess-org/flutter-chessground",
-  "renderer_revision": "6acd24eeec642c146a26b414ecb9211008ddf6a2",
-  "renderer_tag": "v11.1.0",
+  "renderer_revision": "d1289c49ad24dadf88cbd5a8bc8cf838308ab547",
+  "renderer_tag": "v11.1.1",
   "asset_notice_repository": "https://github.com/lichess-org/lila",
   "asset_notice_revision": "995e7ccc4a719bf45923202a1e8d55121df78283",
   "asset_notice_path": "COPYING.md",
@@ -244,8 +244,8 @@
     },
     {
       "path": "lib/src/widgets/board.dart",
-      "sha256": "624f0349b6642aa8712aefa94b1bef90bcaa4d6349eb156c954313cdbbc736d3",
-      "upstream_git_blob": "99c38ca4cf94bba7d32eb587bf970bb791fa0b2a",
+      "sha256": "0a065f9a908241f0485e62f82d4b903cc6ab2b849e6c27b7b3ae64708ec9d59f",
+      "upstream_git_blob": "cdb7029c8beec7901467c470f43c0fc0b53b606f",
       "design": "renderer",
       "author": "the flutter-chessground authors",
       "license": "GPL-3.0-only",
@@ -325,8 +325,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "938257338c05d0dade0434c523aa343822d317ae49b95432b9887ecd6c7d45e7",
-      "upstream_git_blob": "3c0335553e0274c53f2df7dedcbbd8719ccd4f7d",
+      "sha256": "1206d1367eecf863a9c5a08577aaaf271940d4d0989dc0a6d2c0acfedf6e9259",
+      "upstream_git_blob": "8e423803d55ece53fef6c944e6dd05c33d1f42a9",
       "design": "renderer",
       "author": "the flutter-chessground authors",
       "license": "GPL-3.0-only",

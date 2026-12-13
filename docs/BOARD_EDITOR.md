@@ -15,7 +15,9 @@ The interaction/layout reference is Lichess mobile v0.30.1, commit
 `lib/src/model/board_editor/board_editor_controller.dart`. The requester's three
 reference images are attached to issue [#189](https://github.com/Dash1971/maia-chess-android-preview/issues/189). The original renderer was the filtered Chessground 10.1.1 supplied by [#190](https://github.com/Dash1971/maia-chess-android-preview/issues/190).
 
-Stable 2.7 and current Preview use Chessground 11.1.0 with the approved artwork filtering.
+Published Stable 2.7/2.8 use Chessground 11.1.0. The canonical 2.9 Preview
+source uses 11.1.1 with the same approved artwork filtering; see
+[#159](https://github.com/Dash1971/maia-chess-android/issues/159).
 
 The portrait editor puts black and white graphical palettes above/below the board
 and swaps their order on flip. Each has hand/move, six pieces and erase. Selected

@@ -78,7 +78,8 @@ Flutter's bounded image cache handles selector samples and board textures.
 `docs/board-style-assets.json` records exact upstream files, pinned renderer and
 Lila notice revisions, authors, per-design licenses, preferred artwork paths/Git
 blobs, conversions, checksums and every excluded set. The vendored renderer is
-unmodified upstream 11.1.0 in the [package source inventory](../lib/src/lichess/UPSTREAM.md#preview-package-pins);
+unmodified upstream 11.1.1 in the canonical 2.9 Preview source; published Stable
+2.7/2.8 retain 11.1.0. See the [package source inventory](../lib/src/lichess/UPSTREAM.md#preview-package-pins);
 published Stable 2.6 and Preview beta.6 use 10.1.1. Approved artwork and notices
 remain byte-identical. Its asset declarations include approved sets only, so hidden
 noncommercial/unclear sets are absent from APKs as well as the selector.
