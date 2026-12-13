@@ -2884,10 +2884,11 @@ class _RecentGamesPageState extends State<RecentGamesPage> {
         } finally {
           dialog.close();
         }
-        // Final names, which Share passes on: mobile-maia-1-of-3.pgn, …
+        // Final names, which Share passes on: mobile-maia_2026-12-12_1-of-3.pgn, …
+        final date = PgnFiles.today();
         for (var i = 0; i < files.length; i++) {
           files[i] = await files[i].rename(
-            '${folder!.path}/${PgnFiles.exportName(i, files.length)}',
+            '${folder!.path}/${PgnFiles.exportName(i, files.length, date)}',
           );
         }
         if (!mounted) return;

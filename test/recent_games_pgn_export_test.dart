@@ -110,8 +110,12 @@ Future<String> gameWithExportSize(int bytes) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    PgnFiles.today = () => DateTime(2026, 12, 12, 23, 59);
+  });
   tearDown(() {
+    PgnFiles.today = DateTime.now;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(maiaEngineChannel, null);
   });
@@ -384,9 +388,9 @@ void main() {
       await export(tester);
       final saves = calls.where((c) => c.method == 'saveFile').toList();
       expect(saves.map((c) => (c.arguments as Map)['fileName']), [
-        'mobile-maia-1-of-3.pgn',
-        'mobile-maia-2-of-3.pgn',
-        'mobile-maia-3-of-3.pgn',
+        'mobile-maia_2026-12-12_1-of-3.pgn',
+        'mobile-maia_2026-12-12_2-of-3.pgn',
+        'mobile-maia_2026-12-12_3-of-3.pgn',
       ]);
       var games = 0;
       for (final save in saves) {
@@ -412,9 +416,9 @@ void main() {
       await export(tester, share: true);
       final share = calls.singleWhere((c) => c.method == 'share');
       expect((share.arguments as Map)['names'], [
-        'mobile-maia-1-of-3.pgn',
-        'mobile-maia-2-of-3.pgn',
-        'mobile-maia-3-of-3.pgn',
+        'mobile-maia_2026-12-12_1-of-3.pgn',
+        'mobile-maia_2026-12-12_2-of-3.pgn',
+        'mobile-maia_2026-12-12_3-of-3.pgn',
       ]);
       expect([
         for (final pgn in (share.arguments as Map)['pgns'] as List)

@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
 import 'package:maia_chess/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:flutter/services.dart';
 
 import 'fixtures/recent_export.dart';
@@ -624,9 +625,16 @@ void main() {
                 source.playedPath.truncate(1) +
                 source.root.children.first.children[1].id;
             String? sent;
+            Object? name;
+            PgnFiles.today = () => DateTime(2026, 12, 12);
+            addTearDown(() => PgnFiles.today = DateTime.now);
             installPlatformActions((call) async {
               if (call.method == (share ? 'share' : 'saveFile')) {
-                sent = (call.arguments as Map)['pgn'] as String;
+                final arguments = call.arguments as Map;
+                sent = arguments['pgn'] as String;
+                name = share
+                    ? (arguments['params'] as ShareParams).fileNameOverrides
+                    : arguments['fileName'];
                 return true;
               }
               return null;
@@ -664,6 +672,9 @@ void main() {
             expect(sent, isNot(contains('[%eval')));
             expect(sent, contains('my note'));
             expect(pgn, contains('[%eval'));
+            // Named as Lichess names a game's PGN: date and both players.
+            const expected = 'mobile-maia_pgn_2026.12.12_A_vs_B.pgn';
+            expect(name, share ? [expected] : expected);
             await tester.pumpWidget(const SizedBox.shrink());
           },
         );
