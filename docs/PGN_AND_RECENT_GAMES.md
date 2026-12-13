@@ -78,7 +78,8 @@ supported, and a trailing DOS end-of-file byte or a form feed is read as text. O
 Long-press a Recent item or choose **Select games**, then select games or use
 **Select all**. **Export games** offers **Save PGN file** and **Share PGN** in
 displayed order. A selection larger than 5 MiB splits into numbered files of at
-most 5 MiB each, such as `mobile-maia-1-of-3.pgn`. Save asks where to put each
+most 5 MiB each. In the 2.9 Preview source, names include the export date,
+such as `mobile-maia_2026-12-13_1-of-3.pgn`. Save asks where to put each
 file and stops if you cancel; Share sends the files together. Import each file
 to restore the whole selection. A large export shows its progress with
 **Cancel**. If one game can't be exported, nothing is saved or shared and the
