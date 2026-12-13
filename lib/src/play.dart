@@ -953,7 +953,7 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
     await showDialog<void>(
       context: context,
       builder: (context) => AboutDialog(
-        applicationName: 'Mobile Maia',
+        applicationName: mobileMaiaAppName,
         applicationVersion: version ?? l10n(context).unknownVersion,
         children: [
           Text(l10n(context).aboutPoweredBy),
@@ -2301,7 +2301,7 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
             ? (_drill?.config?.kind.label(l10n(context)) ?? '')
             : showingSettings
             ? l10n(context).settings
-            : 'Mobile Maia',
+            : mobileMaiaAppName,
       ),
       actions: [
         if (!_controller._started && !showingSettings)
@@ -3431,7 +3431,7 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
                   ),
                 ),
               ),
-              if (appFlavor == 'dev') ...[
+              if (maiaBuildChannel == 'dev') ...[
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(l10n(context).devDiagnosticsHelp),

@@ -1,5 +1,6 @@
 from pathlib import Path
 import unittest
+from channel_build import configuration
 import xml.etree.ElementTree as ET
 
 from generate_maia3_reference import CASES
@@ -66,8 +67,12 @@ class StableBuildContractTest(unittest.TestCase):
         manifest = (REPO / 'android/app/src/main/AndroidManifest.xml').read_text()
         pubspec = (REPO / 'pubspec.yaml').read_text()
         self.assertIn('applicationId = "com.dash1971.maia_chess"', gradle)
-        self.assertIn('android:label="Mobile Maia"', manifest)
-        self.assertIn('android:icon="@mipmap/ic_launcher"', manifest)
+        self.assertIn('android:label="${maiaAppLabel}"', manifest)
+        self.assertIn('android:icon="${maiaAppIcon}"', manifest)
+        stable = configuration('stable')
+        self.assertEqual(stable['label'], 'Mobile Maia')
+        self.assertEqual(stable['icon'], '@mipmap/ic_launcher')
+        self.assertEqual(stable['package'], 'com.dash1971.maia_chess')
         self.assertIn('signingConfig = signingConfigs.findByName("mobileMaiaRelease")', gradle)
         self.assertNotIn('signingConfigs.getByName("debug")', gradle)
         self.assertNotIn('productFlavors', gradle)
@@ -106,8 +111,8 @@ class StableBuildContractTest(unittest.TestCase):
         self.assertIn('MaiaInferenceQueue.predict', integration)
         self.assertIn('closeTo(expected.value, 0.002)', integration)
         self.assertNotIn('integration_test/fixtures', pubspec)
-        self.assertIn("appFlavor == 'dev'", integration)
-        self.assertIn("expect(appFlavor, anyOf(isNull, '', 'stable'))", integration)
+        self.assertIn("maiaBuildChannel == 'dev'", integration)
+        self.assertIn("expect(maiaBuildChannel, anyOf(isNull, '', 'stable', 'preview'))", integration)
         self.assertIn('maia3ReferenceCases.take(1)', integration)
         self.assertIn('if (useDevModel) continue;', integration)
 

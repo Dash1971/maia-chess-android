@@ -62,7 +62,7 @@ class BoardConnectionSession {
 
   void _receive(ElectronicBoardEvent event) {
     if (!BoardChannelPolicy.supports(
-      appFlavor,
+      maiaBuildChannel,
       event.boardKind ?? BoardKind.chessnut,
     )) {
       return;

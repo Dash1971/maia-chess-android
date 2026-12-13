@@ -1,10 +1,30 @@
 import java.security.MessageDigest
+import java.util.Base64
+import groovy.json.JsonSlurper
+import groovy.json.JsonOutput
 
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The default remains unflavored Stable for the inherited F-Droid recipe.
+// Channel selection is explicit; Git branch names never affect build inputs.
+val maiaChannel = providers.gradleProperty("mobileMaiaChannel").orNull ?: "stable"
+require(maiaChannel in setOf("stable", "preview", "dev")) { "Unknown Mobile Maia channel: $maiaChannel" }
+val channelFile = rootProject.file("../tool/build_channels.json")
+val channels = JsonSlurper().parse(channelFile) as Map<*, *>
+val channelConfig = channels[maiaChannel] as Map<*, *>
+val dartDefines = (providers.gradleProperty("dart-defines").orNull ?: "")
+    .split(',').filter { it.isNotEmpty() }.map { String(Base64.getDecoder().decode(it), Charsets.UTF_8) }
+val dartChannel = dartDefines.firstOrNull { it.startsWith("MOBILE_MAIA_CHANNEL=") }?.substringAfter('=')
+require(if (maiaChannel == "stable") dartChannel in listOf(null, "", "stable") else dartChannel == maiaChannel) {
+    "Dart and Android channels disagree; use tool/build_android_release.sh --channel $maiaChannel."
+}
+val modelAsset = channelConfig["model_asset"] as String
+val modelBytes = (channelConfig["model_bytes"] as Number).toLong()
+val modelSha256 = channelConfig["model_sha256"] as String
 
 val releaseKeystorePath = System.getenv("MOBILE_MAIA_KEYSTORE")
 val releaseStorePassword = System.getenv("MOBILE_MAIA_STORE_PASSWORD")
@@ -18,6 +38,10 @@ val releaseSigningValues = listOf(
 require(releaseSigningValues.all { it == null } || releaseSigningValues.all { it != null }) {
     "Set MOBILE_MAIA_KEYSTORE, MOBILE_MAIA_STORE_PASSWORD, and " +
         "MOBILE_MAIA_KEY_PASSWORD together."
+}
+
+require(maiaChannel != "dev" || releaseSigningValues.all { it == null }) {
+    "Dev builds must not use production signing credentials; sign the unsigned APK with the existing Dev key."
 }
 
 val maiaRuntimeVersion = "1.24.3"
@@ -52,6 +76,20 @@ android {
         buildConfigField("String", "MAIA_MODEL_FILE", "\"maia3-79m-3454b03a-sha256.onnx\"")
         buildConfigField("long", "MAIA_MODEL_BYTES", "316034244L")
         buildConfigField("String", "MAIA_MODEL_SHA256", "\"3454b03ae78baa64a87b345fdb1a457265d912caec531039b074f07eda0d8010\"")
+        manifestPlaceholders["maiaAppLabel"] = channelConfig["label"] as String
+        manifestPlaceholders["maiaAppIcon"] = channelConfig["icon"] as String
+        manifestPlaceholders["maiaAppRoundIcon"] = channelConfig["round_icon"] as String
+        if (maiaChannel != "stable") {
+            applicationId = channelConfig["package"] as String
+            buildConfigField("String", "FLAVOR", "\"$maiaChannel\"")
+            buildConfigField("String", "MAIA_MODEL_ASSET", "\"flutter_assets/$modelAsset\"")
+            buildConfigField("String", "MAIA_MODEL_FILE", "\"${channelConfig["model_file"]}\"")
+            buildConfigField("long", "MAIA_MODEL_BYTES", "${modelBytes}L")
+            buildConfigField("String", "MAIA_MODEL_SHA256", "\"$modelSha256\"")
+        }
+        val arm64Only = providers.gradleProperty("mobileMaiaArm64Only").orNull == "true"
+        require(!arm64Only || maiaChannel == "dev") { "ARM64-only builds are restricted to Dev." }
+        if (arm64Only) ndk { abiFilters += "arm64-v8a" }
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -107,10 +145,11 @@ flutter {
 // Fail before Flutter copies assets: GitHub ZIP downloads and incomplete LFS
 // clones otherwise produce an installable APK with a tiny text pointer as Maia.
 val verifyMaiaModel by tasks.registering {
-    val model = rootProject.file("../assets/models/maia3-79m.onnx")
+    val model = rootProject.file("../$modelAsset")
     inputs.file(model)
+    inputs.file(channelFile)
     doLast {
-        require(model.isFile && model.length() == 316_034_244L) {
+        require(model.isFile && model.length() == modelBytes) {
             "Maia model missing or wrong size. Run git lfs install && git lfs pull."
         }
         val digest = MessageDigest.getInstance("SHA-256")
@@ -123,11 +162,26 @@ val verifyMaiaModel by tasks.registering {
             }
         }
         val sha256 = digest.digest().joinToString("") { "%02x".format(it) }
-        require(sha256 == "3454b03ae78baa64a87b345fdb1a457265d912caec531039b074f07eda0d8010") {
+        require(sha256 == modelSha256) {
             "Maia model SHA-256 mismatch. Restore the pinned Git LFS object."
         }
     }
 }
 tasks.matching { it.name == "preBuild" || it.name.startsWith("compileFlutterBuild") }.configureEach {
     dependsOn(verifyMaiaModel)
+}
+
+// Configuration-only audit used by CI; no model materialization or compilation.
+tasks.register("printMaiaChannel") {
+    doLast {
+        val config = android.defaultConfig
+        println("MAIA_CHANNEL=" + JsonOutput.toJson(mapOf(
+            "channel" to config.buildConfigFields["FLAVOR"]!!.value.trim('"'),
+            "package" to config.applicationId,
+            "label" to config.manifestPlaceholders["maiaAppLabel"],
+            "icon" to config.manifestPlaceholders["maiaAppIcon"],
+            "round_icon" to config.manifestPlaceholders["maiaAppRoundIcon"],
+            "model_sha256" to config.buildConfigFields["MAIA_MODEL_SHA256"]!!.value.trim('"'),
+        )))
+    }
 }

@@ -3,6 +3,19 @@
 set -eu
 
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+# Explicit channel arguments use the canonical channel builder. No arguments
+# retain the existing unflavored Stable/F-Droid command sequence below.
+if [ "$#" -gt 0 ]; then
+  exec python3 "$repo_root/tool/channel_build.py" "$@"
+fi
+
+# A killed Dev build may leave a temporary 5M asset declaration. Refuse it
+# before SDK/dependency work or model copying, including staged source changes.
+git -C "$repo_root" diff --quiet HEAD -- pubspec.yaml || {
+  echo "pubspec.yaml differs from HEAD; inspect and restore the source manifest before a Stable build." >&2
+  exit 1
+}
+
 python3 "$repo_root/tool/build_workspace.py" preflight
 "${MAIA_OPERATOR_PYTHON:-python3}" "$repo_root/tool/review_chess_upstream.py"
 flutter_bin=${FLUTTER_BIN:-flutter}

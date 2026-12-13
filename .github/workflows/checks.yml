@@ -2,13 +2,24 @@ name: Checks
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, preview]
   workflow_dispatch:
     inputs:
       build_android:
         description: Build and verify the unsigned release APK
         type: boolean
         default: false
+      channel:
+        description: APK channel (auto selects Stable on main, Preview on preview)
+        type: choice
+        options: [auto, stable, preview, dev]
+        default: auto
+      channel_build_name:
+        description: Explicit prerelease version for Preview/Dev (Dev ends in -dev)
+        type: string
+      channel_build_number:
+        description: Must exceed the pinned last published code (Preview >= 2808, Dev >= 2603)
+        type: string
       expected_source_sha:
         description: Full source commit expected for the Android release build
         type: string
@@ -93,8 +104,11 @@ jobs:
           git diff --exit-code -- lib/l10n pubspec.lock
       - run: flutter analyze
       - run: flutter test --reporter expanded
-      - name: Test Dev board transports
-        run: flutter test --flavor dev test/board_connection_widget_test.dart --reporter expanded
+      - name: Test explicit channel behavior and framework-flavor fallback
+        run: |
+          flutter test --dart-define=MOBILE_MAIA_CHANNEL=preview test/home_settings_layout_test.dart test/preview_board_channel_test.dart test/board_connection_widget_test.dart test/dev_diagnostics_test.dart --reporter expanded
+          flutter test --dart-define=MOBILE_MAIA_CHANNEL=dev test/home_settings_layout_test.dart test/preview_board_channel_test.dart test/board_connection_widget_test.dart test/dev_diagnostics_test.dart --reporter expanded
+          flutter test --flavor dev test/board_connection_widget_test.dart --reporter expanded
       - name: Verify Stable Grand Kingdom support, unsupported boards and settings
         run: |
           flutter test --flavor stable test/preview_board_channel_test.dart test/board_reset_widget_test.dart test/home_settings_layout_test.dart test/maia_settings_help_layout_test.dart --reporter expanded
@@ -139,6 +153,8 @@ jobs:
           flutter build apk --release --config-only --no-pub
           cd android
           python3 ../tool/run_ci_gradle.py --output ../release-checks/dependency-attempts -- ./gradlew -I ../tool/dependency_audit.init.gradle :app:writeReleaseDependencyAudit --console=plain
+      - name: Audit Stable, Preview and Dev native configurations
+        run: python3 tool/channel_build.py --check-native
       - name: Audit locked dependencies against OSV
         run: |
           python3 -m venv "$RUNNER_TEMP/dependency-audit"
@@ -170,6 +186,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           lfs: true
+      - name: Resolve explicit build channel and versions
+        env:
+          REQUESTED_CHANNEL: ${{ inputs.channel || 'auto' }}
+          CHANNEL_BUILD_NAME: ${{ inputs.channel_build_name }}
+          CHANNEL_BUILD_NUMBER: ${{ inputs.channel_build_number }}
+        run: python3 tool/channel_ci.py
       - name: Verify reviewed Gradle security pin
         run: python3 tool/verify_gradle_wrapper.py
       - name: Verify approved board and piece artwork
@@ -212,19 +234,39 @@ jobs:
           git clone --depth 1 --branch 3.47.8 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = 737ba8f885dc774b53b442759999a312c9461e4e
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-      - run: python3 tool/verify_model.py
       - name: Build release APK
         shell: bash
         env:
           MAIA_CHESS_REVIEW_RECEIPT: ${{ github.workspace }}/release-checks/chess-upstream-review.json
+          CHANNEL_BUILD_NAME: ${{ inputs.channel_build_name }}
+          CHANNEL_BUILD_NUMBER: ${{ inputs.channel_build_number }}
         run: |
           set -o pipefail
           mkdir -p release-checks
-          python3 tool/run_ci_gradle.py --output release-checks/build-attempts -- tool/build_android_release.sh 2>&1 | tee release-checks/build.log
+          build_args=()
+          if [ "$BUILD_CHANNEL" != stable ]; then
+            build_args=(--channel "$BUILD_CHANNEL" --build-name "$CHANNEL_BUILD_NAME" --build-number "$CHANNEL_BUILD_NUMBER")
+          fi
+          if [ "$BUILD_CHANNEL" = dev ]; then
+            build_args+=(--arm64-only)
+          fi
+          python3 tool/run_ci_gradle.py --output release-checks/build-attempts -- tool/build_android_release.sh "${build_args[@]}" 2>&1 | tee release-checks/build.log
       - name: Verify release packaging
+        shell: bash
+        env:
+          CHANNEL_BUILD_NAME: ${{ inputs.channel_build_name }}
+          CHANNEL_BUILD_NUMBER: ${{ inputs.channel_build_number }}
         run: |
+          version_args=()
+          if [ "$BUILD_CHANNEL" != stable ]; then
+            version_args=(--version-name "$CHANNEL_BUILD_NAME" --version-code "$CHANNEL_BUILD_NUMBER")
+          fi
+          abi_args=(--allow-abi armeabi-v7a --allow-abi arm64-v8a --allow-abi x86_64)
+          if [ "$BUILD_CHANNEL" = dev ]; then
+            abi_args=(--allow-abi arm64-v8a)
+          fi
           python3 tool/verify_release_apk.py build/app/outputs/flutter-apk/app-release.apk \
-            --allow-abi armeabi-v7a --allow-abi arm64-v8a --allow-abi x86_64 \
+            --channel "$BUILD_CHANNEL" "${version_args[@]}" "${abi_args[@]}" \
             --output release-checks/apk.json
       - name: Record Linux build provenance
         shell: bash
@@ -241,6 +283,7 @@ jobs:
           test -n "$clang_bin"
           sha256sum "$apk" | sed 's#  .*#  app-release.apk#' > release-checks/app-release.apk.sha256
           {
+            echo "build_channel=$BUILD_CHANNEL"
             echo "source_commit=$(git rev-parse HEAD)"
             echo "source_date_epoch=$(git log -1 --format=%ct)"
             echo "workflow_run=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
@@ -261,11 +304,11 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: release-verification-${{ github.sha }}
+          name: release-verification${{ env.CHANNEL_ARTIFACT_SUFFIX }}-${{ github.sha }}
           path: release-checks/
           retention-days: 90
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: unsigned-android-release-${{ github.sha }}
+          name: unsigned-android-release${{ env.CHANNEL_ARTIFACT_SUFFIX }}-${{ github.sha }}
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30

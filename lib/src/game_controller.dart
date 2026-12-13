@@ -479,7 +479,8 @@ class GameController extends ChangeNotifier {
     final savedBoard = saved['electronicBoard'];
     final isBoardSave =
         savedBoard == 'chessnut-go' ||
-        (savedBoard == 'squareOff' && BoardChannelPolicy.supports(appFlavor, BoardKind.squareOff));
+        (savedBoard == 'squareOff' &&
+            BoardChannelPolicy.supports(maiaBuildChannel, BoardKind.squareOff));
     final preset = isBoardSave ? TimePreset.unlimited : storedPreset;
     final wasUsingChessnut = _useChessnutGo;
     cancelDrawClaim();

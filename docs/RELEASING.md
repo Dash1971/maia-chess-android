@@ -14,6 +14,11 @@ only to build, prepare, or review a PR do not authorize publication. F-Droid's
 build and catalog schedule remains outside our control: distinguish pending
 upstream work from a completed store update.
 
+For builds of the separate Preview or Dev packages from canonical source, use
+[channel builds](CHANNEL_BUILDS.md). Their package/signing/version/publication
+gates remain separate. The default command and Stable/F-Droid qualification
+sequence in this document are unchanged.
+
 ## At a glance
 
 - Check disk space on all build/test hosts.

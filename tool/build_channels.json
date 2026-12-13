@@ -1,0 +1,41 @@
+{
+  "stable": {
+    "package": "com.dash1971.maia_chess",
+    "label": "Mobile Maia",
+    "icon": "@mipmap/ic_launcher",
+    "round_icon": "@mipmap/ic_launcher_round",
+    "signer_sha256": "cd6c07c4efacf52bcccb83009b522c1dcad4a171197505a486f0a58edb6f172e",
+    "model_asset": "assets/models/maia3-79m.onnx",
+    "model_file": "maia3-79m-3454b03a-sha256.onnx",
+    "model_bytes": 316034244,
+    "model_sha256": "3454b03ae78baa64a87b345fdb1a457265d912caec531039b074f07eda0d8010"
+  },
+  "preview": {
+    "package": "com.dash1971.maia_chess.preview",
+    "label": "Mobile Maia Preview",
+    "icon": "@mipmap/ic_launcher_preview",
+    "round_icon": "@mipmap/ic_launcher_preview_round",
+    "signer_sha256": "cd6c07c4efacf52bcccb83009b522c1dcad4a171197505a486f0a58edb6f172e",
+    "model_asset": "assets/models/maia3-79m.onnx",
+    "model_file": "maia3-79m-3454b03a-sha256.onnx",
+    "model_bytes": 316034244,
+    "model_sha256": "3454b03ae78baa64a87b345fdb1a457265d912caec531039b074f07eda0d8010",
+    "last_published_version_code": 2807,
+    "minimum_version_code": 2808,
+    "last_published_release": "https://github.com/Dash1971/maia-chess-android-preview/releases/tag/v2.8.0-beta.7"
+  },
+  "dev": {
+    "package": "com.dash1971.maia_chess.preview.dev",
+    "label": "Mobile Maia Preview Dev",
+    "icon": "@mipmap/ic_launcher_dev",
+    "round_icon": "@mipmap/ic_launcher_dev_round",
+    "signer_sha256": "907a6e676235c52ade43c253e27b37aa4544ee8fb23e395715986cec62959d92",
+    "model_asset": "assets/models/maia3-5m.onnx",
+    "model_file": "maia3-5m-ddae2aa8.onnx",
+    "model_bytes": 21346652,
+    "model_sha256": "ddae2aa893b5ca7ec94d24178871f1c337d09fd72ff38abe8d76b8ecf08cb942",
+    "last_published_version_code": 2602,
+    "minimum_version_code": 2603,
+    "last_published_release": "https://github.com/Dash1971/maia-chess-android-preview-dev/releases/tag/v2.6.0-alpha.2-dev"
+  }
+}

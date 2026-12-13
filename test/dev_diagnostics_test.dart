@@ -42,7 +42,7 @@ void main() {
       DevDiagnostics.record('grand-kingdom.maia-intended', {'uci': 'e7f8'});
       await Future<void>.delayed(Duration.zero);
       final trace = await DevDiagnostics.recentTrace();
-      if (appFlavor == 'dev') {
+      if (maiaBuildChannel == 'dev') {
         expect(trace, 'local-board-trace');
         expect(calls.map((c) => c.method), [
           'devTraceContext',
@@ -58,7 +58,7 @@ void main() {
 
   test('Copy diagnostics includes a bounded Dev trace only in Dev', () async {
     final report = await AppDiagnostics.report();
-    expect(report.contains('local-board-trace'), appFlavor == 'dev');
+    expect(report.contains('local-board-trace'), maiaBuildChannel == 'dev');
     calls.clear();
     final withoutTrace = await AppDiagnostics.report(includeDevTrace: false);
     expect(withoutTrace, isNot(contains('local-board-trace')));
@@ -73,7 +73,7 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(
       await DevDiagnostics.recentTrace(),
-      appFlavor == 'dev' ? 'Dev trace unavailable' : '',
+      maiaBuildChannel == 'dev' ? 'Dev trace unavailable' : '',
     );
   });
 
@@ -85,8 +85,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('home-settings-button')));
     await tester.pumpAndSettle();
     final button = find.byKey(const ValueKey('save-dev-diagnostics'));
-    expect(button, appFlavor == 'dev' ? findsOneWidget : findsNothing);
-    if (appFlavor == 'dev') {
+    expect(button, maiaBuildChannel == 'dev' ? findsOneWidget : findsNothing);
+    if (maiaBuildChannel == 'dev') {
       await tester.ensureVisible(button);
       await tester.runAsync(() async {
         await tester.tap(button);
@@ -151,6 +151,6 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
     },
-    skip: appFlavor != 'dev',
+    skip: maiaBuildChannel != 'dev',
   );
 }

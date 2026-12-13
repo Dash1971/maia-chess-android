@@ -6,7 +6,6 @@ import 'dart:typed_data';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maia_chess/main.dart';
 import 'package:maia_chess/l10n/app_localizations.dart';
@@ -268,7 +267,7 @@ void main() {
       for (final entry in [
         (BoardKind.squareOff, 'square-off', 'Square Off Grand Kingdom'),
       ]) {
-        if (!BoardChannelPolicy.supports(appFlavor, entry.$1)) continue;
+        if (!BoardChannelPolicy.supports(maiaBuildChannel, entry.$1)) continue;
         status(
           ElectronicBoardConnectionState.ready,
           kind: entry.$1,

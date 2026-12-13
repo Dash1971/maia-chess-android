@@ -2,7 +2,6 @@ import '../test/fixtures/saved_game.dart';
 
 import 'package:dartchess/dartchess.dart' as dc;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:maia_chess/main.dart';
@@ -16,7 +15,7 @@ void main() {
   testWidgets(
     'Android continuation handoff preserves FEN and uses real79M after physical match',
     (tester) async {
-      expect(appFlavor, 'preview');
+      expect(maiaBuildChannel, 'preview');
       const before = 'r3k2r/pppp1ppp/2n5/4P3/8/8/PPP2PPP/R3K2R b KQkq - 0 11';
       const target = 'r3k2r/ppp2ppp/2n5/3pP3/8/8/PPP2PPP/R3K2R w KQkq d6 0 12';
       final prefs = await SharedPreferences.getInstance();

@@ -66,7 +66,7 @@ that was byte-for-byte identical to the bundled ONNX file.
 
 ## Stable 2.7 classifier and scanner
 
-Stable 2.7 adds the pinned Open Brilly Finder Mute Exchange classifier ([source, hash and parity](docs/OPEN_BRILLY_FINDER_27.md)) and two Open Board Scanner ONNX models ([source, hashes and training disclosure](docs/BOARD_SCANNER_27.md#model-and-scope)). They do not replace the Maia 79M engine. The scanner was [accepted for Stable 2.7 on the disclosed basis](docs/decisions/2026-11-30-board-scanner-stable.md); this is not F-Droid adjudication or artifact qualification. Stable retains only its existing 79M Maia model; the Preview Dev 5M configuration is not promoted.
+Stable 2.7 adds the pinned Open Brilly Finder Mute Exchange classifier ([source, hash and parity](docs/OPEN_BRILLY_FINDER_27.md)) and two Open Board Scanner ONNX models ([source, hashes and training disclosure](docs/BOARD_SCANNER_27.md#model-and-scope)). They do not replace the Maia 79M engine. The scanner was [accepted for Stable 2.7 on the disclosed basis](docs/decisions/2026-11-30-board-scanner-stable.md); this is not F-Droid adjudication or artifact qualification. Stable and Preview APKs retain only the existing 79M Maia model. The explicit Dev channel selects the existing 5M conversion; its source reference is shared without bundling it in Stable.
 
 <a id="open-brilly-finder--preview-27-draft"></a>
 
@@ -89,3 +89,21 @@ checked against all 360 upstream parity fixtures. See the
 [integration contract](docs/OPEN_BRILLY_FINDER_27.md) and
 [third-party notices](THIRD_PARTY_NOTICES.md). No training stack, engine binary,
 Node package or research corpus is added to the application bundle.
+
+## Dev 5M channel
+
+The canonical source also retains the existing red-icon Dev model as a pinned
+Git LFS reference. It is selected only by the explicit Dev builder; the committed
+Stable asset declaration and the unflavored F-Droid build still select 79M.
+
+- Maia-3 source revision: `1e13597c42d4858b7cfd7cfdae01e297263364b2`.
+- Checkpoint: [UofTCSSLab/Maia3-5M](https://huggingface.co/UofTCSSLab/Maia3-5M/tree/b6559de2398d7140b985f28fd2c19fb5e47ddabe), revision `b6559de2398d7140b985f28fd2c19fb5e47ddabe`.
+- `maia3-5m.pt`: 20,968,049 bytes, SHA-256 `ba14208b2992d85502f5fb501934abf6aaaeb355e9f3fdf90e326911f562524f`.
+- Existing ONNX conversion: `assets/models/maia3-5m.onnx`, 21,346,652 bytes, SHA-256 `ddae2aa893b5ca7ec94d24178871f1c337d09fd72ff38abe8d76b8ecf08cb942`.
+- Code/weights retain Maia-3's AGPL-3.0 license; the checkpoint card's CC-BY-4.0 reference is for the paper. See [notices](THIRD_PARTY_NOTICES.md#maia-3-dev-5m-conversion).
+
+These references are carried from the retained Preview provenance, not a new
+export or numerical qualification. The native build guard and channel APK
+verifier check the selected bytes/hash and reject an extra bundled model.
+See [channel builds](docs/CHANNEL_BUILDS.md) for the deterministic Dev asset
+selection and its restoration after the build.
