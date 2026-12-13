@@ -18,7 +18,7 @@ on:
         description: Explicit prerelease version for Preview/Dev (Dev ends in -dev)
         type: string
       channel_build_number:
-        description: Must exceed the pinned last published code (Preview >= 2808, Dev >= 2603)
+        description: Must exceed the pinned last published code (Preview >= 2902, Dev >= 2603)
         type: string
       expected_source_sha:
         description: Full source commit expected for the Android release build

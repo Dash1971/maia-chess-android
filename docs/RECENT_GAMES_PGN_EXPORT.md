@@ -2,7 +2,7 @@
 
 # PGN import and export
 
-The canonical 2.9 Preview source adds date/player filenames for one game and
+[Preview 2.9.0-beta.1](https://github.com/Dash1971/maia-chess-android-preview/releases/tag/v2.9.0-beta.1) adds date/player filenames for one game and
 date/part filenames for Recent exports. See
 [Save, share or copy](PGN_ANALYSIS.md#save-share-or-copy) and
 [current Recent export behavior](PGN_AND_RECENT_GAMES.md#export-and-analysis).
