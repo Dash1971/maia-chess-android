@@ -201,7 +201,7 @@ A–E source files. The bundled CC0 legal text is retained beside the dataset.
 ## ONNX Runtime
 
 - Project: <https://github.com/microsoft/onnxruntime>
-- Android runtime version: `1.24.3`, pinned in `android/app/build.gradle.kts`.
+- Android runtime version: `1.25.1`, pinned in `android/app/build.gradle.kts`.
 - License: MIT
 
 ## Removed dependency: chess.dart

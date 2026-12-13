@@ -44,7 +44,8 @@ require(maiaChannel != "dev" || releaseSigningValues.all { it == null }) {
     "Dev builds must not use production signing credentials; sign the unsigned APK with the existing Dev key."
 }
 
-val maiaRuntimeVersion = "1.24.3"
+// Includes the ARM32 tensor-attribute alignment fix (microsoft/onnxruntime#27312).
+val maiaRuntimeVersion = "1.25.1"
 
 dependencies {
     implementation("com.microsoft.onnxruntime:onnxruntime-android:$maiaRuntimeVersion")
