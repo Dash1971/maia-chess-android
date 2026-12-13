@@ -36,9 +36,9 @@ A source ZIP contains LFS pointers, not usable model weights. Model checks and
 provenance are documented in [MODEL_PROVENANCE.md](MODEL_PROVENANCE.md).
 
 For a connected, authorized Android device, `flutter devices` followed by
-`flutter run -d <device-id>` starts a debug build. Channel-build consolidation
-for `preview` development is tracked in
-[the migration](https://github.com/Dash1971/maia-chess-android/issues/139).
+`flutter run -d <device-id>` starts a debug build. Use the explicit
+[channel builder](docs/CHANNEL_BUILDS.md) for Preview/Dev packaging and
+[Preview/Dev publication](docs/PREVIEW_RELEASING.md) for qualified releases.
 The branch name does not select Preview packaging. A default unflavored build
 uses Stable's package ID and can overwrite that installation. Export important
 games before using a development build with the same Android package.

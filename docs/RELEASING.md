@@ -1,5 +1,9 @@
 # Stable release procedure
 
+For Preview/Dev from canonical `preview`, use
+[PREVIEW_RELEASING.md](PREVIEW_RELEASING.md). That work does not promote or
+publish Stable; the eventual 2.9 Stable release remains separately approved.
+
 This is the authoritative publication procedure for maintainers and coding
 agents. Start here, including for a metadata-only release. Detailed test commands
 live in [RELEASE_CHECKS.md](../tool/hardening/RELEASE_CHECKS.md); build mechanics

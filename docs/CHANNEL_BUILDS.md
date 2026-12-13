@@ -3,7 +3,8 @@
 Develop in `Dash1971/maia-chess-android`, with feature PRs targeting `preview`.
 After owner acceptance of a tested Preview build, promote reviewed changes to
 Stable `main` through a separate PR. [Migration #139](https://github.com/Dash1971/maia-chess-android/issues/139)
-tracks this routing and the remaining publication automation.
+tracks this routing through the eventual 2.9 Stable release. Preview/Dev operators
+use [the canonical publication procedure](PREVIEW_RELEASING.md).
 
 ## Identities and explicit selection
 
@@ -125,21 +126,20 @@ Actual signed in-place upgrade testing remains part of Dev release acceptance.
 Stable retains its complete [release procedure](RELEASING.md), independent Linux
 F-Droid reproduction, original-signed upgrade and GitHub/store checks. Preview
 retains full exact-source qualification, independent Linux reproduction, real-79M
-ARM64 smoke/upgrade checks and public-download verification under its
-[release procedure](https://github.com/Dash1971/maia-chess-android-preview/blob/main/docs/RELEASING.md).
-Use the canonical channel command above in place of the historical Preview
-builder command; calling the canonical wrapper without arguments selects Stable.
-The historical procedure supplies the required gates, not a different source
-checkout or implicit packaging selection.
+ARM64 smoke/upgrade checks and public-download verification under
+[PREVIEW_RELEASING.md](PREVIEW_RELEASING.md). Older Preview tags retain their
+historical release procedure. Calling the canonical wrapper without arguments
+selects Stable; the branch never substitutes for explicit channel inputs.
 
 Dev retains the lighter ARM64/5M development-signed build and changed-feature
-smoke procedure. This PR does not qualify or publish a channel release.
+smoke procedure. Build support does not itself qualify or publish a release.
 
 Publish Preview APKs only through the existing Preview repository/update feed
 and Dev through its separate feed. Never create Preview/Dev/test tags in the
-canonical Stable repository: F-Droid follows its tags. Cross-repository release
-publication automation and its credentials remain separately reviewed work in
-#139. Branch/source-history consolidation is not performed by a build command.
+canonical Stable repository: F-Droid follows its tags. The shared publication
+workflow is called from the destination feed using its own short-lived token;
+the canonical builder remains read-only. No signing key or cross-repository PAT
+is added to Actions. Source-history consolidation is not a build command.
 
 ## Counterpart assessment
 

@@ -20,9 +20,11 @@ releases and historical source/discussions, rather than a second development
 stream. Existing app identities, signing, data separation, release gates and
 Obtainium/download URLs stay in place. Branch/build/publication consolidation
 and its validation are tracked in [#139](https://github.com/Dash1971/maia-chess-android/issues/139).
-The branch name does not select Android packaging: the current unflavored build
-is Stable. Preview release preparation must preserve its existing channel
-configuration until the unified build settings are reviewed and qualified.
+The branch name does not select Android packaging: the unflavored build is
+Stable. Use [explicit channel inputs](CHANNEL_BUILDS.md) and the
+[canonical Preview/Dev release flow](PREVIEW_RELEASING.md). The 2.9 development
+cycle begins with Preview; Stable promotion/publication is a later owner-approved
+milestone. ARM-only Stable builds are outside this migration.
 
 ## Stable 2.8.0 distribution — December 12, 2026
 
