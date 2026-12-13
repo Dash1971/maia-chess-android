@@ -15,6 +15,15 @@ versions, data and release procedures. Do not publish Preview/Dev/test tags in
 the Stable repository. Tooling work and feature PRs do not authorize promotion
 or publication. Leave fix PRs for owner/chosen-reviewer review before merging.
 
+## Working rules
+
+- Ask the owner before choosing a data migration, dropping old saves or a reset;
+  do not keep a different design solely to preserve old saves.
+- Make small, bounded fixes, prefer deleting unnecessary code/dependencies, and
+  run the relevant existing tests and analyzer.
+- Attach mockups and screenshots to the PR rather than adding work previews to
+  the repository.
+
 ## Required references
 
 - [Contributing](CONTRIBUTING.md): setup, tests, translations and PR expectations.

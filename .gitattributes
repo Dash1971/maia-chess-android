@@ -1,2 +1,10 @@
 assets/models/maia3-79m.onnx filter=lfs diff=lfs merge=lfs -text
 assets/models/maia3-5m.onnx filter=lfs diff=lfs merge=lfs -text
+
+# Deterministic generated engine/reference traces; reviewed through the generator.
+test/fixtures/classification/*.json linguist-generated=true
+tool/hardening/classification/qualification-*.json linguist-generated=true
+
+# Pinned tree weights and exact upstream parity/constructed regression vectors.
+assets/classifiers/mute-exchange-model.json linguist-generated=true
+test/fixtures/brilly-exchange-*.json linguist-generated=true
