@@ -37,10 +37,9 @@ No ARM-only Stable work is part of that migration; it is tracked separately.
    check whether they have already been published before reusing the example.
    Download the `unsigned-android-release-preview-<sha>` and
    `release-verification-preview-<sha>` artifacts and retain compact provenance.
-   Also retain the exact raw ZIP of `channel-provenance-preview-<sha>` as
-   `CI_PROVENANCE.zip`; verify its bytes against GitHub's artifact digest,
-   without extracting/repacking it. It contains only APK verification, Linux
-   environment and chess review JSON/text, not the full build log.
+   Record the CI run/artifact IDs and verify downloaded archives against their
+   GitHub artifact digests. Check the actual APK report and Linux environment
+   against the candidate source, channel, version and unsigned APK hash.
 4. Independently build the same clean source on a separate Linux host using
    the pinned shared SDK/JDK/Flutter/Gradle environment and identical explicit
    channel/version inputs. Require matching unsigned APK SHA-256 values.
@@ -81,100 +80,64 @@ publish a Dev snapshot; record which channel was requested.
 
 ## Stage and publish through the existing feed
 
-The release operator retains source/APK/model hashes and actual test outcomes in
-compact evidence outside source. Prepare `CHANNEL_QUALIFICATION.json` with:
+Use the established release operator and existing authenticated GitHub client.
+The proposed automatic publisher and its local sealed-report system are
+**deferred** by the owner's December 13 decision. No new publisher workflow,
+Actions write permission, workflow secret or signing-key migration is needed.
+The canonical build workflow remains read-only.
 
-- `schema: 1`, channel, canonical source repository/full SHA, tag, version name
-  and integer version code;
-- established package, signer and model hashes; APK filename, SHA-256 and bytes;
-- `checks`, each with `status: passed`, the full `source_commit` and exact
-  `signed_apk_sha256`. Both channels need `automated_checks` and
-  `changed_feature_smoke`. Preview additionally needs `canonical_linux_build`,
-  `independent_linux_reproduction`, `signature_reconstruction`,
-  `arm64_real_79m_smoke`, `signed_upgrade`, `pgn_save_share` and `security_review`;
-- Preview's passing exact-source manual `ci_run_id`, official `ci_artifact_id`
-  for the compact provenance ZIP, and matching `canonical_unsigned_sha256` /
-  `independent_unsigned_sha256`;
-- `additional_assets`, mapping every other public asset filename to its SHA-256,
-  including release checksums, compact build verification, upstream review and
-  Preview's exact `CI_PROVENANCE.zip`. The validator binds that ZIP to GitHub's
-  official artifact ID/digest, run/source, actual unsigned APK hash, channel and
-  version; matching operator declarations alone are insufficient.
+1. Before assigning the candidate version, inspect the destination feed's
+   published APK releases, selecting the newest by publication time rather than
+   list position or tag spelling. Read its actual package/version code from its
+   verification metadata or verified APK. Require the candidate code to be
+   greater and the baseline in `tool/build_channels.json` to agree with the live
+   release. Recheck immediately before publication; stale pins, unavailable
+   metadata or a changed baseline block publication until resolved. A passing
+   build's pinned minimum alone is insufficient.
+2. Retain compact evidence outside source: full canonical source SHA; CI run and
+   artifact IDs/digests; both actual unsigned APK hashes; signed APK, signer and
+   model hashes; signature reconstruction; actual security, device, upgrade and
+   PGN results. Tie results to the exact source and APK. Pending/failed checks
+   remain pending/failed. Publish concise verification information without
+   private host paths, raw logs or credentials; a declaration does not replace
+   the underlying checks.
+3. Use an explicit destination URL to push **only a new release tag** pointing
+   to the frozen, qualified canonical commit into the appropriate release feed.
+   Ensure the source objects and pinned LFS models are retrievable, and verify
+   the remote tag resolves to that exact SHA. Never move an existing tag or
+   rewrite the feed's historical `main`.
 
-The record binds operator evidence to the artifact; it does not perform or waive
-the listed tests. Do not turn pending/failed checks into a passing record. Keep
-private host paths, raw logs and credentials out of public assets.
-
-1. Use the existing authenticated local release operator to push **only the new
-   release tag**, pointing to the frozen canonical source, into the appropriate
-   release-feed repository. Never force-push or move an existing tag, or change
-   its historical `main`. Git must carry the referenced source objects and any
-   required pinned LFS objects; verify the remote tag resolves to the exact SHA.
-   Never push Preview/Dev/test tags into the canonical Stable repository. Its active
+   Preview publishes only in `Dash1971/maia-chess-android-preview`; Dev only in
+   `Dash1971/maia-chess-android-preview-dev`. Never push Preview/Dev/test tags
+   into the canonical Stable repository. Preserve its active
    [no-prerelease-tag rule](https://github.com/Dash1971/maia-chess-android/rules/29406298)
-   blocks `v*-*`; the
+   blocking `v*-*`, its
    [release-tag prefix rule](https://github.com/Dash1971/maia-chess-android/rules/29406297)
-   blocks tags outside `v*`, with no bypass actors. Preserve both rules and the
-   frozen Preview-history archive branch; do not probe them by creating tags.
-   These guards supplement, rather than authorize, a Stable release.
-2. Create a **draft prerelease**, verify the tag, and upload the qualified signed
-   APK, notes, `SHA256SUMS.txt`, compact verification/upstream review and
-   `CHANNEL_QUALIFICATION.json`. Refuse an existing public release or asset
-   replacement. Hash the exact local qualification JSON after all other asset
-   hashes are filled in. Do not upload signing keys/passwords.
-3. Run `tool/validate_channel_draft.py` **locally** in the clean frozen-source
-   checkout, using the existing release operator's authenticated client. Supply
-   the feed repository, draft ID, full source SHA, qualification JSON hash,
-   checked task scratch, SDK and output path `CHANNEL_PUBLICATION.json`.
-   Preview also supplies the actual canonical and independent unsigned APK paths:
+   blocking tags outside `v*`, and its frozen Preview-history archive branch.
+   Do not bypass or test those rules by creating tags. They do not authorize a
+   Stable release.
+4. Create an unpublished **draft prerelease** through the existing operator
+   client. Verify its existing tag, then upload the qualified signed APK,
+   release notes, `SHA256SUMS.txt`, compact build verification and upstream
+   review. Never replace a published release or its assets. Check every uploaded
+   asset against the retained local bytes/hashes; check the tag, source SHA,
+   package, version, model and established signer. For Preview, retain the full
+   Linux/reproduction, signature and signed-device qualification from above.
+5. Run one publication at a time per feed. Immediately before publishing,
+   recheck the draft's notes, tag/source, asset inventory/hashes and live version
+   baseline against the verified candidate. If anything changed, stop and
+   repeat the affected verification. There is no new automatic finalizer or
+   atomic lock against another operator's manual changes.
+6. Publish that same verified draft as a **prerelease**, without marking it as
+   the Stable/latest release. Use the explicit feed repository in every client
+   command. Confirm the publication result. A failed staging step leaves a draft
+   for inspection; do not silently move tags, overwrite artifacts or blindly
+   retry an uncertain publication result.
 
-   ```sh
-   "$OPERATOR_PYTHON" tool/validate_channel_draft.py \
-     --repository Dash1971/maia-chess-android-preview --release-id DRAFT_ID \
-     --source-sha FULL_FROZEN_SHA --qualification-sha256 QUALIFICATION_HASH \
-     --scratch "$TASK_BULK" --sdk-root "$ANDROID_HOME" \
-     --canonical-unsigned-apk "$TASK_BULK/canonical-unsigned.apk" \
-     --independent-unsigned-apk "$TASK_BULK/independent-unsigned.apk" \
-     --output "$TASK_BULK/CHANNEL_PUBLICATION.json"
-   ```
-
-   This read-only operator command checks source ancestry/tag, actual CI
-   provenance, live published version/code against pinned baselines, all required
-   evidence and the actual signed APK. Preview's two unsigned files must match
-   CI, payload comparison and independent signature reconstruction must pass.
-   A stale baseline, lower/reused code or unavailable live metadata fails closed.
-   Dev omits the two unsigned arguments and retains its lighter requirements.
-4. Upload the resulting sealed `CHANNEL_PUBLICATION.json` as the **only** new
-   asset after validation, and hash that exact file. Do not change the draft's
-   notes, tag or previous assets afterwards. In the destination repository,
-   manually dispatch **Publish qualified channel** with draft ID, source SHA,
-   qualification SHA-256 and local validation SHA-256.
-5. The destination's fixed, reviewed finalization code downloads the sealed
-   record, checks its locally supplied hash, then rechecks draft metadata, every
-   previous asset, tag/source and live published baseline. It refuses a public
-   release or any mismatch and only publishes that existing draft as a prerelease.
-   Per-repository serialization prevents competing dispatches from overtaking
-   one another. A concurrent manual publication also invalidates the baseline.
-
-The caller must pin the shared workflow to the **actual merged canonical
-commit**, after it reaches `preview`, before the feed caller merges. Do not pin
-an unmerged stacked-branch candidate. The workflow executes no code from the
-supplied app-source commit and checks out no source in its write-token job.
-
-Only the destination repository's short-lived `GITHUB_TOKEN` is used in Actions,
-with `contents: write` for the existing finalization job. GitHub's read-only
-workflow token could not read an empty private draft in the December 13 probe;
-full validation therefore stays with the existing local operator, rather than
-expanding a source-executing validation job's permissions. There is no
-cross-repository PAT, inherited signing secret or key rotation. The canonical
-builder remains read-only; local operator authentication is not copied into
-workflow secrets. GitHub documents
-[reusable workflows](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows)
-and [job token permissions](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token).
-
-Preview publishes only in `Dash1971/maia-chess-android-preview`; Dev only in
-`Dash1971/maia-chess-android-preview-dev`. A failure after staging leaves a draft
-for inspection; do not silently delete/recreate a tag or overwrite artifacts.
+This retains the established operator-led publication process and all channel
+checks. Feed companions update routing documentation only. No workflow pin or
+new report schema is required. Any future publisher is separate reviewed work
+tracked in [#139](https://github.com/Dash1971/maia-chess-android/issues/139).
 
 ## Verify delivery and retire output
 
@@ -186,7 +149,7 @@ For Dev, successful publication/upload confirmation is sufficient; no public
 APK re-download is required.
 
 Immediately stop task-owned processes and use checked cleanup on every host,
-including validation/download/APK/model/intermediate/emulator copies. Retain
+including download/APK/model/intermediate/emulator copies. Retain
 compact source/model/APK hashes, actual checks and cleanup receipts outside
 source. Cleanup precedes any follow-up documentation PR. Update current channel
 status and last-published version baselines afterwards; do not change the

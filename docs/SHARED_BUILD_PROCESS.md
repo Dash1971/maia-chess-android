@@ -41,14 +41,22 @@ Historical release procedures remain authoritative for their published sources.
 - New release tags in Preview/Dev preserve the exact qualified canonical commit.
   Existing feed `main`, tags, source and discussion history are not rewritten.
   No full historical merge is needed to build current canonical channels.
-- Publication mechanics are shared through one immutable canonical reusable
-  workflow, called by small pinned workflows in the destination release feeds.
-  The destination's short-lived token remains repository-scoped; signing stays
-  on the existing host. Helpers are not forked into a second current app tree.
+- Retain the established operator-led publication process and existing signing
+  host. Current release instructions live here; the feed companions update
+  routing documentation only. The proposed publisher is deferred; no new
+  workflow permission, token or report system is introduced. Historical helper
+  implementations remain with their tagged source.
 
 See [Preview/Dev publication](PREVIEW_RELEASING.md) for the complete current
 handoff. These source/tooling choices do not qualify an APK or remove a channel
 gate; retain exact-source checks and record each companion's merge/CI state.
+
+For this routing-only migration, the Preview #533 and Dev #2 companions link
+the canonical runbook. Canonical channel command examples and convergence notes
+apply to the new source tree; copying them into historical build helpers would
+misdescribe older tags. No executable shared helper changes in this migration.
+The historical files below remain authoritative for their tagged checkouts;
+future changes to helpers still used on both sides retain the counterpart rule.
 
 ## Ownership
 

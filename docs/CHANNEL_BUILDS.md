@@ -136,10 +136,10 @@ smoke procedure. Build support does not itself qualify or publish a release.
 
 Publish Preview APKs only through the existing Preview repository/update feed
 and Dev through its separate feed. Never create Preview/Dev/test tags in the
-canonical Stable repository: F-Droid follows its tags. The shared publication
-workflow is called from the destination feed using its own short-lived token;
-the canonical builder remains read-only. No signing key or cross-repository PAT
-is added to Actions. Source-history consolidation is not a build command.
+canonical Stable repository: F-Droid follows its tags. Use the established
+operator-led publication process; the proposed automatic publisher is deferred.
+The canonical builder remains read-only and signing stays on its existing host.
+Source-history consolidation is not a build command.
 
 ## Counterpart assessment
 
