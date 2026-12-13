@@ -18,7 +18,7 @@ on:
         description: Explicit prerelease version for Preview/Dev (Dev ends in -dev)
         type: string
       channel_build_number:
-        description: Explicit Preview/Dev Android version code (2075 or greater)
+        description: Must exceed the pinned last published code (Preview >= 2808, Dev >= 2603)
         type: string
       expected_source_sha:
         description: Full source commit expected for the Android release build
@@ -104,8 +104,11 @@ jobs:
           git diff --exit-code -- lib/l10n pubspec.lock
       - run: flutter analyze
       - run: flutter test --reporter expanded
-      - name: Test Dev board transports
-        run: flutter test --flavor dev test/board_connection_widget_test.dart --reporter expanded
+      - name: Test explicit channel behavior and framework-flavor fallback
+        run: |
+          flutter test --dart-define=MOBILE_MAIA_CHANNEL=preview test/home_settings_layout_test.dart test/preview_board_channel_test.dart test/board_connection_widget_test.dart test/dev_diagnostics_test.dart --reporter expanded
+          flutter test --dart-define=MOBILE_MAIA_CHANNEL=dev test/home_settings_layout_test.dart test/preview_board_channel_test.dart test/board_connection_widget_test.dart test/dev_diagnostics_test.dart --reporter expanded
+          flutter test --flavor dev test/board_connection_widget_test.dart --reporter expanded
       - name: Verify Stable Grand Kingdom support, unsupported boards and settings
         run: |
           flutter test --flavor stable test/preview_board_channel_test.dart test/board_reset_widget_test.dart test/home_settings_layout_test.dart test/maia_settings_help_layout_test.dart --reporter expanded

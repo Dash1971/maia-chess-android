@@ -87,7 +87,7 @@ def check_signer(signature, channel, expected=None):
         require(expected.lower() == configured, 'Signer override would change the established channel identity.')
     expected = configured or expected
     require(expected is not None and re.fullmatch(r'[0-9a-fA-F]{64}', expected),
-            'Dev signature verification requires the existing Dev certificate SHA-256.')
+            'Missing pinned channel certificate SHA-256.')
     require(channel != 'dev' or expected.lower() != PRODUCTION_SIGNER,
             'Dev must not be signed with the production certificate.')
     signers = re.findall(r'Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]{64})', signature)
@@ -195,7 +195,7 @@ def main():
     sdk_arguments(parser)
     parser.set_defaults(package=None)
     parser.add_argument('--channel', choices=('stable', 'preview', 'dev'), default='stable')
-    parser.add_argument('--expected-signer-sha256', help='Existing Dev certificate; production channels use the established pinned certificate.')
+    parser.add_argument('--expected-signer-sha256', help='Optional confirmation of the pinned channel certificate; cannot override its identity.')
     parser.add_argument('--version-name')
     parser.add_argument('--version-code', type=int)
     parser.add_argument('--allow-abi', action='append', choices=sorted(ABI_ELF),

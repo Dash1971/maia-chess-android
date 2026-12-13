@@ -38,18 +38,24 @@ tool/build_android_release.sh --channel preview --build-name 2.9.0-beta.1 --buil
 tool/build_android_release.sh --channel dev --build-name 2.9.0-beta.1-dev --build-number 2901 --arm64-only
 ```
 
-Preview/Dev codes must be at least 2075 because an old split Preview APK used
-an ABI-offset code. Before publishing, also prove the chosen code upgrades the
-actual preceding release. Dev names end in `-dev`; Preview names do not. Only
-Dev accepts ARM64-only packaging. Stable takes its version from committed
-`pubspec.yaml`, with no override through this interface.
+Preview/Dev codes must exceed their pinned last-published code in
+`tool/build_channels.json`: Preview's `2.8.0-beta.7 / 2807` requires **2808 or
+higher**, and Dev's `2.6.0-alpha.2-dev / 2602` requires **2603 or higher**. These
+baselines are verified from each public release's compact verification asset.
+Update the baseline, release URL and minimum after every publication; before
+publishing, compare against the actual latest release as well. The older 2075
+ABI-offset floor alone is insufficient. Dev names end in `-dev`; Preview names
+do not. Only Dev accepts ARM64-only packaging. Stable takes its version from
+committed `pubspec.yaml`, with no override through this interface.
 
 Use one clean task-owned checkout per active build, shared SDK/JDK/pub/Gradle
 caches and the existing [disk/cleanup rules](BUILD_WORKSPACE.md). Materialize
 the selected pinned Git LFS model first. A model pointer or wrong bytes/hash
 fails before Flutter compilation. Both build paths retain source/Gradle/model
 guards, chess-dependency review, package-URI preparation, source timestamps and
-native build-ID checks.
+native build-ID checks. The no-argument Stable wrapper additionally refuses a
+pubspec that differs from HEAD before SDK, dependency or model work, including
+a leftover Dev asset declaration after a forced kill.
 
 ## Dev asset selection and recovery
 
@@ -99,12 +105,22 @@ retained. Their established certificate SHA-256 is
 The verifier checks that certificate when `--require-signature` is requested.
 No key is copied, generated, rotated or stored in source/scratch by these tools.
 
-Dev builds from this helper are unsigned. Sign with the existing Dev development
-key on its existing host, then verify using `--channel dev --require-signature
---expected-signer-sha256 <existing-Dev-certificate>` and the expected version/code.
-The production certificate is rejected for Dev. Do not create a new debug key
-or supply production signing credentials to a Dev build. Preserve upgrade
-continuity by comparing against the actual preceding Dev APK/certificate.
+Dev builds from this helper are unsigned. The **existing Dev signing key** is
+on the established signing host (`openclaw-mac`) at
+`/Users/openclaw/.android/debug.keystore`, alias **`androiddebugkey`**. A read-only
+certificate inspection on December 13, 2026 matched the certificate in the
+[published Dev alpha.2 verification](https://github.com/Dash1971/maia-chess-android-preview-dev/releases/download/v2.6.0-alpha.2-dev/verification.json):
+`907a6e676235c52ade43c253e27b37aa4544ee8fb23e395715986cec62959d92`.
+This is the same key that the old signing host's Gradle debug configuration
+used; a different build machine's default `~/.android/debug.keystore` is **not**
+interchangeable. The current local Mac's default certificate does not match.
+
+Sign only on that existing host/key, without copying or regenerating it, then
+verify with `--channel dev --require-signature` and the expected version/code.
+The Dev certificate is now pinned in the channel manifest, just like production;
+`--expected-signer-sha256` may confirm that value but cannot override it. A new
+local debug key, arbitrary supplied fingerprint or production key is rejected.
+Actual signed in-place upgrade testing remains part of Dev release acceptance.
 
 Stable retains its complete [release procedure](RELEASING.md), independent Linux
 F-Droid reproduction, original-signed upgrade and GitHub/store checks. Preview

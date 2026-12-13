@@ -41,6 +41,35 @@ class ChannelBuildTest(unittest.TestCase):
             with self.subTest(channel=channel, name=name, number=number), self.assertRaises(ValueError):
                 validate_version(channel, name, number)
 
+    def test_published_preview_and_dev_codes_cannot_be_reused_or_downgraded(self):
+        for channel, name in [('preview', '2.9.0-beta.1'), ('dev', '2.9.0-beta.1-dev')]:
+            config = configuration(channel)
+            minimum = config['minimum_version_code']
+            self.assertGreater(minimum, config['last_published_version_code'])
+            for code in [2075, config['last_published_version_code'], minimum - 1]:
+                with self.subTest(channel=channel, code=code), self.assertRaisesRegex(ValueError, 'last published code'):
+                    validate_version(channel, name, str(code))
+            validate_version(channel, name, str(minimum))
+
+    def test_plain_stable_wrapper_rejects_a_leftover_dev_manifest_before_tools(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            subprocess.run(['git', 'init', '-q', folder], check=True)
+            original = b'version: 2.8.0+87\nflutter:\n  assets:\n    - assets/models/maia3-79m.onnx\n'
+            path = root / 'pubspec.yaml'; path.write_bytes(original)
+            subprocess.run(['git', '-C', folder, 'add', 'pubspec.yaml'], check=True)
+            subprocess.run(['git', '-C', folder, '-c', 'user.name=Test', '-c',
+                            'user.email=test@example.invalid', 'commit', '-qm', 'fixture'], check=True)
+            tool = root / 'tool/build_android_release.sh'; tool.parent.mkdir()
+            tool.write_bytes(Path(__file__).with_name('build_android_release.sh').read_bytes())
+            tool.chmod(0o755)
+            dirty = original.replace(b'79m', b'5m'); path.write_bytes(dirty)
+            result = subprocess.run([str(tool)], capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('pubspec.yaml differs from HEAD', result.stderr)
+            self.assertEqual(path.read_bytes(), dirty)
+            self.assertFalse((root / 'build').exists())
+
     def test_branch_auto_selection_does_not_choose_stable_for_preview(self):
         self.assertEqual(resolve('auto', 'refs/heads/main'), 'stable')
         self.assertEqual(resolve('auto', 'refs/heads/preview', '2.9.0-beta.1', '2901'), 'preview')
@@ -97,10 +126,15 @@ class ChannelBuildTest(unittest.TestCase):
                 check_signer(signature, channel, '0' * 64)
         with self.assertRaises(ValueError):
             check_signer(signature, 'dev', PRODUCTION_SIGNER)
-        dev = '1' * 64
+        dev = configuration('dev')['signer_sha256']
+        self.assertEqual(dev, '907a6e676235c52ade43c253e27b37aa4544ee8fb23e395715986cec62959d92')
+        self.assertEqual(check_signer(signature.replace(PRODUCTION_SIGNER, dev), 'dev'), dev)
         self.assertEqual(check_signer(signature.replace(PRODUCTION_SIGNER, dev), 'dev', dev), dev)
+        wrong = '65738f9342339f5959bf0bc280e04e0003c4d93a83f9aca44b233f842f247dff'
         with self.assertRaises(ValueError):
-            check_signer(signature.replace(PRODUCTION_SIGNER, dev), 'dev')
+            check_signer(signature.replace(PRODUCTION_SIGNER, wrong), 'dev')
+        with self.assertRaises(ValueError):
+            check_signer(signature.replace(PRODUCTION_SIGNER, wrong), 'dev', wrong)
 
     def test_launcher_resources_must_match_the_selected_channel(self):
         config = configuration('preview')

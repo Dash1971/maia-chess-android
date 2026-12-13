@@ -40,8 +40,10 @@ def validate_version(channel, name, number):
         return
     if not name or not re.fullmatch(r'\d+\.\d+\.\d+-[A-Za-z0-9][A-Za-z0-9.-]*', name):
         raise ValueError('Preview/Dev requires an explicit prerelease --build-name.')
-    if not number or not re.fullmatch(r'[1-9]\d*', str(number)) or not 2075 <= int(number) <= 2100000000:
-        raise ValueError('Preview/Dev requires --build-number >= 2075 within Android versionCode limits.')
+    config = configuration(channel)
+    minimum = max(config['minimum_version_code'], config['last_published_version_code'] + 1)
+    if not number or not re.fullmatch(r'[1-9]\d*', str(number)) or not minimum <= int(number) <= 2100000000:
+        raise ValueError(f'{channel} requires --build-number >= {minimum}, greater than its last published code {config["last_published_version_code"]}.')
     if name.endswith('-dev') != (channel == 'dev'):
         raise ValueError('Only Dev build names must end in -dev.')
 

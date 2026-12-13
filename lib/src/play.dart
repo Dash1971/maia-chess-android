@@ -2301,7 +2301,7 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
             ? (_drill?.config?.kind.label(l10n(context)) ?? '')
             : showingSettings
             ? l10n(context).settings
-            : 'Mobile Maia',
+            : mobileMaiaAppName,
       ),
       actions: [
         if (!_controller._started && !showingSettings)

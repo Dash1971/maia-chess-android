@@ -22,6 +22,7 @@ void main() {
 
     await tester.pumpWidgetAndSettle(const MaterialApp(home: GamePage()));
 
+    expect(find.widgetWithText(AppBar, mobileMaiaAppName), findsOneWidget);
     expect(find.text('Play Maia'), findsNothing);
     expect(find.byKey(const ValueKey('home-scan-board')), findsOneWidget);
     expect(find.byIcon(Icons.photo_camera_outlined), findsOneWidget);

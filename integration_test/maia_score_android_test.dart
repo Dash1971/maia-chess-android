@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:maia_chess/main.dart';
@@ -13,7 +12,7 @@ void main() {
   testWidgets(
     'Preview 79M outcome head, independent ratings, header and persistence',
     (tester) async {
-      expect(appFlavor, 'preview');
+      expect(maiaBuildChannel, 'preview');
       final session = AnalysisSession.fromPgn('1. e4 *');
       final outputs = <int, MaiaInferenceResult>{};
       for (final rating in [1500, 2600]) {

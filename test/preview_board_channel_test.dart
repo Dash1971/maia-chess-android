@@ -125,13 +125,16 @@ void main() {
         );
         expect(
           find.byKey(const ValueKey('board-candidate-kingdom')),
-          BoardChannelPolicy.supports(appFlavor, BoardKind.squareOff) &&
+          BoardChannelPolicy.supports(maiaBuildChannel, BoardKind.squareOff) &&
                   !legacySave
               ? findsOneWidget
               : findsNothing,
         );
         final selectedId =
-            BoardChannelPolicy.supports(appFlavor, BoardKind.squareOff) &&
+            BoardChannelPolicy.supports(
+                  maiaBuildChannel,
+                  BoardKind.squareOff,
+                ) &&
                 !legacySave
             ? 'kingdom'
             : 'go';
@@ -275,6 +278,6 @@ void main() {
       expect(board.motorMoves, hasLength(1));
       await tester.pumpWidgetAndSettle(const SizedBox.shrink());
     },
-    skip: !BoardChannelPolicy.supports(appFlavor, BoardKind.squareOff),
+    skip: !BoardChannelPolicy.supports(maiaBuildChannel, BoardKind.squareOff),
   );
 }
