@@ -127,7 +127,7 @@ packages:
       path: "third_party/chessground"
       relative: true
     source: path
-    version: "11.1.0"
+    version: "11.1.1"
   clock:
     dependency: transitive
     description:

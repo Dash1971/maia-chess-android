@@ -103,7 +103,7 @@ build instructions are available in the linked repositories.
 - Copyright: Lichess contributors (the flutter-chessground authors)
 - License: GNU General Public License v3.0 (GPL-3.0-only)
 
-The game board uses the unmodified Chessground 11.1.0 renderer, with a filtered
+The game board uses the unmodified Chessground 11.1.1 renderer, with a filtered
 offline artwork catalog. Brown and Cburnett remain the default designs.
 
 ## Lichess icon font
@@ -257,7 +257,8 @@ No external image requests are made when opening a report.
 
 The offline catalog uses byte-identical assets from flutter-chessground 11.1.0,
 commit `6acd24eeec642c146a26b414ecb9211008ddf6a2`. All previously approved
-artwork and notices are unchanged from the reviewed 10.1.1 catalog. Its renderer remains GPL-3.0;
+artwork and notices are unchanged from the reviewed 10.1.1 catalog. The renderer is now byte-identical to 11.1.1, commit
+`d1289c49ad24dadf88cbd5a8bc8cf838308ab547`, with the same filtered artwork. Its renderer remains GPL-3.0;
 only its asset declarations have been filtered. Asset-specific terms follow
 [Lila COPYING.md at `995e7ccc4a719bf45923202a1e8d55121df78283`](https://github.com/lichess-org/lila/blob/995e7ccc4a719bf45923202a1e8d55121df78283/COPYING.md).
 Packaged board textures come from `public/images/board` and pieces from

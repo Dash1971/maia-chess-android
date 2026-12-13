@@ -24,7 +24,7 @@ import check_board_style_assets
 
 ROOT = Path(__file__).resolve().parents[1]
 ENDPOINT = 'https://api.osv.dev/v1/query'
-CHESSGROUND_VERSION = '11.1.0'
+CHESSGROUND_VERSION = '11.1.1'
 
 
 def check_vendored_chessground(root, item):
@@ -36,7 +36,7 @@ def check_vendored_chessground(root, item):
     manifest = json.loads((root / 'docs/board-style-assets.json').read_text())
     expected = {
         'renderer_repository': 'https://github.com/lichess-org/flutter-chessground',
-        'renderer_revision': '6acd24eeec642c146a26b414ecb9211008ddf6a2',
+        'renderer_revision': 'd1289c49ad24dadf88cbd5a8bc8cf838308ab547',
         'renderer_tag': 'v' + CHESSGROUND_VERSION,
     }
     if any(manifest.get(key) != value for key, value in expected.items()):
