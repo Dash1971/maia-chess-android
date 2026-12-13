@@ -35,13 +35,18 @@ flutter pub get --enforce-lockfile
 A source ZIP contains LFS pointers, not usable model weights. Model checks and
 provenance are documented in [MODEL_PROVENANCE.md](MODEL_PROVENANCE.md).
 
-For a connected, authorized Android device, `flutter devices` followed by
-`flutter run -d <device-id>` starts a debug build. Use the explicit
+**Do not use plain `flutter run` on a phone with Stable installed.** The default
+debug build uses Stable's package ID with a different signer. Flutter may offer
+to uninstall the installed app to resolve the mismatch, which erases its saved
+games and settings. Do not accept that uninstall; use a task-owned emulator for
+the default debug build. A channel-safe Dev launcher is tracked in
+[migration #139](https://github.com/Dash1971/maia-chess-android/issues/139).
+
+Use the explicit
 [channel builder](docs/CHANNEL_BUILDS.md) for Preview/Dev packaging and
 [Preview/Dev publication](docs/PREVIEW_RELEASING.md) for qualified releases.
-The branch name does not select Preview packaging. A default unflavored build
-uses Stable's package ID and can overwrite that installation. Export important
-games before using a development build with the same Android package.
+The branch name does not select Preview packaging. Preserve the intended
+package and its existing signer; export important games before development work.
 
 ## Checks
 
