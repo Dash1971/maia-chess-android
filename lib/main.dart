@@ -199,6 +199,12 @@ Future<void> main() async {
 
 final maiaRouteObserver = RouteObserver<PageRoute<dynamic>>();
 
+const mobileMaiaAppName = appFlavor == 'dev'
+    ? 'Mobile Maia Preview Dev'
+    : appFlavor == 'preview'
+    ? 'Mobile Maia Preview'
+    : 'Mobile Maia';
+
 const maiaEngineChannel = MethodChannel('maia_chess/engine');
 const maiaProjectUrl = 'https://github.com/CSSLab/maia3';
 const lichessMobileProjectUrl = 'https://github.com/lichess-org/mobile';
@@ -212,8 +218,7 @@ const enCroissantProjectUrl =
     'https://github.com/franciscoBSalgueiro/en-croissant';
 const openBrillyFinderProjectUrl =
     'https://github.com/Dash1971/open-brilly-finder';
-const mobileMaiaSourceUrl =
-    'https://github.com/Dash1971/maia-chess-android';
+const mobileMaiaSourceUrl = 'https://github.com/Dash1971/maia-chess-android';
 const mobileMaiaLicenseUrl = '$mobileMaiaSourceUrl/blob/main/LICENSE';
 const maiaPlayEloPreferenceKey = 'maiaPlayEloV1';
 const maiaPlaySidePreferenceKey = 'maiaPlaySideV1';
@@ -348,7 +353,7 @@ class _MaiaChessAppState extends State<MaiaChessApp>
         child: AppAppearanceSettings(
           controller: _appearance,
           child: MaterialApp(
-            title: 'Mobile Maia',
+            title: mobileMaiaAppName,
             locale: _language.selectedCode == null
                 ? null
                 : Locale(_language.selectedCode!),

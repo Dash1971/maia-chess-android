@@ -3,6 +3,12 @@
 set -eu
 
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+# Explicit channel arguments use the canonical channel builder. No arguments
+# retain the existing unflavored Stable/F-Droid command sequence below.
+if [ "$#" -gt 0 ]; then
+  exec python3 "$repo_root/tool/channel_build.py" "$@"
+fi
+
 python3 "$repo_root/tool/build_workspace.py" preflight
 "${MAIA_OPERATOR_PYTHON:-python3}" "$repo_root/tool/review_chess_upstream.py"
 flutter_bin=${FLUTTER_BIN:-flutter}

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Verify an offline release APK; optionally compare two APK payloads."""
 import argparse
+import re
 from pathlib import Path
 import struct
 import zipfile
 
+from channel_build import configuration, PRODUCTION_SIGNER, validate_version
 from check_board_style_assets import check as check_board_style_assets
 from release_common import (apk_identity, digest, file_digest, require, run,
                             sdk_arguments, sdk_tools, write_report)
@@ -79,25 +81,63 @@ def compare_payloads(candidate, baseline, allowed):
     return sorted(changed)
 
 
+def check_signer(signature, channel, expected=None):
+    configured = configuration(channel)['signer_sha256']
+    if configured is not None and expected is not None:
+        require(expected.lower() == configured, 'Signer override would change the established channel identity.')
+    expected = configured or expected
+    require(expected is not None and re.fullmatch(r'[0-9a-fA-F]{64}', expected),
+            'Dev signature verification requires the existing Dev certificate SHA-256.')
+    require(channel != 'dev' or expected.lower() != PRODUCTION_SIGNER,
+            'Dev must not be signed with the production certificate.')
+    signers = re.findall(r'Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]{64})', signature)
+    require([item.lower() for item in signers] == [expected.lower()],
+            'APK signer does not match the existing channel certificate.')
+    return expected.lower()
+
+
+def check_launcher(badging, xmltree, resources, config):
+    require("application-label:'" + config['label'] + "'" in badging,
+            'Unexpected launcher label for selected channel.')
+    for attribute, key in (('icon', 'icon'), ('roundIcon', 'round_icon')):
+        matches = re.findall(r'android:' + attribute + r'\([^)]*\)=@(0x[0-9a-fA-F]+)', xmltree)
+        require(len(matches) == 1, 'Missing or ambiguous launcher ' + attribute + '.')
+        resource = config[key].removeprefix('@')
+        require(re.search(r'resource ' + re.escape(matches[0]) + r'\s+(?:[^\s:]+:)?' +
+                          re.escape(resource) + r'(?:\s|$)', resources),
+                'Launcher ' + attribute + ' does not select the channel artwork.')
+
+
 def verify(args):
+    channel = getattr(args, 'channel', 'stable')
+    config = configuration(channel)
+    package = getattr(args, 'package', None) or config['package']
+    require(package == config['package'], 'Package override disagrees with selected channel.')
+    if channel != 'stable':
+        validate_version(channel, args.version_name, args.version_code)
     artwork = check_board_style_assets(args.apk)
     native_id_checks = verify_native_build_ids(args.apk)
     _, tools = sdk_tools(args.sdk_root, args.build_tools_version)
     identity = apk_identity(args.apk, tools)
-    require(identity['name'] == args.package, 'Unexpected APK package: ' + identity['name'])
+    require(identity['name'] == package, 'Unexpected APK package: ' + identity['name'])
     require(not identity['debuggable'], 'APK is debuggable; use a release build.')
     if args.version_name is not None:
         require(identity['versionName'] == args.version_name, 'Unexpected version name.')
     if args.version_code is not None:
         require(int(identity['versionCode']) == args.version_code, 'Unexpected version code.')
+    badging = run(tools / 'aapt2', 'dump', 'badging', args.apk).decode()
+    xmltree = run(tools / 'aapt2', 'dump', 'xmltree', args.apk, '--file', 'AndroidManifest.xml').decode()
+    resources = run(tools / 'aapt2', 'dump', 'resources', args.apk).decode()
+    check_launcher(badging, xmltree, resources, config)
     permissions = run(tools / 'aapt2', 'dump', 'permissions', args.apk).decode()
     require('android.permission.INTERNET' not in permissions, 'Release APK requests Internet access.')
     run(tools / 'zipalign', '-c', '-P', '16', '4', args.apk)
     report = {'apk_sha256': file_digest(args.apk), 'bytes': args.apk.stat().st_size,
-              'identity': identity, 'no_internet_permission': True, 'zip_alignment': 'passed',
+              'identity': identity, 'channel': channel, 'launcher': config['label'], 'no_internet_permission': True, 'zip_alignment': 'passed',
               'signature': 'not requested', 'board_artwork': artwork}
     if args.require_signature:
         report['signature'] = run(tools / 'apksigner', 'verify', '--verbose', '--print-certs', args.apk).decode()
+        report['signer_sha256'] = check_signer(report['signature'], channel, getattr(args, 'expected_signer_sha256', None))
     with zipfile.ZipFile(args.apk) as apk:
         names = apk.namelist()
         require(len(names) == len(set(names)), 'APK has duplicate ZIP entries.')
@@ -105,10 +145,13 @@ def verify(args):
         require(not any(name.lower().endswith(('.keystore', '.jks', '.p12', '.pfx', '.pgn')) or
                         'variation_oracle' in name or '/test/fixtures/' in name for name in names),
                 'APK contains a key or test fixture.')
-        require(apk.getinfo(MODEL_ENTRY).file_size == MODEL_SIZE, 'Wrong bundled model size.')
-        with apk.open(MODEL_ENTRY) as model:
+        model_entry = 'assets/flutter_assets/' + config['model_asset']
+        model_entries = {name for name in names if name.startswith('assets/flutter_assets/assets/models/') and name.endswith('.onnx')}
+        require(model_entries == {model_entry}, 'Bundled model set does not match the selected channel.')
+        require(apk.getinfo(model_entry).file_size == config['model_bytes'], 'Wrong bundled model size.')
+        with apk.open(model_entry) as model:
             report['model_sha256'] = digest(model)
-        require(report['model_sha256'] == MODEL_SHA256, 'Bundled model hash mismatch.')
+        require(report['model_sha256'] == config['model_sha256'], 'Bundled model hash mismatch.')
         libraries = {}
         observed_abis = set()
         for name in names:
@@ -150,6 +193,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('apk', type=Path)
     sdk_arguments(parser)
+    parser.set_defaults(package=None)
+    parser.add_argument('--channel', choices=('stable', 'preview', 'dev'), default='stable')
+    parser.add_argument('--expected-signer-sha256', help='Existing Dev certificate; production channels use the established pinned certificate.')
     parser.add_argument('--version-name')
     parser.add_argument('--version-code', type=int)
     parser.add_argument('--allow-abi', action='append', choices=sorted(ABI_ELF),

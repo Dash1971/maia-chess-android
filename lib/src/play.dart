@@ -953,7 +953,7 @@ class _GamePageState extends State<GamePage> with WidgetsBindingObserver {
     await showDialog<void>(
       context: context,
       builder: (context) => AboutDialog(
-        applicationName: 'Mobile Maia',
+        applicationName: mobileMaiaAppName,
         applicationVersion: version ?? l10n(context).unknownVersion,
         children: [
           Text(l10n(context).aboutPoweredBy),

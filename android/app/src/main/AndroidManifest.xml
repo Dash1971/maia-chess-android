@@ -8,10 +8,10 @@
         android:usesPermissionFlags="neverForLocation" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <application
-        android:label="Mobile Maia"
+        android:label="${maiaAppLabel}"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:icon="${maiaAppIcon}"
+        android:roundIcon="${maiaAppRoundIcon}"
         android:allowBackup="false"
         android:fullBackupContent="false">
         <activity
