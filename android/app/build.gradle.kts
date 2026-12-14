@@ -24,8 +24,13 @@ val maiaRuntimeVersion = "1.24.3"
 
 dependencies {
     implementation("com.microsoft.onnxruntime:onnxruntime-android:$maiaRuntimeVersion")
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
-    androidTestImplementation("androidx.test:runner:1.6.2")
+    // AGP resolves AndroidTest consistently with the debug app. Flutter's
+    // integration_test plugin also supplies AndroidX Test to that app, so both
+    // APKs must select the same runner/JUnit dependencies. Keep release unchanged.
+    listOf("debugImplementation", "androidTestImplementation").forEach { configuration ->
+        add(configuration, "androidx.test.ext:junit:1.2.1")
+        add(configuration, "androidx.test:runner:1.6.2")
+    }
 }
 
 android {
