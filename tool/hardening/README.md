@@ -218,6 +218,27 @@ Keep release artifacts unsigned for review. Do not commit materialized model
 binaries, SDKs, caches, emulator disks, or generated APKs. The checked-in LFS
 pointer must remain a pointer.
 
+### Additional Android instrumentation harness
+
+After the Flutter native suite, the two existing `MaiaInferenceTest` cases can
+also exercise the production model loader and ONNX API directly. On the same
+task-owned ARM64 emulator, with the verified 79M asset and shared SDK/JDK:
+
+```sh
+python3 tool/build_workspace.py preflight
+android/gradlew -p android --no-daemon :app:connectedDebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.dash1971.maia_chess.MaiaInferenceTest
+```
+
+Use the unflavored debug configuration and synthetic emulator data. The debug
+app and test APK share the existing AndroidX runner/JUnit versions because AGP
+requires their runtime dependencies to resolve consistently; Flutter's
+`integration_test` plugin also brings older AndroidX Test dependencies into the
+debug app. This alignment is debug/test-only and does not change the release
+graph. Retain both test outcomes and the model/source/device evidence. These
+supplementary checks do not replace the full Flutter native release suite or
+physical ARM32 coverage.
+
 ## Portable APK and upgrade checks
 
 [`RELEASE_CHECKS.md`](RELEASE_CHECKS.md) documents the repository tools for APK
